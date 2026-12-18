@@ -1,0 +1,53 @@
+--!strict
+-- 在测试角色上播放临时动画，编辑模式下逐帧推进，供 MCP screen_capture 截帧。
+-- 2026-12-17 已在 Studio 0.751 空 place 里实测：编辑模式下 StepAnimations 能推进到任意时间点，
+-- Motor6D.Transform 立即更新，screen_capture（Edit）截得到中间姿势。
+-- 计划流程（每个截帧点由 Python 依次调用）：
+--   1. setup(tempId, rig) ：放好 Masculine / Feminine 测试角色（rig 的 HumanoidRootPart 要 Anchored）、加载动画
+--   2. seek(t)            ：Animator:StepAnimations 推进到时间 t
+--   3. Python 侧调用 MCP screen_capture（必须带 capture_id，可带 camera_position / look_at_position）
+-- 注意：
+--   - 不同 execute_luau 调用之间 _G 会保留，状态存在 _G 里才能跨调用。
+--   - KeyframeMarker 在编辑模式下也会触发，但信号是延迟派发的：一次调用里连续 Step 完再统一派发，
+--     回调里读到的 TimePosition 是最后的时间。需要准确时间时每步之后 task.wait()（见 stepAll）。
+--   - 临时 ID 是内容哈希（同一段 KeyframeSequence 重复注册得到同一个 ID），不带 rbxassetid:// 前缀。
+local Module = {}
+
+type State = { animator: Animator?, track: AnimationTrack?, t: number }
+local state: State = (_G.AnimgenPlayState :: State?) or { t = 0 }
+_G.AnimgenPlayState = state
+
+function Module.setup(tempId: string, rig: Model)
+	local humanoid = rig:FindFirstChildOfClass("Humanoid") :: Humanoid
+	local animator = humanoid:FindFirstChildOfClass("Animator") or Instance.new("Animator", humanoid)
+	local anim = Instance.new("Animation")
+	anim.AnimationId = tempId
+	local track = (animator :: Animator):LoadAnimation(anim)
+	track:Play(0)
+	state.animator = animator :: Animator
+	state.track = track
+	state.t = 0
+	-- TODO: 相机位置按体型和动作范围算好，传给 screen_capture 的 camera_position / look_at_position
+end
+
+function Module.seek(t: number)
+	assert(state.animator and state.track, "先调用 setup")
+	local dt = t - state.track.TimePosition
+	if dt < 0 then
+		state.track.TimePosition = 0
+		dt = t
+	end
+	state.animator:StepAnimations(dt)
+	state.t = t
+end
+
+-- 按 fps 逐帧推进到 t1，每帧让出一次，KeyframeMarker 回调拿到的时间才准确
+function Module.stepAll(t1: number, fps: number)
+	assert(state.animator and state.track, "先调用 setup")
+	while state.track.TimePosition < t1 and state.track.IsPlaying do
+		state.animator:StepAnimations(1 / fps)
+		task.wait()
+	end
+end
+
+return Module

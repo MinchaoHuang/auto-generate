@@ -1,0 +1,16 @@
+{
+  "clip": "mvp1_punch_combo",
+  "category": "combat",
+  "text": "左右出拳连击，拳头打到正前方 punch combo",
+  "router_hint": "mixamo",
+  "fps": 30,
+  "frames": 60,
+  "start_pose": "idle_default",
+  "end_pose": "idle_default",
+  "n_candidates": 3,
+  "test_bodies": [
+    "Masculine",
+    "Feminine",
+    "Block"
+  ]
+}

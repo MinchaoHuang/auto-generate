@@ -1,0 +1,40 @@
+# animgen 配置。只配工具：动作来源、Studio、目录、硬指标阈值。
+# 不调用任何大模型 API：写 spec、排序、决定下一步这些判断由运行本仓库的 agent 会话
+# （Claude Code / Codex / Antigravity）按 .agents/skills/ 里的说明完成。
+
+[generators]
+# MVP 第 1 步用本地 Mixamo 库；kimodo / motionbricks 到第 4 步接 3090。
+# roblox_generate：Studio 0.751 的 MCP 没有 generate_animation（2026-12-17 实测），暂不可用。
+# HY-Motion 许可未确认，暂不接入。
+enabled = ["mixamo"]
+
+[generators.mixamo]
+dir = "library/mixamo_raw"      # 原始 FBX，不进 git（再分发许可不明确）
+# blender = "/Applications/Blender.app/Contents/MacOS/Blender"
+
+[generators.kimodo]
+endpoint = "http://<3090-PC>:8001"   # 推理服务地址，占位
+
+[generators.motionbricks]
+endpoint = "http://<3090-PC>:8002"   # 占位
+
+[studio]
+client = "mcp"           # mcp：直接起 Studio 自带的 StudioMCP（stdio）；fake：本地假数据
+test_bodies = ["Masculine", "Feminine"]
+# 只在未发布的空 place（PlaceId 0）上操作；要用存好的测试 place 时把它的 PlaceId 加进来
+allowed_place_ids = []
+# studio_name = "Place1"   # 开着多个 Studio 时用名字选
+
+[pipeline]
+library_dir = "library"
+out_dir = "out"
+frames_per_body = 6       # 每个体型截几帧
+
+[hard_check]
+# 阈值要用前 50 个 clip 标定，现在是占位值
+pose_match_tol = 0.15       # 起止姿势与 pose_ref 的平均关节角差（弧度）
+foot_slide_tol = 0.05       # 接触帧内脚的水平位移（stud/帧）
+loop_seam_tol = 0.10
+ground_penetration_tol = 0.05  # 脚底低于地面多少 stud 算穿地
+contact_height = 0.08          # 自动识别接触段：脚底离地低于这个高度
+joint_flip_deg = 45            # 单帧关节转角超过这个度数算翻转

@@ -1,0 +1,16 @@
+{
+  "clip": "mvp1_magic_cast",
+  "category": "combat",
+  "text": "双手向前推出施放元素法术 magic attack cast",
+  "router_hint": "mixamo",
+  "fps": 30,
+  "frames": 60,
+  "start_pose": "idle_default",
+  "end_pose": "idle_default",
+  "n_candidates": 3,
+  "test_bodies": [
+    "Masculine",
+    "Feminine",
+    "Block"
+  ]
+}

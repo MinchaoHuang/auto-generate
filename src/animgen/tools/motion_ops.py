@@ -1,0 +1,247 @@
+"""对 R15 Candidate 的确定性处理：正向运动学、裁剪 / 变速到 spec 时长、起止接回指定姿势。
+
+MVP 第 2 步加的。全部纯 Python，不依赖 Studio：FK 用 r15.JOINT_OFFSETS（从 Studio 默认 rig 读出）。
+"""
+
+from __future__ import annotations
+
+import math
+from typing import Any
+
+from animgen import r15
+from animgen.datatypes import Candidate, MotionSpec
+from animgen.tools.mixamo import I3, M3, V3, angles_to_m, euler_xyz, mul, mv
+
+Quat = tuple[float, float, float, float]  # (w, x, y, z)
+
+
+# ---------------------------------------------------------------- 四元数
+def m_to_q(m: M3) -> Quat:
+    t = m[0][0] + m[1][1] + m[2][2]
+    if t > 0:
+        s = math.sqrt(t + 1.0) * 2
+        return (0.25 * s, (m[2][1] - m[1][2]) / s, (m[0][2] - m[2][0]) / s, (m[1][0] - m[0][1]) / s)
+    if m[0][0] > m[1][1] and m[0][0] > m[2][2]:
+        s = math.sqrt(1.0 + m[0][0] - m[1][1] - m[2][2]) * 2
+        return ((m[2][1] - m[1][2]) / s, 0.25 * s, (m[0][1] + m[1][0]) / s, (m[0][2] + m[2][0]) / s)
+    if m[1][1] > m[2][2]:
+        s = math.sqrt(1.0 + m[1][1] - m[0][0] - m[2][2]) * 2
+        return ((m[0][2] - m[2][0]) / s, (m[0][1] + m[1][0]) / s, 0.25 * s, (m[1][2] + m[2][1]) / s)
+    s = math.sqrt(1.0 + m[2][2] - m[0][0] - m[1][1]) * 2
+    return ((m[1][0] - m[0][1]) / s, (m[0][2] + m[2][0]) / s, (m[1][2] + m[2][1]) / s, 0.25 * s)
+
+
+def q_to_m(q: Quat) -> M3:
+    w, x, y, z = q
+    return [[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
+            [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
+            [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]]
+
+
+def slerp(a: Quat, b: Quat, t: float) -> Quat:
+    d = sum(x * y for x, y in zip(a, b))
+    if d < 0:
+        b, d = tuple(-x for x in b), -d  # type: ignore[assignment]
+    if d > 0.9995:
+        q = tuple(x + t * (y - x) for x, y in zip(a, b))
+    else:
+        th = math.acos(d)
+        s = math.sin(th)
+        q = tuple((math.sin((1 - t) * th) * x + math.sin(t * th) * y) / s for x, y in zip(a, b))
+    n = math.sqrt(sum(x * x for x in q))
+    return tuple(x / n for x in q)  # type: ignore[return-value]
+
+
+def angle_between(a: M3, b: M3) -> float:
+    """两个旋转之间的夹角（弧度）。"""
+    tr = sum(a[k][i] * b[k][i] for i in range(3) for k in range(3))  # trace(a^T b)
+    return math.acos(max(-1.0, min(1.0, (tr - 1) / 2)))
+
+
+def euler_m(e: V3) -> M3:
+    return angles_to_m(e[0], e[1], e[2])
+
+
+# ---------------------------------------------------------------- FK
+def fk_frame(cand: Candidate, f: int) -> dict[str, tuple[M3, V3]]:
+    """第 f 帧每个部件在 HumanoidRootPart 坐标系里的 (旋转, 中心位置)。"""
+    out: dict[str, tuple[M3, V3]] = {"HumanoidRootPart": (I3, [0.0, 0.0, 0.0])}
+    for j in r15.JOINTS:
+        pr, pp = out[r15.PARENT[j]]
+        a0, a1 = r15.JOINT_OFFSETS[j]
+        R = euler_m(cand.rotations[j][f]) if j in cand.rotations else I3
+        t = cand.root[f] if j == "LowerTorso" and cand.root else [0.0, 0.0, 0.0]
+        # 子 = 父 * CF(a0) * CF(t) * R * CF(-a1)
+        joint = [pp[i] + mv(pr, [a0[k] + t[k] for k in range(3)])[i] for i in range(3)]
+        rot = mul(pr, R)
+        out[j] = (rot, [joint[i] - mv(rot, a1)[i] for i in range(3)])
+    return out
+
+
+def part_lowest_y(rot: M3, pos: V3, size: list[float]) -> float:
+    hx, hy, hz = (s / 2 for s in size)
+    return min(pos[1] + sum(rot[1][k] * c[k] for k in range(3))
+               for c in ((sx * hx, sy * hy, sz * hz) for sx in (-1, 1) for sy in (-1, 1) for sz in (-1, 1)))
+
+
+REST_GROUND_Y = None
+
+
+def ground_y() -> float:
+    """静止姿势下脚底的高度（HumanoidRootPart 坐标系），当作地面。"""
+    global REST_GROUND_Y
+    if REST_GROUND_Y is None:
+        zero = Candidate("rest", "rest", "R15", 30, 1, {j: [[0, 0, 0]] for j in r15.JOINTS}, [[0, 0, 0]])
+        parts = fk_frame(zero, 0)
+        REST_GROUND_Y = min(part_lowest_y(*parts[foot], r15.PART_SIZES[foot]) for foot in r15.FEET)
+    return REST_GROUND_Y
+
+
+def compute_feet(cand: Candidate) -> dict[str, list[V3]]:
+    """每帧每只脚的 (x, 脚底离地高度, z)。"""
+    g = ground_y()
+    feet: dict[str, list[V3]] = {f: [] for f in r15.FEET}
+    for f in range(cand.frames):
+        parts = fk_frame(cand, f)
+        for foot in r15.FEET:
+            rot, pos = parts[foot]
+            feet[foot].append([round(pos[0], 4), round(part_lowest_y(rot, pos, r15.PART_SIZES[foot]) - g, 4),
+                               round(pos[2], 4)])
+    return feet
+
+
+# ---------------------------------------------------------------- 裁剪 / 变速 / 接姿势
+def _resample(cand: Candidate, start: float, length: float, n: int) -> tuple[dict[str, list[V3]], list[V3]]:
+    """在源帧区间 [start, start+length] 上均匀取 n 帧（四元数插值）。"""
+    rots: dict[str, list[V3]] = {j: [] for j in cand.rotations}
+    root: list[V3] = []
+    for i in range(n):
+        x = start + (length * i / (n - 1) if n > 1 else 0)
+        f0 = min(int(math.floor(x)), cand.frames - 1)
+        f1 = min(f0 + 1, cand.frames - 1)
+        t = x - f0
+        for j, tr in cand.rotations.items():
+            q = slerp(m_to_q(euler_m(tr[f0])), m_to_q(euler_m(tr[f1])), t)
+            rots[j].append([round(v, 5) for v in euler_xyz(q_to_m(q))])
+        r0, r1 = cand.root[f0], cand.root[f1]
+        root.append([round(r0[k] + t * (r1[k] - r0[k]), 4) for k in range(3)])
+    return rots, root
+
+
+def motion_energy(cand: Candidate) -> list[float]:
+    """每帧所有关节的角速度之和（rad/帧），用来找动作最集中的一段。"""
+    e = [0.0]
+    for f in range(1, cand.frames):
+        e.append(sum(angle_between(euler_m(tr[f - 1]), euler_m(tr[f])) for tr in cand.rotations.values()))
+    return e
+
+
+def best_window(cand: Candidate, n: int) -> int:
+    e = motion_energy(cand)
+    best, best_s, s = -1.0, 0, sum(e[:n])
+    for start in range(0, cand.frames - n + 1):
+        if start:
+            s += e[start + n - 1] - e[start - 1]
+        if s > best:
+            best, best_s = s, start
+    return best_s
+
+
+def blend_to_pose(cand: Candidate, pose: dict[str, V3] | None, at_start: bool, n_blend: int,
+                  root: V3 | None = None) -> None:
+    """把开头（或结尾）n_blend 帧平滑过渡到 pose，根位移过渡到 root（默认 0）。原地修改。"""
+    if pose is None or n_blend <= 0:
+        return
+    n = min(n_blend, cand.frames)
+    for i in range(n):
+        f = i if at_start else cand.frames - 1 - i
+        w = 1.0 - i / n  # 端点处完全是 pose
+        w = w * w * (3 - 2 * w)  # smoothstep
+        for j, tr in cand.rotations.items():
+            target = pose.get(j, [0.0, 0.0, 0.0])
+            q = slerp(m_to_q(euler_m(tr[f])), m_to_q(euler_m(target)), w)
+            tr[f] = [round(v, 5) for v in euler_xyz(q_to_m(q))]
+        tgt = root or [0.0, 0.0, 0.0]
+        cand.root[f] = [round(v * (1 - w) + t * w, 4) for v, t in zip(cand.root[f], tgt)]
+
+
+def conform(cand: Candidate, spec: MotionSpec, poses: dict[str, Any]) -> Candidate:
+    """裁剪或变速到 spec.frames；起止和 spec.start_pose / end_pose 的衔接默认交给播放时淡入淡出。
+
+    默认不在 clip 里烘焙过渡（Max 2026-12-17 决定）：游戏里用 AnimationTrack:Play(fadeTime) /
+    Stop(fadeTime) 和 idle 混合。这里只按“离 idle 多远”算出建议的 fadeTime，写进 meta["fade"]。
+
+    spec.conform 可选字段：
+      window: "auto"（默认，取动作最集中的一段）| [起始源帧, 结束源帧]
+      max_speedup: 源动作比目标长多少倍以内用变速代替裁剪，默认 1.15
+      bake_transitions: 是否把过渡烘焙进 clip，默认 false
+      blend_frames: 过渡的最少帧数，默认 8（约 0.27 秒）；离 idle 越远自动越长，最多 frames/4
+      blend_max_deg_per_frame: 过渡段每帧允许的最大关节转角，默认 5°（也用来算建议 fadeTime）
+      ground_fix: 脚穿地时抬高根节点，默认 true
+    """
+    opt: dict[str, Any] = {"window": "auto", "max_speedup": 1.15, "blend_frames": 8, **(spec.conform or {})}
+    n = spec.frames
+    src = cand.frames
+    if isinstance(opt["window"], list):
+        a, b = opt["window"]
+        start, length, how = float(a), float(b - a), f"指定区间 {a}–{b}"
+    elif src <= n * opt["max_speedup"]:
+        start, length, how = 0.0, float(src - 1), f"整段变速 {src}→{n} 帧"
+    else:
+        s0 = best_window(cand, n)
+        start, length, how = float(s0), float(n - 1), f"自动裁剪 {s0}–{s0 + n - 1}"
+    rots, root = _resample(cand, start, length, n)
+    out = Candidate(id=cand.id, source=cand.source, rig=cand.rig, fps=spec.fps, frames=n, rotations=rots,
+                    root=root, meta={**cand.meta, "conform": how, "src_frames": src})
+    # 裁剪后根位移的水平分量从 0 开始
+    x0, z0 = out.root[0][0], out.root[0][2]
+    out.root = [[r[0] - x0, r[1], r[2] - z0] for r in out.root]
+    bf = int(opt["blend_frames"])
+    max_speed = math.radians(float(opt.get("blend_max_deg_per_frame", 5)))
+
+    def blend_len(f: int, pose: dict[str, V3] | None) -> int:
+        """离目标姿势越远，过渡越长：最大关节差 / 每帧允许的角速度，夹在 [blend_frames, n/4]。"""
+        if not pose:
+            return bf
+        far = max(angle_between(euler_m(out.rotations[j][f]), euler_m(pose.get(j, [0, 0, 0]))) for j in out.rotations)
+        return max(bf, min(n // 4, math.ceil(far / max_speed)))
+
+    b0 = blend_len(0, poses.get("start"))
+    b1 = blend_len(n - 1, poses.get("end"))
+    if opt.get("bake_transitions", False):
+        # poses["start"/"end"] 是关节旋转；poses["start_root"/"end_root"] 是可选的根位移
+        blend_to_pose(out, poses.get("start"), True, b0, poses.get("start_root"))
+        blend_to_pose(out, poses.get("end"), False, b1, poses.get("end_root"))
+        if poses.get("start") or poses.get("end"):
+            out.meta["conform"] += f"，起止过渡 {b0}/{b1} 帧"
+            out.meta["blend_frames"] = [b0 if poses.get("start") else 0, b1 if poses.get("end") else 0]
+    elif poses.get("start") or poses.get("end"):
+        fade = {"in": round(b0 / spec.fps, 2) if poses.get("start") else 0.0,
+                "out": round(b1 / spec.fps, 2) if poses.get("end") else 0.0}
+        out.meta["fade"] = fade
+        out.meta["conform"] += f"，不烘焙过渡，建议 fadeTime 进 {fade['in']}s / 出 {fade['out']}s"
+    out.foot_pos = compute_feet(out)
+    if opt.get("ground_fix", True):
+        lifted = ground_fix(out)
+        if lifted > 0.005:
+            out.meta["conform"] += f"，脚穿地处抬高根节点（最多 {lifted:.2f} stud）"
+    return out
+
+
+def ground_fix(cand: Candidate, smooth: int = 2) -> float:
+    """脚底低于地面的帧把根节点往上抬，抬高量做小窗口平滑。返回最大抬高量。只抬不压，所以跳跃不受影响。"""
+    if not cand.foot_pos:
+        cand.foot_pos = compute_feet(cand)
+    lows = [min(cand.foot_pos[f][i][1] for f in r15.FEET) for i in range(cand.frames)]
+    need = [max(0.0, -y) for y in lows]
+    # 平滑用滑动最大值再滑动平均，保证平滑后仍不低于需要的量
+    mx = [max(need[max(0, i - smooth):i + smooth + 1]) for i in range(cand.frames)]
+    lift = [sum(mx[max(0, i - smooth):i + smooth + 1]) / len(mx[max(0, i - smooth):i + smooth + 1])
+            for i in range(cand.frames)]
+    lift = [max(a, b) for a, b in zip(lift, need)]
+    for i, d in enumerate(lift):
+        if d:
+            cand.root[i][1] = round(cand.root[i][1] + d, 4)
+            for f in r15.FEET:
+                cand.foot_pos[f][i][1] = round(cand.foot_pos[f][i][1] + d, 4)
+    return max(lift) if lift else 0.0

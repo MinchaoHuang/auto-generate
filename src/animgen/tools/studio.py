@@ -1,0 +1,426 @@
+"""Studio 端客户端：生成、搭 KeyframeSequence、播放截帧。
+
+- FakeStudio：不连 Studio，写 1×1 占位 PNG。
+- MCPStudio：通过 Roblox Studio 内置 MCP server 调用（execute_luau、screen_capture、start_stop_play）。
+  Studio 必须开着。具体 Luau 在仓库根目录 studio/src/。
+  实测（2026-12-17，Studio 0.751 / StudioMCP 1.0.0）：
+  - 外部客户端直接用 stdio 启动 /Applications/RobloxStudio.app/Contents/MacOS/StudioMCP 即可，
+    每次调用都要带 studio_id（先调 list_roblox_studios；进程刚启动时可能要等几秒才列得出）。
+  - 编辑模式下 Animator:StepAnimations 逐帧推进 + screen_capture 截帧可行，中间姿势截得到。
+    screen_capture 必须带 capture_id，可带 camera_position / look_at_position，单次约 0.4 秒。
+  - execute_luau 之间 _G 会保留，可以跨调用保存 track。
+  - 这一版 MCP 没有 generate_animation（调用报 "Tool handler not found"），
+    只有 generate_animation_from_video。
+来源：https://create.roblox.com/docs/studio/mcp
+"""
+
+from __future__ import annotations
+
+import struct
+import zlib
+from abc import ABC, abstractmethod
+from pathlib import Path
+from typing import Any
+
+from animgen.config import REPO_ROOT
+from animgen.datatypes import Candidate, Capture, VfxPlan
+
+LUAU_DIR = REPO_ROOT / "studio" / "src"
+
+
+class StudioClient(ABC):
+    @abstractmethod
+    def generate_animation(self, text: str, cid: str) -> Candidate: ...
+
+    @abstractmethod
+    def build_keyframe_sequence(self, cand: Candidate, markers: list[dict[str, Any]] | None = None) -> str:
+        """关节数据 → KeyframeSequence → 临时动画 ID（RegisterKeyframeSequence，只在 Studio 内有效）。"""
+
+    @abstractmethod
+    def capture(self, temp_id: str, bodies: list[str], out_dir: Path, n_frames: int = 6) -> dict[str, list[str]]:
+        """在每种体型上播放并截帧，返回 体型 → 图片路径。"""
+
+    def preview_vfx(self, temp_id: str, plan: dict[str, Any], bodies: list[str], elements: list[str],
+                    out_dir: Path, shot_frames: list[int], fps: int) -> dict[str, Any]:
+        """挂上特效逐帧播放（编辑模式），记录每个 marker 实际触发的时间，在 shot_frames 截图。"""
+        raise NotImplementedError
+
+    def procedural_check(self, temp_id: str, plan: dict[str, Any], body: str, fade_in: float,
+                         fps: int, frames: int) -> dict[str, Any]:
+        """在 playtest 里从 idle 淡入播放，叠上程序化修饰，逐帧量脚底高度、脚滑和头部朝向。"""
+        raise NotImplementedError
+
+
+def _png_1x1(path: Path, rgb=(128, 128, 128)) -> None:
+    def chunk(tag: bytes, data: bytes) -> bytes:
+        return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data))
+
+    raw = b"\x00" + bytes(rgb)
+    png = (
+        b"\x89PNG\r\n\x1a\n"
+        + chunk(b"IHDR", struct.pack(">IIBBBBB", 1, 1, 8, 2, 0, 0, 0))
+        + chunk(b"IDAT", zlib.compress(raw))
+        + chunk(b"IEND", b"")
+    )
+    path.write_bytes(png)
+
+
+class FakeStudio(StudioClient):
+    def __init__(self, settings: dict[str, Any] | None = None):
+        self.settings = settings or {}
+        self._n = 0
+
+    def generate_animation(self, text: str, cid: str) -> Candidate:
+        raise NotImplementedError("FakeStudio 不生成动画；假数据请用 fake 生成器")
+
+    def build_keyframe_sequence(self, cand: Candidate, markers=None) -> str:
+        self._n += 1
+        return f"rbxtemp://fake/{self._n}"
+
+    def capture(self, temp_id: str, bodies: list[str], out_dir: Path, n_frames: int = 6) -> dict[str, list[str]]:
+        out_dir.mkdir(parents=True, exist_ok=True)
+        frames: dict[str, list[str]] = {}
+        for body in bodies:
+            paths = []
+            for i in range(n_frames):
+                p = out_dir / f"{body}_{i:02d}.png"
+                _png_1x1(p)
+                paths.append(str(p))
+            frames[body] = paths
+        return frames
+
+    def preview_vfx(self, temp_id, plan, bodies, elements, out_dir, shot_frames, fps):
+        out_dir.mkdir(parents=True, exist_ok=True)
+        shots: dict[str, list[str]] = {}
+        for el in elements:
+            for body in bodies:
+                key = f"{el}/{body}"
+                shots[key] = []
+                for f in shot_frames:
+                    p = out_dir / f"{el}_{body}_{f:03d}.png"
+                    _png_1x1(p)
+                    shots[key].append(str(p))
+        fired = [{"marker": m["name"], "time": m["frame"] / fps} for m in plan.get("markers", [])]
+        return {"shots": shots, "fired": {el: fired for el in elements}}
+
+    def procedural_check(self, temp_id, plan, body, fade_in, fps, frames):
+        return {"layers": [p["layer"] for p in plan.get("procedural", [])], "without": {}, "with": {}}
+
+
+class MCPStudio(StudioClient):
+    """通过 Studio 自带的 StudioMCP（stdio）执行 studio/src/*.luau，再用 screen_capture 拿图。
+
+    安全：只在未发布的空 place（PlaceId 0）或配置 [studio].allowed_place_ids 里的测试 place 上操作，
+    其他 place 直接拒绝，避免误改游戏正式 place。所有东西放在 workspace.AnimgenStage 和
+    ServerStorage.AnimgenKS 里，不保存、不发布。
+    """
+
+    # 测试体型优先用 place 里 workspace.AnimgenTestRigs/<体型名> 的官方 rig（studio/animgen_test.rbxl：
+    # Masculine / Feminine 是 Rig Generator 的 Rthro 男女体型，另有 Mannequin、Block）。
+    # 找不到时退回 HumanoidDescription 比例参数做的近似体型。
+    BODIES = {"Masculine": (0.0, 0.0), "Feminine": (1.0, 1.0)}
+
+    def __init__(self, settings: dict[str, Any] | None = None):
+        self.settings = settings or {}
+        self._mcp = None
+
+    @property
+    def mcp(self):
+        if self._mcp is None:
+            from animgen.tools.mcp_stdio import STUDIO_MCP, StudioMCPClient
+
+            self._mcp = StudioMCPClient(self.settings.get("mcp_binary", STUDIO_MCP), self.settings.get("studio_name"))
+            self._guard_place()
+        return self._mcp
+
+    def _guard_place(self) -> None:
+        pid = int(self._mcp.luau("return game.PlaceId").strip() or -1)
+        allowed = {0, *map(int, self.settings.get("allowed_place_ids", []))}
+        if pid not in allowed:
+            raise RuntimeError(f"当前 Studio 打开的 place {pid} 不在测试白名单里；请开一个空 Baseplate 或把测试 place 加进 allowed_place_ids")
+
+    @staticmethod
+    def _module(name: str) -> str:
+        """把 studio/src/<name>.luau 包成一个立即执行的函数，返回模块值。"""
+        body = (LUAU_DIR / f"{name}.luau").read_text(encoding="utf-8").replace("--!strict", "")
+        body = body.replace("require(script.Parent.R15Hierarchy)", "__R15Hierarchy")
+        return f"(function()\n{body}\nend)()"
+
+    def generate_animation(self, text, cid):
+        raise NotImplementedError("Studio 0.751 的 MCP 没有 generate_animation（2026-12-17 实测）")
+
+    def build_keyframe_sequence(self, cand: Candidate, markers: list[dict[str, Any]] | None = None) -> str:
+        import json as _json
+
+        data = {"id": cand.id, "fps": cand.fps, "frames": cand.frames, "loop": False, "priority": "Action",
+                "rotations": cand.rotations, "root": cand.root, "markers": markers or []}
+        payload = _json.dumps(data, separators=(",", ":"))
+        code = (
+            "local __R15Hierarchy = " + self._module("R15Hierarchy") + "\n"
+            "local build = " + self._module("BuildKeyframeSequence") + "\n"
+            f"local data = game:GetService('HttpService'):JSONDecode([==[{payload}]==])\n"
+            "local ss = game:GetService('ServerStorage')\n"
+            "local folder = ss:FindFirstChild('AnimgenKS') or Instance.new('Folder', ss)\n"
+            "folder.Name = 'AnimgenKS'\n"
+            "local old = folder:FindFirstChild(data.id); if old then old:Destroy() end\n"
+            "local kfs, tempId = build(data)\n"
+            "kfs.Parent = folder\n"
+            "return tempId"
+        )
+        return self.mcp.luau(code, timeout=180).strip()
+
+    def _setup_rig(self, temp_id: str, body: str, bi: int) -> tuple[float, float, float, float, float]:
+        """把第 bi 个体型的 rig 摆到台上并加载动画（_G.AnimgenP / _G.AnimgenPlayState）。返回 长度、HRP 高度、高、宽、x。"""
+        bt, prop = self.BODIES.get(body, (0.0, 0.0))
+        x = 200.0 + 40.0 * bi  # 离开原点，避免 place 里原有的东西挡镜头
+        setup = f"""
+local stage = workspace:FindFirstChild('AnimgenStage') or Instance.new('Folder', workspace)
+stage.Name = 'AnimgenStage'
+local tmpl = workspace:FindFirstChild('AnimgenTestRigs') and workspace.AnimgenTestRigs:FindFirstChild('{body}')
+local name = (tmpl and 'Test_' or 'Proxy_') .. '{body}'
+local rig = stage:FindFirstChild(name)
+if not rig then
+	if tmpl then
+		rig = tmpl:Clone()
+		rig:PivotTo(CFrame.new({x}, tmpl:GetPivot().Position.Y, 0))
+	else
+		local d = Instance.new('HumanoidDescription'); d.BodyTypeScale = {bt}; d.ProportionScale = {prop}
+		rig = game:GetService('Players'):CreateHumanoidModelFromDescription(d, Enum.HumanoidRigType.R15)
+		rig:PivotTo(CFrame.new({x}, 3.2, 0))
+	end
+	rig.Name = name; rig.Parent = stage
+	rig.HumanoidRootPart.Anchored = true
+	-- 新建时把 rig 放到地面上：静止姿势下包围盒底面贴住下方地面（模板 rig 插入时可能悬空）
+	local cf, size = rig:GetBoundingBox()
+	local rp = RaycastParams.new() rp.FilterDescendantsInstances = {{rig}} rp.FilterType = Enum.RaycastFilterType.Exclude
+	local hit = workspace:Raycast(cf.Position, Vector3.new(0, -200, 0), rp)
+	local groundY = hit and hit.Position.Y or 0
+	rig:PivotTo(rig:GetPivot() + Vector3.new(0, groundY - (cf.Position.Y - size.Y / 2), 0))
+end
+-- 每次都摆回本体型的位置：复用上一次留下的 rig 时，相机位置可能已经变了（2026-12-17 踩过：截出空画面）
+rig:PivotTo(CFrame.new({x}, rig:GetPivot().Position.Y, 0))
+local P = {self._module("PlayAndCapture")}
+local animator = rig.Humanoid:FindFirstChildOfClass('Animator') or Instance.new('Animator', rig.Humanoid)
+for _, t in animator:GetPlayingAnimationTracks() do t:Stop(0) end
+P.setup('{temp_id}', rig)
+_G.AnimgenP = P
+local st = _G.AnimgenPlayState
+-- 刚注册的临时 ID 要异步加载，Length 为 0 时还没加载好（2026-12-17 实测：不等的话第一个体型全是第 0 帧）
+local t0 = os.clock()
+while st.track.Length == 0 and os.clock() - t0 < 10 do task.wait() end
+animator:StepAnimations(0)
+local _, size = rig:GetBoundingBox()
+return string.format('%f %f %f %f', st.track.Length, rig.HumanoidRootPart.Position.Y, size.Y, math.max(size.X, size.Z))
+"""
+        parts = self.mcp.luau(setup).strip().split()
+        length, hrp_y, height, width = (float(v) for v in parts) if len(parts) == 4 else (0.0, 3.2, 5.0, 2.0)
+        if length <= 0:
+            raise RuntimeError(f"{temp_id} 在 {body} 上加载失败（Length=0）")
+        return length, hrp_y, height, width, x
+
+    def capture(self, temp_id: str, bodies: list[str], out_dir: Path, n_frames: int = 6) -> dict[str, list[str]]:
+        out_dir.mkdir(parents=True, exist_ok=True)
+        frames: dict[str, list[str]] = {}
+        for bi, body in enumerate(bodies):
+            length, hrp_y, height, width, x = self._setup_rig(temp_id, body, bi)
+            k = max(1.0, height / 5.0, width / 2.6)  # 高个或宽的体型拉远镜头
+            paths = []
+            for i in range(n_frames):
+                t = length * i / max(1, n_frames - 1)
+                t = min(t, max(0.0, length - 1e-3))
+                # 推进后等两帧再截图：否则截到的是上一帧渲染的姿势（2026-12-17 实测）
+                self.mcp.luau(f"_G.AnimgenP.seek({t}) task.wait() task.wait() return 'ok'")
+                p = out_dir / f"{body}_{i:02d}.png"
+                cam = [x + 4.0 * k, hrp_y + 1.0 * k, -7.5 * k]
+                self.mcp.screenshot(p, f"{out_dir.name}_{body}_{i}", cam, [x, hrp_y - 0.5 * k, 0.0])
+                paths.append(str(p))
+            # 同一体型所有帧字节相同，说明没拍到动的角色（相机没对准或动画没播），直接报错，别让评审看空图
+            import hashlib
+
+            digests = {hashlib.md5(Path(q).read_bytes()).hexdigest() for q in paths}
+            if len(paths) > 1 and len(digests) == 1:
+                raise RuntimeError(f"{temp_id} 在 {body} 上截到的 {len(paths)} 帧完全相同，角色可能不在镜头里")
+            frames[body] = paths
+        return frames
+
+    def preview_with_vfx(self, temp_id: str, plan: VfxPlan, out_dir: Path) -> None:
+        return None  # TODO：特效挂载放到 MVP 第 2 步
+
+    # ------------------------------------------------------------------ 第 3 步：特效和程序化修饰
+    @staticmethod
+    def _inline_file(path: Path) -> str:
+        return "(function()\n" + path.read_text(encoding="utf-8").replace("--!strict", "") + "\nend)()"
+
+    def _vfx_prelude(self, plan: dict[str, Any]) -> str:
+        """内联特效模板、元素调色板、VfxRuntime，存到 _G.AnimgenVfx。"""
+        import json as _json
+
+        tdir = REPO_ROOT / "library" / "vfx_templates"
+        used = sorted({e["template"] for e in plan.get("effects", [])})
+        lines = ["local T = {}"]
+        for name in used:
+            f = tdir / f"{name}.luau"
+            if not f.exists():
+                raise FileNotFoundError(f"没有特效模板 {f}")
+            lines.append(f"T['{name}'] = {self._inline_file(f)}")
+        lines.append(f"local E = {self._inline_file(tdir / 'Elements.luau')}")
+        lines.append(f"local R = {self._module('VfxRuntime')}")
+        payload = _json.dumps({"effects": plan.get("effects", [])}, separators=(",", ":"))
+        lines.append(f"local plan = game:GetService('HttpService'):JSONDecode([==[{payload}]==])")
+        lines.append("_G.AnimgenVfx = {T = T, E = E, R = R, plan = plan}")
+        return "\n".join(lines)
+
+    def preview_vfx(self, temp_id, plan, bodies, elements, out_dir, shot_frames, fps):
+        import json as _json
+
+        # 编辑模式下粒子不到 1 秒就不画了，而截一张图要 0.4 秒实时，所以特效按 ts 慢放（2026-12-17 实测）
+        ts = float(self.settings.get("vfx_preview_time_scale", 0.2))
+
+        out_dir.mkdir(parents=True, exist_ok=True)
+        shots: dict[str, list[str]] = {}
+        fired: dict[str, list[dict[str, Any]]] = {}
+        self.mcp.luau(self._vfx_prelude(plan) + "\nreturn 'ok'")
+        for el in elements:
+            for bi, body in enumerate(bodies):
+                length, hrp_y, height, width, x = self._setup_rig(temp_id, body, bi)
+                k = max(1.0, height / 5.0, width / 2.6) * 0.75  # 预览视口偏宽，镜头比截动作时近一点
+                bind = f"""
+local V = _G.AnimgenVfx
+local st = _G.AnimgenPlayState
+local rig = workspace.AnimgenStage:FindFirstChild('Test_{body}') or workspace.AnimgenStage:FindFirstChild('Proxy_{body}')
+for _, c in (_G.AnimgenVfxConns or {{}}) do c:Disconnect() end
+for _, d in rig:GetDescendants() do if d.Name:sub(1, 10) == 'AnimgenFx_' then d:Destroy() end end
+_G.AnimgenFired = {{}}
+_G.AnimgenVfxConns = V.R.bind(st.track, rig, V.plan, {{element = '{el}', timeScale = {ts}}}, V.T, V.E, function(m, t)
+	table.insert(_G.AnimgenFired, {{marker = m, time = t, clock = os.clock()}})
+end)
+st.track.TimePosition = 0
+st.animator:StepAnimations(0)
+return 'ok'
+"""
+                self.mcp.luau(bind)
+                key = f"{el}/{body}"
+                shots[key] = []
+                for f in sorted(set(min(max(0, s_), 10_000) for s_ in shot_frames)):
+                    t1 = f / fps
+                    # 逐帧推进到 t1，每帧让出两次（约等于 30fps 的实时速度），marker 回调和粒子模拟才对得上
+                    # 特效按 timeScale 慢放：推进到 t1 后，等到“触发后经过的实时 × ts ≥ 动画经过的时间”再截图
+                    self.mcp.luau(
+                        "local st = _G.AnimgenPlayState "
+                        f"while st.track.TimePosition < {t1} - 1e-4 and st.track.IsPlaying do "
+                        f"st.animator:StepAnimations(1/{fps}) task.wait() end "
+                        "task.wait() task.wait() "
+                        "local last = _G.AnimgenFired[#_G.AnimgenFired] "
+                        f"if last then local due = last.clock + ({t1} - last.time) / {ts} "
+                        "while os.clock() < due do task.wait() end end return 'ok'", timeout=120)
+                    p = out_dir / f"{el}_{body}_{f:03d}.png"
+                    cam = [x + 4.0 * k, hrp_y + 1.2 * k, -7.5 * k]
+                    self.mcp.screenshot(p, f"vfx_{out_dir.parent.name}_{el}_{body}_{f}", cam, [x, hrp_y, 0.0])
+                    shots[key].append(str(p))
+                fired[key] = _json.loads(self.mcp.luau(
+                    "return game:GetService('HttpService'):JSONEncode(_G.AnimgenFired)") or "[]")
+        self.mcp.luau("for _, c in (_G.AnimgenVfxConns or {}) do c:Disconnect() end _G.AnimgenVfxConns = nil return 'ok'")
+        return {"shots": shots, "fired": fired}
+
+    def procedural_check(self, temp_id, plan, body, fade_in, fps, frames):
+        """playtest 里跑两遍（不加 / 加程序化修饰），对比脚底高度、接触段脚滑和头部朝向。会启动并停止 playtest。"""
+        import json as _json
+        import time as _time
+
+        ks_name = plan.get("_ks_name")
+        layers = plan.get("procedural", [])
+        code = f"""
+local HS = game:GetService('HttpService')
+local rig = workspace.AnimgenStage:FindFirstChild('Test_{body}') or workspace.AnimgenStage:FindFirstChild('Proxy_{body}')
+if not rig then return HS:JSONEncode({{error = 'no rig'}}) end
+local PL = {self._module("ProceduralLayers")}
+local ks = game:GetService('ServerStorage').AnimgenKS:FindFirstChild('{ks_name}')
+local id = game:GetService('KeyframeSequenceProvider'):RegisterKeyframeSequence(ks)
+local animator = rig.Humanoid:FindFirstChildOfClass('Animator')
+local function load(aid)
+	local a = Instance.new('Animation') a.AnimationId = aid
+	local tr = animator:LoadAnimation(a)
+	local t0 = os.clock() while tr.Length == 0 and os.clock() - t0 < 8 do task.wait() end
+	return tr
+end
+local idle = load('rbxassetid://507766388')
+idle.Priority = Enum.AnimationPriority.Idle
+local clip = load(id)
+clip.Priority = Enum.AnimationPriority.Action
+clip.Looped = false
+local layers = HS:JSONDecode([==[{_json.dumps(layers)}]==])
+local rayParams = RaycastParams.new() rayParams.FilterDescendantsInstances = {{rig}} rayParams.FilterType = Enum.RaycastFilterType.Exclude
+local groundY = (function()
+	local hit = workspace:Raycast(rig.HumanoidRootPart.Position, Vector3.new(0, -50, 0), rayParams)
+	return hit and hit.Position.Y or 0
+end)()
+local function run(withLayers)
+	for _, t in animator:GetPlayingAnimationTracks() do t:Stop(0) end
+	idle:Play(0) task.wait(0.5)
+	local made = {{}}
+	local target
+	for _, L in layers do
+		if L.layer == 'look_at' then
+			-- 两遍都放目标，没有修饰的那一遍也量头和目标的夹角，当基线
+			target = Instance.new('Part') target.Anchored = true target.CanCollide = false target.Transparency = 1
+			local o = L.params and L.params.offset or {{-4, 0.5, -6}}
+			target.Position = rig.Head.Position + Vector3.new(o[1], o[2], o[3]) target.Parent = workspace
+			if withLayers then for _, x in PL.lookAt(rig, target, L.params) do table.insert(made, x) end end
+		elseif L.layer == 'foot_plant' and withLayers then
+			for _, x in PL.footPlant(rig, L.params) do table.insert(made, x) end
+		end
+	end
+	clip:Play({fade_in})
+	local samples = {{}}
+	local t0 = os.clock()
+	while os.clock() - t0 < {frames / fps + fade_in} do
+		local s = {{t = os.clock() - t0}}
+		for _, side in {{'Left', 'Right'}} do
+			local f = rig:FindFirstChild(side .. 'Foot')
+			s[side] = {{f.Position.X, f.Position.Y - f.Size.Y / 2 - groundY, f.Position.Z}}
+		end
+		if target then s.look = rig.Head.CFrame.LookVector:Dot((target.Position - rig.Head.Position).Unit) end
+		table.insert(samples, s)
+		task.wait(1 / {fps})
+	end
+	clip:Stop(0)
+	if target then target:Destroy() end
+	PL.remove(made)
+	return samples
+end
+return HS:JSONEncode({{without = run(false), with = run(true)}})
+"""
+        self.mcp.call_text("start_stop_play", {"is_start": True})
+        try:
+            _time.sleep(5)
+            raw = self.mcp.luau(code, datamodel="Server", timeout=180)
+        finally:
+            self.mcp.call_text("start_stop_play", {"is_start": False})
+        data = _json.loads(raw)
+        if "error" in data:
+            raise RuntimeError(data["error"])
+        return {"layers": [p["layer"] for p in layers], **{k: _summarize_samples(v) for k, v in data.items()}}
+
+
+def _summarize_samples(samples: list[dict[str, Any]], contact_h: float = 0.1) -> dict[str, Any]:
+    """脚底高度和接触时脚滑（stud）、头和目标方向的平均点积。"""
+    import math
+
+    out: dict[str, Any] = {"n": len(samples)}
+    for side in ("Left", "Right"):
+        ys = [s[side][1] for s in samples]
+        out[f"{side}_min_y"] = round(min(ys), 3)
+        slide = 0.0
+        for a, b in zip(samples, samples[1:]):
+            if a[side][1] < contact_h and b[side][1] < contact_h:
+                slide += math.hypot(b[side][0] - a[side][0], b[side][2] - a[side][2])
+        out[f"{side}_contact_slide"] = round(slide, 3)
+    looks = [s["look"] for s in samples if "look" in s]
+    if looks:
+        out["look_dot_mean"] = round(sum(looks) / len(looks), 3)
+    return out
+
+
+def make_studio(cfg_studio: dict[str, Any]) -> StudioClient:
+    kind = cfg_studio.get("client", "fake")
+    return {"fake": FakeStudio, "mcp": MCPStudio}[kind](cfg_studio)

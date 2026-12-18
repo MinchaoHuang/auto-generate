@@ -1,0 +1,17 @@
+# 假数据配置：不连 Studio、不需要 Mixamo 文件，用来测试工具链。
+[generators]
+enabled = ["fake"]
+
+[studio]
+client = "fake"
+test_bodies = ["Masculine", "Feminine"]
+
+[pipeline]
+library_dir = "library"
+out_dir = "out"
+frames_per_body = 3
+
+[hard_check]
+pose_match_tol = 0.15
+foot_slide_tol = 0.05
+loop_seam_tol = 0.10

@@ -1,0 +1,80 @@
+"""命令行入口。这些命令是给 agent（Claude Code / Codex / Antigravity）调用的工具，本身不调用任何大模型。
+
+  animgen check                              检查 Blender、动作库、Studio 连接
+  animgen context "<需求>"                    写 spec 用的参考（相似 spec、rubric、姿势、动作库）
+  animgen preview <spec.json> [--seed N]     出候选 → 硬指标 → Studio 截帧 → 联系表 → 评审任务
+  animgen rank <clip> [--reviews FILE]       读 agent 写的 reviews.json，出 ranking.json 和 review.md
+  animgen pick <clip> <candidate_id>         记录人挑的结果
+  animgen vfx <clip> [--element fire] [--playtest]
+                                             按 out/<clip>/vfx.json 挂特效截帧、查 marker 同步、导出；
+                                             --playtest 时在 playtest 里查程序化修饰（脚贴地、看向）
+所有命令都接受 --config（默认 config/animgen.toml；测试用 config/animgen.fake.toml）。
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from animgen import steps
+from animgen.config import DEFAULT_CONFIG, load_config
+
+
+def _print(obj) -> None:
+    print(json.dumps(obj, ensure_ascii=False, indent=2))
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(prog="animgen", description="Infinity Elements 动作量产工具链（agent 调用）")
+    ap.add_argument("--config", default=str(DEFAULT_CONFIG))
+    sub = ap.add_subparsers(dest="cmd", required=True)
+
+    sub.add_parser("check", help="检查环境")
+    c = sub.add_parser("context", help="写 spec 用的参考")
+    c.add_argument("request")
+    p = sub.add_parser("preview", help="出候选并在 Studio 截帧")
+    p.add_argument("spec")
+    p.add_argument("--seed", type=int, default=0, help="换一批候选时加 1")
+    p.add_argument("-q", "--quiet", action="store_true")
+    r = sub.add_parser("rank", help="读 reviews.json 出排序")
+    r.add_argument("clip")
+    r.add_argument("--reviews")
+    r.add_argument("--reviewer", default="", help="谁排的，比如 claude-code / codex / antigravity")
+    k = sub.add_parser("pick", help="记录人挑的结果")
+    k.add_argument("clip")
+    k.add_argument("candidate")
+    k.add_argument("--note", default="")
+
+    v = sub.add_parser("vfx", help="挂特效截帧、查 marker 同步、导出")
+    v.add_argument("clip")
+    v.add_argument("--element", action="append", help="预览哪些元素，可重复；默认 fire 和 water")
+    v.add_argument("--body", action="append", help="预览哪些体型，可重复；默认 Masculine 和 Block")
+    v.add_argument("--playtest", action="store_true", help="在 playtest 里检查程序化修饰（会启动并停止 playtest）")
+    v.add_argument("-q", "--quiet", action="store_true")
+
+    a = ap.parse_args(argv)
+    cfg = load_config(a.config)
+    if a.cmd == "check":
+        res = steps.check(cfg)
+        for ok, msg in res:
+            print(("✓ " if ok else "✗ ") + msg)
+        return 0 if all(ok for ok, _ in res) else 1
+    if a.cmd == "context":
+        _print(steps.context(cfg, a.request))
+    elif a.cmd == "preview":
+        _print(steps.preview(cfg, Path(a.spec), seed=a.seed, verbose=not a.quiet))
+    elif a.cmd == "rank":
+        res = steps.rank(cfg, a.clip, Path(a.reviews) if a.reviews else None, a.reviewer)
+        _print({"clip": res["clip"], "review_page": str(cfg.resolve("out_dir") / a.clip / "review.md"),
+                "ranking": [(x["candidate_id"], x["score"]) for x in res["ranking"]]})
+    elif a.cmd == "pick":
+        _print(steps.pick(cfg, a.clip, a.candidate, a.note))
+    elif a.cmd == "vfx":
+        _print(steps.vfx(cfg, a.clip, a.element, a.body, a.playtest, verbose=not a.quiet))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

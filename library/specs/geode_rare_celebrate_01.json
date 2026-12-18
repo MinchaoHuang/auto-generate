@@ -1,0 +1,66 @@
+{
+  "clip": "geode_rare_celebrate_01",
+  "category": "emote",
+  "router_hint": "roblox_generate",
+  "rig": "R15",
+  "fps": 30,
+  "frames": 60,
+  "loop": false,
+  "priority": "Action",
+  "start_pose": "idle_default",
+  "end_pose": "idle_default",
+  "keyframes": [
+    {
+      "frame": 0,
+      "pose_ref": "idle_default"
+    },
+    {
+      "frame": 20,
+      "desc": "both fists raised overhead, small hop"
+    },
+    {
+      "frame": 59,
+      "pose_ref": "idle_default"
+    }
+  ],
+  "contacts": {
+    "LeftFoot": [
+      [
+        0,
+        14
+      ],
+      [
+        30,
+        59
+      ]
+    ],
+    "RightFoot": [
+      [
+        0,
+        14
+      ],
+      [
+        30,
+        59
+      ]
+    ]
+  },
+  "text": "an excited celebration after opening a rare geode 开出稀有晶石 庆祝",
+  "test_bodies": [
+    "Masculine",
+    "Feminine"
+  ],
+  "n_candidates": 8,
+  "vfx": [
+    {
+      "marker": "fists_up",
+      "frame": 20,
+      "effect": "element_burst",
+      "element": "from_player_aura",
+      "camera_shake": 0.3
+    }
+  ],
+  "procedural": [
+    "look_at_geode"
+  ]
+}

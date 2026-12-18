@@ -1,0 +1,86 @@
+{
+ "name": "idle_default",
+ "note": "Roblox 默认 R15 idle（rbxassetid://507766388，Animate 脚本用的那个）第 0 帧，2026-12-17 在 Studio 里用 KeyframeSequenceProvider 读出。游戏有自己的 idle 时换成那一帧。",
+ "rotations": {
+  "LowerTorso": [
+   0,
+   0,
+   0
+  ],
+  "UpperTorso": [
+   -0.01482,
+   0.05807,
+   -0.00899
+  ],
+  "Head": [
+   0.05534,
+   -0.05207,
+   0.01196
+  ],
+  "LeftUpperArm": [
+   -0.04578,
+   -0.03436,
+   -0.10146
+  ],
+  "LeftLowerArm": [
+   0.19993,
+   -0.01423,
+   0.00095
+  ],
+  "LeftHand": [
+   0,
+   0,
+   0
+  ],
+  "RightUpperArm": [
+   -0.09914,
+   -0.05552,
+   0.02963
+  ],
+  "RightLowerArm": [
+   0.34215,
+   -0.02959,
+   0.00639
+  ],
+  "RightHand": [
+   0,
+   0,
+   0
+  ],
+  "LeftUpperLeg": [
+   0.29762,
+   -0.02842,
+   -0.15651
+  ],
+  "LeftLowerLeg": [
+   -0.53574,
+   0,
+   0
+  ],
+  "LeftFoot": [
+   0.23739,
+   -0.01887,
+   0.15793
+  ],
+  "RightUpperLeg": [
+   0.41098,
+   0.03249,
+   0.1388
+  ],
+  "RightLowerLeg": [
+   -0.4297,
+   0,
+   0
+  ],
+  "RightFoot": [
+   0.01827,
+   0.02577,
+   -0.14019
+  ]
+ },
+ "root": [
+  0,
+  -0.085,
+  0
+ ]
+}

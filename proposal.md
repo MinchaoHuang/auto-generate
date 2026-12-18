@@ -1,0 +1,405 @@
+# Infinity Elements 动作量产 Agent 系统立项书
+
+Dec 16, 2026 · @Max Huang · 最后更新 Dec 17, 2026
+
+## 项目概述
+
+本项目为 Roblox 游戏 Infinity Elements Incremental 搭一个不训练模型的 agentic 动作生产系统：用现成的人体动作生成模型批量出候选，自动重定向到 Roblox R15 骨架并自动质检，动画师审核通过后上传为 Roblox Animation 资产。运行本仓库的 agent 会话（Claude Code、Codex 或 Antigravity）负责所有判断，同时用 Luau 给动作配上绑定特效和程序化修饰，让一个动作成为完整的“技能”或“展示”。第一期只做人形角色，怪物放到后续。
+
+**游戏现状**（2026-12-16 查看 [Roblox 游戏页](https://www.roblox.com/games/90203655609942/Infinity-Elements-Incremental)）：
+
+| 项目 | 数据 |
+| --- | --- |
+| 开发方 | BooMooBlox 社区；主程 optiotical，联合负责人兼建模 FallenInTheStar，VFX 与数值 ADAMmrkeks，作曲 zSeerified |
+| 类型 | Simulation / Incremental Simulator，服务器容量 12 人 |
+| 玩法 | 买升级、刷属性、开晶石（geode）、收集光环（aura）；Update 3 加入糖果活动岛 |
+| 热度 | 在线 1 人，访问 499.0K+，收藏 7,098，点赞 4,720 / 点踩 452 |
+| 最近更新 | 2026-12-15 |
+
+**为什么做**：团队名单里没有专职动画师，而游戏里需要动作的地方不少：开出稀有晶石时的庆祝动作、光环展示姿态、活动岛 NPC、展示台表情动作（具体需求待和团队确认）。目前游戏在线人数很低，所以这个项目的价值主要在于做出一个可复用的工具，而不是只为这一款游戏的回报。
+
+## 当前进展（2026-12-17）
+
+**结论**：MVP 前 3 步都已在 Max 的 Mac 上跑通，不需要 GPU。从一句需求到“带特效、可在 Studio 播放、等人挑”的动作，整条流程能由 agent 会话驱动完成。下一步是接 3090 上的 Kimodo，需要那台 PC 可用。
+
+| 步骤 | 结果 | 详情 |
+| --- | --- | --- |
+| 第 1 步：跑通流程 | 3 个动作（出拳连击、双手施法、胜利庆祝）各出 3 个候选，完成重定向、Studio 截帧、排序、等人挑 | 见“平台约束”下的第 1 步实测 |
+| 第 2 步：硬指标 | 裁剪变速、脚穿地修正、关节翻转检查、官方测试体型；不合格候选不截帧 | 见“第 2 步结果” |
+| 第 3 步：特效和程序化修饰 | 施法、庆祝配好特效，marker 触发偏差 ≤ 1 帧；锁脚把淡入时站立脚的滑动从 1.2–1.4 stud 降到 0.15–0.26 stud | 见“第 3 步结果” |
+
+**今天定下的几件事**
+
+- **第 1 步改用 Mixamo**：Studio 0.751 的 MCP 和 Studio 内的 Assistant 都没有 `generate_animation`，基线生成器接不上。Max 选了先用 Mixamo 现成动作跑通流程、Kimodo 后接。Mixamo 可商用、不用署名，但原始文件不再分发，所以只放本地、不进 git（[Mixamo FAQ](https://helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)）。
+- **不调用任何大模型 API**（Max 决定）：写 spec、编排、看图评审、写特效、整理 rubric 都由运行本仓库的 agent 会话自己做，Python 只提供确定性的 `animgen` 命令。说明文件只维护一份（`AGENTS.md`、`.agents/skills/`、`agents/`），同步脚本生成 Claude Code、Codex、Antigravity 各自的格式。目前只在 Claude Code 里实测过。
+- **不统计模型和人的一致率**（Max 决定）：要统计就得人逐个复核，人工成本太高。人本来就要从前几名里挑，排序只决定先看哪个。
+- **clip 里不做过渡**（Max 决定）：烘焙过渡会占掉 2 秒 clip 的一半。改成由游戏播放时用 `AnimationTrack:Play(fadeTime)` / `Stop(fadeTime)` 和 idle 混合，系统给出建议淡入淡出时间，随导出文件一起交付（[AnimationTrack](https://create.roblox.com/docs/reference/engine/classes/AnimationTrack)）。
+
+**已知限制**
+
+| 限制 | 影响 | 计划 |
+| --- | --- | --- |
+| 动作来源只有 9 个 Mixamo 动作 | 出拳（0.55）和施法（0.58）没有合格候选，只有庆祝（0.82）达标 | 接 Kimodo；短期可以补检索词或多下载几个源动作 |
+| R15 没有手指关节 | 出拳时手是张开的，靠动作改不了 | 换手部网格，或接受张手 |
+| 编辑模式里 IKControl 不生效、粒子不到 1 秒就消失 | 程序化修饰只能在 playtest 里检查；特效预览要慢放截图 | 已在 `animgen vfx` 里处理 |
+| 锁脚还不完善 | 施法左脚没改善，锁脚后脚底会陷进地面 0.1–0.18 stud | 用脚的实际最低点代替包围盒，或改用只锁位置的 IK |
+| 特效风格和调色板是占位 | 可能和游戏现有 VFX 不一致 | 和 ADAMmrkeks 对齐 |
+| 关节翻转阈值 45° 未标定 | 正常出拳单帧也能到 43°，可能误挡 | 拿前 50 个 clip 标定 |
+| Codex 和 Antigravity 没实测 | 跨 agent 兼容只是按文档设计 | 装好后各跑一遍第 1 步 |
+| `generate_animation` 不可用 | 缺少 Roblox 原生基线 | Studio 每次更新后重测 |
+
+**下一步：第 4 步接 Kimodo**。在 3090 上部署 Kimodo，输出经 bpy 重定向到 R15，用 `execute_luau` 搭 KeyframeSequence，接进 `animgen preview` 作为新的候选来源。完成标准：1 个带姿势约束的光环展示动作在两种体型上都能播放，并配好特效。动手前要先确认 Kimodo 模型的商用协议，以及那台 PC 何时可用。
+
+## 目标与范围
+
+第一期的目标：输入一句需求，系统自动产出能直接在 Roblox 里播放的 R15 动画，以及挂在动画关键帧上的特效和程序化修饰，动画师只需要审核和小修。
+
+**范围原则（2026-12-17 确定）**：核心是人物动作，只往外扩一步，扩到“代码能直接产出好结果”的部分。前沿大模型擅长写代码、规划和评审，不擅长直接产出自然的骨骼运动，所以特效和程序化修饰交给大模型写代码，动作本身交给动作生成模型。
+
+**做**
+
+- 人形角色动作：玩家头像和人形 NPC，统一用 R15 骨架
+- 编排现成的动作生成模型，不训练、不微调
+- 自动重定向到 R15、自动质检、自动渲染预览
+- 动画师审核队列，审核通过后上传为 Roblox Animation 资产
+- 审核反馈回流到 rubric、范例库和姿势库
+- 动作绑定特效：粒子、光效、拖尾、镜头震动、音效触发，由 Luau 代码生成，挂在动画的关键帧标记上（例如出拳那一帧炸开元素特效）
+- 程序化修饰：IK 看向目标、脚贴地、呼吸起伏，用 Luau 和 IKControl 叠加在动作上
+
+**第一期不做**
+
+- 怪物、四足和其他非人形骨架
+- 训练或微调任何模型
+- 把动画接进游戏的正式脚本：系统只负责在 Studio 里测试播放，接线由游戏团队做
+- 面部和手指动画
+- 场景和地图：和动作是两条不同的生产线，游戏已有场景
+- 物理系统：用 Roblox 引擎自带物理，最多在特效里用一点
+- 发布到线上游戏：上线前由游戏团队手动发布
+
+**交付物**
+
+1. Agent 系统代码仓库：工具命令、Studio 端脚本、动作库和 rubric，加上给 Claude Code、Codex、Antigravity 共用的 skill 和子代理说明
+2. Motion spec 的 JSON schema
+3. R15 重定向和导出脚本（Blender bpy）
+4. 内部评测集和审核记录
+5. 特效与程序化修饰的 Luau 模块库（按元素和动作类别做成可复用模板）
+6. MVP 动作包：约 20 个 R15 动画资产，其中开晶石和光环展示类配好绑定特效
+7. 使用文档
+
+## Roblox 平台约束
+
+有三条约束决定了系统的形态：骨架统一用标准 R15；在 Studio 里可以用临时 ID 测试播放，不用上传；正式上线必须上传成 Animation 资产，而全自动上传这条路有坑，所以第一期由动画师在审核通过时手动发布。
+
+| 约束 | 对系统的影响 |
+| --- | --- |
+| 外部导入的动画必须符合 Studio 要求的 R15 关节层级和命名（Root → HumanoidRootPart → LowerTorso …），FBX 在 Animation Editor 里用 Import > From FBX Animation 导入（[Maya 导出指南](https://create.roblox.com/docs/art/characters/export-avatar-animations-from-maya)） | 重定向目标固定为官方 R15 mannequin，命名和层级写成校验规则 |
+| `KeyframeSequenceProvider:RegisterKeyframeSequence` 能生成临时动画 ID，只能在 Studio 里用（[API 文档](https://create.roblox.com/docs/reference/engine/classes/KeyframeSequenceProvider)） | Agent 预览和评审全部走临时 ID，不产生任何线上资产 |
+| 要在线上播放，KeyframeSequence 必须上传：在 Studio 里 Save to Roblox，或者调用 `Plugin:SaveSelectedToRoblox`（[KeyframeSequence](https://create.roblox.com/docs/reference/engine/classes/KeyframeSequence)） | 审核通过后由动画师点发布，这一步同时就是人工闸门 |
+| Open Cloud Assets API 可以上传 Animation（.rbxm/.rbxmx，每次 20 MB），但官方提醒：在 Studio 外编辑过的文件可能上传失败或无法播放；内容更新目前只支持 .fbx（[Assets API 指南](https://create.roblox.com/docs/cloud/guides/usage-assets)） | 全自动批量上传列为技术验证项，不作为第一期主路径 |
+| Studio 内置 MCP server，工具包括 `execute_luau`、`start_stop_play`、`screen_capture`（playtest 时可以录视频）、`generate_animation`、`insert_asset`；`save_place` 不会发布（[Studio MCP](https://create.roblox.com/docs/studio/mcp)） | Agent 通过 MCP 在引擎里建动画、播放、截屏和录屏，评审看的是 Roblox 里真实的效果 |
+| `generate_animation` 只接受文字描述，或把 R6 动画的资产 ID 转成 R15；只输出标准 R15，最长 10 秒（[Studio MCP](https://create.roblox.com/docs/studio/mcp)）；不支持 Advanced R15（[第三方教程，2026-11-25](https://www.obby.fun/blog/roblox-studio-ai-animation)） | 作为基线生成器接进路由，和外部模型比较；超过 10 秒的动作拆段或改用 Kimodo |
+| `generate_animation` 只能通过 Studio MCP 调用，作用于开着的 Studio 会话，没有对应的 Open Cloud API（[Studio MCP](https://create.roblox.com/docs/studio/mcp)） | 基线生成只能在开着 Studio 的机器上跑，不能放到无人值守的服务器 |
+| beta 期间免费；限流约每分钟 4 次，每次 20 到 30 秒（[第三方教程](https://www.obby.fun/blog/roblox-studio-ai-animation)，二手信息，以实测为准） | 一个 clip 出 8 个候选约要 2 分钟；限流写进配置，主循环排队调用 |
+| `Animator:StepAnimations` 可以手动推进动画，官方示例用于在 Studio 里预览（[Animator](https://create.roblox.com/docs/reference/engine/classes/Animator)）；配合 `execute_luau` 在编辑模式下逐帧推进，再用 `screen_capture` 截帧 | 预览不进 playtest，截帧时间点可以精确控制；2026-12-17 实测可行（见下表） |
+| `Keyframe:AddMarker` 可以给关键帧加 KeyframeMarker（[Keyframe](https://create.roblox.com/docs/reference/engine/classes/Keyframe)） | 搭 KeyframeSequence 时直接写入特效 marker，运行时用 `GetMarkerReachedSignal` 触发 |
+| 商用：Roblox 使用条款 §5.3 写明不对生成内容主张新的知识产权，但不保证生成结果唯一，也不提供赔偿；§3.6.1 的 AI 披露要求是否覆盖制作阶段用 AI 做的动画，条款没写清（[Roblox Terms of Use](https://en.help.roblox.com/hc/en-us/articles/52986395990932-Roblox-Terms-of-Use)） | 可以商用，但撞车风险自担；AI 披露问题列入待确认 |
+| Animation Capture 可以把单人、15 秒以内的视频转成 R15 动画（[Animation capture](https://create.roblox.com/docs/animation/capture)） | 备用路径：模型做不好的动作，由动画师拍参考视频转换 |
+| 装了 HumanoidRigDescription 的自定义角色可以播放任意 R15 动画（[Adaptive Animation](https://create.roblox.com/docs/characters/adaptive-animation)） | 二期做怪物和特殊 NPC 时可以走这条路 |
+| 测试角色可以选 Masculine 或 Feminine 体型（[Import emotes](https://create.roblox.com/docs/avatar/emotes/import)） | 每个动画至少在两种体型上检查穿模 |
+
+MVP 第 1 步实测（2026-12-17，Max 的 Mac，Studio 0.751.0 / StudioMCP 1.0.0，未保存的空 Baseplate，PlaceId 0，未发布任何内容）：
+
+| 项目 | 结果 | 对系统的影响 |
+| --- | --- | --- |
+| 1. `generate_animation` 产物形式 | **测不了：这版 Studio MCP 不对外部客户端提供这个工具。** `tools/list` 里 49 个工具没有它，直接调用返回 "Tool handler not found"；有的是 `generate_animation_from_video`（视频转 KeyframeSequence，要求视频放在 Assistant Settings → MCP Permissions 里批准的上传目录）。官方文档（2026-12-17 更新）仍把 `generate_animation` 列在工具表里（[Studio MCP](https://create.roblox.com/docs/studio/mcp)），推测是分批开放或只在 Studio 内置 Assistant 里可用，未确认 | 基线生成器暂时接不上，Kimodo 和 MotionBricks 变成第一期主力；`RobloxGenerateAnimation` 保留占位，Studio 更新后重测 |
+| 2. 连续 4 次调用的限流和耗时 | **测不了**，原因同上。约每分钟 4 次、每次 20 到 30 秒仍是二手信息 | 同上 |
+| 3. 编辑模式逐帧推进 + 截图 | **可行。** 不进 playtest，用 `execute_luau`（Edit）建 R15 rig、搭 KeyframeSequence、`RegisterKeyframeSequence` 拿临时 ID、`LoadAnimation` 后 `Animator:StepAnimations(dt)` 推进到 0.5 秒和 1.0 秒，Motor6D.Transform 分别是 80° 和 160°（线性插值正确），`screen_capture`（Edit，指定相机位置和朝向）截到了对应的中间姿势，单次截图约 0.4 秒。`screen_capture` 必须带 `capture_id`；`_G` 在多次 `execute_luau` 之间保留；临时 ID 是内容哈希，同一段动画重复注册得到同一个 ID | 预览和评审截帧全走编辑模式，不用 playtest；截一个 6 帧 × 2 体型的 clip 预计十几秒 |
+| 4. KeyframeMarker 触发 | **能触发。** 编辑模式下逐帧 `StepAnimations` 时 `GetMarkerReachedSignal` 会触发，但信号是延迟派发：一次调用里连续推进完才统一回调；每步后 `task.wait()` 一次，回调时刻是 1.000 秒（marker 设在 1.0 秒）。playtest 的 Server 端正常 `Play` 也触发，时刻 1.017 秒（一帧以内） | 特效 marker 可以在编辑模式下做预览；需要准确时刻的检查要逐帧让出 |
+
+改用 Mixamo 后跑通第 1 步（2026-12-17，同一个空 place）：3 个 spec（出拳连击、双手施法、胜利庆祝）× 3 个 Mixamo 候选，全部走完 spec → 候选 → Blender 读骨骼换算 R15 → `execute_luau` 搭 KeyframeSequence → 编辑模式两种体型各截 6 帧 → 排序 → 等人挑。结论和踩到的坑：
+
+| 项目 | 结果 | 处理 |
+| --- | --- | --- |
+| 重定向 | 9 个文件全部转换成功，动作在 Roblox 里方向、左右手正确；Blender 读一个 FBX 约 1.7 秒 | Mixamo T-pose → R15 用“静止姿势对齐 + 世界旋转增量”换算，纯 Python，有合成骨架单元测试 |
+| 默认 R15 rig 的关节 | `CreateHumanoidModelFromDescription` 建出的 rig 用 AnimationConstraint 而不是 Motor6D，所有部件和关节 Attachment 静止时都是单位旋转 | 关节局部旋转直接用 W(父)^T·W(子)；欧拉角顺序和 `CFrame.Angles` 一致（实测核对过） |
+| 截帧耗时 | 每个 clip（3 候选 × 2 体型 × 6 帧）约 22 秒 | 可以接受，暂不优化 |
+| 截帧坑 1 | 刚注册的临时 ID 异步加载，`Length` 为 0 时推进无效，第一个体型截出来全是第 0 帧 | 播放前等 `Length > 0` |
+| 截帧坑 2 | 推进后立刻 `screen_capture` 会截到上一帧的渲染 | 推进后等两帧再截 |
+| 体型 | Masculine / Feminine 现在只是 `BodyTypeScale` 0 和 1 的近似，截出来差别很小 | 第 2 步已换成 Rig Generator 的官方体型（见下） |
+| 大模型排序 | 不调 API，由 agent 会话看联系表排序 | 改成 `animgen preview` 写评审任务、agent 写 `reviews.json`、`animgen rank` 出排序；多个 clip 时用评审子代理并行 |
+| 检索 | 纯关键词匹配会被 clip 名里的数字误导（`mvp1` 匹配到 `1H`） | 去掉纯数字，只用 spec 的 text 和类别检索；动作多了以后换向量检索或让 planner 点名 |
+| 时长和起止姿势 | Mixamo 动作 2 到 4.5 秒不等，起止多是战斗架势而不是 idle | 第 2 步已加裁剪和 idle 过渡（见下） |
+
+改成 agent 驱动后用新命令重跑了一遍（2026-12-17）：3 个 clip 各派一个评审子代理并行看图，每个约 30 秒；三个子代理排的第一名和主线程之前排的完全一致（Punching Bag、2H Magic Attack 01、Victory）。
+
+**第 2 步结果（2026-12-17）**：`animgen preview` 在截帧前多了两步。第一步把候选裁剪或变速到 spec 时长，首尾接回 idle，脚穿地时抬高根节点（`tools/motion_ops.py`）。第二步跑硬指标，不通过的候选不截帧（`tools/hard_check.py`）。截帧改用 Rig Generator 插入的官方体型，存在 `studio/animgen_test.rbxl` 的 `workspace.AnimgenTestRigs` 下。三个 spec 都重跑了，每个 clip 截帧 20 到 30 秒（2 到 3 个候选 × 3 种体型 × 6 帧）。
+
+| 项目 | 结果 | 处理 |
+| --- | --- | --- |
+| 官方体型 | Rig Generator 里 Mannequin 选 Masculine 和 Feminine 出来的模型一样（网格 ID 相同），只有 Rthro 会按体型区分。官方文档没写 Body Shape 对哪些样式生效（[Rig Generator](https://create.roblox.com/docs/studio/rig-builder)），以上是实测结果 | 测试体型定为 Masculine（Rthro 男）、Feminine（Rthro 女）、Block（2012 经典方块），另外留了一个 Mannequin。找不到这些 rig 时退回比例参数做的近似体型 |
+| idle 姿势 | 原来的 `idle_default` 是全零的绑定姿势，看起来很僵 | 换成 Roblox 默认 R15 idle（`rbxassetid://507766388`）的第 0 帧，在 Studio 里用 `KeyframeSequenceProvider` 读出来，膝盖微屈，根节点下沉 0.085 stud。游戏有自己的 idle 时换成那一帧 |
+| 裁剪和变速 | 源动作长于 spec 1.15 倍时，按关节角速度找动作最集中的一段裁出来；否则整段变速。9 个 Mixamo 动作都能自动处理 | spec 可以用 `conform.window` 指定区间 |
+| 接回 idle | 先试了在 clip 里烘焙过渡：长度按“离 idle 多远 ÷ 每帧 5°”算，至少 8 帧，最多占 clip 的 1/4。2 秒的出拳 clip 首尾各 15 帧过渡，纯动作只剩约 1 秒，评审认为放不下连击 | **Max 2026-12-17 决定：clip 里不做过渡**，游戏播放时用 `AnimationTrack:Play(fadeTime)` / `Stop(fadeTime)` 和 idle 混合（[AnimationTrack](https://create.roblox.com/docs/reference/engine/classes/AnimationTrack)）。同样的算法改成给出建议 fadeTime，存在候选的 `meta.fade`，导出时带上。起止姿势离 idle 远只报 warn。spec 里写 `conform.bake_transitions = true` 仍可烘焙 |
+| 脚穿地 | 按默认 rig 尺寸做 FK，Mixamo 的弓步和战斗架势中段脚会陷进地面 0.1 到 0.2 stud（按髋高缩放根位移有误差） | 只在穿地帧抬根节点并做平滑，腾空帧不动 |
+| 过渡段拖脚 | 架势宽、idle 窄，过渡时站着的脚会被拖 0.5 到 1.5 stud。硬指标能报出来，静帧上看不出来。改用播放时淡入淡出后，同样的拖脚会出现在游戏里的混合阶段 | 第 3 步的脚贴地 IK 要在淡入淡出期间也生效 |
+| 关节翻转 | 2H Magic Attack 02 的左前臂单帧转了 45°，被挡掉没截帧。正常出拳单帧也能到 43°，阈值 45° 要拿前 50 个 clip 标定 | 阈值在 config `[hard_check]` |
+| 截帧防呆 | 改相机位置后复用了旧 rig，三个 clip 截出来全是空画面。三个评审子代理都没打分，直接报告了画面问题 | rig 每次都摆回原位；同一体型的帧完全相同时直接报错，不交给评审 |
+| 握拳 | 评审指出出拳时手是张开的。R15 没有手指关节，手型由手部网格决定，靠动作改不了 | 记入平台约束；需要握拳只能换手部网格，或接受张手 |
+
+评审子代理给的第一名：出拳是 Cross Punch（烘焙过渡时 0.50；改成不烘焙后重跑为 0.55，2 秒全是动作本身，但三个候选仍不合格，源动作只有一拳），施法是 2H Magic Attack 01（0.58，推出时只有一只手向前），庆祝是 Victory（0.82）。出拳和施法要补检索词或换源动作。
+
+**第 3 步结果（2026-12-17）**：新增 `animgen vfx <clip> [--playtest]` 命令和 `animgen-vfx` skill。动作选定后，agent 按 FK 算出的手部轨迹定关键帧，写 `out/<clip>/vfx.json`，内容是 marker、特效模板和参数、程序化修饰。命令依次完成：搭带 KeyframeMarker 的 KeyframeSequence；在编辑模式挂特效逐帧播放并截图（两种元素 × 两种体型）；检查每个 marker 实际触发的时刻；`--playtest` 时在 playtest 里检查程序化修饰；最后导出 `out/<clip>/export/<clip>.vfx.luau`，里面是特效计划、marker 和建议淡入淡出时间，交给 `studio/src/VfxRuntime.luau` 的 `bind` 使用。特效模板放在 `library/vfx_templates/`，有元素爆发、闪光、拖尾、镜头震动、音效五种。音效用新的 Audio API（AudioPlayer → Wire → AudioEmitter）；元素调色板 `Elements.luau` 是占位，要和 ADAMmrkeks 对齐。
+
+| 项目 | 结果 | 处理 |
+| --- | --- | --- |
+| 动作 | 还没有开晶石动作，先用施法（2H Magic Attack 01：第 15 帧蓄力，第 34 帧双手前推释放）和庆祝（Victory：第 9 帧上举拖尾，第 18 帧到顶爆发，第 45 帧放下）代替 | 有开晶石动作后照同样流程做 |
+| marker 同步 | 两个动作、2 种元素 × 2 种体型，所有 marker 的触发偏差都 ≤ 1 帧，达到验收标准 | 每次 `animgen vfx` 都记录 `max_sync_error_frames` |
+| 编辑模式的粒子 | 粒子和光在编辑模式截得到，但不到 1 秒就不画了（生命周期设 2 秒也一样），而截一张图要约 0.4 秒实时，所以爆发后几帧的截图是空的 | 预览时特效按 0.2 倍慢放（`ParticleEmitter.TimeScale`，光效和拖尾的时长同比放大），截图前等到“特效经过的时间 = 动画经过的时间”。游戏里不带这个参数 |
+| IKControl | 编辑模式的 `StepAnimations` 里 IKControl 不生效；playtest 里生效，LookAt 能把头转向目标 | 程序化修饰只能在 playtest 里检查，`--playtest` 会启动并停止 playtest |
+| 锁脚（foot_plant） | 从默认 idle 用建议的淡入时间进入动作时，站着的脚原本会被拖：庆祝右脚 1.17 → 0.15 stud，施法右脚 1.44 → 0.26 stud。施法左脚没改善（0.50 → 0.56），锁脚后脚底最低处陷进地面 0.1 到 0.18 stud | 做法是脚落地时把 IK 目标钉在落脚点，脚抬起或被拉开 0.8 stud 以上时松开，权重 0.08 秒渐变。左脚和穿地要再调：用脚的实际最低点代替包围盒，或改用只锁位置的 IK |
+| 看向目标（look_at） | 目标放在左前方时，头朝目标的平均点积从 0.81 升到 0.91 | 权重 0.5，参数写在 vfx.json |
+| 测试 rig 悬空 | 模板 rig 是在插入时的高度上，比地面高约 4 stud，脚底高度全量错了 | 舞台 rig 新建时按包围盒贴地 |
+
+另外两点：Claude 桌面端的 quick-connect 只写进了 Claude Desktop 的配置，没写进 Claude Code；本次是直接用 stdio 启动 `/Applications/RobloxStudio.app/Contents/MacOS/StudioMCP` 调用的，`animgen` 也走这条路（`src/animgen/tools/mcp_stdio.py`）。每次调用都要带 `studio_id`（先调 `list_roblox_studios`）。
+
+## 技术选型
+
+生成器原计划选四个：Roblox 自带的 `generate_animation` 直接输出 R15 作为基线，三个外部开源模型各补一块短板。2026-12-17 实测 `generate_animation` 不可用，MVP 先用 Mixamo 动作库检索顶上，第 4 步接 Kimodo。动画进 Roblox 的主路径是：agent 通过 MCP 运行 Luau 脚本，直接在 Studio 里搭出 KeyframeSequence。
+
+| 环节 | 选择 | 用途 | 风险或待核对 |
+| --- | --- | --- | --- |
+| Agent 编排 | 运行本仓库的 agent 会话（Claude Code / Codex / Antigravity），按 skill 调用 `animgen` 命令；不调 API | 拆需求、写 spec、选路由、读诊断、决定修复方式、看图评审 | 批量生产时要有会话开着；Codex 和 Antigravity 还没实测 |
+| 生成器：基线 | Roblox `generate_animation`（[Studio MCP](https://create.roblox.com/docs/studio/mcp)） | 直接出 R15 动画，链路最短 | **2026-12-17 实测：Studio 0.751 的 MCP 和 Studio 内的 Assistant 都没有这个工具**，开放前不可用 |
+| 动作来源：MVP 第 1 步临时用 | Mixamo 现成动作库（Max 手动下载 FBX）→ Blender 读骨骼 → 换算成 R15 关节旋转 | 在 Kimodo 接好之前跑通整条流程；也可以长期作为检索来源 | 可以用在商业游戏里、不用署名（[Mixamo FAQ](https://helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)）；不能再分发原始文件（[Adobe 社区，2022](https://community.adobe.com/t5/mixamo-discussions/mixamo-faq-licensing-royalties-ownership-eula-and-tos/td-p/13234775)，官方 FAQ 没写明），所以原始 FBX 和换算缓存只放本地、不进 git |
+| 生成器：精确约束 | [Kimodo](https://research.nvidia.com/labs/sil/projects/kimodo/docs)：文本 + 全身关键帧、末端位置、2D 路径 | 战斗类动作：命中帧、起止姿势必须对齐 | 模型本身的协议待核对 |
+| 生成器：移动和衔接 | [MotionBricks](https://xbpeng.github.io/projects/MotionBricks/index.html)：目标姿势和根轨迹驱动，实时生成 | idle、走、跑、转身、起停 | 代码和模型已公开，商用条款待核对 |
+| 生成器：文本理解 | [HY-Motion 1.0](https://github.com/Tencent-Hunyuan/HY-Motion-1.0)：十亿参数级，覆盖 200 多种动作 | 表情动作、庆祝、杂项 | 社区许可：月活超过 1 亿的平台不能免费商用（[CGWORLD](https://cgworld.jp/flashnews/01-202601-HY-Motion.html)） |
+| 重定向 | Blender 无界面模式（bpy），目标是官方 R15 mannequin | 外部模型的标准人体 → R15 | R15 没有脊柱中段和手指，重定向后要检查扭曲 |
+| 进 Roblox | `execute_luau` 根据关节旋转数据搭 KeyframeSequence，再用临时 ID 播放 | 全自动预览，不经过 FBX 导入界面 | 关键帧数量和精度需要技术验证；备选：FBX + Animation Editor 手动导入 |
+| 预览 | Studio 编辑模式逐帧 `StepAnimations` + `screen_capture`，拼成联系表 | 给 agent 评审和动画师看 | 已实测可行；程序化修饰要在 playtest 里看 |
+| 硬指标 | Python 脚本，处理关节轨迹 | 起止姿势、命中帧、位移、脚滑、穿模、循环接缝 | 阈值需要用前 50 个 clip 标定 |
+| VLM critic | agent 会话或评审子代理看截帧联系表 | 按 rubric 打分排序 | 不做系统性校准（人工成本高）；靠动画师打回原因更新 rubric |
+| 记忆 | Git 仓库：spec、rubric、范例库、姿势库，加一个向量索引 | 检索复用、few-shot 参考 | 无 |
+
+## 大模型的角色与选型
+
+大模型负责规划、编排、评审和写代码，不直接生成骨骼动画。**不调用任何大模型 API**（Max 2026-12-17 确定）：这些角色全部由运行本仓库的 agent 会话（Claude Code、Codex 或 Google Antigravity）自己承担，Python 只提供确定性的工具命令。
+
+| 角色 | 做什么 | 运行时机 |
+| --- | --- | --- |
+| Planner | 一句需求 → motion spec（时长、起止姿势、关键帧、脚接触） | 每个 clip |
+| 编排 | 选生成器和候选数；读诊断后决定局部修复、改 spec 或换模型 | 每个 clip |
+| Critic | 看 Studio 截帧联系表，按 rubric 打分排序 | 每轮候选 |
+| 工程师 | 写 bpy 重定向、Python 硬指标、搭 KeyframeSequence 的 Luau 脚本 | 开发期写一次，之后复用 |
+| 特效师 | 按动作关键帧写 vfx.json，套用特效模板和程序化修饰 | 每个 clip（动作选定后） |
+| 记忆整理 | 把动画师打回原因归纳成 rubric 规则 | 每次审核后 |
+
+**大模型做不了的事**
+
+- 直接输出高质量骨骼动画：逐帧写关节旋转容易抖、脚滑、重心不对，交给动作生成模型（判断，未实测）
+- 精确数值判断，比如脚滑距离、穿模：交给 Python 硬指标
+- 审美上的最终拍板：由动画师审核
+
+**agent 会话当角色，Python 只做工具（2026-12-17 改）**
+
+- 判断类工作（写 spec、编排、看截帧评审、写特效、整理 rubric）由 agent 会话按 skill 完成；重复、确定的工作是 `animgen` 命令：`check`、`context`、`preview`（出候选 → 硬指标 → Studio 截帧 → 联系表 → 评审任务）、`rank`、`pick`、`vfx`（挂特效截帧、查 marker 同步和程序化修饰、导出）。
+- “可以换模型”变成“可以换 agent”：用 Claude Code 就是 Claude，用 Codex 就是 GPT，用 Antigravity 就是 Gemini。
+- 原来按 API 设计的模型适配器（Anthropic、OpenAI）、Python 主循环和配置里的模型设置都删掉了，避免误调 API。
+- 代价：不花 API 费用，但批量生产时必须有一个 agent 会话开着跑，不能放到无人值守的服务器上；Studio 本来也要求开着，所以影响不大。
+- 子代理按需开：同时评审 2 个以上 clip 时，每个 clip 派一个 `animgen-critic` 子代理并行看图，主线程只汇总；单个 clip 由主线程自己做，省得重新加载上下文。
+
+**三家 agent 的接法（2026-12-17 查证）**
+
+| | Claude Code | Codex | Google Antigravity |
+| --- | --- | --- | --- |
+| 仓库说明 | `CLAUDE.md`（本仓库里只有一行 `@AGENTS.md`） | `AGENTS.md`，从 Git 根目录往下合并，默认上限 32 KiB（[文档](https://learn.chatgpt.com/docs/agent-configuration/agents-md.md)） | `AGENTS.md` 或 `GEMINI.md`，每个文件 24,000 字节，常驻规则合计 20,000 token（[文档](https://antigravity.google/docs/rules.md)） |
+| skill | `.claude/skills/`（由同步脚本复制） | `.agents/skills/<name>/SKILL.md`，必填 `name`、`description`（[文档](https://learn.chatgpt.com/docs/build-skills.md)） | `.agents/skills/<name>/SKILL.md`，必填 `description`；skill、子代理和 MCP 工具共用 20,000 token 预算（[文档](https://antigravity.google/docs/skills.md)） |
+| 子代理 | `.claude/agents/<name>.md` | `.codex/agents/<name>.toml`（`name`、`description`、`developer_instructions`），默认开启，AGENTS.md 或 skill 可以要求派子代理（[文档](https://learn.chatgpt.com/docs/agent-configuration/subagents.md)） | `.agents/agents/<name>.md`，由主代理调用 `invoke_subagent`，子代理从空上下文开始，最多嵌套 10 层（[文档](https://antigravity.google/docs/subagents.md)） |
+| MCP | 项目 `.mcp.json` | `.codex/config.toml` 的 `[mcp_servers.<name>]`，或 `codex mcp add`（[文档](https://learn.chatgpt.com/docs/extend/mcp.md?surface=cli)） | `.agents/mcp_config.json`，或 `agy mcp add`（[文档](https://antigravity.google/docs/mcp.md)） |
+
+做法：工具统一用命令行暴露，三家都能在终端里跑，不需要为每家各配一个 MCP server；Studio MCP 由 `animgen` 内部直接用 stdio 连接。说明文件只维护一份源：`AGENTS.md`、`.agents/skills/`（Codex 和 Antigravity 直接读）和 `agents/`（子代理）；`scripts/sync_agents.py` 生成 Claude Code 的 skill 和三家各自格式的子代理文件。Codex 和 Antigravity 两边还没在这台机器上实际跑过，装好后要各跑一遍 MVP 第 1 步验证。
+
+**各家模型的视觉能力参考（2026-12-17 查证，选哪个 agent 当评审时参考）**
+
+| | Claude Opus 5.5 | GPT-6.3 Astra |
+| --- | --- | --- |
+| 视觉输入 | 文本 + 图片，不支持视频（录屏要抽帧） | 文本 + 图片 + 音频 + 原生视频 |
+| Roboflow Vision Evals 总分 | 64.5%，53 个模型中第 14 | 78.5%，第 1 |
+
+来源：[Roboflow：Opus 5.5 视觉评测](https://playground.roboflow.com/models/anthropic/claude-opus-5-5)、[OpenRouter GPT-6.3 Astra](https://openrouter.ai/openai/gpt-6.3-astra)、[Unite.AI：Astra 视频 API](https://www.unite.ai/openai-launches-gpt-6-3-astra-with-native-audio-and-video-perception/)
+
+## 系统设计
+
+**系统形态：一个代码 repo + agent 会话（2026-12-17 改）**
+
+系统本体是一个代码 repo：确定性的工具命令、Studio 端脚本、动作库和 rubric，加上一份给 agent 的工作说明（skill）。主循环不再写在 Python 里，而是由运行本仓库的 agent 会话（Claude Code、Codex 或 Antigravity）按 skill 一步步调用工具、自己做判断；不调用任何大模型 API。
+
+| 模块 | 语言 | 作用 |
+| --- | --- | --- |
+| 主流程 | skill（`.agents/skills/`） | agent 按说明依次做 spec、出候选、看图排序、决定下一步、交人挑；可按需派评审子代理 |
+| 工具 | Python / bpy | 调 Roblox 生成器、Kimodo、Blender 重定向、硬指标检查、特效模板 |
+| Studio 端 | Luau | 插件或 Studio MCP，负责播放、截帧、搭 KeyframeSequence、挂特效 |
+| 动作库和 rubric | Git + 向量索引 | 存已通过的动作、spec、特效模板和评审规则，供检索复用 |
+
+入口只有一个：在仓库里打开任一 agent，说“做一个开出稀有晶石时庆祝的动作”，agent 读 `AGENTS.md` 和 skill 后调用 `animgen` 命令。工具不另做 MCP server，因为三家 agent 都能直接跑命令行。
+
+*Diagram: 生成器和大模型都可以替换，质检和审核闭环才是系统核心 (系统架构 · 4 个生成器，2 层 critic，特效与程序化修饰层，1 个人工闸门)*
+
+便宜的检查先做：硬指标不过的候选不进 Studio 录屏，录屏和 VLM 只花在过了硬指标的候选上。动作选定后才配特效，特效只做一份，不对每个候选都做。所有上线动作都要经过动画师审核这一道人工闸门。
+
+**Agent 工具**
+
+| 工具 | 作用 | 实现 |
+| --- | --- | --- |
+| `make_spec` | 一句需求 → motion spec | agent 自己写，`animgen context` 给相似 spec 和动作库 |
+| `search_library` | 查已发布的动画和范例库，能复用就不生成 | 向量检索 |
+| `generate` | 按路由生成 N 个候选 | 现在是本地 Mixamo 库检索；以后接 Kimodo / MotionBricks 推理服务（`generate_animation` 暂不可用） |
+| `repair_segment` | 只重新生成有问题的帧段 | Kimodo，其余帧作为关键帧约束 |
+| `retarget_r15` | 外部模型输出 → R15 | Blender bpy |
+| `build_in_studio` | 关节数据 → KeyframeSequence → 临时 ID | Studio MCP `execute_luau` |
+| `hard_check` | 起止姿势、命中帧、位移、脚滑、穿模、循环接缝，返回带帧号的诊断 | Python |
+| `make_vfx` | 选定动作后，在关键帧加 KeyframeMarker，套用特效模板（粒子、光效、拖尾、镜头震动、音效） | agent 写 `vfx.json`，`animgen vfx` 截帧验证并导出；运行时 `VfxRuntime.bind` 用 `GetMarkerReachedSignal` 触发 |
+| `add_procedural` | 叠加 IK 看向、脚贴地（锁脚）等程序化修饰 | `studio/src/ProceduralLayers.luau`（IKControl），`animgen vfx --playtest` 验证 |
+| `capture` | 在三种官方体型上逐帧推进并截图，拼成联系表 | `animgen preview`：编辑模式 `StepAnimations` + `screen_capture` |
+| `vlm_review` | 按 rubric 打分、排序、写出带时间点的问题 | agent 或评审子代理看联系表，写 `reviews.json`，`animgen rank` 出排序 |
+| `submit` / `escalate` | 送动画师审核 / 预算用完转人工 | 审核队列 |
+
+**Motion spec 示例**
+
+```json
+{
+  "clip": "geode_rare_celebrate_01",
+  "category": "emote",
+  "router_hint": "mixamo",
+  "rig": "R15",
+  "fps": 30, "frames": 60, "loop": false,
+  "priority": "Action",
+  "start_pose": "idle_default", "end_pose": "idle_default",
+  "keyframes": [
+    {"frame": 0,  "pose_ref": "idle_default"},
+    {"frame": 20, "desc": "both fists raised overhead, small hop"},
+    {"frame": 59, "pose_ref": "idle_default"}
+  ],
+  "contacts": {"LeftFoot": [[0, 14], [30, 59]], "RightFoot": [[0, 14], [30, 59]]},
+  "text": "an excited celebration after opening a rare geode",
+  "test_bodies": ["Masculine", "Feminine"],
+  "n_candidates": 8
+}
+```
+
+特效不写在 spec 里：动作选定后，agent 另写 `out/<clip>/vfx.json`（marker、特效模板和参数、程序化修饰），格式见 `animgen-vfx` skill。
+
+**主循环（逻辑示意：由 agent 按 skill 执行，不是 Python 代码）**
+
+```python
+def produce_clip(request, budget):
+    spec = make_spec(request, examples=memory.similar_specs(request))
+    hit = search_library(spec)
+    cands = [hit] if hit else generate(spec.router_hint, spec, n=spec.n_candidates)
+
+    for _ in range(budget.max_rounds):                      # 3–5 轮
+        cands = [c if c.rig == "R15" else retarget_r15(c) for c in cands]
+        checks = {c.id: hard_check(c, spec) for c in cands}
+        passed = [c for c in cands if checks[c.id].ok]
+        if passed:
+            videos = {c.id: capture(build_in_studio(c), spec.test_bodies) for c in passed}
+            ranked = vlm_review(passed, videos, spec,
+                                rubric=memory.rubric(spec.category),
+                                refs=memory.accepted_examples(spec.category))
+            if ranked[0].score >= budget.accept_threshold:
+                best = ranked[0]
+                fx = make_vfx(best, spec)                    # 特效只给选定的动作做
+                fx = add_procedural(best, spec, fx)
+                return submit(best, fx, spec)               # 动画师连同特效一起审核，通过后 Save to Roblox
+        action = agent_decide(spec, checks)                 # 读帧号级诊断
+        if action.kind == "repair":
+            cands = repair_segment(action.target, action.frames, spec)
+        elif action.kind == "edit_spec":
+            spec = action.new_spec
+            cands = generate(spec.router_hint, spec, n=spec.n_candidates)
+        elif action.kind == "switch_model":
+            cands = generate(action.model, spec, n=spec.n_candidates)
+    return escalate(spec, top_k(cands, 3))
+```
+
+**反馈回流（不训练模型）**
+
+- 打回原因归纳成 rubric 规则，critic 和 planner 都读
+- 通过的 spec 和动画进范例库，供检索复用和 few-shot 参考
+- 动画师手修过的关键姿势进姿势库，spec 里用 `pose_ref` 引用
+- 按动作类别统计通过率，长期过不了的类别直接转人工或 Animation Capture
+- 通过审核的特效脚本整理成模板，进特效模块库，下次按元素和类别直接套用
+
+## 里程碑与排期
+
+按 8 周排，每个阶段末尾过一道闸门；实习周期确定后再整体压缩或拉长。
+
+*Diagram: 八周五个阶段，对应下面的 5 步 MVP 路线，每个阶段末尾过一道闸门 (项目路线图 · 原生生成跑通 → 硬指标 → 特效与修饰 → 接入 Kimodo → 修复与 critic A/B)*
+
+**MVP 路线（2026-12-17 确定第一步）**
+
+1. 暂不接 PC，动作来源改用本地 Mixamo 库（2026-12-17 改：实测发现 `generate_animation` 不可用，Max 选了先用 Mixamo 跑通、Kimodo 后接）：手写 spec → 按关键词从 Mixamo 库取 3 个候选 → Blender 读骨骼并换算成 R15 → `execute_luau` 搭 KeyframeSequence → 编辑模式逐帧截帧（两种体型）→ agent 看图排序 → 人挑。入口是 `animgen preview / rank / pick`。完成标准：3 个动作（出拳连击、双手施法、胜利庆祝）跑通。**2026-12-17 已完成。** 不统计 agent 和人挑的一致率（Max 2026-12-17 决定：要统计就得人逐个复核，人工成本太高）
+2. 加 Python 硬指标（时长、起止姿势接 idle、脚滑），不合格的候选不录屏。完成标准：每个候选有带帧号的诊断。**2026-12-17 已完成**，结果见“第 2 步结果”
+3. 加绑定特效和程序化修饰，仍然不需要 PC：给第 1 步的动作加 KeyframeMarker，由 LLM 写 Luau 特效和 IK 修饰。完成标准：2 个开晶石动作配好元素特效，在 Studio 里播放时特效和关键帧同步。**2026-12-17 已完成**（用施法和庆祝代替开晶石动作），结果见“第 3 步结果”
+4. 接 3090 上的 Kimodo，经 bpy 重定向到 R15，用 `execute_luau` 搭 KeyframeSequence。完成标准：1 个带姿势约束的光环展示动作在两种体型上都能播放，并配好特效
+5. 局部修复、rubric 回流；同一批候选分别让 Claude Code、Codex、Antigravity 的 agent 评审，看排序是否稳定（只比模型之间，不做人工标注）
+
+**MVP 动作清单（初拟，第 1 周和团队确认）**
+
+| 类别 | 动作 | 数量 | 首选生成器 |
+| --- | --- | --- | --- |
+| 开晶石 | 举起晶石摇晃、普通结果、稀有结果庆祝、超稀有结果狂喜、失望 | 5 | Roblox 原生 / HY-Motion |
+| 光环展示 | 力量型待机姿态、优雅型待机姿态、获得新光环的展示 | 3 | Kimodo（姿势约束） |
+| 社交表情 | 挥手、鼓掌、跳舞 × 2、坐下待机 | 5 | Roblox 原生 / HY-Motion |
+| 活动岛 NPC | 摊主待机、招手吆喝、递东西、思考 | 4 | Kimodo / HY-Motion |
+| 移动（可选） | 自定义 idle、走、跑 | 3 | MotionBricks |
+
+移动类会替换所有玩家的默认动作，影响面最大，只在团队明确要求时才做。开晶石和光环展示两类要配绑定特效，特效颜色和元素跟随玩家当前的光环。
+
+## 成功指标与验收标准
+
+验收看动画师实际省下多少工作，不看公开榜单分数。下面的目标是初定值，第 2 周测完基线后再校准。
+
+| 指标 | 定义 | MVP 目标（初定） |
+| --- | --- | --- |
+| 动画师接受率 | 审核结果为“不改”或“小改”的 clip 占比 | ≥ 50% |
+| 单 clip 动画师工时 | 从拿到候选到发布的人工时间，对比纯手工制作 | 减少 ≥ 50% |
+| 引擎内可用 | 在 Masculine 和 Feminine 两种体型上都能播放，起止姿势能接 idle | 100%（硬性要求） |
+| 特效同步 | 特效触发时刻和对应关键帧的偏差 | ≤ 1 帧 |
+| 自动部分耗时 | 从一句需求到进入审核队列 | ≤ 30 分钟 / clip |
+| 单 clip 成本 | GPU + LLM token | 只记录，不设目标 |
+
+**验收标准**
+
+1. MVP 动作包约 20 个 clip，全部通过人工审核并上传成 Roblox Animation 资产
+2. 系统能从一句需求无人干预地跑到审核队列
+3. 每个被打回的 clip 都留下原因，并已归纳进 rubric
+
+## 风险与待确认问题
+
+最大的风险不在技术，而在需求：这是一款以界面和数值为主的增量游戏，动作需求量可能不大，第 1 周必须和团队对齐动作清单。
+
+| 风险 | 影响 | 对策 |
+| --- | --- | --- |
+| 游戏动作需求量小 | 项目对这款游戏的回报不足 | 第 1 周确认动作清单；系统设计成与具体游戏无关的通用工具 |
+| Roblox 推出更完整的原生 AI 动画 | 生成环节被平台取代 | Roblox 已表示未来用 Cube 根据自然语言生成包含动画的完整场景（[Roblox 新闻稿](https://about.roblox.com/newsroom/2026/02/accelerating-creation-powered-roblox-cube-foundation-model)）；系统的价值放在 spec、质检、审核和记忆层，生成器随时可替换 |
+| 生成器接口变动 | 接口或质量变动 | 路由层把生成器抽象成统一接口 |
+| 脚本搭 KeyframeSequence 的精度不够 | 动画在 Roblox 里变形或抖动 | 第 1–2 周做技术验证；备选走 FBX 手动导入 |
+| 全自动上传受限 | 无法批量上线 | 第一期由动画师手动发布；Open Cloud 上传单独验证 |
+| 外部模型商用许可不清楚 | 产出不能上线 | 法务确认前只做内部原型；Roblox 原生生成器目前不可用，MVP 先用 Mixamo（可商用，原始文件不再分发） |
+| Roblox 原生 `generate_animation` 迟迟不开放 | 基线生成器缺位，表情类动作要靠别的来源 | MVP 用 Mixamo 检索顶上；Studio 每次更新后重测一次 |
+| R15 关节少，没有手指和脊柱中段 | 复杂动作重定向后失真 | 硬指标加扭曲检测；长期通不过的类别直接转人工 |
+| 特效风格和游戏现有 VFX 不一致 | 特效看起来像外来素材 | 先读游戏里现有特效做参考，和负责 VFX 的 ADAMmrkeks 对齐风格；特效同样经过动画师审核 |
+| VLM critic 不可靠 | 挑出的候选不是最好的 | 不逐个人工复核（成本太高）；人本来就要从前几名里挑，排序只决定先看哪个；动画师打回的原因归纳进 rubric |
+
+**待确认问题**
+
+- [ ] 游戏的玩家角色用 R15 还是 R6？
+- [ ] 第一批需要哪些动作？谁来提需求？
+- [ ] 谁来当审核动画师？
+- [ ] 我是否有这个 place 的编辑权限？动画用哪个账号或群组发布？
+- [ ] 外部模型在哪里跑，GPU 谁提供？
+- [ ] Kimodo、MotionBricks、HY-Motion 能否商用（法务）？Kimodo 是第 4 步的前提
+- [ ] 3090 那台 PC 什么时候可用？
+- [ ] 游戏有没有自己的 idle？有的话换掉默认 idle 作为淡入淡出的参照
+- [ ] Roblox 使用条款 §3.6.1 的 AI 披露要求是否覆盖用 `generate_animation` 做的动画？

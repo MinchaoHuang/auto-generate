@@ -1,0 +1,30 @@
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+.env
+.env.*
+out/
+library/index/
+.DS_Store
+
+# Mixamo 原始文件：再分发许可不明确，不进 git
+library/mixamo_raw/
+
+# 工具缓存
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+venv/
+.idea/
+.vscode/
+Thumbs.db
+
+# Claude Code 本机设置（可能含个人权限/路径）
+.claude/settings.local.json
+
+# Studio / Blender 生成物
+*.rbxl.lock
+*.rbxlx.lock
+*.blend1
+*.blend@

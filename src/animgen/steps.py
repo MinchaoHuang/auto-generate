@@ -1,0 +1,357 @@
+"""agent 调用的工具步骤。每一步都是确定性的：不调用任何大模型。
+
+需要判断的地方（写 spec、看图排序、决定下一步）由运行本仓库的 agent 会话完成，
+做法写在 .agents/skills/ 里。一轮的顺序：
+
+  animgen context "<需求>"              给写 spec 用的参考：相似 spec、rubric、姿势、动作库
+  animgen preview <spec.json>          出候选 → 硬指标 → Studio 截帧 → 联系表，写 out/<clip>/critic_task.md
+  （agent 或 critic 子代理看联系表，写 out/<clip>/reviews.json）
+  animgen rank <clip>                  读 reviews.json，写 ranking.json 和给人看的 review.md
+  animgen pick <clip> <candidate_id>   记录人挑的结果（不统计一致率）
+"""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import time
+from pathlib import Path
+from typing import Any
+
+from animgen.config import REPO_ROOT, Config
+from animgen.datatypes import Capture, MotionSpec
+from animgen.tools.generators import make_generators
+from animgen.tools.hard_check import hard_check
+from animgen.tools.library import Library
+from animgen.tools.studio import make_studio
+
+REVIEW_FORMAT = '{"reviews": [{"candidate_id": "...", "score": 0.0-1.0, "notes": ["带时间点的具体问题", "..."]}]}'
+
+
+def _dump(p: Path, obj: Any) -> None:
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(obj, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def contact_sheet(rows: list[list[str]], out: Path, cell_w: int = 240) -> Path | None:
+    """用 Blender 自带的 numpy 把截帧拼成一张图（行 = 体型，列 = 时间）。没有 Blender 时返回 None。"""
+    from animgen.tools.mixamo import find_blender
+
+    try:
+        blender = find_blender()
+    except RuntimeError:
+        return None
+    cmd = [blender, "-b", "--factory-startup", "-P", str(REPO_ROOT / "scripts" / "contact_sheet.py"), "--",
+           str(out), str(cell_w), *[",".join(r) for r in rows]]
+    subprocess.run(cmd, capture_output=True, text=True)
+    return out if out.exists() else None
+
+
+# ---------------------------------------------------------------------------
+def context(cfg: Config, request: str) -> dict[str, Any]:
+    lib = Library(cfg.resolve("library_dir"))
+    out: dict[str, Any] = {
+        "similar_specs": lib.similar_specs(request),
+        "rubric_categories": sorted(p.stem for p in (lib.root / "rubric").glob("*.md")),
+        "poses": sorted(p.stem for p in (lib.root / "poses").glob("*.json")),
+        "vfx_templates": lib.vfx_templates(),
+        "generators": cfg.generators.get("enabled", []),
+    }
+    if "mixamo" in out["generators"]:
+        from animgen.tools.generators import MixamoGenerator
+
+        out["mixamo_library"] = [f.name for f in MixamoGenerator(cfg.generators.get("mixamo", {})).lib.files()]
+    return out
+
+
+def preview(cfg: Config, spec_path: Path, seed: int = 0, verbose: bool = True) -> dict[str, Any]:
+    def say(*a):
+        if verbose:
+            print("[animgen]", *a, flush=True)
+
+    spec = MotionSpec.from_dict(json.loads(Path(spec_path).read_text(encoding="utf-8")))
+    out = cfg.resolve("out_dir") / spec.clip
+    lib = Library(cfg.resolve("library_dir"))
+    studio = make_studio(cfg.studio)
+    gens = make_generators(cfg.generators, studio)
+    gen = gens.get(spec.router_hint) or next(iter(gens.values()))
+    n_frames = int(cfg.pipeline.get("frames_per_body", 6))
+    timing: dict[str, float] = {}
+
+    t0 = time.time()
+    cands = gen.generate(spec, spec.n_candidates, seed=seed)
+    timing["generate_s"] = round(time.time() - t0, 2)
+    say(f"{gen.name} 出了 {len(cands)} 个候选")
+
+    from animgen.tools.hard_check import load_pose
+    from animgen.tools.motion_ops import conform
+
+    poses: dict[str, Any] = {}
+    for k, name in (("start", spec.start_pose), ("end", spec.end_pose)):
+        if name:
+            poses[k], poses[k + "_root"] = load_pose(lib.root, name, with_root=True)
+    cands = [conform(c, spec, poses) for c in cands]
+    checks = {c.id: hard_check(c, spec, cfg.hard_check, lib.root) for c in cands}
+    for c in cands:
+        _dump(out / "candidates" / f"{c.id}.json", c.to_dict())
+        say(c.id, c.meta.get("conform", ""), "| 硬指标", "通过" if checks[c.id].ok else "不通过",
+            [i.check for i in checks[c.id].issues])
+
+    rejected = {c.id: [i.__dict__ for i in checks[c.id].issues] for c in cands if not checks[c.id].ok}
+    t0 = time.time()
+    caps: dict[str, dict[str, Any]] = {}
+    for c in cands:
+        if c.id in rejected:
+            continue
+        tid = studio.build_keyframe_sequence(c)
+        frames = studio.capture(tid, spec.test_bodies, out / "captures" / c.id, n_frames=n_frames)
+        sheet = contact_sheet(list(frames.values()), out / "captures" / c.id / "sheet.png")
+        caps[c.id] = {"temp_anim_id": tid, "frames": frames, "sheet": str(sheet) if sheet else None,
+                      "duration_s": round(c.frames / c.fps, 2), "source": c.source,
+                      "source_file": c.meta.get("mixamo_file"), "conform": c.meta.get("conform"),
+                      "hard_check": [i.__dict__ for i in checks[c.id].issues],
+                      "metrics": checks[c.id].metrics}
+        say("截帧", c.id)
+    timing["studio_s"] = round(time.time() - t0, 2)
+
+    state = {"clip": spec.clip, "spec": spec.to_dict(), "generator": gen.name, "seed": seed,
+             "timing": timing, "candidates": caps, "rejected_by_hard_check": rejected}
+    _dump(out / "preview.json", state)
+    task = _write_critic_task(out, spec, state, lib)
+    say("评审任务：", task)
+    return {"clip": spec.clip, "critic_task": str(task), "reviews_path": str(out / "reviews.json"),
+            "rejected_by_hard_check": list(rejected),
+            "candidates": {cid: c["sheet"] or c["frames"] for cid, c in caps.items()}, "timing": timing}
+
+
+def _write_critic_task(out: Path, spec: MotionSpec, state: dict[str, Any], lib: Library) -> Path:
+    first = next(iter(state["candidates"].values()))["frames"]
+    n_per_row = len(next(iter(first.values()))) if first else 0
+    lines = [f"# 评审任务：{spec.clip}", "",
+             f"动作：{spec.text}（类别 {spec.category}，spec 要求 {spec.frames} 帧 @ {spec.fps}fps）", "",
+             "每个候选一张联系表：每行是一种体型（" + "、".join(spec.test_bodies) + "），从左到右是时间，"
+             f"每行 {n_per_row} 帧均匀取自整段动作（首帧到末帧）。", ""]
+    for cid, c in state["candidates"].items():
+        img = c["sheet"] or ", ".join(p for ps in c["frames"].values() for p in ps)
+        lines += [f"## {cid}", f"- 时长 {c['duration_s']} 秒；来源 {c['source']} {c['source_file'] or ''}",
+                  f"- 硬指标：{c['hard_check'] or '无问题'}", f"- 图：{img}", ""]
+    lines += ["## Rubric", "", lib.rubric(spec.category), "",
+              "## 输出", "", f"把下面格式的 JSON 写进 `{out / 'reviews.json'}`，然后运行 `animgen rank {spec.clip}`：",
+              "", REVIEW_FORMAT, ""]
+    p = out / "critic_task.md"
+    p.write_text("\n".join(lines), encoding="utf-8")
+    return p
+
+
+def rank(cfg: Config, clip: str, reviews_path: Path | None = None, reviewer: str = "") -> dict[str, Any]:
+    out = cfg.resolve("out_dir") / clip
+    state = json.loads((out / "preview.json").read_text(encoding="utf-8"))
+    rp = reviews_path or out / "reviews.json"
+    data = json.loads(Path(rp).read_text(encoding="utf-8"))
+    reviews = data["reviews"] if isinstance(data, dict) else data
+    caps = state["candidates"]
+    unknown = [r["candidate_id"] for r in reviews if r["candidate_id"] not in caps]
+    if unknown:
+        raise SystemExit(f"reviews 里有不存在的候选：{unknown}")
+    missing = [cid for cid in caps if cid not in {r["candidate_id"] for r in reviews}]
+    if missing:
+        raise SystemExit(f"reviews 漏了候选：{missing}")
+    reviews = sorted(reviews, key=lambda r: float(r["score"]), reverse=True)
+    ranking = [{"rank": i + 1, "candidate_id": r["candidate_id"], "score": float(r["score"]),
+                "notes": list(r.get("notes", [])), **{k: caps[r["candidate_id"]][k] for k in
+                                                       ("source_file", "duration_s", "temp_anim_id", "sheet", "frames", "hard_check")}}
+               for i, r in enumerate(reviews)]
+    result = {"clip": clip, "status": "waiting_for_pick", "text": state["spec"]["text"],
+              "generator": state["generator"], "reviewer": reviewer or data.get("reviewer", ""),
+              "timing": state["timing"], "ranking": ranking}
+    _dump(out / "ranking.json", result)
+    _write_review_page(out, result)
+    return result
+
+
+def _write_review_page(out: Path, result: dict[str, Any]) -> None:
+    lines = [f"# {result['clip']}：请挑一个", "", f"动作：{result['text']}", "",
+             f"来源：{result['generator']}；排序：{result['reviewer'] or 'agent'}", "",
+             f"挑好后运行 `animgen pick {result['clip']} <candidate_id>`，或者直接告诉 agent 编号。", ""]
+    for r in result["ranking"]:
+        lines += [f"## 第 {r['rank']} 名 · {r['candidate_id']} · {r['score']:.2f}", "",
+                  f"来源文件：{r['source_file']}；时长 {r['duration_s']} 秒；Studio 临时 ID：`{r['temp_anim_id']}`", ""]
+        lines += [f"- {n}" for n in r["notes"]] + [""]
+        if r.get("sheet"):
+            lines += [f"![]({Path(r['sheet']).relative_to(out).as_posix()})", ""]
+    (out / "review.md").write_text("\n".join(lines), encoding="utf-8")
+
+
+def pick(cfg: Config, clip: str, candidate_id: str, note: str = "") -> dict[str, Any]:
+    out = cfg.resolve("out_dir") / clip
+    ranking = json.loads((out / "ranking.json").read_text(encoding="utf-8"))
+    ids = [r["candidate_id"] for r in ranking["ranking"]]
+    if candidate_id not in ids:
+        raise SystemExit(f"{candidate_id} 不在候选里：{ids}")
+    rec = {"clip": clip, "picked": candidate_id, "agent_rank": ids.index(candidate_id) + 1, "note": note,
+           "t": time.strftime("%Y-%m-%d %H:%M:%S")}
+    _dump(out / "picked.json", rec)
+    return rec
+
+
+def check(cfg: Config) -> list[tuple[bool, str]]:
+    res: list[tuple[bool, str]] = []
+    from animgen.tools.mixamo import find_blender
+
+    try:
+        res.append((True, f"Blender：{find_blender(cfg.generators.get('mixamo', {}).get('blender'))}"))
+    except RuntimeError as e:
+        res.append((False, str(e)))
+    if "mixamo" in cfg.generators.get("enabled", []):
+        n = len(list((REPO_ROOT / cfg.generators.get("mixamo", {}).get("dir", "library/mixamo_raw")).glob("*.fbx")))
+        res.append((n > 0, f"Mixamo 库：{n} 个 FBX"))
+    if cfg.studio.get("client") == "mcp":
+        try:
+            s = make_studio(cfg.studio)
+            s.mcp  # noqa: B018  连接并检查 place 白名单
+            res.append((True, f"Studio：已连接 {s.mcp.studio_id}，place 在白名单里"))
+            s.mcp.close()
+        except Exception as e:  # noqa: BLE001
+            res.append((False, f"Studio：{e}"))
+    return res
+
+
+# --------------------------------------------------------------------------- 第 3 步：特效和程序化修饰
+VFX_FORMAT = """{
+  "candidate": "<候选 id，省略时用 picked.json，再没有就用排名第一>",
+  "markers": [{"name": "cast", "frame": 36}],
+  "effects": [
+    {"marker": "cast", "template": "element_burst", "attach": "RightHand", "params": {"count": 60}},
+    {"marker": "cast", "template": "glow", "attach": "RightHand", "params": {"duration": 0.6}}
+  ],
+  "procedural": [{"layer": "foot_plant"}, {"layer": "look_at", "params": {"weight": 0.6}}]
+}"""
+
+
+def _to_luau(v: Any, ind: str = "") -> str:
+    """JSON 值 → Luau 字面量（导出特效计划用）。"""
+    if isinstance(v, dict):
+        if not v:
+            return "{}"
+        inner = ind + "\t"
+        items = []
+        for k, x in v.items():
+            key = k if k.isidentifier() else f'["{k}"]'
+            items.append(f"{inner}{key} = {_to_luau(x, inner)},")
+        return "{\n" + "\n".join(items) + f"\n{ind}}}"
+    if isinstance(v, list):
+        if not v:
+            return "{}"
+        inner = ind + "\t"
+        return "{\n" + "\n".join(f"{inner}{_to_luau(x, inner)}," for x in v) + f"\n{ind}}}"
+    if isinstance(v, bool):
+        return "true" if v else "false"
+    if v is None:
+        return "nil"
+    if isinstance(v, (int, float)):
+        return repr(v)
+    return json.dumps(v, ensure_ascii=False)
+
+
+def _vfx_candidate(out: Path, plan: dict[str, Any]) -> str:
+    if plan.get("candidate"):
+        return plan["candidate"]
+    if (out / "picked.json").exists():
+        return json.loads((out / "picked.json").read_text(encoding="utf-8"))["picked"]
+    return json.loads((out / "ranking.json").read_text(encoding="utf-8"))["ranking"][0]["candidate_id"]
+
+
+def validate_vfx_plan(plan: dict[str, Any], frames: int, templates: list[str]) -> list[str]:
+    errs = []
+    names = set()
+    for m in plan.get("markers", []):
+        names.add(m["name"])
+        if not 0 <= int(m["frame"]) < frames:
+            errs.append(f"marker {m['name']} 帧号 {m['frame']} 超出 0–{frames - 1}")
+    for e in plan.get("effects", []):
+        if e.get("marker") not in names:
+            errs.append(f"特效 {e.get('template')} 用了不存在的 marker {e.get('marker')}")
+        if e.get("template") not in templates:
+            errs.append(f"没有特效模板 {e.get('template')}（有：{templates}）")
+    for p in plan.get("procedural", []):
+        if p.get("layer") not in ("foot_plant", "look_at"):
+            errs.append(f"不认识的程序化修饰 {p.get('layer')}（有 foot_plant、look_at）")
+    return errs
+
+
+def vfx(cfg: Config, clip: str, elements: list[str] | None = None, bodies: list[str] | None = None,
+        playtest: bool = False, verbose: bool = True) -> dict[str, Any]:
+    """读 agent 写的 out/<clip>/vfx.json：搭带 marker 的 KeyframeSequence，编辑模式挂特效逐帧播放截图，
+    检查 marker 触发时刻；--playtest 时再在 playtest 里检查程序化修饰。导出 out/<clip>/export/。"""
+    from animgen.datatypes import Candidate
+
+    def say(*a):
+        if verbose:
+            print("[animgen]", *a, flush=True)
+
+    out = cfg.resolve("out_dir") / clip
+    plan_path = out / "vfx.json"
+    if not plan_path.exists():
+        raise SystemExit(f"先写 {plan_path}，格式：\n{VFX_FORMAT}")
+    plan = json.loads(plan_path.read_text(encoding="utf-8"))
+    cid = _vfx_candidate(out, plan)
+    cand = Candidate(**json.loads((out / "candidates" / f"{cid}.json").read_text(encoding="utf-8")))
+    lib = Library(cfg.resolve("library_dir"))
+    templates = sorted(p.stem for p in (lib.root / "vfx_templates").glob("*.luau") if p.stem != "Elements")
+    errs = validate_vfx_plan(plan, cand.frames, templates)
+    if errs:
+        raise SystemExit("vfx.json 有问题：\n- " + "\n- ".join(errs))
+
+    spec = json.loads((out / "preview.json").read_text(encoding="utf-8"))["spec"]
+    elements = elements or ["fire", "water"]
+    bodies = bodies or ["Masculine", "Block"]
+    studio = make_studio(cfg.studio)
+    tid = studio.build_keyframe_sequence(cand, markers=plan.get("markers", []))
+    say("带 marker 的 KeyframeSequence：", tid)
+
+    shot_frames: list[int] = []
+    for m in plan.get("markers", []):
+        shot_frames += [int(m["frame"]) + d for d in (0, 3, 8)]
+    shot_frames = sorted({min(f, cand.frames - 1) for f in shot_frames})
+    res = studio.preview_vfx(tid, plan, bodies, elements, out / "vfx", shot_frames, cand.fps)
+
+    # 触发时刻：回调里读到的 TimePosition 和 marker 帧号比
+    sync: dict[str, list[dict[str, Any]]] = {}
+    worst = 0.0
+    for key, fired in res["fired"].items():
+        rows = []
+        for m in plan.get("markers", []):
+            hits = [x["time"] for x in fired if x["marker"] == m["name"]]
+            err = round(abs(hits[0] * cand.fps - m["frame"]), 2) if hits else None
+            rows.append({"marker": m["name"], "frame": m["frame"], "fired_at_s": hits[0] if hits else None,
+                         "error_frames": err})
+            worst = max(worst, err if err is not None else 99.0)
+        sync[key] = rows
+    sheet = contact_sheet(list(res["shots"].values()), out / "vfx" / "sheet.png")
+    say("特效截帧：", sheet, "| marker 最大偏差", worst, "帧")
+
+    proc = None
+    if playtest and plan.get("procedural"):
+        fade_in = float(cand.meta.get("fade", {}).get("in", 0.3))
+        proc = studio.procedural_check(tid, {**plan, "_ks_name": cand.id}, bodies[0], fade_in, cand.fps, cand.frames)
+        say("程序化修饰检查：", proc)
+
+    # 导出：动作数据 + marker + 特效计划（Luau 表，给 VfxRuntime.bind 用）+ 建议淡入淡出
+    exp = out / "export"
+    exp.mkdir(parents=True, exist_ok=True)
+    fade = cand.meta.get("fade", {})
+    bundle = {"clip": clip, "candidate": cid, "fps": cand.fps, "frames": cand.frames, "fade": fade,
+              "markers": plan.get("markers", []), "effects": plan.get("effects", []),
+              "procedural": plan.get("procedural", [])}
+    (exp / f"{clip}.vfx.luau").write_text(
+        f"-- {clip}：特效计划，由 animgen vfx 从 vfx.json 生成。用法见 studio/src/VfxRuntime.luau。\n"
+        f"-- 播放：track:Play({fade.get('in', 0.1)})，停止：track:Stop({fade.get('out', 0.1)})\n"
+        f"return {_to_luau(bundle)}\n", encoding="utf-8")
+    _dump(exp / f"{clip}.keyframes.json", {**cand.to_dict(), "markers": plan.get("markers", [])})
+
+    state = {"clip": clip, "candidate": cid, "temp_anim_id": tid, "elements": elements, "bodies": bodies,
+             "shot_frames": shot_frames, "sync": sync, "max_sync_error_frames": worst,
+             "sheet": str(sheet) if sheet else None, "shots": res["shots"], "procedural": proc,
+             "export": str(exp), "spec_text": spec.get("text")}
+    _dump(out / "vfx_preview.json", state)
+    return {k: state[k] for k in ("clip", "candidate", "max_sync_error_frames", "sheet", "procedural", "export")}
