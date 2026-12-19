@@ -8,6 +8,7 @@
   （agent 或 critic 子代理看联系表，写 out/<clip>/reviews.json）
   animgen rank <clip>                  读 reviews.json，写 ranking.json 和给人看的 review.md
   animgen pick <clip> <candidate_id>   记录人挑的结果（不统计一致率）
+  animgen viewer <clip>                把候选装进测试 place，人在 playtest 里按键切换着看（播放 + 特效）
 """
 
 from __future__ import annotations
@@ -228,6 +229,10 @@ VFX_FORMAT = """{
 }"""
 
 
+_LUAU_KEYWORDS = {"and", "break", "do", "else", "elseif", "end", "false", "for", "function", "if", "in", "local",
+                  "nil", "not", "or", "repeat", "return", "then", "true", "until", "while", "continue"}
+
+
 def _to_luau(v: Any, ind: str = "") -> str:
     """JSON 值 → Luau 字面量（导出特效计划用）。"""
     if isinstance(v, dict):
@@ -236,7 +241,7 @@ def _to_luau(v: Any, ind: str = "") -> str:
         inner = ind + "\t"
         items = []
         for k, x in v.items():
-            key = k if k.isidentifier() else f'["{k}"]'
+            key = k if (k.isidentifier() and k.isascii() and k not in _LUAU_KEYWORDS) else f'["{k}"]'
             items.append(f"{inner}{key} = {_to_luau(x, inner)},")
         return "{\n" + "\n".join(items) + f"\n{ind}}}"
     if isinstance(v, list):
@@ -361,3 +366,42 @@ def vfx(cfg: Config, clip: str, elements: list[str] | None = None, bodies: list[
              "export": str(exp), "spec_text": spec.get("text")}
     _dump(out / "vfx_preview.json", state)
     return {k: state[k] for k in ("clip", "candidate", "max_sync_error_frames", "sheet", "procedural", "export")}
+
+
+# ---------------------------------------------------------------------------
+def viewer(cfg: Config, clip: str, verbose: bool = True) -> dict[str, Any]:
+    """把一个 clip 的所有候选装进测试 place 的候选查看器：重建 KeyframeSequence（配了特效的候选带 marker），
+    写 ReplicatedStorage.AnimgenViewer 和 StarterPlayerScripts 里的 LocalScript。之后人在 Studio 里按 Play，
+    按数字键切换候选。不保存、不发布。"""
+    from animgen.datatypes import Candidate
+
+    out = cfg.resolve("out_dir") / clip
+    rank_path = out / "ranking.json"
+    ranking = json.loads(rank_path.read_text(encoding="utf-8"))["ranking"] if rank_path.exists() else []
+    by_id = {r["candidate_id"]: r for r in ranking}
+    cand_files = sorted((out / "candidates").glob("*.json"))
+    if not cand_files:
+        raise SystemExit(f"{out / 'candidates'} 里没有候选，先跑 animgen preview")
+    vfx_state = out / "vfx_preview.json"
+    vfx_cid = json.loads(vfx_state.read_text(encoding="utf-8"))["candidate"] if vfx_state.exists() else None
+    plan_file = out / "export" / f"{clip}.vfx.luau"
+    plan_luau = plan_file.read_text(encoding="utf-8") if (vfx_cid and plan_file.exists()) else None
+    markers = json.loads((out / "vfx.json").read_text(encoding="utf-8")).get("markers", []) if plan_luau else []
+
+    studio = make_studio(cfg.studio)
+    cands, fade, duration = [], {"in": 0.2, "out": 0.2}, 0.0
+    for f in cand_files:
+        cand = Candidate(**json.loads(f.read_text(encoding="utf-8")))
+        studio.build_keyframe_sequence(cand, markers=markers if cand.id == vfx_cid else None)
+        r = by_id.get(cand.id, {})
+        cands.append({"id": cand.id, "label": cand.id.rsplit("_", 1)[-1], "rank": int(r.get("rank", 0)),
+                      "score": float(r.get("score", 0.0))})
+        fade = cand.meta.get("fade", fade)
+        duration = max(duration, cand.frames / cand.fps)
+    config_luau = "return " + _to_luau({"clip": clip, "candidates": cands, "fade": fade, "duration": duration})
+    res = studio.install_viewer(clip, config_luau, plan_luau, [c["id"] for c in cands])
+    if verbose:
+        print("[animgen] 候选查看器已装好：在 Studio 里按 Play，按数字键 1–%d 切换候选，E 切换特效元素" % len(cands),
+              flush=True)
+    return {"clip": clip, "candidates": [(c["label"], c["rank"], c["score"]) for c in cands],
+            "vfx_candidate": vfx_cid, **res}

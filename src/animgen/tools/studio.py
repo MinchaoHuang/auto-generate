@@ -50,6 +50,11 @@ class StudioClient(ABC):
         """在 playtest 里从 idle 淡入播放，叠上程序化修饰，逐帧量脚底高度、脚滑和头部朝向。"""
         raise NotImplementedError
 
+    def install_viewer(self, clip: str, config_luau: str, plan_luau: str | None, ks_names: list[str]) -> dict[str, Any]:
+        """把候选查看器装进测试 place（ReplicatedStorage.AnimgenViewer + StarterPlayerScripts 里的 LocalScript），
+        playtest 时人自己按键切换候选看播放和特效。不保存、不发布。"""
+        raise NotImplementedError
+
 
 def _png_1x1(path: Path, rgb=(128, 128, 128)) -> None:
     def chunk(tag: bytes, data: bytes) -> bytes:
@@ -105,6 +110,9 @@ class FakeStudio(StudioClient):
 
     def procedural_check(self, temp_id, plan, body, fade_in, fps, frames):
         return {"layers": [p["layer"] for p in plan.get("procedural", [])], "without": {}, "with": {}}
+
+    def install_viewer(self, clip, config_luau, plan_luau, ks_names):
+        return {"installed": True, "missing": [], "fake": True}
 
 
 class MCPStudio(StudioClient):
@@ -400,6 +408,51 @@ return HS:JSONEncode({{without = run(false), with = run(true)}})
         if "error" in data:
             raise RuntimeError(data["error"])
         return {"layers": [p["layer"] for p in layers], **{k: _summarize_samples(v) for k, v in data.items()}}
+
+
+    def install_viewer(self, clip, config_luau, plan_luau, ks_names):
+        import json as _json
+
+        def long(src: str) -> str:
+            eq = "=" * 6
+            while f"]{eq}]" in src:
+                eq += "="
+            return f"[{eq}[{src}]{eq}]"
+
+        def src(path: Path) -> str:
+            return path.read_text(encoding="utf-8").replace("--!strict", "")
+
+        tpl_dir = REPO_ROOT / "library" / "vfx_templates"
+        mods = [("VfxRuntime", src(LUAU_DIR / "VfxRuntime.luau")), ("Elements", src(tpl_dir / "Elements.luau")),
+                ("Config", config_luau)]
+        if plan_luau:
+            mods.append(("Plan", plan_luau))
+        tpls = [(p.stem, src(p)) for p in sorted(tpl_dir.glob("*.luau")) if p.stem != "Elements"]
+        code = "\n".join([
+            "local RS = game:GetService('ReplicatedStorage')",
+            "local old = RS:FindFirstChild('AnimgenViewer') if old then old:Destroy() end",
+            "local root = Instance.new('Folder') root.Name = 'AnimgenViewer'",
+            "local function mod(parent, name, s) local m = Instance.new('ModuleScript') m.Name = name m.Source = s m.Parent = parent end",
+            *[f"mod(root, '{n}', {long(c)})" for n, c in mods],
+            "local tf = Instance.new('Folder') tf.Name = 'Templates' tf.Parent = root",
+            *[f"mod(tf, '{n}', {long(c)})" for n, c in tpls],
+            "local kf = Instance.new('Folder') kf.Name = 'KS' kf.Parent = root",
+            "local missing = {}",
+            f"for _, id in game:GetService('HttpService'):JSONDecode({long(_json.dumps(ks_names))}) do",
+            "  local src = game:GetService('ServerStorage'):FindFirstChild('AnimgenKS') and game.ServerStorage.AnimgenKS:FindFirstChild(id)",
+            "  if src then src:Clone().Parent = kf else table.insert(missing, id) end",
+            "end",
+            "root.Parent = RS",
+            "local stage = workspace:FindFirstChild('AnimgenStage')",
+            "if stage then for _, m in stage:GetChildren() do if m:IsA('Model') then m.ModelStreamingMode = Enum.ModelStreamingMode.Persistent end end end",
+            "local sps = game:GetService('StarterPlayer'):WaitForChild('StarterPlayerScripts')",
+            "local oldLs = sps:FindFirstChild('AnimgenViewer') if oldLs then oldLs:Destroy() end",
+            "local ls = Instance.new('LocalScript') ls.Name = 'AnimgenViewer'",
+            f"ls.Source = {long(src(LUAU_DIR / 'ViewerClient.luau'))}",
+            "ls.Parent = sps",
+            "return game:GetService('HttpService'):JSONEncode({installed = true, missing = missing})",
+        ])
+        return _json.loads(self.mcp.luau(code, timeout=120))
 
 
 def _summarize_samples(samples: list[dict[str, Any]], contact_h: float = 0.1) -> dict[str, Any]:
