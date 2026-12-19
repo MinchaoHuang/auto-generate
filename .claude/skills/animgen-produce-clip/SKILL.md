@@ -17,14 +17,26 @@ description: 为 Infinity Elements 做一个 R15 人形动作：从一句需求�
 1. `animgen context "<需求>"`，看相似 spec、rubric 类别、姿势库和动作库里有什么。
 2. 写 `library/specs/<clip>.json`。字段见 `src/animgen/datatypes.py` 的 `MotionSpec`，要点：
    - 骨架固定 R15；时长用 `fps` 和 `frames`；单段最长 10 秒。
-   - `router_hint` 写生成器名（现在只有 `mixamo`）。
-   - `text` 同时写中文描述和英文关键词：Mixamo 检索靠英文词匹配文件名和 `library/mixamo_raw/tags.json`。
+   - `router_hint` 写生成器名：`mixamo`（检索现成动作）或 `kimodo`（3090 PC 上的生成模型，适合要指定姿势的动作）。
+   - `mixamo`：`text` 同时写中文描述和英文关键词，检索靠英文词匹配文件名和 `library/mixamo_raw/tags.json`。
+   - `kimodo`：另写 `kimodo` 字段：`prompt`（英文，一两句写清动作和节奏）、`duration`（秒，和 frames/fps 一致）、
+     `keyposes`（姿势约束：`[{"frame": 40, "pose": "power_v"}]`，姿势名见 `scripts/kimodo_tools.py` 的 `POSES`，
+     也可以直接写 `{SOMA 骨骼: [左, 上, 前]}` 朝向）。起止帧放 `idle`，高潮帧放目标姿势，节奏会跟着约束走。
+     例子：`library/specs/mvp4_aura_power_showcase.json`。
    - 起止默认接 `idle_default`，但 clip 里不烘焙过渡（Max 2026-12-17 决定），游戏播放时用 `fadeTime` 淡入淡出；`animgen preview` 会按离 idle 的远近给出建议 fadeTime（写在候选的 `meta.fade`）。需要烘焙时在 spec 里写 `"conform": {"bake_transitions": true}`。
    - `contacts` 写每只脚着地的帧段，硬指标据此查脚滑；特效不写在 spec 里，动作选定后另写 `out/<clip>/vfx.json`（见 `animgen-vfx`）。
    - `n_candidates` 一般 3 到 4。
 
 ## 2. 出候选并截帧
 `animgen preview library/specs/<clip>.json`。约 20 到 30 秒；输出里有 `critic_task`（评审任务文件）和每个候选的联系表。
+
+`kimodo` 的 spec 分两台机器做：
+1. **3090 PC**（Windows + WSL）：`animgen --config config/animgen.pc.toml preview <spec>` 现场生成（约 35 秒，4 个样本），
+   存成 `library/kimodo_runs/<clip>/r<seed>/`；PC 上没有 Studio，截帧是假的。用
+   `PYTHONPATH=src python scripts/r15_sketch.py <spec> out/<clip>/sketch.png`（在 Kimodo 的 venv 里跑，需要 Pillow）
+   画方块小人自查方向和姿势，然后把 run 提交推送。
+2. **Mac**：拉下 run，`animgen preview <spec>` 直接读 run、重定向、在 Studio 截帧，之后照常评审。
+换一批候选用 `--seed 1`，会生成新的 `r1`。
 
 ## 3. 评审排序
 按 `animgen-critic` skill 做：读 `out/<clip>/critic_task.md`，看每张联系表，写 `out/<clip>/reviews.json`，
@@ -47,7 +59,8 @@ description: 为 Infinity Elements 做一个 R15 人形动作：从一句需求�
 人挑完运行 `animgen pick <clip> <candidate_id>`。不统计你和人的一致率。
 
 ## 6. 配特效
-动作定了以后按 `animgen-vfx` skill 配特效和程序化修饰（`animgen vfx <clip> --playtest`），
+动作定了以后按 `animgen-vfx` skill 配特效和程序化修饰（`animgen vfx <clip> --playtest`；
+`out/<clip>/vfx.json` 不存在时会用进 git 的 `library/vfx_plans/<clip>.json`），
 把特效联系表和 `out/<clip>/export/` 一起交给人审核。
 
 ## 规矩

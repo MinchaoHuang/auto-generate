@@ -1,6 +1,6 @@
 # Infinity Elements 动作量产 Agent 系统立项书
 
-Dec 16, 2026 · @Max Huang · 最后更新 Dec 17, 2026
+Dec 16, 2026 · @Max Huang · 最后更新 Dec 19, 2026
 
 ## 项目概述
 
@@ -18,15 +18,16 @@ Dec 16, 2026 · @Max Huang · 最后更新 Dec 17, 2026
 
 **为什么做**：团队名单里没有专职动画师，而游戏里需要动作的地方不少：开出稀有晶石时的庆祝动作、光环展示姿态、活动岛 NPC、展示台表情动作（具体需求待和团队确认）。目前游戏在线人数很低，所以这个项目的价值主要在于做出一个可复用的工具，而不是只为这一款游戏的回报。
 
-## 当前进展（2026-12-17）
+## 当前进展（2026-12-19）
 
-**结论**：MVP 前 3 步都已在 Max 的 Mac 上跑通，不需要 GPU。从一句需求到“带特效、可在 Studio 播放、等人挑”的动作，整条流程能由 agent 会话驱动完成。下一步是接 3090 上的 Kimodo，需要那台 PC 可用。
+**结论**：MVP 前 3 步已在 Max 的 Mac 上跑通。第 4 步的 PC 端已接通（2026-12-19）：3090 上的 Kimodo 按姿势约束生成光环展示动作，34 秒出 4 个候选，重定向到 R15 后通过硬指标，特效计划已写好。剩下在 Mac 的 Studio 里两种体型播放截帧、评审和特效截图这一步，需要 Max 在 Mac 上拉代码后运行。
 
 | 步骤 | 结果 | 详情 |
 | --- | --- | --- |
 | 第 1 步：跑通流程 | 3 个动作（出拳连击、双手施法、胜利庆祝）各出 3 个候选，完成重定向、Studio 截帧、排序、等人挑 | 见“平台约束”下的第 1 步实测 |
 | 第 2 步：硬指标 | 裁剪变速、脚穿地修正、关节翻转检查、官方测试体型；不合格候选不截帧 | 见“第 2 步结果” |
 | 第 3 步：特效和程序化修饰 | 施法、庆祝配好特效，marker 触发偏差 ≤ 1 帧；锁脚把淡入时站立脚的滑动从 1.2–1.4 stud 降到 0.15–0.26 stud | 见“第 3 步结果” |
+| 第 4 步：接 Kimodo（PC 端完成，Studio 待跑） | 光环展示动作（V 字高举）4 个候选，姿势约束全部命中，硬指标通过，特效计划写好 | 见“第 4 步结果” |
 
 **今天定下的几件事**
 
@@ -39,7 +40,7 @@ Dec 16, 2026 · @Max Huang · 最后更新 Dec 17, 2026
 
 | 限制 | 影响 | 计划 |
 | --- | --- | --- |
-| 动作来源只有 9 个 Mixamo 动作 | 出拳（0.55）和施法（0.58）没有合格候选，只有庆祝（0.82）达标 | 接 Kimodo；短期可以补检索词或多下载几个源动作 |
+| 动作来源只有 9 个 Mixamo 动作 | 出拳（0.55）和施法（0.58）没有合格候选，只有庆祝（0.82）达标 | Kimodo 已接通（第 4 步），可以用它重做出拳和施法 |
 | R15 没有手指关节 | 出拳时手是张开的，靠动作改不了 | 换手部网格，或接受张手 |
 | 编辑模式里 IKControl 不生效、粒子不到 1 秒就消失 | 程序化修饰只能在 playtest 里检查；特效预览要慢放截图 | 已在 `animgen vfx` 里处理 |
 | 锁脚还不完善 | 施法左脚没改善，锁脚后脚底会陷进地面 0.1–0.18 stud | 用脚的实际最低点代替包围盒，或改用只锁位置的 IK |
@@ -48,7 +49,7 @@ Dec 16, 2026 · @Max Huang · 最后更新 Dec 17, 2026
 | Codex 和 Antigravity 没实测 | 跨 agent 兼容只是按文档设计 | 装好后各跑一遍第 1 步 |
 | `generate_animation` 不可用 | 缺少 Roblox 原生基线 | Studio 每次更新后重测 |
 
-**下一步：第 4 步接 Kimodo**。在 3090 上部署 Kimodo，输出经 bpy 重定向到 R15，用 `execute_luau` 搭 KeyframeSequence，接进 `animgen preview` 作为新的候选来源。完成标准：1 个带姿势约束的光环展示动作在两种体型上都能播放，并配好特效。动手前要先确认 Kimodo 模型的商用协议，以及那台 PC 何时可用。
+**下一步**：在 Mac 上拉下 Kimodo 的生成结果，跑 `animgen preview library/specs/mvp4_aura_power_showcase.json` 和 `animgen vfx mvp4_aura_power_showcase --playtest`，确认两种体型都能播放、特效同步，第 4 步就完成。之后进第 5 步（局部修复用 Kimodo 的 fullbody 约束实现）。
 
 ## 目标与范围
 
@@ -162,6 +163,19 @@ MVP 第 1 步实测（2026-12-17，Max 的 Mac，Studio 0.751.0 / StudioMCP 1.0.
 
 另外两点：Claude 桌面端的 quick-connect 只写进了 Claude Desktop 的配置，没写进 Claude Code；本次是直接用 stdio 启动 `/Applications/RobloxStudio.app/Contents/MacOS/StudioMCP` 调用的，`animgen` 也走这条路（`src/animgen/tools/mcp_stdio.py`）。每次调用都要带 `studio_id`（先调 `list_roblox_studios`）。
 
+**第 4 步结果（2026-12-19，PC 端）**：Kimodo 接进 `animgen` 作为 `kimodo` 生成器。动作是“获得新光环的力量型展示”：站定，双臂高举成 V 字、挺胸，定格后放下（spec：`library/specs/mvp4_aura_power_showcase.json`，3 秒 90 帧）。
+
+| 项目 | 结果 | 处理 |
+| --- | --- | --- |
+| 模型和许可 | 只用 `Kimodo-SOMA-RP-v1.2`，NVIDIA Open Model License，可以商用；许可写明 NVIDIA 不主张生成结果的所有权，使用责任在用户（[HF 模型页](https://huggingface.co/nvidia/Kimodo-SOMA-RP-v1.2)、[NVIDIA Open Model License](https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-open-model-license)）。SMPLX-RP 只许非商用，脚本里直接拒绝 | 生成结果（重定向用的骨骼数据）可以进 git |
+| 调用方式 | 没做 HTTP 服务：WSL 里直接跑 `kimodo_gen`，一次 4 个样本约 34 秒（大部分是加载文本编码器，扩散本身约 6 秒） | `scripts/kimodo_tools.py gen` 在 PC 上生成，存成 `library/kimodo_runs/<clip>/r<seed>/`；Mac 拉下来直接读，不需要 GPU，也不用打通两台机器之间的网络。PC 上用 `config/animgen.pc.toml`（`mode = "wsl"`）可以现场生成 |
+| 姿势约束 | 姿势用“骨骼朝向”写（比如左上臂指向 [左 0.55, 上 0.83, 前 0.05]），脚本换算成 Kimodo 的 fullbody 约束。本例约束第 0 帧 idle、第 40 和 56 帧 V 字、第 89 帧 idle | 4 个候选在约束帧都精确命中；第 20 帧左右双手就到顶，一直定格到第 63 帧左右。只约束一个高潮帧也试过，节奏基本一样 |
+| 重定向 | **没有用 bpy**：Kimodo 的 npz 里直接有每个关节相对 T-pose 的世界旋转，换算成和 Mixamo 一样的格式后复用第 1 步的“静止姿势对齐 + 世界旋转增量”算法。UpperTorso 取 Chest，LowerTorso 到 UpperTorso 的相对旋转包含三节脊柱的弯曲 | Blender 只在读 FBX 时用。合成骨架单元测试覆盖左右、前后方向 |
+| 自查 | PC 上没有 Studio，新写 `scripts/r15_sketch.py`：按默认 R15 尺寸做 FK，画正面和侧面的方块小人。方向、左右手、V 字姿势都正确 | 只用来自查，评审仍以 Studio 截帧为准 |
+| 硬指标 | 4 个候选都通过；起止姿势和 `idle_default` 平均差 0.19 弧度，超过 0.15 只报 warn（Roblox idle 膝盖弯得更多），建议淡入淡出各 0.27 秒；上举时前臂单帧最大转 22–28°，是快速上举，不是翻转 | 想让起止更贴 Roblox idle 时，可以给 Kimodo 的 idle 姿势加屈膝 |
+| 特效 | 第 9 帧双手开始上举挂拖尾；第 21 帧双手到顶，双手元素爆发、胸口闪光、轻微镜头震动；第 40 帧脚下大范围爆发和光效，作为新光环亮相；加锁脚。计划放在 `library/vfx_plans/mvp4_aura_power_showcase.json`（进 git，`animgen vfx` 找不到 `out/<clip>/vfx.json` 时自动用它） | 在 PC 上用假 Studio 跑通了 rank → vfx → 导出；真实截帧、marker 同步和 playtest 待 Mac |
+| PC 草图预审排序 | c2（0.74，收势时双臂从两侧划下）> c0（0.70）> c1（0.68）> c3（0.62，上举中途停顿） | 只是草图预审，Mac 上用 Studio 截帧重新评审 |
+
 ## 技术选型
 
 生成器原计划选四个：Roblox 自带的 `generate_animation` 直接输出 R15 作为基线，三个外部开源模型各补一块短板。2026-12-17 实测 `generate_animation` 不可用，MVP 先用 Mixamo 动作库检索顶上，第 4 步接 Kimodo。动画进 Roblox 的主路径是：agent 通过 MCP 运行 Luau 脚本，直接在 Studio 里搭出 KeyframeSequence。
@@ -171,10 +185,10 @@ MVP 第 1 步实测（2026-12-17，Max 的 Mac，Studio 0.751.0 / StudioMCP 1.0.
 | Agent 编排 | 运行本仓库的 agent 会话（Claude Code / Codex / Antigravity），按 skill 调用 `animgen` 命令；不调 API | 拆需求、写 spec、选路由、读诊断、决定修复方式、看图评审 | 批量生产时要有会话开着；Codex 和 Antigravity 还没实测 |
 | 生成器：基线 | Roblox `generate_animation`（[Studio MCP](https://create.roblox.com/docs/studio/mcp)） | 直接出 R15 动画，链路最短 | **2026-12-17 实测：Studio 0.751 的 MCP 和 Studio 内的 Assistant 都没有这个工具**，开放前不可用 |
 | 动作来源：MVP 第 1 步临时用 | Mixamo 现成动作库（Max 手动下载 FBX）→ Blender 读骨骼 → 换算成 R15 关节旋转 | 在 Kimodo 接好之前跑通整条流程；也可以长期作为检索来源 | 可以用在商业游戏里、不用署名（[Mixamo FAQ](https://helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)）；不能再分发原始文件（[Adobe 社区，2022](https://community.adobe.com/t5/mixamo-discussions/mixamo-faq-licensing-royalties-ownership-eula-and-tos/td-p/13234775)，官方 FAQ 没写明），所以原始 FBX 和换算缓存只放本地、不进 git |
-| 生成器：精确约束 | [Kimodo](https://research.nvidia.com/labs/sil/projects/kimodo/docs)：文本 + 全身关键帧、末端位置、2D 路径 | 战斗类动作：命中帧、起止姿势必须对齐 | 模型本身的协议待核对 |
+| 生成器：精确约束 | [Kimodo](https://research.nvidia.com/labs/sil/projects/kimodo/docs)：文本 + 全身关键帧、末端位置、2D 路径 | 带指定姿势的动作（光环展示、命中帧、起止姿势） | **2026-12-19 已接通**；只用 SOMA 权重（NVIDIA Open Model License，可以商用，[HF](https://huggingface.co/nvidia/Kimodo-SOMA-RP-v1.2)）；文本编码器 Llama-3-8B 有标注义务，见 SETUP.md |
 | 生成器：移动和衔接 | [MotionBricks](https://xbpeng.github.io/projects/MotionBricks/index.html)：目标姿势和根轨迹驱动，实时生成 | idle、走、跑、转身、起停 | 代码和模型已公开，商用条款待核对 |
 | 生成器：文本理解 | [HY-Motion 1.0](https://github.com/Tencent-Hunyuan/HY-Motion-1.0)：十亿参数级，覆盖 200 多种动作 | 表情动作、庆祝、杂项 | 社区许可：月活超过 1 亿的平台不能免费商用（[CGWORLD](https://cgworld.jp/flashnews/01-202601-HY-Motion.html)） |
-| 重定向 | Blender 无界面模式（bpy），目标是官方 R15 mannequin | 外部模型的标准人体 → R15 | R15 没有脊柱中段和手指，重定向后要检查扭曲 |
+| 重定向 | 纯 Python 旋转换算：Mixamo 用 Blender 读 FBX 后换算；Kimodo 的 npz 自带世界旋转，不需要 Blender | 外部模型的标准人体 → R15 | R15 没有脊柱中段和手指，重定向后要检查扭曲 |
 | 进 Roblox | `execute_luau` 根据关节旋转数据搭 KeyframeSequence，再用临时 ID 播放 | 全自动预览，不经过 FBX 导入界面 | 关键帧数量和精度需要技术验证；备选：FBX + Animation Editor 手动导入 |
 | 预览 | Studio 编辑模式逐帧 `StepAnimations` + `screen_capture`，拼成联系表 | 给 agent 评审和动画师看 | 已实测可行；程序化修饰要在 playtest 里看 |
 | 硬指标 | Python 脚本，处理关节轨迹 | 起止姿势、命中帧、位移、脚滑、穿模、循环接缝 | 阈值需要用前 50 个 clip 标定 |
@@ -341,7 +355,7 @@ def produce_clip(request, budget):
 1. 暂不接 PC，动作来源改用本地 Mixamo 库（2026-12-17 改：实测发现 `generate_animation` 不可用，Max 选了先用 Mixamo 跑通、Kimodo 后接）：手写 spec → 按关键词从 Mixamo 库取 3 个候选 → Blender 读骨骼并换算成 R15 → `execute_luau` 搭 KeyframeSequence → 编辑模式逐帧截帧（两种体型）→ agent 看图排序 → 人挑。入口是 `animgen preview / rank / pick`。完成标准：3 个动作（出拳连击、双手施法、胜利庆祝）跑通。**2026-12-17 已完成。** 不统计 agent 和人挑的一致率（Max 2026-12-17 决定：要统计就得人逐个复核，人工成本太高）
 2. 加 Python 硬指标（时长、起止姿势接 idle、脚滑），不合格的候选不录屏。完成标准：每个候选有带帧号的诊断。**2026-12-17 已完成**，结果见“第 2 步结果”
 3. 加绑定特效和程序化修饰，仍然不需要 PC：给第 1 步的动作加 KeyframeMarker，由 LLM 写 Luau 特效和 IK 修饰。完成标准：2 个开晶石动作配好元素特效，在 Studio 里播放时特效和关键帧同步。**2026-12-17 已完成**（用施法和庆祝代替开晶石动作），结果见“第 3 步结果”
-4. 接 3090 上的 Kimodo，经 bpy 重定向到 R15，用 `execute_luau` 搭 KeyframeSequence。完成标准：1 个带姿势约束的光环展示动作在两种体型上都能播放，并配好特效
+4. 接 3090 上的 Kimodo，经 bpy 重定向到 R15，用 `execute_luau` 搭 KeyframeSequence。完成标准：1 个带姿势约束的光环展示动作在两种体型上都能播放，并配好特效。**2026-12-19 PC 端完成**（实际没用 bpy，见“第 4 步结果”），Studio 播放和特效截图待 Mac 上跑
 5. 局部修复、rubric 回流；同一批候选分别让 Claude Code、Codex、Antigravity 的 agent 评审，看排序是否稳定（只比模型之间，不做人工标注）
 
 **MVP 动作清单（初拟，第 1 周和团队确认）**

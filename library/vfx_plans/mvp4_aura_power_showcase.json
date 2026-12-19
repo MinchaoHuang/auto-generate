@@ -1,0 +1,19 @@
+{
+  "note": "获得新光环的力量展示。帧号来自 4 个候选的 FK 手高曲线（keypose 约束让各候选节奏一致）：第 9 帧双手开始快速上举，挂拖尾；第 21 帧双手到顶（≥95% 最高点），双手元素爆发 + 胸口闪光 + 轻微镜头震动；第 40 帧定格中段（power_v 约束帧），脚下一圈大范围爆发当作新光环亮相。元素颜色由运行时按玩家当前光环传入。",
+  "markers": [
+    {"name": "raise", "frame": 9},
+    {"name": "peak", "frame": 21},
+    {"name": "aura", "frame": 40}
+  ],
+  "effects": [
+    {"marker": "raise", "template": "trail", "attach": "LeftHand", "params": {"duration": 0.4, "width": 0.4, "lifetime": 0.3}},
+    {"marker": "raise", "template": "trail", "attach": "RightHand", "params": {"duration": 0.4, "width": 0.4, "lifetime": 0.3}},
+    {"marker": "peak", "template": "element_burst", "attach": "LeftHand", "params": {"count": 45, "size": 0.5, "lifetime": 0.7}},
+    {"marker": "peak", "template": "element_burst", "attach": "RightHand", "params": {"count": 45, "size": 0.5, "lifetime": 0.7}},
+    {"marker": "peak", "template": "glow", "attach": "UpperTorso", "params": {"brightness": 7, "range": 14, "duration": 0.7}},
+    {"marker": "peak", "template": "camera_shake", "params": {"amplitude": 0.18, "duration": 0.2}},
+    {"marker": "aura", "template": "element_burst", "attach": "HumanoidRootPart", "params": {"count": 90, "size": 0.8, "lifetime": 1.2, "spread": 180}},
+    {"marker": "aura", "template": "glow", "attach": "HumanoidRootPart", "params": {"brightness": 5, "range": 16, "duration": 1.0}}
+  ],
+  "procedural": [{"layer": "foot_plant"}]
+}

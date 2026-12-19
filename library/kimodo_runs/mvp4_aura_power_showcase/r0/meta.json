@@ -1,0 +1,31 @@
+{
+ "prompt": "A person stands still, then powerfully raises both arms high above the head in a triumphant V pose with the chest out, holds the pose, and then lowers the arms back to a relaxed standing position.",
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "seed": 0,
+ "n": 4,
+ "duration": 3.0,
+ "keyposes": [
+  {
+   "frame": 0,
+   "pose": "idle"
+  },
+  {
+   "frame": 40,
+   "pose": "power_v"
+  },
+  {
+   "frame": 56,
+   "pose": "power_v"
+  },
+  {
+   "frame": 89,
+   "pose": "idle"
+  }
+ ],
+ "samples": [
+  "sample_00.json",
+  "sample_01.json",
+  "sample_02.json",
+  "sample_03.json"
+ ]
+}

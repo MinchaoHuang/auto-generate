@@ -29,6 +29,7 @@ class MotionSpec:
     n_candidates: int = 4
     vfx: list[dict[str, Any]] = field(default_factory=list)
     procedural: list[str] = field(default_factory=list)
+    kimodo: dict[str, Any] = field(default_factory=dict)  # Kimodo 生成参数：prompt、duration、keyposes，见 scripts/kimodo_tools.py
     conform: dict[str, Any] = field(default_factory=dict)  # 裁剪 / 变速 / 起止过渡参数，见 tools/motion_ops.conform
 
     @classmethod

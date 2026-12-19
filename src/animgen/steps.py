@@ -108,7 +108,7 @@ def preview(cfg: Config, spec_path: Path, seed: int = 0, verbose: bool = True) -
         sheet = contact_sheet(list(frames.values()), out / "captures" / c.id / "sheet.png")
         caps[c.id] = {"temp_anim_id": tid, "frames": frames, "sheet": str(sheet) if sheet else None,
                       "duration_s": round(c.frames / c.fps, 2), "source": c.source,
-                      "source_file": c.meta.get("mixamo_file"), "conform": c.meta.get("conform"),
+                      "source_file": c.meta.get("mixamo_file") or c.meta.get("source_file"), "conform": c.meta.get("conform"),
                       "hard_check": [i.__dict__ for i in checks[c.id].issues],
                       "metrics": checks[c.id].metrics}
         say("截帧", c.id)
@@ -291,6 +291,12 @@ def vfx(cfg: Config, clip: str, elements: list[str] | None = None, bodies: list[
 
     out = cfg.resolve("out_dir") / clip
     plan_path = out / "vfx.json"
+    shared = cfg.resolve("library_dir") / "vfx_plans" / f"{clip}.json"
+    if not plan_path.exists() and shared.exists():
+        # 进 git 的特效计划（比如在 PC 上写好、到 Mac 上跑 Studio）：复制到 out/ 再用
+        plan_path.parent.mkdir(parents=True, exist_ok=True)
+        plan_path.write_text(shared.read_text(encoding="utf-8"), encoding="utf-8")
+        say("用 library/vfx_plans 里的特效计划：", shared)
     if not plan_path.exists():
         raise SystemExit(f"先写 {plan_path}，格式：\n{VFX_FORMAT}")
     plan = json.loads(plan_path.read_text(encoding="utf-8"))

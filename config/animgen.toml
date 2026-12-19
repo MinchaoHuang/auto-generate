@@ -3,17 +3,18 @@
 # （Claude Code / Codex / Antigravity）按 .agents/skills/ 里的说明完成。
 
 [generators]
-# MVP 第 1 步用本地 Mixamo 库；kimodo / motionbricks 到第 4 步接 3090。
+# mixamo：本地 Mixamo 库检索（第 1 步）；kimodo：3090 PC 上生成、存成 library/kimodo_runs/ 的 run（第 4 步）。
 # roblox_generate：Studio 0.751 的 MCP 没有 generate_animation（2026-12-17 实测），暂不可用。
 # HY-Motion 许可未确认，暂不接入。
-enabled = ["mixamo"]
+enabled = ["mixamo", "kimodo"]
 
 [generators.mixamo]
 dir = "library/mixamo_raw"      # 原始 FBX，不进 git（再分发许可不明确）
 # blender = "/Applications/Blender.app/Contents/MacOS/Blender"
 
 [generators.kimodo]
-endpoint = "http://<3090-PC>:8001"   # 推理服务地址，占位
+# Mac 上只读已生成的 run（PC 上生成后 git push）；PC 上用 config/animgen.pc.toml（mode = "wsl"，现场生成）
+runs_dir = "library/kimodo_runs"
 
 [generators.motionbricks]
 endpoint = "http://<3090-PC>:8002"   # 占位

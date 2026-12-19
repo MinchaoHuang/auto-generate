@@ -1,0 +1,26 @@
+{
+  "clip": "mvp4_aura_power_showcase",
+  "category": "emote",
+  "text": "获得新光环的力量型展示：站定，双臂高举成 V 字、挺胸仰头，定格片刻后放下回到站立",
+  "router_hint": "kimodo",
+  "fps": 30,
+  "frames": 90,
+  "start_pose": "idle_default",
+  "end_pose": "idle_default",
+  "n_candidates": 4,
+  "test_bodies": [
+    "Masculine",
+    "Feminine",
+    "Block"
+  ],
+  "kimodo": {
+    "prompt": "A person stands still, then powerfully raises both arms high above the head in a triumphant V pose with the chest out, holds the pose, and then lowers the arms back to a relaxed standing position.",
+    "duration": 3.0,
+    "keyposes": [
+      {"frame": 0, "pose": "idle"},
+      {"frame": 40, "pose": "power_v"},
+      {"frame": 56, "pose": "power_v"},
+      {"frame": 89, "pose": "idle"}
+    ]
+  }
+}
