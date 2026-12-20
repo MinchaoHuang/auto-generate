@@ -15,6 +15,14 @@ dir = "library/mixamo_raw"      # 原始 FBX，不进 git（再分发许可不�
 [generators.kimodo]
 # Mac 上只读已生成的 run（PC 上生成后 git push）；PC 上用 config/animgen.pc.toml（mode = "wsl"，现场生成）
 runs_dir = "library/kimodo_runs"
+# 想在 Mac 上一条命令跑完整条管线（不用人去 PC 上敲命令）：打开下面的 mode = "queue"。
+# run / 修复结果不存在时，通过 git 任务队列（origin 上的孤儿分支 animgen-queue，本地 worktree 在 .animgen-queue/）
+# 交给 PC 上的 `animgen --config config/animgen.pc.toml worker` 生成，结果文件自动拷回本地。见 SETUP.md 3.6。
+# mode = "queue"
+# queue_remote = "origin"
+# queue_branch = "animgen-queue"
+# queue_timeout_s = 1800          # 等一个任务最多多少秒（PC worker 没开时会超时报错）
+# queue_poll_s = 10
 
 [generators.motionbricks]
 endpoint = "http://<3090-PC>:8002"   # 占位

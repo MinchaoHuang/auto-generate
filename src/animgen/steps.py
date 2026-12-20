@@ -197,6 +197,9 @@ def rank(cfg: Config, clip: str, reviews_path: Path | None = None, reviewer: str
     data = json.loads(Path(rp).read_text(encoding="utf-8"))
     reviews = data["reviews"] if isinstance(data, dict) else data
     caps = state["candidates"]
+    # autofix 淘汰或顶替掉的候选：它们的旧评审可以留在 reviews.json 里（animgen auto 合并评审），排序时跳过
+    gone = set(state.get("eliminated", {}))
+    reviews = [r for r in reviews if r["candidate_id"] not in gone or r["candidate_id"] in caps]
     unknown = [r["candidate_id"] for r in reviews if r["candidate_id"] not in caps]
     if unknown:
         raise SystemExit(f"reviews 里有不存在的候选：{unknown}")
