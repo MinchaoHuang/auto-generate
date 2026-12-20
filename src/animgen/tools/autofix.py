@@ -1,0 +1,102 @@
+"""自动修复循环：错误标签 → 局部修复 → 硬指标复查，最多 max_rounds 轮，修不好就淘汰。
+
+标签表在 library/rubric/error_tags.json（固定表，评审只能从里面选；参考 ArtiMo，arXiv 2608.20699）。
+标签来源：硬指标（自动，每轮复查都会重新算）和评审（看图，只在第一轮用；修复后的画面要评审重新看）。
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+from animgen.datatypes import Candidate, CheckResult, MotionSpec
+
+
+def load_tag_table(library_dir: Path) -> dict[str, Any]:
+    return json.loads((library_dir / "rubric" / "error_tags.json").read_text(encoding="utf-8"))
+
+
+def tags_from_check(chk: CheckResult, include_warn: bool = False) -> list[dict[str, Any]]:
+    """硬指标问题 → 标签。warn 默认不算（自动识别的接触段、离 idle 远这类只是提醒）。"""
+    out = []
+    for i in chk.issues:
+        if i.severity == "error" or include_warn:
+            out.append({"tag": i.check, "frames": list(i.frames), "note": i.detail, "source": "auto"})
+    return out
+
+
+def validate_tags(tags: list[dict[str, Any]], table: dict[str, Any]) -> list[str]:
+    known = table["tags"]
+    return [f"未知标签 {t.get('tag')!r}（只能用 library/rubric/error_tags.json 里的）" for t in tags if t.get("tag") not in known]
+
+
+def plan_repair(tags: list[dict[str, Any]], table: dict[str, Any], n_frames: int) -> dict[str, Any]:
+    """按标签决定这一轮做什么：reject / repair（合并成一个帧段，补到至少 min_len 帧）/ ok。"""
+    known = table["tags"]
+    acts = [(t, known[t["tag"]]) for t in tags if t.get("tag") in known]
+    rejects = [t for t, k in acts if k["action"] == "reject"]
+    if rejects:
+        return {"action": "reject", "because": [t["tag"] for t in rejects]}
+    reps = [(t, k) for t, k in acts if k["action"] == "repair"]
+    if not reps:
+        return {"action": "ok"}
+    lo, hi = n_frames - 1, 0
+    for t, _ in reps:
+        fr = t.get("frames") or [0, n_frames - 1]
+        lo, hi = min(lo, min(fr)), max(hi, max(fr))
+    need = min(int(table.get("min_len", 50)), n_frames)
+    if hi - lo + 1 < need:  # 段太短模型会重出原样：以问题为中心补到 need 帧
+        c = (lo + hi) // 2
+        lo = max(0, min(c - need // 2, n_frames - need))
+        hi = lo + need - 1
+    hints = []
+    for _, k in reps:
+        h = k.get("prompt_hint")
+        if h and h not in hints:
+            hints.append(h)
+    return {"action": "repair", "frames": [lo, hi], "tags": sorted({t["tag"] for t, _ in reps}), "hints": hints}
+
+
+def autofix(cand: Candidate, spec: MotionSpec, gen, check_fn, conform_fn, table: dict[str, Any],
+            critic_tags: list[dict[str, Any]] | None = None, include_warn: bool = False,
+            max_rounds: int | None = None, say=print) -> tuple[Candidate | None, dict[str, Any]]:
+    """对一个候选跑修复循环。check_fn(cand) -> CheckResult；conform_fn(cand) -> Candidate。
+    返回 (最终候选或 None（淘汰）, 日志)。日志 status：passed（没问题）/ fixed / needs_review（修过，评审标签要重看）/
+    rejected / gave_up（修满轮数还不过）/ error。"""
+    max_rounds = int(max_rounds or table.get("max_rounds", 3))
+    log: dict[str, Any] = {"candidate": cand.id, "rounds": []}
+    cur = cand
+    chk = check_fn(cur)
+    tags = tags_from_check(chk, include_warn) + list(critic_tags or [])
+    base_prompt = cand.meta.get("kimodo_prompt") or (spec.kimodo or {}).get("prompt", "")
+    for rnd in range(max_rounds + 1):
+        plan = plan_repair(tags, table, cur.frames)
+        if plan["action"] == "ok":
+            log["status"] = "passed" if rnd == 0 else ("needs_review" if critic_tags else "fixed")
+            log["final"] = cur.id
+            return cur, log
+        if plan["action"] == "reject":
+            log["status"] = "rejected"
+            log["because"] = plan["because"]
+            return None, log
+        if rnd == max_rounds:
+            break
+        prompt = (base_prompt.rstrip() + " " + " ".join(plan["hints"])).strip()
+        say(f"{cur.id} 第 {rnd + 1} 轮：{plan['tags']} → 修复第 {plan['frames'][0]}–{plan['frames'][1]} 帧")
+        rspec = MotionSpec.from_dict({**spec.to_dict(), "kimodo": {**(spec.kimodo or {}), "repair_prompt": prompt}})
+        try:
+            fixed = gen.repair(cur, plan["frames"], rspec)
+        except Exception as e:  # noqa: BLE001  生成失败也记进日志，不中断整批
+            log["status"] = "error"
+            log["error"] = str(e)
+            return None, log
+        fixed = conform_fn(fixed)
+        chk = check_fn(fixed)
+        new_tags = tags_from_check(chk, include_warn)
+        log["rounds"].append({"round": rnd + 1, "tags": plan["tags"], "frames": plan["frames"], "prompt": prompt,
+                              "result": fixed.id, "remaining": [t["tag"] for t in new_tags]})
+        cur, tags = fixed, new_tags  # 评审标签只用一轮：修复后的画面要重新看
+    log["status"] = "gave_up"
+    log["remaining"] = [t["tag"] for t in tags]
+    return None, log

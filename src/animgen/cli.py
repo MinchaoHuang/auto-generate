@@ -7,6 +7,7 @@
   animgen pick <clip> <candidate_id>         记录人挑的结果
   animgen repair <clip> <candidate> --frames A B [--prompt ...]
                                              局部修复：只重生成 A–B 帧，其余帧不变（Kimodo 在 PC 上生成）
+  animgen autofix <clip>... [--include-warn] 按错误标签（评审 + 硬指标）自动局部修复，最多 3 轮，不过就淘汰
   animgen vfx <clip> [--element fire] [--playtest]
                                              按 out/<clip>/vfx.json 挂特效截帧、查 marker 同步、导出；
                                              --playtest 时在 playtest 里查程序化修饰（脚贴地、看向）
@@ -41,6 +42,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("spec", nargs="+", help="可以给多个 spec，依次跑（批量）")
     p.add_argument("--seed", type=int, default=0, help="换一批候选时加 1")
     p.add_argument("-q", "--quiet", action="store_true")
+    p.add_argument("--autofix", action="store_true", help="硬指标不过的候选按错误标签表自动局部修复（最多 3 轮）")
     r = sub.add_parser("rank", help="读 reviews.json 出排序")
     r.add_argument("clip")
     r.add_argument("--reviews")
@@ -55,6 +57,11 @@ def main(argv: list[str] | None = None) -> int:
     rp.add_argument("candidate")
     rp.add_argument("--frames", type=int, nargs=2, required=True, metavar=("START", "END"))
     rp.add_argument("--prompt", help="修复段换一种说法（英文）；修出明显不同的动作通常需要换说法、段长约 50 帧以上")
+
+    af = sub.add_parser("autofix", help="按评审和硬指标的错误标签自动修复，最多 3 轮，不过就淘汰")
+    af.add_argument("clip", nargs="+")
+    af.add_argument("--include-warn", action="store_true", help="硬指标的 warn 也当标签")
+    af.add_argument("--max-rounds", type=int)
 
     v = sub.add_parser("vfx", help="挂特效截帧、查 marker 同步、导出")
     v.add_argument("clip")
@@ -76,7 +83,7 @@ def main(argv: list[str] | None = None) -> int:
     if a.cmd == "context":
         _print(steps.context(cfg, a.request))
     elif a.cmd == "preview":
-        res = [steps.preview(cfg, Path(sp), seed=a.seed, verbose=not a.quiet) for sp in a.spec]
+        res = [steps.preview(cfg, Path(sp), seed=a.seed, verbose=not a.quiet, autofix=a.autofix) for sp in a.spec]
         _print(res[0] if len(res) == 1 else res)
     elif a.cmd == "rank":
         res = steps.rank(cfg, a.clip, Path(a.reviews) if a.reviews else None, a.reviewer)
@@ -86,6 +93,9 @@ def main(argv: list[str] | None = None) -> int:
         _print(steps.pick(cfg, a.clip, a.candidate, a.note))
     elif a.cmd == "repair":
         _print(steps.repair(cfg, a.clip, a.candidate, a.frames, a.prompt))
+    elif a.cmd == "autofix":
+        res = [steps.autofix(cfg, c, a.include_warn, a.max_rounds) for c in a.clip]
+        _print(res[0] if len(res) == 1 else res)
     elif a.cmd == "vfx":
         _print(steps.vfx(cfg, a.clip, a.element, a.body, a.playtest, verbose=not a.quiet))
     elif a.cmd == "viewer":

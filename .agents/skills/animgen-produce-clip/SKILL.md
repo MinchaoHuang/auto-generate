@@ -62,7 +62,10 @@ description: 为 Infinity Elements 做一个 R15 人形动作：输入只是一�
 - 第一名分数 ≥ 0.7 且没有硬指标 error：自动选定（第 5 步）。
 - 所有候选都偏离需求（检索没取对）：改 spec 的 `text` 关键词或在 `tags.json` 补标签，重跑第 2 步。
 - 候选方向对但这一批质量差：`animgen preview ... --seed 1` 换下一批。
-- 问题集中在少数帧：`animgen repair <clip> <候选> --frames A B [--prompt "..."]` 只重生成这一段，段外逐帧不变
+- 自动修复（默认先用）：`animgen preview ... --autofix` 让硬指标不过的候选（关节翻转、脚滑、穿地、循环接缝）
+  按 `library/rubric/error_tags.json` 自动局部修复，最多 3 轮，不过就淘汰；评审给了标签后用 `animgen autofix <clip>`
+  修评审发现的问题（穿模、姿势不到位、僵硬等）。日志在 `out/<clip>/autofix.json`。
+- 问题集中在少数帧、想手动指定：`animgen repair <clip> <候选> --frames A B [--prompt "..."]` 只重生成这一段，段外逐帧不变
   （Kimodo 的修复在 PC 上用 `--config config/animgen.pc.toml` 生成，结果在 run 目录的 `repair_*` 里，进 git 后 Mac 直接读）。
   修复段短于约 50 帧时模型几乎重出原样，要改得明显就把段放长并换说法。修复结果是新候选（id 带 `_fix<A>_<B>`），照常截帧评审。
 - 同一个 spec 连续 3 轮不达标：停下，把前三名和原因交给人。
