@@ -1,0 +1,15 @@
+{
+  "kind": "repair",
+  "created": "2026-12-20T22:08:19+00:00",
+  "payload": {
+    "clip": "auto1_ice_wave_push",
+    "run": "library/kimodo_runs/auto1_ice_wave_push/r0",
+    "sample": "sample_04",
+    "frames": [
+      7,
+      56
+    ],
+    "prompt": "A mage gathers energy between both hands near the stomach, then shoves both hands forward as if releasing a powerful wave, keeping the feet planted, and lowers the arms afterwards. The motion is smooth and continuous with no sudden twists.",
+    "force": false
+  }
+}
