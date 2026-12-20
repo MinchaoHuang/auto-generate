@@ -1,6 +1,6 @@
 -- animgen 候选查看器（LocalScript，由 `animgen viewer <clip>` 装进 StarterPlayerScripts）。
 -- 在 playtest 里：点左上角按钮或按数字键 1–N，在自己的角色和面前三个测试体型上同时播放对应候选；
--- 按 E 切换元素（只影响配了特效的候选）。动画只在本地播放，临时 ID 来自 RegisterKeyframeSequence，不产生线上资产。
+-- 按 E 切换元素、Q 切换特效画质（只影响配了特效的候选）。动画只在本地播放，临时 ID 来自 RegisterKeyframeSequence，不产生线上资产。
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local KSP = game:GetService("KeyframeSequenceProvider")
@@ -10,6 +10,7 @@ local root = RS:WaitForChild("AnimgenViewer")
 local cfg = require(root:WaitForChild("Config"))
 local VfxRuntime = require(root:WaitForChild("VfxRuntime"))
 local Elements = require(root:WaitForChild("Elements"))
+local FxKit = root:FindFirstChild("FxKit") and require(root.FxKit) or nil
 local templates = {}
 for _, m in root:WaitForChild("Templates"):GetChildren() do
 	templates[m.Name] = require(m)
@@ -19,6 +20,10 @@ local player = Players.LocalPlayer
 
 local elementNames = { "fire", "water", "earth", "air", "lightning", "ice" }
 local elementIdx = 1
+-- 画质档位：nil = 按设备自动；0.5 ≈ 手机；0.3 = 极简（看降级效果用）
+local qualityLevels: { number? } = { nil, 0.5, 0.3 }
+local qualityNames = { "自动", "手机 0.5", "极简 0.3" }
+local qualityIdx = 1
 
 -- 临时动画 ID（本地注册）
 local animIds = {}
@@ -95,6 +100,9 @@ local function stopAll()
 		end
 	end
 	table.clear(active)
+	if FxKit then
+		FxKit.restoreAll()
+	end
 end
 
 local status -- TextLabel
@@ -112,7 +120,8 @@ local function playOn(rig: Model, id: string, withVfx: boolean)
 	track.Looped = false
 	local conns = {}
 	if withVfx and plan then
-		conns = VfxRuntime.bind(track, rig, plan, { element = elementNames[elementIdx] }, templates, Elements)
+		conns = VfxRuntime.bind(track, rig, plan, { element = elementNames[elementIdx], quality = qualityLevels[qualityIdx] },
+			templates, Elements, nil, FxKit)
 	end
 	track:Play(cfg.fade["in"])
 	table.insert(active, { track = track, conns = conns })
@@ -203,6 +212,11 @@ elemBtn = button("[E] 特效元素：" .. elementNames[elementIdx], 100, functio
 	elementIdx = elementIdx % #elementNames + 1
 	elemBtn.Text = "[E] 特效元素：" .. elementNames[elementIdx]
 end)
+local qBtn
+qBtn = button("[Q] 特效画质：" .. qualityNames[qualityIdx], 102, function()
+	qualityIdx = qualityIdx % #qualityNames + 1
+	qBtn.Text = "[Q] 特效画质：" .. qualityNames[qualityIdx]
+end)
 status = label("按数字键或点按钮播放。前方三个是测试体型（Masculine、Feminine、Block），你自己的角色也会一起播。按 R 把测试体型重新摆到面前。", 101, 56)
 gui.Parent = player:WaitForChild("PlayerGui")
 
@@ -218,5 +232,8 @@ UIS.InputBegan:Connect(function(input, processed)
 	elseif input.KeyCode == Enum.KeyCode.E then
 		elementIdx = elementIdx % #elementNames + 1
 		elemBtn.Text = "[E] 特效元素：" .. elementNames[elementIdx]
+	elseif input.KeyCode == Enum.KeyCode.Q then
+		qualityIdx = qualityIdx % #qualityNames + 1
+		qBtn.Text = "[Q] 特效画质：" .. qualityNames[qualityIdx]
 	end
 end)

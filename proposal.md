@@ -28,6 +28,7 @@ Dec 16, 2026 · @Max Huang · 最后更新 Dec 19, 2026
 | 第 2 步：硬指标 | 裁剪变速、脚穿地修正、关节翻转检查、官方测试体型；不合格候选不截帧 | 见“第 2 步结果” |
 | 第 3 步：特效和程序化修饰 | 施法、庆祝配好特效，marker 触发偏差 ≤ 1 帧；锁脚把淡入时站立脚的滑动从 1.2–1.4 stud 降到 0.15–0.26 stud | 见“第 3 步结果” |
 | 第 4 步：接 Kimodo | 光环展示动作（V 字高举）4 个候选，姿势约束全部命中，硬指标通过；Studio 评审 c2 第一，特效同步 ≤ 1 帧，两种体型 playtest 播放正常 | 见“第 4 步结果” |
+| 高级特效层（2026-12-20） | 8 个新模板（多层粒子、多层拖尾、动态打光、后期拉起并复原、轮廓光、镜头 FOV 冲击、地面冲击波、持续光环场）+ 5 个按动作节点的配方 + skill 里的特效设计分册；后期和镜头只改本人画面、结束复原，手机自动降级 | 见“高级特效层” |
 
 **今天定下的几件事**
 
@@ -45,7 +46,7 @@ Dec 16, 2026 · @Max Huang · 最后更新 Dec 19, 2026
 | 编辑模式里 IKControl 不生效、粒子不到 1 秒就消失 | 程序化修饰只能在 playtest 里检查；特效预览要慢放截图 | 已在 `animgen vfx` 里处理 |
 | 锁脚还不完善 | 施法左脚没改善，锁脚后脚底会陷进地面 0.1–0.18 stud | 用脚的实际最低点代替包围盒，或改用只锁位置的 IK |
 | 同一批候选之间差异太小（2026-12-20 已改进） | 第 4 步的 4 个候选高潮姿势几乎一样，Max 在 playtest 里看觉得都差不多。原因是 4 帧全身姿势约束把节奏和姿势都钉死了，4 个样本又用同一句 prompt | spec 加 `kimodo.variants`：3 种说法 × 3 种约束松紧（起始 idle + 高潮帧全身 / 高潮帧只约束双手 / 不加约束），每种自己一个 seed。新加候选差异度量（`tools/diversity.py`）：手轨迹两两平均差从 0.27 升到 0.82 stud，关节平均差从 6.9° 升到 22.3°。代价是生成时间从 34 秒到 89 秒（每种说法要重新加载一次文本编码器），不加约束的 2 个里有 1 个、只约束手的 2 个里有 1 个被关节翻转挡掉 |
-| 特效风格和调色板是占位 | 可能和游戏现有 VFX 不一致 | 和 ADAMmrkeks 对齐 |
+| 特效风格和调色板是占位 | 可能和游戏现有 VFX 不一致。2026-12-20 加了高级特效层后，效果强度和颜色更显眼，风格偏差也更明显 | 和 ADAMmrkeks 对齐；元素风格集中在 `Elements.luau`，配方强度集中在 `library/vfx_recipes/`，对齐时只改这两处 |
 | 截帧画面偏小、角色全黑 | 4 个候选的高潮姿势被约束成几乎一样，评审只能靠起势和收势区分；细节（仰头、穿模）要裁图近看 | 截帧相机拉近、给 proxy 换浅色或描边 |
 | 截帧舞台不干净 | 三个体型的 proxy 停在相距 40 stud 内（Feminine 和 Block 在同一位置），画面边缘会露出别的角色；第一次截帧时 Masculine 首帧外观还没加载（灰白） | proxy 停到镜头外，截帧前等外观加载 |
 | 关节翻转阈值 45° 未标定 | 正常出拳单帧也能到 43°，可能误挡 | 拿前 50 个 clip 标定 |
@@ -190,6 +191,24 @@ MVP 第 1 步实测（2026-12-17，Max 的 Mac，Studio 0.751.0 / StudioMCP 1.0.
 | 人挑结果 | Max 在 playtest 里看完选了 c2，和 agent 排名第一一致；反馈是 4 个候选都差不多 | 候选多样性列为已知限制，第 5 步前先改 |
 | 人工查看 | 新增 `animgen viewer <clip>`：把全部候选（配了特效的带 marker）装进测试 place，Studio 里按 Play 后按 1–4 切换，自己的角色和面前三个测试体型同时播放，E 换元素。测试 place 开着 StreamingEnabled，测试体型要设成 Persistent 才能在客户端完整克隆 | 顺手修了导出的 `.vfx.luau` 把 `in` 当键名、Luau 编译不过的 bug（关键字现在加引号） |
 | 一个坑 | `animgen vfx` 第一次运行会把 `library/vfx_plans/` 的计划复制成 `out/<clip>/vfx.json`，之后只读这份副本；改了 library 里的计划要同步删掉或覆盖副本 | 以后可以改成比较修改时间 |
+
+**高级特效层（2026-12-20，Mac 端）**：Max 要“极致光影”，并明确要的是系统本身能做高级特效，而不是手工打磨一个动作。做法是两半一起补：**运行时能力**（Luau 模板）和**设计判断**（skill 里的特效设计分册 + 可复用配方），光环展示动作只当验证样例。场景不在范围内。
+
+| 部分 | 内容 | 位置 |
+| --- | --- | --- |
+| 8 个新模板 | `particle_burst`（一个挂点炸开闪光、拉长火花、余烬、冲击环、烟雾五层）、`trail_layers`（热芯 + 色带 + 外发光三层拖尾，沿途掉火花）、`light_rig`（主光 + 头顶勾边 SpotLight + 脚下打光，快起慢收的包络，按元素闪烁）、`post_fx`（Bloom、按元素调色、白闪、SunRays、景深，拉起后复原）、`highlight`（全身轮廓光）、`camera_impulse`（震动 + FOV 冲击）、`shockwave`（地面冲击环、冲天光柱、贴地尘浪）、`aura_field`（定格期间持续冒能量） | `library/vfx_templates/` |
+| 共享模块 | `FxKit`：画质分级、强度、时间包络、借用全局属性并复原、找地面、内置贴图表；`Elements` 扩成元素风格表（余烬上飘或下落、贴图、发光度、闪烁、调色、Bloom 强度、是否带烟），加元素只加一行 | 同上，首字母大写的是模块，小写才是模板 |
+| 配方 | 按动作节点的分层组合：`windup` 蓄力、`swing` 挥动、`impact` 释放/命中、`peak` 高潮/定格、`aura_reveal` 光环亮相。`vfx.json` 写 `{"marker": "peak", "recipe": "peak", "attach": "$hands", "intensity": 0.8}`，`animgen vfx` 展开成普通条目再验证和导出 | `library/vfx_recipes/`、`src/animgen/vfx_recipes.py` |
+| 计划格式 | 条目新增 `delay`（同一节点错开层次）和 `min_quality`（低画质跳过） | `studio/src/VfxRuntime.luau` |
+| 设计分册 | 动作节点怎么找帧、配哪个配方；七层光影分层（热芯、主体、余韵、打光、轮廓、后期、镜头）；元素风格；性能预算；复原和多人规则；自检清单 | `.agents/skills/animgen-vfx/design.md` |
+| 查看器 | `animgen viewer` 新增 Q 键切特效画质（自动 / 手机 0.5 / 极简 0.3），切换候选时兜底复原后期和 FOV | `studio/src/ViewerClient.luau` |
+
+关键设计决定：
+- **后期和镜头只改“看这个角色的本地玩家”的画面**，别人开光环不会让你屏幕闪（需要时用 `nearby` 放开）。后期不改游戏原有 Lighting：在 CurrentCamera 下临时新建效果、结束删除（[PostEffect 可以放在 Lighting 或 CurrentCamera 下](https://create.roblox.com/docs/reference/engine/classes/PostEffect)）；场景里已有 Bloom 或 SunRays 时，在原值上叠增量，最后一个效果结束时复原原值，FOV 同理。动作被打断时 `VfxRuntime` 监听 `track.Stopped` 兜底复原。
+- **移动端自动降级**：触屏设备画质上限 0.5（用 `UserInputService.PreferredInput`，Roblox 现在推荐它代替 TouchEnabled），其他按图形质量设置。粒子数量按画质约打六折；画质 < 0.5 时只保留主光、拖尾去掉外发光层；< 0.6 时后期只做调色；< 0.35 时后期全跳过（[低画质下部分后期不生效](https://create.roblox.com/docs/reference/engine/classes/PostEffect)）。动态光只有主光能开阴影。Highlight 用完即删（客户端最多同时显示 255 个，[Highlight](https://create.roblox.com/docs/reference/engine/classes/Highlight)）。
+- **素材授权**：贴图只用 Roblox 客户端自带的 `rbxasset://textures/particles/`（火花、火焰、烟、冲击波、力场光晕），不用工具箱或第三方素材，也没装插件。
+
+验证（光环展示 c2，火和水 × Masculine 和 Block，编辑模式截帧）：19 个特效条目全部触发，没有 Luau 报错，marker 最大偏差 1 帧。第一版发现两个问题已改：光柱实心太粗把角色整个挡住（改成从地面冲起、变细变透明），主光 range 11 仍把大半地面染色（降到 8，高潮帧 9 → 7）。playtest 特写前后对比见下面一行。
 
 ## 技术选型
 

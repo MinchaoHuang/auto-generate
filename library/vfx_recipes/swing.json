@@ -1,0 +1,8 @@
+{
+  "beat": "挥动：手、脚或武器快速划过的一段（从开始加速到停下，0.2–0.5 秒）",
+  "note": "多层拖尾挂在运动最快的末端；duration 设成这段挥动的时长。",
+  "default_attach": "$hands",
+  "effects": [
+    {"template": "trail_layers", "attach": "$attach", "params": {"duration": 0.4, "width": 0.6, "lifetime": 0.3}}
+  ]
+}

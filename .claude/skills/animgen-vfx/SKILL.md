@@ -15,24 +15,34 @@ description: 给选定的 R15 动作配特效和程序化修饰：在关键帧�
 - 常见放法：蓄力 = 手举到最高或收到最近；释放 / 命中 = 手推到最远的那一帧；庆祝高潮 = 双手到顶。
 
 ## 2. 写 `out/<clip>/vfx.json`
+先读 [design.md](design.md)（特效设计分册：动作节点 → 配方、光影分层、元素风格、性能预算、自检清单）。
+优先用**配方**（`library/vfx_recipes/`：`windup` 蓄力、`swing` 挥动、`impact` 释放/命中、`peak` 高潮/定格、
+`aura_reveal` 光环亮相），一个节点一条；需要微调时直接写模板条目，两种可以混用。
 ```json
 {
   "candidate": "<候选 id，可省略>",
   "note": "为什么这么放",
-  "markers": [{"name": "cast", "frame": 34}],
+  "markers": [{"name": "raise", "frame": 9}, {"name": "cast", "frame": 34}],
   "effects": [
-    {"marker": "cast", "template": "element_burst", "attach": "RightHand", "params": {"count": 70}},
-    {"marker": "cast", "template": "glow", "attach": "RightHand", "params": {"duration": 0.5}},
-    {"marker": "cast", "template": "camera_shake", "params": {"amplitude": 0.25}}
+    {"marker": "raise", "recipe": "swing", "attach": "$hands"},
+    {"marker": "cast", "recipe": "impact", "attach": "RightHand", "intensity": 1.2, "skip": ["post_fx"]},
+    {"marker": "cast", "template": "shockwave", "params": {"parts": ["ring"], "radius": 6}, "delay": 0.05, "min_quality": 0.5}
   ],
   "procedural": [{"layer": "foot_plant"}, {"layer": "look_at", "params": {"weight": 0.5, "offset": [-4, 0.5, -7]}}]
 }
 ```
-- 模板在 `library/vfx_templates/`，参数写在每个文件开头：`element_burst`（粒子爆发）、`glow`（闪光）、
-  `trail`（拖尾，挂在会挥动的部件上，持续 duration 秒）、`camera_shake`（只在本地玩家客户端生效）、
-  `sound`（Audio API，需要音频资产 id，没有就别加）。
-- 颜色不要写死：元素由运行时传入（玩家当前光环），调色板在 `Elements.luau`。
-- 挂点用 R15 部件名（RightHand、LeftHand、Head、UpperTorso、HumanoidRootPart……）。
+- 配方条目：`recipe`、`attach`（替换配方里的 `$attach`；`$hands`、`$feet` 展开成左右两个）、`intensity`（乘到每层）、
+  `params`（`{模板名: {参数: 值}}` 覆盖）、`skip`（不要的模板）、`delay`。`animgen vfx` 先展开配方再验证、导出。
+- 模板条目通用字段：`delay`（marker 后再等几秒，同节点错开层次）、`min_quality`（画质低于它跳过）。
+- 模板在 `library/vfx_templates/`（小写文件名；参数写在每个文件开头）：
+  - 高级层：`particle_burst`（多层粒子：闪光、火花、余烬、冲击环、烟雾）、`trail_layers`（三层拖尾 + 火花）、
+    `light_rig`（动态打光：主光、顶部勾边、脚下打光，带包络和闪烁）、`post_fx`（Bloom / 调色 / 白闪 / SunRays / 景深，
+    拉起后复原）、`highlight`（全身轮廓光）、`camera_impulse`（震动 + FOV 冲击，复原）、`shockwave`（地面冲击环、光柱、尘浪）、
+    `aura_field`（持续光环场）。
+  - 基础层（老计划还在用）：`element_burst`、`glow`、`trail`、`camera_shake`、`sound`（Audio API，需要音频资产 id，没有就别加）。
+- 首字母大写的是共享模块：`Elements.luau`（元素风格表）、`FxKit.luau`（画质、包络、借用复原、内置贴图）。
+- 颜色不要写死：元素由运行时传入（玩家当前光环）。
+- 挂点用 R15 部件名（RightHand、LeftHand、Head、UpperTorso、HumanoidRootPart……）；省略 = HumanoidRootPart。
 - 程序化修饰：`foot_plant`（锁脚，站着的脚在淡入淡出和原地动作里不滑）基本都加；`look_at`（头和上身转向目标）
   只在动作有朝向对象时加。
 
@@ -43,11 +53,14 @@ description: 给选定的 R15 动作配特效和程序化修饰：在关键帧�
 - 记录每个 marker 实际触发的时间，`max_sync_error_frames` 应 ≤ 1。
 - `--playtest` 会启动并停止 playtest（只在测试 place 里），从默认 idle 淡入播放两遍（不加 / 加程序化修饰），
   比较脚底最低高度、接触时脚滑和头朝目标的程度。IKControl 在编辑模式下不生效，所以这一步必须在 playtest 里。
-- 看 sheet：特效位置对不对、大小是否盖住角色、两种元素是否都看得清。不满意就改 vfx.json 再跑。
+- 看 sheet：按 design.md 第 6 节的自检清单过。不满意就改 vfx.json 再跑。
+- 编辑模式截图里看得到后期（挂在 Studio 镜头上），看不到镜头冲击（只在 playtest 生效）。镜头冲击、复原和画质降级
+  用 `animgen viewer <clip>` 在 playtest 里看：按 1–N 播放，E 换元素，Q 切画质（自动 / 手机 0.5 / 极简 0.3）。
 
 ## 4. 交付
 `out/<clip>/export/` 里有 `<clip>.vfx.luau`（特效计划 + marker + 建议淡入淡出时间，游戏里交给
-`studio/src/VfxRuntime.luau` 的 `bind`）和 `<clip>.keyframes.json`（带 marker 的动作数据）。
+`studio/src/VfxRuntime.luau` 的 `bind(track, character, plan, aura, templates, Elements, onFire, FxKit)`；
+游戏里把 `library/vfx_templates/` 的模板、Elements、FxKit 都放成 ReplicatedStorage 下的 ModuleScript，在客户端绑定）和 `<clip>.keyframes.json`（带 marker 的动作数据）。
 连同 sheet 一起给人审核。程序化修饰的运行时代码在 `studio/src/ProceduralLayers.luau`。
 
 ## 规矩

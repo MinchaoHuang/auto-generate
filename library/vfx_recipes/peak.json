@@ -1,0 +1,62 @@
+{
+  "beat": "高潮 / 定格：庆祝或展示动作双手到顶、姿势最舒展的那一帧",
+  "note": "比 impact 更‘亮’而不那么‘冲’：粒子爆发 + 顶光勾边 + 全身轮廓光 + Bloom 溢出，镜头轻微推近。",
+  "default_attach": "$hands",
+  "effects": [
+    {
+      "template": "particle_burst",
+      "attach": "$attach",
+      "params": {
+        "count": 35,
+        "scale": 0.9,
+        "lifetime": 0.6
+      }
+    },
+    {
+      "template": "light_rig",
+      "attach": "UpperTorso",
+      "params": {
+        "lights": [
+          "key",
+          "rim"
+        ],
+        "brightness": 7,
+        "range": 7,
+        "attack": 0.05,
+        "hold": 0.3,
+        "release": 0.6
+      }
+    },
+    {
+      "template": "highlight",
+      "params": {
+        "fill": 0.3,
+        "outline": 1,
+        "attack": 0.06,
+        "hold": 0.35,
+        "release": 0.6
+      }
+    },
+    {
+      "template": "post_fx",
+      "params": {
+        "effects": [
+          "bloom",
+          "color"
+        ],
+        "attack": 0.06,
+        "hold": 0.3,
+        "release": 0.6
+      }
+    },
+    {
+      "template": "camera_impulse",
+      "params": {
+        "amplitude": 0.12,
+        "duration": 0.2,
+        "fov_kick": -4,
+        "fov_release": 0.8
+      }
+    }
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "beat": "光环亮相：获得 / 展示光环时力量完全释放的那一刻（通常在定格中段）",
+  "note": "从地面爆开：冲击环 + 光柱 + 尘浪，之后持续光环场托住定格；四向打光 + Bloom + SunRays，镜头拉远一下。全片只用一次。",
+  "default_attach": "HumanoidRootPart",
+  "effects": [
+    {
+      "template": "shockwave",
+      "params": {
+        "parts": [
+          "ring",
+          "pillar",
+          "dust"
+        ],
+        "radius": 9,
+        "duration": 0.7,
+        "height": 16
+      }
+    },
+    {
+      "template": "particle_burst",
+      "attach": "LeftFoot",
+      "params": {
+        "layers": [
+          "sparks",
+          "embers",
+          "mist"
+        ],
+        "count": 30,
+        "scale": 1.2,
+        "lifetime": 0.6
+      }
+    },
+    {
+      "template": "particle_burst",
+      "attach": "RightFoot",
+      "params": {
+        "layers": [
+          "sparks",
+          "embers",
+          "mist"
+        ],
+        "count": 30,
+        "scale": 1.2,
+        "lifetime": 0.6
+      }
+    },
+    {
+      "template": "aura_field",
+      "params": {
+        "duration": 1.2,
+        "rate": 30,
+        "radius": 2.5
+      }
+    },
+    {
+      "template": "light_rig",
+      "attach": "HumanoidRootPart",
+      "params": {
+        "lights": [
+          "key",
+          "rim",
+          "under"
+        ],
+        "brightness": 5,
+        "range": 8,
+        "attack": 0.05,
+        "hold": 0.6,
+        "release": 0.8
+      }
+    },
+    {
+      "template": "highlight",
+      "params": {
+        "fill": 0.2,
+        "outline": 1,
+        "attack": 0.05,
+        "hold": 0.8,
+        "release": 0.6
+      },
+      "delay": 0.05
+    },
+    {
+      "template": "post_fx",
+      "params": {
+        "effects": [
+          "bloom",
+          "color",
+          "rays"
+        ],
+        "attack": 0.05,
+        "hold": 0.6,
+        "release": 0.8
+      }
+    },
+    {
+      "template": "camera_impulse",
+      "params": {
+        "amplitude": 0.2,
+        "duration": 0.3,
+        "fov_kick": 8,
+        "fov_release": 0.9
+      }
+    }
+  ]
+}

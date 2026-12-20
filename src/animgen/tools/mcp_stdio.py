@@ -70,7 +70,7 @@ class StudioMCPClient:
         while True:
             studios = json.loads(self.call_text("list_roblox_studios", {}, with_studio=False))["studios"]
             if name:
-                studios = [s for s in studios if name in s["name"]]
+                studios = [s for s in studios if name in (s.get("name") or "")]
             if studios:
                 if len(studios) > 1:
                     raise MCPError(f"开着多个 Studio，请在配置 [studio].studio_name 里指定：{[s['name'] for s in studios]}")

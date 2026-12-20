@@ -23,6 +23,8 @@ from animgen.config import REPO_ROOT, Config
 from animgen.datatypes import Capture, MotionSpec
 from animgen.tools.generators import make_generators
 from animgen.tools.hard_check import hard_check
+from animgen.vfx_recipes import expand as expand_recipes
+from animgen.vfx_recipes import list_recipes
 from animgen.tools.library import Library
 from animgen.tools.studio import make_studio
 
@@ -56,6 +58,7 @@ def context(cfg: Config, request: str) -> dict[str, Any]:
         "rubric_categories": sorted(p.stem for p in (lib.root / "rubric").glob("*.md")),
         "poses": sorted(p.stem for p in (lib.root / "poses").glob("*.json")),
         "vfx_templates": lib.vfx_templates(),
+        "vfx_recipes": {k: v.get("beat", "") for k, v in list_recipes(lib.root / "vfx_recipes").items()},
         "generators": cfg.generators.get("enabled", []),
     }
     if "mixamo" in out["generators"]:
@@ -313,10 +316,13 @@ def vfx(cfg: Config, clip: str, elements: list[str] | None = None, bodies: list[
     if not plan_path.exists():
         raise SystemExit(f"先写 {plan_path}，格式：\n{VFX_FORMAT}")
     plan = json.loads(plan_path.read_text(encoding="utf-8"))
+    plan, recipe_errs = expand_recipes(plan, cfg.resolve("library_dir") / "vfx_recipes")
+    if recipe_errs:
+        raise SystemExit("vfx.json 有问题：\n- " + "\n- ".join(recipe_errs))
     cid = _vfx_candidate(out, plan)
     cand = Candidate(**json.loads((out / "candidates" / f"{cid}.json").read_text(encoding="utf-8")))
     lib = Library(cfg.resolve("library_dir"))
-    templates = sorted(p.stem for p in (lib.root / "vfx_templates").glob("*.luau") if p.stem != "Elements")
+    templates = sorted(p.stem for p in (lib.root / "vfx_templates").glob("*.luau") if p.stem[:1].islower())
     errs = validate_vfx_plan(plan, cand.frames, templates)
     if errs:
         raise SystemExit("vfx.json 有问题：\n- " + "\n- ".join(errs))

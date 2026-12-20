@@ -272,10 +272,11 @@ return string.format('%f %f %f %f', st.track.Length, rig.HumanoidRootPart.Positi
                 raise FileNotFoundError(f"没有特效模板 {f}")
             lines.append(f"T['{name}'] = {self._inline_file(f)}")
         lines.append(f"local E = {self._inline_file(tdir / 'Elements.luau')}")
+        lines.append(f"local K = {self._inline_file(tdir / 'FxKit.luau')}")
         lines.append(f"local R = {self._module('VfxRuntime')}")
         payload = _json.dumps({"effects": plan.get("effects", [])}, separators=(",", ":"))
         lines.append(f"local plan = game:GetService('HttpService'):JSONDecode([==[{payload}]==])")
-        lines.append("_G.AnimgenVfx = {T = T, E = E, R = R, plan = plan}")
+        lines.append("_G.AnimgenVfx = {T = T, E = E, K = K, R = R, plan = plan}")
         return "\n".join(lines)
 
     def preview_vfx(self, temp_id, plan, bodies, elements, out_dir, shot_frames, fps):
@@ -301,7 +302,7 @@ for _, d in rig:GetDescendants() do if d.Name:sub(1, 10) == 'AnimgenFx_' then d:
 _G.AnimgenFired = {{}}
 _G.AnimgenVfxConns = V.R.bind(st.track, rig, V.plan, {{element = '{el}', timeScale = {ts}}}, V.T, V.E, function(m, t)
 	table.insert(_G.AnimgenFired, {{marker = m, time = t, clock = os.clock()}})
-end)
+end, V.K)
 st.track.TimePosition = 0
 st.animator:StepAnimations(0)
 return 'ok'
@@ -424,10 +425,10 @@ return HS:JSONEncode({{without = run(false), with = run(true)}})
 
         tpl_dir = REPO_ROOT / "library" / "vfx_templates"
         mods = [("VfxRuntime", src(LUAU_DIR / "VfxRuntime.luau")), ("Elements", src(tpl_dir / "Elements.luau")),
-                ("Config", config_luau)]
+                ("FxKit", src(tpl_dir / "FxKit.luau")), ("Config", config_luau)]
         if plan_luau:
             mods.append(("Plan", plan_luau))
-        tpls = [(p.stem, src(p)) for p in sorted(tpl_dir.glob("*.luau")) if p.stem != "Elements"]
+        tpls = [(p.stem, src(p)) for p in sorted(tpl_dir.glob("*.luau")) if p.stem[:1].islower()]
         code = "\n".join([
             "local RS = game:GetService('ReplicatedStorage')",
             "local old = RS:FindFirstChild('AnimgenViewer') if old then old:Destroy() end",
