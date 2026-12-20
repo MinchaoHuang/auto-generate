@@ -1,0 +1,77 @@
+{
+  "kind": "gen",
+  "created": "2026-12-20T22:07:16+00:00",
+  "payload": {
+    "spec": {
+      "clip": "auto1_ice_wave_push",
+      "category": "combat",
+      "text": "双手蓄力后向前推出冰浪：双手在腰侧收拢蓄力，身体微沉，随后双掌猛地向前推出、手臂伸直，停顿片刻后收回站立",
+      "router_hint": "kimodo",
+      "rig": "R15",
+      "fps": 30,
+      "frames": 75,
+      "loop": false,
+      "priority": "Action",
+      "start_pose": "idle_default",
+      "end_pose": "idle_default",
+      "keyframes": [],
+      "contacts": {},
+      "test_bodies": [
+        "Masculine",
+        "Feminine",
+        "Block"
+      ],
+      "n_candidates": 6,
+      "vfx": [],
+      "procedural": [],
+      "kimodo": {
+        "prompt": "A person draws both hands back to the hip, crouching slightly to gather power, then thrusts both palms forward forcefully with arms fully extended, holds the push for a moment, and returns to a relaxed standing pose.",
+        "duration": 2.5,
+        "keyposes": [
+          {
+            "frame": 0,
+            "pose": "idle"
+          }
+        ],
+        "variants": [
+          {
+            "label": "text_a",
+            "n": 2,
+            "keyposes": [
+              {
+                "frame": 0,
+                "pose": "idle"
+              }
+            ],
+            "prompt": "A person draws both hands back to the hip, crouching slightly to gather power, then thrusts both palms forward forcefully with arms fully extended, holds the push for a moment, and returns to a relaxed standing pose."
+          },
+          {
+            "label": "text_b",
+            "n": 2,
+            "keyposes": [
+              {
+                "frame": 0,
+                "pose": "idle"
+              }
+            ],
+            "prompt": "A martial artist pulls both open hands to one side of the waist, sinks the weight into the legs, then explodes forward with a two-handed palm strike straight ahead, freezes in the extended pose, and slowly stands back up."
+          },
+          {
+            "label": "text_c",
+            "n": 2,
+            "keyposes": [
+              {
+                "frame": 0,
+                "pose": "idle"
+              }
+            ],
+            "prompt": "A mage gathers energy between both hands near the stomach, then shoves both hands forward as if releasing a powerful wave, keeping the feet planted, and lowers the arms afterwards."
+          }
+        ]
+      },
+      "conform": {}
+    },
+    "seed": 0,
+    "n": 6
+  }
+}
