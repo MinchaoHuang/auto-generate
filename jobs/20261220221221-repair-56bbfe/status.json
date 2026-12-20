@@ -1,7 +1,12 @@
 {
-  "state": "running",
+  "state": "done",
   "error": "",
-  "elapsed_s": 0.0,
-  "files": [],
-  "started": "2026-12-20T22:12:27+00:00"
+  "files": [
+    "library/kimodo_runs/auto1_ice_wave_push/r0/repair_sample_02_5_54/repair_sample_01_15_64/constraints.json",
+    "library/kimodo_runs/auto1_ice_wave_push/r0/repair_sample_02_5_54/repair_sample_01_15_64/meta.json",
+    "library/kimodo_runs/auto1_ice_wave_push/r0/repair_sample_02_5_54/repair_sample_01_15_64/sample_00.json",
+    "library/kimodo_runs/auto1_ice_wave_push/r0/repair_sample_02_5_54/repair_sample_01_15_64/sample_01.json",
+    "library/kimodo_runs/auto1_ice_wave_push/r0/repair_sample_02_5_54/repair_sample_01_15_64/sample_02.json"
+  ],
+  "elapsed_s": 39.1
 }
