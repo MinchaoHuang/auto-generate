@@ -142,6 +142,15 @@ class AutoTest(unittest.TestCase):
         self.review({c: 0.7 for c in ids2})
         self.assertEqual(self.next()["state"], "needs_vfx")
 
+    def test_skip_repair_when_clean_candidate_wins(self):
+        ids = self.start()
+        stiff = [{"tag": "stiff", "frames": [5, 20], "note": "僵"}]
+        self.review({ids[0]: 0.6, ids[1]: 0.8, ids[2]: 0.5}, {ids[0]: stiff})
+        r = self.next()
+        self.assertEqual(r["state"], "needs_vfx")
+        self.assertEqual(r["selected"], ids[1])
+        self.assertTrue(any(h.get("event") == "skip_autofix" for h in self.auto_state()["history"]))
+
     def test_failed_low_score(self):
         ids = self.start()
         self.review({c: 0.3 for c in ids})

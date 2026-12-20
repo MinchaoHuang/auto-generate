@@ -20,14 +20,15 @@
             joint 为举起的手，两手都举起则为 BothHands。strength = 举起高度 / 3 stud，另带 height 字段。
   hold_start / hold_end
             双手手速都低于 max(1.5 stud/s, 本片最大手速 15%) 且持续 ≥ 0.3 s 的一段，且之前有过明显动作
-            （手速曾 ≥ 最大手速 50%）。碰到片尾 3 帧以内的静止段当作收势回 idle，不算定格。
+            （手速曾 ≥ 最大手速 35% 且 ≥ 3 stud/s）。碰到片尾 3 帧以内的静止段当作收势回 idle，不算定格。
   airborne / land
             双脚脚底都离地 ≥ 0.3 stud（或根高度比站立基线高 ≥ 0.6 stud）持续 ≥ 3 帧：起跳帧和落地帧。
             strength = 最大离地高度 / 2 stud（封顶 1）。
   slump     （只在最大手速 < 6 stud/s、且没找到定格和腾空时）头比第 0 帧低 ≥ 0.15 stud 时，
             头低到最深点 80% 以上的那一段当 hold_start / hold_end，joint 为 Head，note=slump。
   另外：
-  - 往下、之后回到第 0 帧附近（1 stud 内）或在片尾 20% 里的出手当收势回 idle，不给 release。
+  - 往下、之后回到第 0 帧附近（1 stud 内）或在片尾 20% 里的出手当收势回 idle，不给 release；
+    后 35% 里朝第 0 帧手位置回收的（推掌、出拳后收回）也算收势。
   - 出手前 0.5 s 内手还在第 0 帧附近（0.8 stud 内）的 release 是“从站立起手”（抬手护架、举手）：
     strength 打六折并带 note=from_rest；往上抬的起手不配 windup / impact。主要节奏一般在它后面。
   - 起跳前 0.6 s 内根最低的帧（比基线低 ≥ 0.2 stud）给一个 joint=Root 的 windup（note=crouch，蓄力下蹲）。
@@ -187,6 +188,13 @@ def _returns_to_rest(pos: list[list[float]], r: int, n: int, fps: float) -> bool
     return any(math.dist(pos[f], pos[0]) <= 1.0 for f in range(r, n))
 
 
+def _toward_rest(pos: list[list[float]], d: list[float], r: int) -> bool:
+    """这一下是否朝第 0 帧的手位置回收：速度方向和“指向起始位置”的方向夹角小于 60°，且离起始位置 ≥ 0.5 stud。"""
+    to0 = [a - b for a, b in zip(pos[0], pos[r])]
+    dist = _norm(to0)
+    return dist >= 0.5 and sum(x * y for x, y in zip(d, to0)) / dist > 0.5
+
+
 def _left_rest(pos: list[list[float]], r: int, fps: float) -> bool:
     """出手前 0.5 s 内手是否还在第 0 帧附近（0.8 stud 内），即刚从站立姿势起手。"""
     a = max(0, r - int(round(0.5 * fps)))
@@ -210,6 +218,8 @@ def _strokes(t: dict, vmax: float) -> list[dict]:
             d = [x / dn for x in d]
             if d[1] < -0.5 and (_returns_to_rest(pos, r, n, fps) or r >= 0.8 * n):
                 continue  # 往下放回站立姿势：收势，不是出手
+            if r >= 0.65 * n and _toward_rest(pos, d, r):
+                continue  # 后段朝第 0 帧的位置收手（推掌、出拳后收回）：收势，不是出手
             lift = _left_rest(pos, r, fps)
             st = (0.6 if lift else 1.0) * pk / norm
             if lift:
@@ -276,7 +286,7 @@ def _peaks_holds(t: dict, vmax: float) -> list[dict]:
             g = f
             while g + 1 < n and both_sp[g + 1] < slow:
                 g += 1
-            moved = any(both_sp[k] >= 0.5 * vmax for k in range(0, f))
+            moved = any(both_sp[k] >= max(0.35 * vmax, MIN_PEAK_SPEED) for k in range(0, f))
             if g - f + 1 >= min_len and moved and g < n - 1 - 3 and vmax >= MIN_PEAK_SPEED:
                 s = min(1.0, (g - f + 1) / fps / 1.0)
                 out.append(_beat("hold_start", f, fps, "BothHands", s))

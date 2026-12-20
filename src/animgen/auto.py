@@ -212,6 +212,13 @@ def _advance_review(cfg: Config, st: dict[str, Any]) -> None:
     st.pop("review_error", None)
     table = load_tag_table(cfg.resolve("library_dir"))
     tagged = [r["candidate_id"] for r in ranked["ranking"] if _bad_tags(r, table)]
+    # 已有不带问题标签、分数够且不低于任何带标签候选的，直接选它，不花时间去修分数更低的
+    clean = [float(r["score"]) for r in ranked["ranking"] if r["candidate_id"] not in tagged]
+    worth = max((float(r["score"]) for r in ranked["ranking"] if r["candidate_id"] in tagged), default=0.0)
+    if tagged and clean and max(clean) >= MIN_SCORE and max(clean) >= worth:
+        st["history"].append({"t": _now(), "event": "skip_autofix", "tagged": tagged,
+                              "reason": f"已有更高分的无标签候选（{max(clean):.2f} ≥ {worth:.2f}）"})
+        tagged = []
     if tagged and st["review_round"] < MAX_REVIEW_ROUNDS:
         res = steps.autofix(cfg, clip, verbose=False)
         new = [c for c in res["candidates"] if c not in current]
