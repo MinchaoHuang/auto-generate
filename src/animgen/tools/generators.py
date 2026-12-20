@@ -146,12 +146,21 @@ class KimodoGenerator(Generator):
                                    f"（mode = \"wsl\" 的配置跑 animgen preview，或直接跑 scripts/kimodo_tools.py gen）后同步过来")
             self._gen_wsl(spec, d, seed, n)
             samples = sorted(d.glob("sample_*.json"))
+        meta_p = d / "meta.json"
+        smeta = {}
+        if meta_p.exists():
+            smeta = {m["sample"]: m for m in json.loads(meta_p.read_text(encoding="utf-8")).get("samples", [])
+                     if isinstance(m, dict)}
         out = []
         for i, f in enumerate(samples[:n]):
             dump = json.loads(f.read_text())
             cand = dump_to_candidate(dump, f"{spec.clip}_r{seed}_c{i}", fps=spec.fps, rig="soma")
             cand.meta["source_file"] = str(f.relative_to(self.repo)).replace("\\", "/")
-            cand.meta["kimodo_prompt"] = spec.kimodo["prompt"]
+            m = smeta.get(f.name, {})
+            cand.meta["kimodo_prompt"] = m.get("prompt", spec.kimodo["prompt"])
+            if m:
+                cand.meta["kimodo_variant"] = m.get("variant")
+                cand.meta["kimodo_constraints"] = m.get("constraints")
             out.append(cand)
         return out
 

@@ -1,0 +1,62 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "seed": 1,
+ "n": 6,
+ "duration": 3.0,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "variant": "peak_fullbody",
+   "seed": 100,
+   "prompt": "A person stands still, then powerfully raises both arms high above the head in a triumphant V pose with the chest out, holds the pose, and then lowers the arms back to a relaxed standing position.",
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:power_v@40"
+   ]
+  },
+  {
+   "sample": "sample_01.json",
+   "variant": "peak_fullbody",
+   "seed": 100,
+   "prompt": "A person stands still, then powerfully raises both arms high above the head in a triumphant V pose with the chest out, holds the pose, and then lowers the arms back to a relaxed standing position.",
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:power_v@40"
+   ]
+  },
+  {
+   "sample": "sample_02.json",
+   "variant": "peak_hands",
+   "seed": 101,
+   "prompt": "A person gathers energy with both fists at the chest, then thrusts both arms up toward the sky and holds them there, before relaxing back to a standing pose.",
+   "constraints": [
+    "fullbody:idle@0",
+    "hands:power_v@40"
+   ]
+  },
+  {
+   "sample": "sample_03.json",
+   "variant": "peak_hands",
+   "seed": 101,
+   "prompt": "A person gathers energy with both fists at the chest, then thrusts both arms up toward the sky and holds them there, before relaxing back to a standing pose.",
+   "constraints": [
+    "fullbody:idle@0",
+    "hands:power_v@40"
+   ]
+  },
+  {
+   "sample": "sample_04.json",
+   "variant": "text_only",
+   "seed": 102,
+   "prompt": "A proud champion throws both fists high into the air in triumph, shakes them with excitement, then lowers them and stands tall.",
+   "constraints": []
+  },
+  {
+   "sample": "sample_05.json",
+   "variant": "text_only",
+   "seed": 102,
+   "prompt": "A proud champion throws both fists high into the air in triumph, shakes them with excitement, then lowers them and stands tall.",
+   "constraints": []
+  }
+ ]
+}

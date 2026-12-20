@@ -98,6 +98,12 @@ def preview(cfg: Config, spec_path: Path, seed: int = 0, verbose: bool = True) -
         say(c.id, c.meta.get("conform", ""), "| 硬指标", "通过" if checks[c.id].ok else "不通过",
             [i.check for i in checks[c.id].issues])
 
+    from animgen.tools.diversity import diversity
+
+    div = diversity(cands)
+    if div["summary"]:
+        say("候选差异：手轨迹平均差 {mean} stud（最像的一对 {min}）".format(**div["summary"]["hand_stud"]),
+            "| 关节平均差 {mean}°（最小 {min}°）".format(**div["summary"]["joint_deg"]))
     rejected = {c.id: [i.__dict__ for i in checks[c.id].issues] for c in cands if not checks[c.id].ok}
     t0 = time.time()
     caps: dict[str, dict[str, Any]] = {}
@@ -116,13 +122,15 @@ def preview(cfg: Config, spec_path: Path, seed: int = 0, verbose: bool = True) -
     timing["studio_s"] = round(time.time() - t0, 2)
 
     state = {"clip": spec.clip, "spec": spec.to_dict(), "generator": gen.name, "seed": seed,
-             "timing": timing, "candidates": caps, "rejected_by_hard_check": rejected}
+             "timing": timing, "candidates": caps, "rejected_by_hard_check": rejected,
+             "diversity": div}
     _dump(out / "preview.json", state)
     task = _write_critic_task(out, spec, state, lib)
     say("评审任务：", task)
     return {"clip": spec.clip, "critic_task": str(task), "reviews_path": str(out / "reviews.json"),
             "rejected_by_hard_check": list(rejected),
-            "candidates": {cid: c["sheet"] or c["frames"] for cid, c in caps.items()}, "timing": timing}
+            "candidates": {cid: c["sheet"] or c["frames"] for cid, c in caps.items()}, "timing": timing,
+            "diversity": div["summary"]}
 
 
 def _write_critic_task(out: Path, spec: MotionSpec, state: dict[str, Any], lib: Library) -> Path:

@@ -7,7 +7,7 @@
   "frames": 90,
   "start_pose": "idle_default",
   "end_pose": "idle_default",
-  "n_candidates": 4,
+  "n_candidates": 6,
   "test_bodies": [
     "Masculine",
     "Feminine",
@@ -17,10 +17,59 @@
     "prompt": "A person stands still, then powerfully raises both arms high above the head in a triumphant V pose with the chest out, holds the pose, and then lowers the arms back to a relaxed standing position.",
     "duration": 3.0,
     "keyposes": [
-      {"frame": 0, "pose": "idle"},
-      {"frame": 40, "pose": "power_v"},
-      {"frame": 56, "pose": "power_v"},
-      {"frame": 89, "pose": "idle"}
+      {
+        "frame": 0,
+        "pose": "idle"
+      },
+      {
+        "frame": 40,
+        "pose": "power_v"
+      },
+      {
+        "frame": 56,
+        "pose": "power_v"
+      },
+      {
+        "frame": 89,
+        "pose": "idle"
+      }
+    ],
+    "note": "r0（seed 0）只有上面的默认说法和 4 帧全身约束，4 个候选几乎一样（Max 2026-12-20）。seed≥1 用 variants：三种说法 × 三种约束松紧，各出 2 个。",
+    "variants": [
+      {
+        "label": "peak_fullbody",
+        "prompt": "A person stands still, then powerfully raises both arms high above the head in a triumphant V pose with the chest out, holds the pose, and then lowers the arms back to a relaxed standing position.",
+        "keyposes": [
+          {
+            "frame": 0,
+            "pose": "idle"
+          },
+          {
+            "frame": 40,
+            "pose": "power_v"
+          }
+        ]
+      },
+      {
+        "label": "peak_hands",
+        "prompt": "A person gathers energy with both fists at the chest, then thrusts both arms up toward the sky and holds them there, before relaxing back to a standing pose.",
+        "keyposes": [
+          {
+            "frame": 0,
+            "pose": "idle"
+          },
+          {
+            "frame": 40,
+            "pose": "power_v",
+            "mode": "hands"
+          }
+        ]
+      },
+      {
+        "label": "text_only",
+        "prompt": "A proud champion throws both fists high into the air in triumph, shakes them with excitement, then lowers them and stands tall.",
+        "keyposes": []
+      }
     ]
   }
 }

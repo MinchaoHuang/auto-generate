@@ -12,8 +12,12 @@ spec["kimodo"] 字段：
   prompt      英文描述（Kimodo 的文本编码器是英文的）
   duration    秒，最长 10
   model       默认 Kimodo-SOMA-RP-v1.2（NVIDIA Open Model License，可以商用）。不要用 SMPLX-RP（只许非商用）
-  keyposes    [{"frame": 帧号, "pose": "姿势名" 或 {骨骼: [左, 上, 前]}}]，生成 fullbody 约束
+  keyposes    [{"frame": 帧号, "pose": "姿势名" 或 {骨骼: [左, 上, 前]}, "mode": "fullbody" | "hands"}]
+              fullbody（默认）约束全身关节位置；hands 只约束双手位置和朝向（加髋），身体其余部分由模型自由发挥
   cfg_weight  可选，[文本权重, 约束权重]
+  variants    可选，提高候选多样性：[{"label", "prompt"?, "keyposes"?, "cfg_weight"?, "n"?}]
+              每个 variant 是一次独立的 kimodo_gen（自己的说法、约束和 seed），没写的字段沿用上面的默认值；
+              n 是这个 variant 出几个样本，默认把 --n 平均分。样本按 variant 顺序编号，meta.json 记录每个样本来自哪个 variant。
 
 姿势用“骨骼朝向”写：骨骼名是 SOMA 骨骼（LeftArm 上臂、LeftForeArm 前臂、LeftLeg 大腿、LeftShin 小腿、
 Chest 胸、Head 头），值是这节骨骼在角色自身坐标里的指向 [左, 上, 前]（会归一化）。
@@ -155,7 +159,7 @@ def build_constraints(kspec: dict) -> list[dict]:
     rest = rest_positions(skel)
     li, ri = skel.bone_index["LeftArm"], skel.bone_index["RightArm"]
     assert rest[li, 0] > rest[ri, 0], "假设角色左手在 +X（面朝 +Z），和实际不符"
-    frames, rots, roots = [], [], []
+    groups: dict[str, tuple[list, list, list]] = {}
     for kp in kspec.get("keyposes", []):
         pose = kp["pose"]
         pose = POSES[pose] if isinstance(pose, str) else pose
@@ -164,13 +168,22 @@ def build_constraints(kspec: dict) -> list[dict]:
             raise ValueError(f"未知 SOMA 骨骼：{bad}")
         local = pose_local_rots(skel, rest, pose)
         y = standing_root_y(skel, rest, local) + float(kp.get("root_dy", 0.0))
+        mode = kp.get("mode", "fullbody")
+        if mode not in ("fullbody", "hands"):
+            raise ValueError(f"keypose mode 只能是 fullbody 或 hands：{mode}")
+        frames, rots, roots = groups.setdefault(mode, ([], [], []))
         frames.append(int(kp["frame"]))
         rots.append([log_map(R).round(6).tolist() for R in local])
         roots.append([0.0, round(y, 4), 0.0])
-    if not frames:
-        return []
-    return [{"type": "fullbody", "frame_indices": frames, "local_joints_rot": rots,
-             "root_positions": roots, "smooth_root_2d": [[0.0, 0.0] for _ in frames]}]
+    out = []
+    for mode, (frames, rots, roots) in groups.items():
+        base = {"frame_indices": frames, "local_joints_rot": rots, "root_positions": roots,
+                "smooth_root_2d": [[0.0, 0.0] for _ in frames]}
+        if mode == "fullbody":
+            out.append({"type": "fullbody", **base})
+        else:
+            out += [{"type": "left-hand", **base}, {"type": "right-hand", **base}]
+    return out
 
 
 # ---------------------------------------------------------------- npz → JSON
@@ -196,6 +209,26 @@ def dump_npz(npz: Path, out: Path, skel=None, rest=None) -> dict:
 
 
 # ---------------------------------------------------------------- 生成
+def _run_kimodo(prompt: str, model: str, duration: float, n: int, seed: int, cons: list, cfg_weight,
+                out_dir: Path, tag: str) -> list[Path]:
+    cpath = out_dir / f"constraints{tag}.json"
+    cpath.write_text(json.dumps(cons))
+    stem = out_dir / f"kimodo{tag}"
+    cmd = ["kimodo_gen", prompt, "--model", model, "--duration", str(duration),
+           "--num_samples", str(n), "--seed", str(seed), "--output", str(stem)]
+    if cons:
+        cmd += ["--constraints", str(cpath)]
+    if cfg_weight:
+        cmd += ["--cfg_weight", *[str(x) for x in cfg_weight]]
+    env = {**os.environ, "HF_HUB_OFFLINE": "1"}
+    print("[kimodo_tools]", " ".join(cmd), flush=True)
+    r = subprocess.run(cmd, env=env, capture_output=True, text=True)
+    (out_dir / f"gen{tag}.log").write_text(r.stdout + "\n" + r.stderr)
+    if r.returncode != 0:
+        raise SystemExit(f"kimodo_gen 失败，见 {out_dir / f'gen{tag}.log'}\n{r.stderr[-2000:]}")
+    return sorted(stem.glob("*.npz")) if stem.is_dir() else [stem.with_suffix(".npz")]
+
+
 def gen(spec_path: Path, out_dir: Path, seed: int, n: int) -> list[Path]:
     spec = json.loads(spec_path.read_text(encoding="utf-8"))
     k = spec["kimodo"]
@@ -203,32 +236,40 @@ def gen(spec_path: Path, out_dir: Path, seed: int, n: int) -> list[Path]:
     if "SMPLX" in model.upper():
         raise SystemExit("SMPLX-RP 权重只许非商用研究，本项目不用")
     out_dir.mkdir(parents=True, exist_ok=True)
-    cons = build_constraints(k)
-    cpath = out_dir / "constraints.json"
-    cpath.write_text(json.dumps(cons))
-    stem = out_dir / "kimodo"
-    cmd = ["kimodo_gen", k["prompt"], "--model", model, "--duration", str(k.get("duration", 3.0)),
-           "--num_samples", str(n), "--seed", str(seed), "--output", str(stem)]
-    if cons:
-        cmd += ["--constraints", str(cpath)]
-    if k.get("cfg_weight"):
-        cmd += ["--cfg_weight", *[str(x) for x in k["cfg_weight"]]]
-    env = {**os.environ, "HF_HUB_OFFLINE": "1"}
-    print("[kimodo_tools]", " ".join(cmd), flush=True)
-    r = subprocess.run(cmd, env=env, capture_output=True, text=True)
-    (out_dir / "gen.log").write_text(r.stdout + "\n" + r.stderr)
-    if r.returncode != 0:
-        raise SystemExit(f"kimodo_gen 失败，见 {out_dir / 'gen.log'}\n{r.stderr[-2000:]}")
-    npzs = sorted(stem.glob("*.npz")) if stem.is_dir() else [stem.with_suffix(".npz")]
+    variants = k.get("variants") or [{"label": "default"}]
+    # 没写 n 的 variant 平均分剩下的样本数
+    fixed = sum(int(v["n"]) for v in variants if "n" in v)
+    free = [v for v in variants if "n" not in v]
+    counts = []
+    left = max(0, n - fixed)
+    for v in variants:
+        if "n" in v:
+            counts.append(int(v["n"]))
+        else:
+            share = left // len(free) + (1 if free.index(v) < left % len(free) else 0)
+            counts.append(share)
     skel = skeleton()
     rest = rest_positions(skel)
-    outs = []
-    for i, npz in enumerate(npzs):
-        o = out_dir / f"sample_{i:02d}.json"
-        dump_npz(npz, o, skel, rest)
-        outs.append(o)
-    meta = {"prompt": k["prompt"], "model": model, "seed": seed, "n": n, "duration": k.get("duration", 3.0),
-            "keyposes": k.get("keyposes", []), "samples": [o.name for o in outs]}
+    outs, sample_meta = [], []
+    for vi, (v, cnt) in enumerate(zip(variants, counts)):
+        if cnt <= 0:
+            continue
+        kv = {**k, **{f: v[f] for f in ("prompt", "keyposes", "cfg_weight", "duration") if f in v}}
+        cons = build_constraints(kv)
+        tag = "" if len(variants) == 1 else f"_v{vi}"
+        vseed = seed * 100 + vi  # 每个 variant 自己的 seed，换一批（seed+1）时也全部换掉
+        npzs = _run_kimodo(kv["prompt"], model, float(kv.get("duration", 3.0)), cnt, vseed, cons,
+                           kv.get("cfg_weight"), out_dir, tag)
+        for npz in npzs:
+            o = out_dir / f"sample_{len(outs):02d}.json"
+            dump_npz(npz, o, skel, rest)
+            outs.append(o)
+            sample_meta.append({"sample": o.name, "variant": v.get("label", f"v{vi}"), "seed": vseed,
+                                "prompt": kv["prompt"],
+                                "constraints": [f"{kp.get('mode', 'fullbody')}:{kp['pose'] if isinstance(kp['pose'], str) else 'custom'}@{kp['frame']}"
+                                                for kp in kv.get("keyposes", [])]})
+    meta = {"model": model, "seed": seed, "n": len(outs), "duration": k.get("duration", 3.0),
+            "samples": sample_meta}
     (out_dir / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1))
     print("[kimodo_tools] 写出", [str(o) for o in outs], flush=True)
     return outs

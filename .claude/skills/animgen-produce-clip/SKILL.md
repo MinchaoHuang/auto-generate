@@ -23,6 +23,10 @@ description: 为 Infinity Elements 做一个 R15 人形动作：从一句需求�
      `keyposes`（姿势约束：`[{"frame": 40, "pose": "power_v"}]`，姿势名见 `scripts/kimodo_tools.py` 的 `POSES`，
      也可以直接写 `{SOMA 骨骼: [左, 上, 前]}` 朝向）。起止帧放 `idle`，高潮帧放目标姿势，节奏会跟着约束走。
      例子：`library/specs/mvp4_aura_power_showcase.json`。
+   - **kimodo 候选要有差别**：同一句 prompt 加多帧全身约束，出来的候选几乎一样（Max 2026-12-20 反馈）。写 `kimodo.variants`：
+     2–3 种说法（你来改写，动作含义不变、措辞和细节不同），约束松紧也错开：一个只约束起始 idle 和高潮帧全身，
+     一个高潮帧只约束手（`"mode": "hands"`），一个不加约束只靠文字。每个 variant 自己一个 seed。
+     `animgen preview` 会打印“候选差异”：手轨迹平均差低于约 0.3 stud 说明太像，再加说法或放松约束。
    - 起止默认接 `idle_default`，但 clip 里不烘焙过渡（Max 2026-12-17 决定），游戏播放时用 `fadeTime` 淡入淡出；`animgen preview` 会按离 idle 的远近给出建议 fadeTime（写在候选的 `meta.fade`）。需要烘焙时在 spec 里写 `"conform": {"bake_transitions": true}`。
    - `contacts` 写每只脚着地的帧段，硬指标据此查脚滑；特效不写在 spec 里，动作选定后另写 `out/<clip>/vfx.json`（见 `animgen-vfx`）。
    - `n_candidates` 一般 3 到 4。
