@@ -8,6 +8,8 @@
   animgen repair <clip> <candidate> --frames A B [--prompt ...]
                                              局部修复：只重生成 A–B 帧，其余帧不变（Kimodo 在 PC 上生成）
   animgen autofix <clip>... [--include-warn] 按错误标签（评审 + 硬指标）自动局部修复，最多 3 轮，不过就淘汰
+  animgen vfx-auto <clip>                    从选定动作找节拍（蓄力、出手、受击、高潮、落地……），按规则选特效配方，
+                                             写特效计划草稿 library/vfx_plans/<clip>.json（不需要 Studio）
   animgen vfx <clip> [--element fire] [--playtest]
                                              按 out/<clip>/vfx.json 挂特效截帧、查 marker 同步、导出；
                                              --playtest 时在 playtest 里查程序化修饰（脚贴地、看向）
@@ -63,6 +65,9 @@ def main(argv: list[str] | None = None) -> int:
     af.add_argument("--include-warn", action="store_true", help="硬指标的 warn 也当标签")
     af.add_argument("--max-rounds", type=int)
 
+    va = sub.add_parser("vfx-auto", help="找节拍、选配方，写特效计划草稿（不需要 Studio）")
+    va.add_argument("clip", nargs="+")
+    va.add_argument("--force", action="store_true", help="覆盖已定稿（不是 vfx-auto 写的）计划")
     v = sub.add_parser("vfx", help="挂特效截帧、查 marker 同步、导出")
     v.add_argument("clip")
     v.add_argument("--element", action="append", help="预览哪些元素，可重复；默认 fire 和 water")
@@ -96,6 +101,10 @@ def main(argv: list[str] | None = None) -> int:
     elif a.cmd == "autofix":
         res = [steps.autofix(cfg, c, a.include_warn, a.max_rounds) for c in a.clip]
         _print(res[0] if len(res) == 1 else res)
+    elif a.cmd == "vfx-auto":
+        from animgen.vfx_auto import vfx_auto
+
+        _print([vfx_auto(cfg.resolve("out_dir"), cfg.resolve("library_dir"), c, force=a.force) for c in a.clip])
     elif a.cmd == "vfx":
         _print(steps.vfx(cfg, a.clip, a.element, a.body, a.playtest, verbose=not a.quiet))
     elif a.cmd == "viewer":

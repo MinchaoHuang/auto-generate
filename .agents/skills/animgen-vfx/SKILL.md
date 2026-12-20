@@ -8,6 +8,16 @@ description: 给选定的 R15 动作配特效和程序化修饰：在关键帧�
 动作已经选定（`out/<clip>/picked.json`；没有的话用排名第一）。你是特效师：判断放在哪一帧、用什么效果，
 确定性的活交给 `animgen vfx`。
 
+## 0. 先让工具出草稿：`animgen vfx-auto <clip>`
+- 读 `out/<clip>/selected.json`（全流程写的；没有就按 picked.json → ranking.json 找选定候选），用 FK 找节拍
+  （windup 蓄力、release 出手、impact 受击、peak 高潮、hold_start/hold_end 定格、airborne 离地、land 落地），
+  按动作类型（strike / jump / cheer / aura / hit / sad / gesture，从需求原句关键词和 category 判断）选配方，
+  写 `library/vfx_plans/<clip>.json` 和 `out/<clip>/vfx.json`。草稿里的 `auto` 块写了每个 marker 的来由。
+- 已有定稿计划（没有 `auto` 块）时不覆盖，草稿另存 `out/<clip>/vfx.auto.json`；要替换加 `--force`。
+- 你的工作是**审草稿**：对照截帧和下面第 1 节的 FK 方法确认帧对不对、配方合不合动作的意思，按 design.md 的规则改，
+  改完把 `auto` 块删掉（表示已定稿），再跑第 3 步。草稿明显对的话可以直接用。
+- 同时审多个 clip 时，每个 clip 派一个子代理（只改计划，不碰 Studio），Studio 步骤由主会话串行跑。
+
 ## 1. 找关键帧
 - 看 `out/<clip>/captures/<候选>/sheet.png` 和 `out/<clip>/candidates/<候选>.json`。
 - 用 FK 量手、脚的轨迹最准（正面截图看不出前后）：

@@ -1,0 +1,9 @@
+{
+  "beat": "手势：挥手、招手、指引这类友好的小动作（整段在动的那只手）",
+  "note": "轻量：细光带 + 掉落的小光点，不打光、不动镜头和后期。NPC 和社交动作用它，读起来是‘有点魔力’而不是‘放技能’。",
+  "default_attach": "RightHand",
+  "effects": [
+    {"template": "trail_layers", "attach": "$attach", "params": {"duration": 1.0, "width": 0.25, "lifetime": 0.25, "intensity": 0.6}},
+    {"template": "particle_burst", "attach": "$attach", "params": {"layers": ["embers"], "count": 12, "scale": 0.5, "lifetime": 0.5, "intensity": 0.6}}
+  ]
+}

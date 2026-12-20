@@ -4,7 +4,8 @@
 -- 包络结束后删除；ColorCorrection 和已有效果叠加，删掉就等于复原。Lighting 里已经有 Bloom / SunRays 时，
 -- 改用 FxKit.borrow 在原值上加增量，最后一个效果结束时复原原值。动作被打断时 VfxRuntime 会调 FxKit.restoreAll。
 -- params: effects（数组，默认 {"bloom","color"}；可选 "rays"、"blur"、"flash"）, attack（默认 0.06）,
---         hold（默认 0.12）, release（默认 0.5）, intensity（默认 1）, nearby（旁观者多近也生效，stud，默认 0）
+--         hold（默认 0.12）, release（默认 0.5）, intensity（默认 1）, nearby（旁观者多近也生效，stud，默认 0）,
+--         mood（"power" 默认：按元素偏色、提对比和饱和度；"sad"：褪色、变暗、偏冷，用在失望泄气）
 --   bloom：Bloom 强度和范围拉高，亮的特效会“溢出”
 --   color：按元素色调偏色 + 提对比和饱和度
 --   flash：一帧白闪（Brightness 冲高），只用在最重的命中 / 爆发
@@ -76,6 +77,11 @@ function Template.play(ctx, params)
 			table.insert(steps, function(k)
 				if kind == "flash" then
 					e.Brightness = 0.45 * i * k
+				elseif p.mood == "sad" then
+					e.TintColor = Color3.new(1, 1, 1):Lerp(Color3.fromRGB(200, 210, 235), math.min(1, k * i))
+					e.Contrast = -0.05 * i * k
+					e.Saturation = -0.55 * i * k
+					e.Brightness = -0.06 * i * k
 				else
 					e.TintColor = Color3.new(1, 1, 1):Lerp(tint, math.min(1, k * i))
 					e.Contrast = 0.18 * i * k
