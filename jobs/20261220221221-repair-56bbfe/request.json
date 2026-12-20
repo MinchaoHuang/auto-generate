@@ -1,0 +1,15 @@
+{
+  "kind": "repair",
+  "created": "2026-12-20T22:12:21+00:00",
+  "payload": {
+    "clip": "auto1_ice_wave_push",
+    "run": "library/kimodo_runs/auto1_ice_wave_push/r0/repair_sample_02_5_54",
+    "sample": "sample_01",
+    "frames": [
+      15,
+      64
+    ],
+    "prompt": "A martial artist pulls both open hands to one side of the waist, sinks the weight into the legs, then explodes forward with a two-handed palm strike straight ahead, freezes in the extended pose, and slowly stands back up. The key pose is reached clearly and fully, and held for a moment. The key pose is reached clearly and fully, and held for a moment.",
+    "force": false
+  }
+}
