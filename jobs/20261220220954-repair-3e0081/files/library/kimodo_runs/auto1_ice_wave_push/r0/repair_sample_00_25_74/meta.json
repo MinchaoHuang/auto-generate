@@ -1,0 +1,182 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "repaired_from": {
+  "run": "/mnt/e/GitHub/auto-generate/library/kimodo_runs/auto1_ice_wave_push/r0",
+  "sample": "sample_00",
+  "npz": "/mnt/e/GitHub/auto-generate/library/kimodo_runs/auto1_ice_wave_push/r0/kimodo_v0/kimodo_v0_00.npz"
+ },
+ "frames": [
+  25,
+  74
+ ],
+ "n": 3,
+ "seed": 25,
+ "prompt": "A person draws both hands back to the hip, crouching slightly to gather power, then thrusts both palms forward forcefully with arms fully extended, holds the push for a moment, and returns to a relaxed standing pose. The person keeps their balance with the weight centered.",
+ "duration": 2.5,
+ "cfg_weight": null,
+ "spliced": true,
+ "stride": 3,
+ "margin": 8,
+ "constraint_frames": 15,
+ "constraint_frame_list": [
+  0,
+  1,
+  4,
+  7,
+  10,
+  13,
+  16,
+  17,
+  18,
+  19,
+  20,
+  21,
+  22,
+  23,
+  24
+ ],
+ "gen_seconds": 34.2,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "npz": "kimodo/kimodo_00_spliced.npz",
+   "raw_npz": "kimodo/kimodo_00.npz",
+   "seed": 25,
+   "prompt": "A person draws both hands back to the hip, crouching slightly to gather power, then thrusts both palms forward forcefully with arms fully extended, holds the push for a moment, and returns to a relaxed standing pose. The person keeps their balance with the weight centered.",
+   "variant": "repair",
+   "metrics": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.0
+    },
+    "inside_diff_cm": {
+     "mean": 10.18,
+     "max": 57.16
+    },
+    "seam_jerk_deg": {
+     "25": {
+      "new": 1.13,
+      "orig": 0.6
+     }
+    },
+    "max_ang_vel_deg": {
+     "new": 21.0,
+     "orig": 40.9
+    },
+    "jerk_p95_deg": 3.75
+   },
+   "metrics_raw": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.06
+    },
+    "seam_jerk_deg": {
+     "25": {
+      "new": 1.13,
+      "orig": 0.6
+     }
+    }
+   }
+  },
+  {
+   "sample": "sample_01.json",
+   "npz": "kimodo/kimodo_01_spliced.npz",
+   "raw_npz": "kimodo/kimodo_01.npz",
+   "seed": 25,
+   "prompt": "A person draws both hands back to the hip, crouching slightly to gather power, then thrusts both palms forward forcefully with arms fully extended, holds the push for a moment, and returns to a relaxed standing pose. The person keeps their balance with the weight centered.",
+   "variant": "repair",
+   "metrics": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.0
+    },
+    "inside_diff_cm": {
+     "mean": 10.15,
+     "max": 66.2
+    },
+    "seam_jerk_deg": {
+     "25": {
+      "new": 0.96,
+      "orig": 0.6
+     }
+    },
+    "max_ang_vel_deg": {
+     "new": 33.7,
+     "orig": 40.9
+    },
+    "jerk_p95_deg": 7.15
+   },
+   "metrics_raw": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.05
+    },
+    "seam_jerk_deg": {
+     "25": {
+      "new": 0.96,
+      "orig": 0.6
+     }
+    }
+   }
+  },
+  {
+   "sample": "sample_02.json",
+   "npz": "kimodo/kimodo_02_spliced.npz",
+   "raw_npz": "kimodo/kimodo_02.npz",
+   "seed": 25,
+   "prompt": "A person draws both hands back to the hip, crouching slightly to gather power, then thrusts both palms forward forcefully with arms fully extended, holds the push for a moment, and returns to a relaxed standing pose. The person keeps their balance with the weight centered.",
+   "variant": "repair",
+   "metrics": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.0
+    },
+    "inside_diff_cm": {
+     "mean": 9.51,
+     "max": 60.88
+    },
+    "seam_jerk_deg": {
+     "25": {
+      "new": 1.47,
+      "orig": 0.6
+     }
+    },
+    "max_ang_vel_deg": {
+     "new": 26.4,
+     "orig": 40.9
+    },
+    "jerk_p95_deg": 5.43
+   },
+   "metrics_raw": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.05
+    },
+    "seam_jerk_deg": {
+     "25": {
+      "new": 1.47,
+      "orig": 0.6
+     }
+    }
+   }
+  }
+ ]
+}
