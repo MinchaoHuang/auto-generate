@@ -1,0 +1,15 @@
+{
+  "kind": "repair",
+  "created": "2026-12-20T22:09:54+00:00",
+  "payload": {
+    "clip": "auto1_ice_wave_push",
+    "run": "library/kimodo_runs/auto1_ice_wave_push/r0",
+    "sample": "sample_00",
+    "frames": [
+      25,
+      74
+    ],
+    "prompt": "A person draws both hands back to the hip, crouching slightly to gather power, then thrusts both palms forward forcefully with arms fully extended, holds the push for a moment, and returns to a relaxed standing pose. The person keeps their balance with the weight centered.",
+    "force": false
+  }
+}
