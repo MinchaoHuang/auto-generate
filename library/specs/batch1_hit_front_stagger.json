@@ -1,0 +1,52 @@
+{
+  "clip": "batch1_hit_front_stagger",
+  "category": "reaction",
+  "request": "被正面击中，身体后仰踉跄一步再站稳",
+  "text": "被正面击中，身体后仰踉跄一步再站稳：胸口受击，上身猛地后仰、手臂甩开，向后退一步踉跄，再找回平衡站好",
+  "router_hint": "kimodo",
+  "fps": 30,
+  "frames": 60,
+  "start_pose": "idle_default",
+  "end_pose": "idle_default",
+  "n_candidates": 6,
+  "test_bodies": [
+    "Masculine",
+    "Feminine",
+    "Block"
+  ],
+  "kimodo": {
+    "prompt": "A person standing still is suddenly hit hard in the chest from the front, the upper body snaps backward, they stumble one step back, then regain balance and stand upright.",
+    "duration": 2.0,
+    "keyposes": [
+      {
+        "frame": 0,
+        "pose": "idle"
+      }
+    ],
+    "variants": [
+      {
+        "label": "start_idle",
+        "prompt": "A person standing still is suddenly hit hard in the chest from the front, the upper body snaps backward, they stumble one step back, then regain balance and stand upright.",
+        "keyposes": [
+          {
+            "frame": 0,
+            "pose": "idle"
+          }
+        ],
+        "n": 2
+      },
+      {
+        "label": "text_alt",
+        "prompt": "A person takes a heavy blow to the front of the torso, jerks backward with arms flailing, staggers back a step to catch themselves, and steadies into a standing pose.",
+        "keyposes": [],
+        "n": 2
+      },
+      {
+        "label": "text_only",
+        "prompt": "Struck from the front, a person recoils, leaning back sharply with the head thrown back, stumbles one step backward, then recovers their footing and stands still.",
+        "keyposes": [],
+        "n": 2
+      }
+    ]
+  }
+}

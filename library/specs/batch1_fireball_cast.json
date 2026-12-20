@@ -1,0 +1,148 @@
+{
+  "clip": "batch1_fireball_cast",
+  "category": "combat",
+  "request": "双手向前推出一团火球施法",
+  "text": "双手向前推出一团火球施法：双手在胸前聚能，然后双臂向前猛推把火球送出去，停顿一下后收手回到站立",
+  "router_hint": "kimodo",
+  "fps": 30,
+  "frames": 75,
+  "start_pose": "idle_default",
+  "end_pose": "idle_default",
+  "n_candidates": 6,
+  "test_bodies": [
+    "Masculine",
+    "Feminine",
+    "Block"
+  ],
+  "kimodo": {
+    "prompt": "A person draws both hands together in front of the chest to gather energy, then forcefully pushes both palms straight forward to launch a fireball, holds the push briefly, and lowers the arms back to a standing pose.",
+    "duration": 2.5,
+    "keyposes": [
+      {
+        "frame": 0,
+        "pose": "idle"
+      },
+      {
+        "frame": 42,
+        "pose": {
+          "Chest": [
+            0.0,
+            1.0,
+            0.15
+          ],
+          "LeftArm": [
+            0.15,
+            0.05,
+            1.0
+          ],
+          "LeftForeArm": [
+            -0.05,
+            0.1,
+            1.0
+          ],
+          "RightArm": [
+            -0.15,
+            0.05,
+            1.0
+          ],
+          "RightForeArm": [
+            0.05,
+            0.1,
+            1.0
+          ]
+        }
+      }
+    ],
+    "variants": [
+      {
+        "label": "peak_fullbody",
+        "prompt": "A person draws both hands together in front of the chest to gather energy, then forcefully pushes both palms straight forward to launch a fireball, holds the push briefly, and lowers the arms back to a standing pose.",
+        "keyposes": [
+          {
+            "frame": 0,
+            "pose": "idle"
+          },
+          {
+            "frame": 42,
+            "pose": {
+              "Chest": [
+                0.0,
+                1.0,
+                0.15
+              ],
+              "LeftArm": [
+                0.15,
+                0.05,
+                1.0
+              ],
+              "LeftForeArm": [
+                -0.05,
+                0.1,
+                1.0
+              ],
+              "RightArm": [
+                -0.15,
+                0.05,
+                1.0
+              ],
+              "RightForeArm": [
+                0.05,
+                0.1,
+                1.0
+              ]
+            }
+          }
+        ],
+        "n": 2
+      },
+      {
+        "label": "peak_hands",
+        "prompt": "A mage pulls both hands back to the hip as if cupping a ball of fire, then thrusts both arms forward with palms open, leaning into the blast, before relaxing and standing upright.",
+        "keyposes": [
+          {
+            "frame": 0,
+            "pose": "idle"
+          },
+          {
+            "frame": 42,
+            "pose": {
+              "Chest": [
+                0.0,
+                1.0,
+                0.15
+              ],
+              "LeftArm": [
+                0.15,
+                0.05,
+                1.0
+              ],
+              "LeftForeArm": [
+                -0.05,
+                0.1,
+                1.0
+              ],
+              "RightArm": [
+                -0.15,
+                0.05,
+                1.0
+              ],
+              "RightForeArm": [
+                0.05,
+                0.1,
+                1.0
+              ]
+            },
+            "mode": "hands"
+          }
+        ],
+        "n": 2
+      },
+      {
+        "label": "text_only",
+        "prompt": "A spellcaster channels power between their hands, then shoves a blazing fireball away from their body with a two-handed forward push, pauses, and returns to rest.",
+        "keyposes": [],
+        "n": 2
+      }
+    ]
+  }
+}

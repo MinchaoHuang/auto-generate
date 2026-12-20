@@ -188,7 +188,117 @@ class KimodoGenerator(Generator):
             tmp.unlink(missing_ok=True)
 
     def repair(self, cand: Candidate, frames: list[int], spec: MotionSpec) -> Candidate:
-        raise NotImplementedError("Kimodo 局部修复未接入（第 5 步：其余帧写成 fullbody 约束重新生成）")
+        """局部修复（第 5 步）：只重生成 frames = [起, 止] 这段，其余帧写成 Kimodo 的 fullbody 约束
+        （scripts/kimodo_repair.py）。结果存在 <run>/repair_<sample>_<起>_<止>/，已存在就直接读（Mac 上也能用）；
+        不存在时只有 mode = "wsl" 能现场生成。出 repair_n（默认 3）个样本，返回接缝最平滑的一个，
+        其余记在 meta["repair_alternatives"]。
+
+        可选设置：repair_n、repair_cfg_weight（[文本, 约束]）、gpu_lock（默认 ~/ml/gpu.lock，空字符串不加锁）、
+        repair_force（已有结果也重跑）。换说法写在 spec.kimodo["repair_prompt"]，没写就沿用原样本的 prompt。
+        """
+        import json
+
+        from animgen.tools.mixamo import dump_to_candidate
+
+        run_dir, sample, a, b = self._repair_target(cand, frames)
+        out = run_dir / f"repair_{sample}_{a}_{b}"
+        prompt = (spec.kimodo or {}).get("repair_prompt")
+        meta = self._read_repair_meta(out, prompt)
+        if meta is None or self.settings.get("repair_force"):
+            if self.settings.get("mode") != "wsl":
+                raise RuntimeError(f"{out} 里没有现成的修复结果。Kimodo 局部修复要在 3090 PC 上跑（mode = \"wsl\" 的配置，"
+                                   f"或 WSL 里直接跑 scripts/kimodo_repair.py {run_dir.name} {sample} --frames {a} {b}），"
+                                   f"再把 {out.name}/ 同步过来")
+            self._repair_wsl(run_dir, sample, a, b, prompt)
+            meta = self._read_repair_meta(out, prompt)
+            if meta is None:
+                raise RuntimeError(f"kimodo_repair.py 跑完了，但 {out} 里没有结果")
+        best, others = self._pick_repair_sample(meta)
+        f = out / best["sample"]
+        fixed = dump_to_candidate(json.loads(f.read_text()), f"{cand.id}_fix{a}_{b}", fps=spec.fps, rig="soma")
+        fixed.meta.update({
+            "source_file": self._rel(f),
+            "repaired_from": cand.id,
+            "repaired_frames": [a, b],
+            "kimodo_prompt": best.get("prompt", meta.get("prompt")),
+            "repair_metrics": best.get("metrics"),
+            "repair_alternatives": [self._rel(out / s["sample"]) for s in others],
+        })
+        for k in ("kimodo_variant", "kimodo_constraints"):
+            if k in cand.meta:
+                fixed.meta[k] = cand.meta[k]
+        return fixed
+
+    def _rel(self, p: Path) -> str:
+        try:
+            return str(p.resolve().relative_to(self.repo.resolve())).replace("\\", "/")
+        except ValueError:
+            return str(p).replace("\\", "/")
+
+    def _repair_target(self, cand: Candidate, frames: list[int]) -> tuple[Path, str, int, int]:
+        """cand.meta["source_file"]（run 里的 sample_XX.json）→ (run 目录, 样本名, 起, 止)。"""
+        if not frames:
+            raise ValueError("局部修复要给帧段 [起, 止]")
+        a, b = int(min(frames)), int(max(frames))
+        if a < 0 or (cand.frames and b >= cand.frames):
+            raise ValueError(f"帧段 [{a}, {b}] 超出候选 {cand.id} 的 0..{cand.frames - 1}")
+        src = cand.meta.get("source_file")
+        if not src:
+            raise ValueError(f"候选 {cand.id} 没有 source_file，不是从 Kimodo run 读出来的，没法局部修复")
+        p = Path(src)
+        if not p.is_absolute():
+            p = self.repo / p
+        if not p.name.startswith("sample_") or p.suffix != ".json":
+            raise ValueError(f"source_file 应该指向 run 里的 sample_XX.json：{src}")
+        return p.parent, p.stem, a, b
+
+    @staticmethod
+    def _read_repair_meta(out: Path, prompt: str | None) -> dict | None:
+        """读已有的修复结果；不存在、样本缺失或 prompt 对不上时返回 None。"""
+        import json
+
+        mp = out / "meta.json"
+        if not mp.exists():
+            return None
+        meta = json.loads(mp.read_text(encoding="utf-8"))
+        samples = [s for s in meta.get("samples", []) if isinstance(s, dict) and (out / s.get("sample", "")).exists()]
+        if not samples or (prompt and meta.get("prompt") != prompt):
+            return None
+        return {**meta, "samples": samples}
+
+    @staticmethod
+    def _pick_repair_sample(meta: dict) -> tuple[dict, list[dict]]:
+        """按接缝处角速度跳变（各接缝取最大）从小到大排，取第一个。没有指标时保持原顺序。"""
+        def seam(s: dict) -> float:
+            sj = (s.get("metrics") or {}).get("seam_jerk_deg") or {}
+            return max((float(v.get("new", 0.0)) for v in sj.values()), default=0.0)
+
+        ranked = sorted(meta["samples"], key=seam)
+        return ranked[0], ranked[1:]
+
+    def _repair_wsl(self, run_dir: Path, sample: str, a: int, b: int, prompt: str | None) -> None:
+        import shlex
+        import subprocess
+
+        def wsl_path(p: Path) -> str:
+            p = p.resolve()
+            return f"/mnt/{p.drive[0].lower()}{p.as_posix()[2:]}" if p.drive else p.as_posix()
+
+        venv = self.settings.get("wsl_venv", "~/ml/kimodo/.venv")
+        lock = self.settings.get("gpu_lock", "~/ml/gpu.lock")
+        args = [wsl_path(run_dir), sample, "--frames", str(a), str(b), "--n", str(int(self.settings.get("repair_n", 3)))]
+        if prompt:
+            args += ["--prompt", prompt]
+        cw = self.settings.get("repair_cfg_weight")
+        if cw:
+            args += ["--cfg_weight", *[str(float(x)) for x in cw]]
+        py = "python scripts/kimodo_repair.py " + " ".join(shlex.quote(x) for x in args)
+        cmd = (f"cd {shlex.quote(wsl_path(self.repo))} && source {venv}/bin/activate && export HF_HUB_OFFLINE=1 && "
+               + (f"flock {lock} {py}" if lock else py))  # lock 不加引号，让 ~ 展开
+        r = subprocess.run(["wsl.exe", "-d", self.settings.get("wsl_distro", "Ubuntu"), "--", "bash", "-lc", cmd],
+                           capture_output=True, text=True, encoding="utf-8", errors="replace")
+        if r.returncode != 0:
+            raise RuntimeError(f"Kimodo 局部修复失败：\n{r.stdout[-2000:]}\n{r.stderr[-2000:]}")
 
 
 class MotionBricksGenerator(Generator):

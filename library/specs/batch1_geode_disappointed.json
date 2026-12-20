@@ -1,0 +1,163 @@
+{
+  "clip": "batch1_geode_disappointed",
+  "category": "emote",
+  "request": "开晶石失望：垂头叹气，肩膀一沉",
+  "text": "开晶石失望：垂头叹气，肩膀一沉——看到结果后头低下去、长叹一口气，肩膀和上身塌下来，停一下再慢慢恢复站立",
+  "router_hint": "kimodo",
+  "fps": 30,
+  "frames": 90,
+  "start_pose": "idle_default",
+  "end_pose": "idle_default",
+  "n_candidates": 6,
+  "test_bodies": [
+    "Masculine",
+    "Feminine",
+    "Block"
+  ],
+  "kimodo": {
+    "prompt": "A disappointed person lowers their head, lets out a long sigh, and their shoulders sink and the upper body slumps forward, holds the dejected pose, then slowly straightens back up.",
+    "duration": 3.0,
+    "keyposes": [
+      {
+        "frame": 0,
+        "pose": "idle"
+      },
+      {
+        "frame": 50,
+        "pose": {
+          "Chest": [
+            0.0,
+            1.0,
+            0.28
+          ],
+          "Head": [
+            0.0,
+            0.75,
+            0.65
+          ],
+          "LeftArm": [
+            0.08,
+            -1.0,
+            0.12
+          ],
+          "LeftForeArm": [
+            0.05,
+            -1.0,
+            0.15
+          ],
+          "RightArm": [
+            -0.08,
+            -1.0,
+            0.12
+          ],
+          "RightForeArm": [
+            -0.05,
+            -1.0,
+            0.15
+          ]
+        }
+      }
+    ],
+    "variants": [
+      {
+        "label": "peak_fullbody",
+        "prompt": "A disappointed person lowers their head, lets out a long sigh, and their shoulders sink and the upper body slumps forward, holds the dejected pose, then slowly straightens back up.",
+        "keyposes": [
+          {
+            "frame": 0,
+            "pose": "idle"
+          },
+          {
+            "frame": 50,
+            "pose": {
+              "Chest": [
+                0.0,
+                1.0,
+                0.28
+              ],
+              "Head": [
+                0.0,
+                0.75,
+                0.65
+              ],
+              "LeftArm": [
+                0.08,
+                -1.0,
+                0.12
+              ],
+              "LeftForeArm": [
+                0.05,
+                -1.0,
+                0.15
+              ],
+              "RightArm": [
+                -0.08,
+                -1.0,
+                0.12
+              ],
+              "RightForeArm": [
+                -0.05,
+                -1.0,
+                0.15
+              ]
+            }
+          }
+        ],
+        "n": 2
+      },
+      {
+        "label": "peak_hands",
+        "prompt": "A person looks down in disappointment, takes a deep breath and exhales heavily, the shoulders rise and then drop as the arms hang limply, before they slowly recover to a neutral stance.",
+        "keyposes": [
+          {
+            "frame": 0,
+            "pose": "idle"
+          },
+          {
+            "frame": 50,
+            "pose": {
+              "Chest": [
+                0.0,
+                1.0,
+                0.28
+              ],
+              "Head": [
+                0.0,
+                0.75,
+                0.65
+              ],
+              "LeftArm": [
+                0.08,
+                -1.0,
+                0.12
+              ],
+              "LeftForeArm": [
+                0.05,
+                -1.0,
+                0.15
+              ],
+              "RightArm": [
+                -0.08,
+                -1.0,
+                0.12
+              ],
+              "RightForeArm": [
+                -0.05,
+                -1.0,
+                0.15
+              ]
+            },
+            "mode": "hands"
+          }
+        ],
+        "n": 2
+      },
+      {
+        "label": "text_only",
+        "prompt": "Feeling let down, a person droops their head, sighs with a visible drop of the shoulders and chest, stays slumped for a moment, and then stands up straight again.",
+        "keyposes": [],
+        "n": 2
+      }
+    ]
+  }
+}

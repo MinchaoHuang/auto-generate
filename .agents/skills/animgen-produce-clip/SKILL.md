@@ -1,11 +1,11 @@
 ---
 name: animgen-produce-clip
-description: 为 Infinity Elements 做一个 R15 人形动作：从一句需求写 motion spec，用 animgen 命令出候选、在 Roblox Studio 截帧，看图排序后交给人挑。用户说“做一个……的动作”或要跑 MVP 流程时使用。
+description: 为 Infinity Elements 做一个 R15 人形动作：输入只是一句自然语言（中文或英文），你写 motion spec 和多样性变体，用 animgen 命令出候选、质检、在 Roblox Studio 截帧，看图排序后自动选定。用户说“做一个……的动作”、给一串动作需求或要跑 MVP 流程时使用。
 ---
 
 # 做一个动作（主流程）
 
-你就是这条流水线里的策划、编排者和评审。**不要调用任何大模型 API**，判断都由你自己做；
+你就是这条流水线里的策划、编排者和评审。**系统的输入只有一句话**（Max 2026-12-20）：不要让人写 JSON、挑姿势或填参数，spec 和 variants 都由你从这句话推出来，把原句记在 spec 的 `request` 字段。**不要调用任何大模型 API**，判断都由你自己做；
 重复、确定的工作交给 `animgen` 命令（在仓库根目录运行；没装成命令时用 `PYTHONPATH=src python3 -m animgen ...`）。
 
 ## 0. 开工前
@@ -26,10 +26,13 @@ description: 为 Infinity Elements 做一个 R15 人形动作：从一句需求�
    - **kimodo 候选要有差别**：同一句 prompt 加多帧全身约束，出来的候选几乎一样（Max 2026-12-20 反馈）。写 `kimodo.variants`：
      2–3 种说法（你来改写，动作含义不变、措辞和细节不同），约束松紧也错开：一个只约束起始 idle 和高潮帧全身，
      一个高潮帧只约束手（`"mode": "hands"`），一个不加约束只靠文字。每个 variant 自己一个 seed。
-     `animgen preview` 会打印“候选差异”：手轨迹平均差低于约 0.3 stud 说明太像，再加说法或放松约束。
+     `animgen preview` 会打印“候选差异”：手轨迹平均差低于约 0.3 stud 说明太像，再加说法或放松约束
+     （本身手动得少的动作，比如垂头叹气，0.3 左右是正常的）。
+   - 约束只放在角色原地站立的帧：约束会把髋钉在原点、腿按直立算，所以腾空、后退、下蹲的帧不要约束，交给文字。
+   - 只靠文字的 variant 也建议在第 0 帧放 `idle`：完全不约束时开头常常已经摆好架势，淡入要 0.6 秒（batch1 的施法 c4/c5）。
    - 起止默认接 `idle_default`，但 clip 里不烘焙过渡（Max 2026-12-17 决定），游戏播放时用 `fadeTime` 淡入淡出；`animgen preview` 会按离 idle 的远近给出建议 fadeTime（写在候选的 `meta.fade`）。需要烘焙时在 spec 里写 `"conform": {"bake_transitions": true}`。
    - `contacts` 写每只脚着地的帧段，硬指标据此查脚滑；特效不写在 spec 里，动作选定后另写 `out/<clip>/vfx.json`（见 `animgen-vfx`）。
-   - `n_candidates` 一般 3 到 4。
+   - `n_candidates`：mixamo 一般 3 到 4；kimodo 写 6（3 个 variant × 2）。
 
 ## 2. 出候选并截帧
 `animgen preview library/specs/<clip>.json`。约 20 到 30 秒；输出里有 `critic_task`（评审任务文件）和每个候选的联系表。
@@ -42,6 +45,10 @@ description: 为 Infinity Elements 做一个 R15 人形动作：从一句需求�
 2. **Mac**：拉下 run，`animgen preview <spec>` 直接读 run、重定向、在 Studio 截帧，之后照常评审。
 换一批候选用 `--seed 1`，会生成新的 `r1`。
 
+**批量**（一串需求）：每句写一个 spec，然后在 PC 上一个进程跑完（模型和文本编码器只加载一次，第一个约 40 秒，之后每个 6 样本约 13 秒）：
+`flock ~/ml/gpu.lock python scripts/kimodo_tools.py batch library/specs/<前缀>_*.json --seed 0`（WSL，Kimodo venv）。
+已有的 run 会跳过。Mac 上 `animgen preview library/specs/<前缀>_*.json` 一次截完所有 clip，多个 clip 的评审交给子代理并行。
+
 ## 3. 评审排序
 按 `animgen-critic` skill 做：读 `out/<clip>/critic_task.md`，看每张联系表，写 `out/<clip>/reviews.json`，
 再运行 `animgen rank <clip> --reviewer <你是哪个 agent>`。
@@ -52,15 +59,17 @@ description: 为 Infinity Elements 做一个 R15 人形动作：从一句需求�
 
 ## 4. 决定下一步（编排）
 看 `out/<clip>/ranking.json`：
-- 第一名分数 ≥ 0.7 且没有硬指标 error：交给人挑（第 5 步）。
+- 第一名分数 ≥ 0.7 且没有硬指标 error：自动选定（第 5 步）。
 - 所有候选都偏离需求（检索没取对）：改 spec 的 `text` 关键词或在 `tags.json` 补标签，重跑第 2 步。
 - 候选方向对但这一批质量差：`animgen preview ... --seed 1` 换下一批。
-- 问题集中在少数帧：记下帧段，等第 5 步局部修复工具上线后再处理，现在先交给人并写明。
+- 问题集中在少数帧：`animgen repair <clip> <候选> --frames A B [--prompt "..."]` 只重生成这一段，段外逐帧不变
+  （Kimodo 的修复在 PC 上用 `--config config/animgen.pc.toml` 生成，结果在 run 目录的 `repair_*` 里，进 git 后 Mac 直接读）。
+  修复段短于约 50 帧时模型几乎重出原样，要改得明显就把段放长并换说法。修复结果是新候选（id 带 `_fix<A>_<B>`），照常截帧评审。
 - 同一个 spec 连续 3 轮不达标：停下，把前三名和原因交给人。
 
-## 5. 交给人挑
-把 `out/<clip>/review.md` 的要点（每个候选一句话，加联系表图片）发给人，请他挑编号。
-人挑完运行 `animgen pick <clip> <candidate_id>`。不统计你和人的一致率。
+## 5. 自动选定
+现阶段不考虑人的偏好（Max 2026-12-20）：排名第一的候选直接选定，运行
+`animgen pick <clip> <第一名 id> --note "agent 自动选定"`，然后配特效。人想看时用 `animgen viewer <clip>` 在 Studio 里按数字键切换。
 
 ## 6. 配特效
 动作定了以后按 `animgen-vfx` skill 配特效和程序化修饰（`animgen vfx <clip> --playtest`；

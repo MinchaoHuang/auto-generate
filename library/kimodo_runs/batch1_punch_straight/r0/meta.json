@@ -1,0 +1,68 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "seed": 0,
+ "n": 6,
+ "duration": 1.8,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "variant": "peak_fullbody",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_00.npz",
+   "prompt": "A person raises both fists into a guard, then throws a powerful straight punch forward with the right fist, fully extending the arm at shoulder height, quickly pulls it back to the guard and relaxes into a standing pose.",
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@18"
+   ]
+  },
+  {
+   "sample": "sample_01.json",
+   "variant": "peak_fullbody",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_01.npz",
+   "prompt": "A person raises both fists into a guard, then throws a powerful straight punch forward with the right fist, fully extending the arm at shoulder height, quickly pulls it back to the guard and relaxes into a standing pose.",
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@18"
+   ]
+  },
+  {
+   "sample": "sample_02.json",
+   "variant": "peak_hands",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_00.npz",
+   "prompt": "A boxer shifts weight onto the front foot and snaps a hard right cross straight ahead, rotating the hips and shoulders into the punch, then retracts the fist to the chin and drops the hands back to the sides.",
+   "constraints": [
+    "fullbody:idle@0",
+    "hands:custom@18"
+   ]
+  },
+  {
+   "sample": "sample_03.json",
+   "variant": "peak_hands",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_01.npz",
+   "prompt": "A boxer shifts weight onto the front foot and snaps a hard right cross straight ahead, rotating the hips and shoulders into the punch, then retracts the fist to the chin and drops the hands back to the sides.",
+   "constraints": [
+    "fullbody:idle@0",
+    "hands:custom@18"
+   ]
+  },
+  {
+   "sample": "sample_04.json",
+   "variant": "text_only",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_00.npz",
+   "prompt": "A fighter steps in and drives one strong, straight right-handed punch at a target in front of them, holds the extension for a split second, then recoils the arm and returns to a relaxed stance.",
+   "constraints": []
+  },
+  {
+   "sample": "sample_05.json",
+   "variant": "text_only",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_01.npz",
+   "prompt": "A fighter steps in and drives one strong, straight right-handed punch at a target in front of them, holds the extension for a split second, then recoils the arm and returns to a relaxed stance.",
+   "constraints": []
+  }
+ ]
+}

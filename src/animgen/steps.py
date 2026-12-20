@@ -394,6 +394,12 @@ def viewer(cfg: Config, clip: str, verbose: bool = True) -> dict[str, Any]:
     ranking = json.loads(rank_path.read_text(encoding="utf-8"))["ranking"] if rank_path.exists() else []
     by_id = {r["candidate_id"]: r for r in ranking}
     cand_files = sorted((out / "candidates").glob("*.json"))
+    # 只装最近一次 preview 的那一批（out/ 里会留着之前 seed 的候选），按键顺序才和这一批对得上
+    prev = out / "preview.json"
+    if prev.exists():
+        seed = json.loads(prev.read_text(encoding="utf-8")).get("seed")
+        if seed is not None:
+            cand_files = [f for f in cand_files if f"_r{seed}_" in f.stem] or cand_files
     if not cand_files:
         raise SystemExit(f"{out / 'candidates'} 里没有候选，先跑 animgen preview")
     vfx_state = out / "vfx_preview.json"
@@ -408,7 +414,7 @@ def viewer(cfg: Config, clip: str, verbose: bool = True) -> dict[str, Any]:
         cand = Candidate(**json.loads(f.read_text(encoding="utf-8")))
         studio.build_keyframe_sequence(cand, markers=markers if cand.id == vfx_cid else None)
         r = by_id.get(cand.id, {})
-        cands.append({"id": cand.id, "label": cand.id.rsplit("_", 1)[-1], "rank": int(r.get("rank", 0)),
+        cands.append({"id": cand.id, "label": "_".join(cand.id.rsplit("_", 2)[-2:]), "rank": int(r.get("rank", 0)),
                       "score": float(r.get("score", 0.0))})
         fade = cand.meta.get("fade", fade)
         duration = max(duration, cand.frames / cand.fps)
@@ -419,3 +425,38 @@ def viewer(cfg: Config, clip: str, verbose: bool = True) -> dict[str, Any]:
               flush=True)
     return {"clip": clip, "candidates": [(c["label"], c["rank"], c["score"]) for c in cands],
             "vfx_candidate": vfx_cid, **res}
+
+
+def repair(cfg: Config, clip: str, cid: str, frames: list[int], prompt: str | None = None,
+           verbose: bool = True) -> dict[str, Any]:
+    """局部修复：只重生成候选的 [起, 止] 帧段，其余帧保持原样（第 5 步）。修复结果作为新候选
+    写进 out/<clip>/candidates/，跑同样的 conform 和硬指标，之后可以照常截帧、评审、配特效。
+    Kimodo 的修复要在 PC 上生成（config/animgen.pc.toml）；生成过的结果进 git 后 Mac 上直接读。"""
+    from animgen.datatypes import Candidate
+    from animgen.tools.hard_check import load_pose
+    from animgen.tools.motion_ops import conform
+
+    out = cfg.resolve("out_dir") / clip
+    state = json.loads((out / "preview.json").read_text(encoding="utf-8"))
+    spec = MotionSpec.from_dict(state["spec"])
+    if prompt:
+        spec.kimodo = {**spec.kimodo, "repair_prompt": prompt}
+    cand = Candidate(**json.loads((out / "candidates" / f"{cid}.json").read_text(encoding="utf-8")))
+    lib = Library(cfg.resolve("library_dir"))
+    gens = make_generators(cfg.generators, None)
+    gen = gens.get(cand.source) or gens.get(spec.router_hint)
+    if gen is None:
+        raise SystemExit(f"配置里没有启用 {cand.source} 生成器")
+    fixed = gen.repair(cand, list(frames), spec)
+    poses: dict[str, Any] = {}
+    for k, name in (("start", spec.start_pose), ("end", spec.end_pose)):
+        if name:
+            poses[k], poses[k + "_root"] = load_pose(lib.root, name, with_root=True)
+    fixed = conform(fixed, spec, poses)
+    chk = hard_check(fixed, spec, cfg.hard_check, lib.root)
+    _dump(out / "candidates" / f"{fixed.id}.json", fixed.to_dict())
+    if verbose:
+        print("[animgen] 修复结果", fixed.id, "| 硬指标", "通过" if chk.ok else "不通过", [i.check for i in chk.issues],
+              flush=True)
+    return {"candidate": fixed.id, "ok": chk.ok, "issues": [i.__dict__ for i in chk.issues],
+            "repair_metrics": fixed.meta.get("repair_metrics")}

@@ -1,0 +1,70 @@
+{
+  "clip": "batch1_geode_rare_cheer",
+  "category": "emote",
+  "request": "开出稀有晶石，兴奋地跳起来欢呼",
+  "text": "开出稀有晶石，兴奋地跳起来欢呼：一愣之后兴奋起跳，落地后双拳高举欢呼挥舞，然后放下手回到站立",
+  "router_hint": "kimodo",
+  "fps": 30,
+  "frames": 90,
+  "start_pose": "idle_default",
+  "end_pose": "idle_default",
+  "n_candidates": 6,
+  "test_bodies": [
+    "Masculine",
+    "Feminine",
+    "Block"
+  ],
+  "kimodo": {
+    "prompt": "A person is surprised, then jumps up excitedly in celebration, lands, and cheers with both fists raised high above the head, before lowering the arms back to a relaxed stance.",
+    "duration": 3.0,
+    "keyposes": [
+      {
+        "frame": 0,
+        "pose": "idle"
+      },
+      {
+        "frame": 58,
+        "pose": "power_v"
+      }
+    ],
+    "variants": [
+      {
+        "label": "peak_fullbody",
+        "prompt": "A person is surprised, then jumps up excitedly in celebration, lands, and cheers with both fists raised high above the head, before lowering the arms back to a relaxed stance.",
+        "keyposes": [
+          {
+            "frame": 0,
+            "pose": "idle"
+          },
+          {
+            "frame": 58,
+            "pose": "power_v"
+          }
+        ],
+        "n": 2
+      },
+      {
+        "label": "peak_hands",
+        "prompt": "An overjoyed person hops into the air with a big cheer, then pumps both arms up toward the sky several times, shaking with excitement, and finally relaxes back to standing.",
+        "keyposes": [
+          {
+            "frame": 0,
+            "pose": "idle"
+          },
+          {
+            "frame": 58,
+            "pose": "power_v",
+            "mode": "hands"
+          }
+        ],
+        "n": 2
+      },
+      {
+        "label": "text_only",
+        "prompt": "A person celebrates a lucky win: they leap with joy, throw both fists in the air, bounce on their feet while cheering, then calm down and stand.",
+        "keyposes": [],
+        "n": 2
+      }
+    ]
+  }
+}

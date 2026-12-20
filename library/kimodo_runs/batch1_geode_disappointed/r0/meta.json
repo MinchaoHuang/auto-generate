@@ -1,0 +1,68 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "seed": 0,
+ "n": 6,
+ "duration": 3.0,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "variant": "peak_fullbody",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_00.npz",
+   "prompt": "A disappointed person lowers their head, lets out a long sigh, and their shoulders sink and the upper body slumps forward, holds the dejected pose, then slowly straightens back up.",
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@50"
+   ]
+  },
+  {
+   "sample": "sample_01.json",
+   "variant": "peak_fullbody",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_01.npz",
+   "prompt": "A disappointed person lowers their head, lets out a long sigh, and their shoulders sink and the upper body slumps forward, holds the dejected pose, then slowly straightens back up.",
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@50"
+   ]
+  },
+  {
+   "sample": "sample_02.json",
+   "variant": "peak_hands",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_00.npz",
+   "prompt": "A person looks down in disappointment, takes a deep breath and exhales heavily, the shoulders rise and then drop as the arms hang limply, before they slowly recover to a neutral stance.",
+   "constraints": [
+    "fullbody:idle@0",
+    "hands:custom@50"
+   ]
+  },
+  {
+   "sample": "sample_03.json",
+   "variant": "peak_hands",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_01.npz",
+   "prompt": "A person looks down in disappointment, takes a deep breath and exhales heavily, the shoulders rise and then drop as the arms hang limply, before they slowly recover to a neutral stance.",
+   "constraints": [
+    "fullbody:idle@0",
+    "hands:custom@50"
+   ]
+  },
+  {
+   "sample": "sample_04.json",
+   "variant": "text_only",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_00.npz",
+   "prompt": "Feeling let down, a person droops their head, sighs with a visible drop of the shoulders and chest, stays slumped for a moment, and then stands up straight again.",
+   "constraints": []
+  },
+  {
+   "sample": "sample_05.json",
+   "variant": "text_only",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_01.npz",
+   "prompt": "Feeling let down, a person droops their head, sighs with a visible drop of the shoulders and chest, stays slumped for a moment, and then stands up straight again.",
+   "constraints": []
+  }
+ ]
+}

@@ -1,0 +1,148 @@
+{
+  "clip": "batch1_npc_vendor_beckon",
+  "category": "npc",
+  "request": "活动岛 NPC 摊主：一只手招呼客人过来",
+  "text": "活动岛 NPC 摊主：一只手招呼客人过来——身体微微前倾，右手向前伸出、掌心朝上，向自己方向勾手招呼两下，再放下回到站立",
+  "router_hint": "kimodo",
+  "fps": 30,
+  "frames": 90,
+  "start_pose": "idle_default",
+  "end_pose": "idle_default",
+  "n_candidates": 6,
+  "test_bodies": [
+    "Masculine",
+    "Feminine",
+    "Block"
+  ],
+  "kimodo": {
+    "prompt": "A friendly shopkeeper leans slightly forward, extends the right hand with the palm up and beckons a customer to come closer by curling the hand toward themselves twice, then lowers the arm and stands.",
+    "duration": 3.0,
+    "keyposes": [
+      {
+        "frame": 0,
+        "pose": "idle"
+      },
+      {
+        "frame": 26,
+        "pose": {
+          "Chest": [
+            0.0,
+            1.0,
+            0.1
+          ],
+          "RightArm": [
+            -0.35,
+            -0.4,
+            0.85
+          ],
+          "RightForeArm": [
+            -0.1,
+            0.65,
+            0.75
+          ],
+          "LeftArm": [
+            0.18,
+            -1.0,
+            0.02
+          ],
+          "LeftForeArm": [
+            0.1,
+            -1.0,
+            0.12
+          ]
+        }
+      }
+    ],
+    "variants": [
+      {
+        "label": "peak_fullbody",
+        "prompt": "A friendly shopkeeper leans slightly forward, extends the right hand with the palm up and beckons a customer to come closer by curling the hand toward themselves twice, then lowers the arm and stands.",
+        "keyposes": [
+          {
+            "frame": 0,
+            "pose": "idle"
+          },
+          {
+            "frame": 26,
+            "pose": {
+              "Chest": [
+                0.0,
+                1.0,
+                0.1
+              ],
+              "RightArm": [
+                -0.35,
+                -0.4,
+                0.85
+              ],
+              "RightForeArm": [
+                -0.1,
+                0.65,
+                0.75
+              ],
+              "LeftArm": [
+                0.18,
+                -1.0,
+                0.02
+              ],
+              "LeftForeArm": [
+                0.1,
+                -1.0,
+                0.12
+              ]
+            }
+          }
+        ],
+        "n": 2
+      },
+      {
+        "label": "peak_hands",
+        "prompt": "A street vendor waves someone over with one hand, reaching out in front and repeatedly pulling the hand back toward the chest in a come-here gesture, then relaxes to a standing pose.",
+        "keyposes": [
+          {
+            "frame": 0,
+            "pose": "idle"
+          },
+          {
+            "frame": 26,
+            "pose": {
+              "Chest": [
+                0.0,
+                1.0,
+                0.1
+              ],
+              "RightArm": [
+                -0.35,
+                -0.4,
+                0.85
+              ],
+              "RightForeArm": [
+                -0.1,
+                0.65,
+                0.75
+              ],
+              "LeftArm": [
+                0.18,
+                -1.0,
+                0.02
+              ],
+              "LeftForeArm": [
+                0.1,
+                -1.0,
+                0.12
+              ]
+            },
+            "mode": "hands"
+          }
+        ],
+        "n": 2
+      },
+      {
+        "label": "text_only",
+        "prompt": "A merchant invites a passerby to their stall, gesturing come here with one hand a couple of times while nodding warmly, then rests the hand at their side.",
+        "keyposes": [],
+        "n": 2
+      }
+    ]
+  }
+}

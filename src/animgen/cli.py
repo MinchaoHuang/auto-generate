@@ -2,9 +2,11 @@
 
   animgen check                              检查 Blender、动作库、Studio 连接
   animgen context "<需求>"                    写 spec 用的参考（相似 spec、rubric、姿势、动作库）
-  animgen preview <spec.json> [--seed N]     出候选 → 硬指标 → Studio 截帧 → 联系表 → 评审任务
+  animgen preview <spec.json>... [--seed N]  出候选 → 硬指标 → Studio 截帧 → 联系表 → 评审任务
   animgen rank <clip> [--reviews FILE]       读 agent 写的 reviews.json，出 ranking.json 和 review.md
   animgen pick <clip> <candidate_id>         记录人挑的结果
+  animgen repair <clip> <candidate> --frames A B [--prompt ...]
+                                             局部修复：只重生成 A–B 帧，其余帧不变（Kimodo 在 PC 上生成）
   animgen vfx <clip> [--element fire] [--playtest]
                                              按 out/<clip>/vfx.json 挂特效截帧、查 marker 同步、导出；
                                              --playtest 时在 playtest 里查程序化修饰（脚贴地、看向）
@@ -36,7 +38,7 @@ def main(argv: list[str] | None = None) -> int:
     c = sub.add_parser("context", help="写 spec 用的参考")
     c.add_argument("request")
     p = sub.add_parser("preview", help="出候选并在 Studio 截帧")
-    p.add_argument("spec")
+    p.add_argument("spec", nargs="+", help="可以给多个 spec，依次跑（批量）")
     p.add_argument("--seed", type=int, default=0, help="换一批候选时加 1")
     p.add_argument("-q", "--quiet", action="store_true")
     r = sub.add_parser("rank", help="读 reviews.json 出排序")
@@ -47,6 +49,12 @@ def main(argv: list[str] | None = None) -> int:
     k.add_argument("clip")
     k.add_argument("candidate")
     k.add_argument("--note", default="")
+
+    rp = sub.add_parser("repair", help="局部修复：只重生成候选的一段帧")
+    rp.add_argument("clip")
+    rp.add_argument("candidate")
+    rp.add_argument("--frames", type=int, nargs=2, required=True, metavar=("START", "END"))
+    rp.add_argument("--prompt", help="修复段换一种说法（英文）；修出明显不同的动作通常需要换说法、段长约 50 帧以上")
 
     v = sub.add_parser("vfx", help="挂特效截帧、查 marker 同步、导出")
     v.add_argument("clip")
@@ -68,13 +76,16 @@ def main(argv: list[str] | None = None) -> int:
     if a.cmd == "context":
         _print(steps.context(cfg, a.request))
     elif a.cmd == "preview":
-        _print(steps.preview(cfg, Path(a.spec), seed=a.seed, verbose=not a.quiet))
+        res = [steps.preview(cfg, Path(sp), seed=a.seed, verbose=not a.quiet) for sp in a.spec]
+        _print(res[0] if len(res) == 1 else res)
     elif a.cmd == "rank":
         res = steps.rank(cfg, a.clip, Path(a.reviews) if a.reviews else None, a.reviewer)
         _print({"clip": res["clip"], "review_page": str(cfg.resolve("out_dir") / a.clip / "review.md"),
                 "ranking": [(x["candidate_id"], x["score"]) for x in res["ranking"]]})
     elif a.cmd == "pick":
         _print(steps.pick(cfg, a.clip, a.candidate, a.note))
+    elif a.cmd == "repair":
+        _print(steps.repair(cfg, a.clip, a.candidate, a.frames, a.prompt))
     elif a.cmd == "vfx":
         _print(steps.vfx(cfg, a.clip, a.element, a.body, a.playtest, verbose=not a.quiet))
     elif a.cmd == "viewer":
