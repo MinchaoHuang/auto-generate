@@ -39,8 +39,8 @@ function Template.play(ctx, params)
 	local made = {}
 	for _, kind in (p.parts or { "ring", "dust" }) do
 		if kind == "ring" then
-			local outer = neon(pal.main, Vector3.new(0.08, 1, 1), flat, 0.15)
-			local inner = neon(K.color(ctx, "core"), Vector3.new(0.1, 0.6, 0.6), flat + Vector3.new(0, 0.02, 0), 0.05)
+			local outer = neon(pal.main, Vector3.new(0.08, 1, 1), flat, 0.45)
+			local inner = neon(K.color(ctx, "core"), Vector3.new(0.1, 0.6, 0.6), flat + Vector3.new(0, 0.02, 0), 0.3)
 			TweenService:Create(outer, TweenInfo.new(realDur, Enum.EasingStyle.Quart, Enum.EasingDirection.Out),
 				{ Size = Vector3.new(0.08, radius * 2, radius * 2), Transparency = 1 }):Play()
 			TweenService:Create(inner, TweenInfo.new(realDur * 0.6, Enum.EasingStyle.Quart, Enum.EasingDirection.Out),
@@ -53,9 +53,9 @@ function Template.play(ctx, params)
 			local function at(height: number): CFrame
 				return CFrame.new(ground + Vector3.new(0, height / 2, 0)) * CFrame.Angles(0, 0, math.rad(90))
 			end
-			local pillar = neon(pal.accent, Vector3.new(1, 2.6, 2.6), at(1), 0.55)
+			local pillar = neon(K.color(ctx, "core"):Lerp(pal.main, 0.5), Vector3.new(1, 1.6, 1.6), at(1), 0.6)
 			TweenService:Create(pillar, TweenInfo.new(realDur * 0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-				{ Size = Vector3.new(h, 2.2, 2.2), CFrame = at(h) }):Play()
+				{ Size = Vector3.new(h, 1.4, 1.4), CFrame = at(h) }):Play()
 			TweenService:Create(pillar, TweenInfo.new(realDur * 0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
 				{ Transparency = 1 }):Play()
 			task.delay(realDur * 0.15, function()

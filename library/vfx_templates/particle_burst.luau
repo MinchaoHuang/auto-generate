@@ -41,13 +41,13 @@ function Template.play(ctx, params)
 		if layer == "flash" then
 			local pe = emitter(ctx, att, "flash", {
 				Color = ColorSequence.new(core, pal.main),
-				Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 2.5 * s), NumberSequenceKeypoint.new(1, 5 * s) }),
-				Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(1, 1) }),
-				Lifetime = NumberRange.new(0.15, 0.2),
+				Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.4 * s), NumberSequenceKeypoint.new(1, 2.8 * s) }),
+				Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.1), NumberSequenceKeypoint.new(1, 1) }),
+				Lifetime = NumberRange.new(0.12, 0.16),
 				Speed = NumberRange.new(0),
 				Rotation = NumberRange.new(0, 360),
 				LockedToPart = true,
-				Brightness = 3 * K.intensity(p),
+				Brightness = 2 * K.intensity(p),
 				ZOffset = 2,
 			})
 			pe:Emit(q > 0.4 and 2 or 1)

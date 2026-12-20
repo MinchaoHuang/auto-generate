@@ -208,7 +208,19 @@ MVP 第 1 步实测（2026-12-17，Max 的 Mac，Studio 0.751.0 / StudioMCP 1.0.
 - **移动端自动降级**：触屏设备画质上限 0.5（用 `UserInputService.PreferredInput`，Roblox 现在推荐它代替 TouchEnabled），其他按图形质量设置。粒子数量按画质约打六折；画质 < 0.5 时只保留主光、拖尾去掉外发光层；< 0.6 时后期只做调色；< 0.35 时后期全跳过（[低画质下部分后期不生效](https://create.roblox.com/docs/reference/engine/classes/PostEffect)）。动态光只有主光能开阴影。Highlight 用完即删（客户端最多同时显示 255 个，[Highlight](https://create.roblox.com/docs/reference/engine/classes/Highlight)）。
 - **素材授权**：贴图只用 Roblox 客户端自带的 `rbxasset://textures/particles/`（火花、火焰、烟、冲击波、力场光晕），不用工具箱或第三方素材，也没装插件。
 
-验证（光环展示 c2，火和水 × Masculine 和 Block，编辑模式截帧）：19 个特效条目全部触发，没有 Luau 报错，marker 最大偏差 1 帧。第一版发现两个问题已改：光柱实心太粗把角色整个挡住（改成从地面冲起、变细变透明），主光 range 11 仍把大半地面染色（降到 8，高潮帧 9 → 7）。playtest 特写前后对比见下面一行。
+验证（光环展示 c2，火和水 × Masculine 和 Block，编辑模式截帧）：19 个特效条目全部触发，没有 Luau 报错，marker 最大偏差 1 帧。第一版发现两个问题已改：光柱实心太粗把角色整个挡住（改成从地面冲起、变细变透明），主光 range 11 仍把大半地面染色（降到 8，高潮帧 9 → 7）。
+
+playtest 验证（2026-12-20，本人角色特写，火和水，0.25 倍慢放在 12、23、43、52 帧定格，旧 v2 计划和新 v3 计划对比，图在 `out/mvp4_aura_power_showcase/compare/`）：
+
+| 检查 | 结果 |
+| --- | --- |
+| 观感 | 旧版只有手上一小团粒子和脚下零星火星；新版挥手有三层光带，高潮帧双手炸开并带全身轮廓光，亮相帧地面冲击环 + 光柱 + 尘浪，定格期间能量持续往上冒，火和水的区别一眼可见 |
+| 第一轮发现的问题 | 高潮帧手部闪光太大、Bloom 叠上去把头整个糊住；亮相帧光柱实心、轮廓光 fill 太高，角色变成一块黄色剪影。改成闪光尺寸减半、轮廓光 fill 0.3 → 0.18（高潮）和 0.12（亮相）、光柱变细并提高透明度、冲击环起始透明度 0.15 → 0.45，复查后角色每帧都看得清 |
+| FOV 冲击 | 高潮帧 70 → 66（推近），亮相帧 70 → 77（拉远），动作结束后回到 70.00 |
+| 后期复原 | 测试 place 自带 Bloom 和 SunRays，走“在原值上叠增量”的路径；动作结束后 Bloom 1.00 / 24.0 / 2.00、SunRays 0.010，和播放前完全一致；镜头下没有残留的临时效果，场景里没有残留的特效实例 |
+| 一个坑 | 编辑模式预览刚结束就开 playtest，playtest 会复制到还在衰减中的 Lighting 值。已改成编辑模式下 `post_fx` 不碰 Lighting 原有效果、只新建临时效果，避免预览中途保存 place 时把拉高的值存进去 |
+
+自己在 Studio 里看：打开测试 place，运行 `animgen viewer mvp4_aura_power_showcase`，按 Play；按 3 播放 c2（带特效），E 换元素，Q 切画质看手机降级效果。
 
 ## 技术选型
 

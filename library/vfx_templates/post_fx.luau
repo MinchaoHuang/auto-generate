@@ -12,6 +12,7 @@
 --   blur：短暂景深（模糊背景、突出角色），画质 < 0.8 不开
 -- 画质 < 0.35 时整个跳过；< 0.6 时只做 color（手机上 Bloom 和 SunRays 可能不生效或很贵）。
 local Lighting = game:GetService("Lighting")
+local RunService = game:GetService("RunService")
 local Template = {}
 
 function Template.play(ctx, params)
@@ -29,6 +30,8 @@ function Template.play(ctx, params)
 		return nil
 	end
 	local i = K.intensity(p)
+	-- 编辑模式预览不碰 Lighting 里已有的效果（中途保存 place 会把拉高的值存进去），一律新建临时效果
+	local canBorrow = RunService:IsRunning()
 	local key = {} -- 本次效果的借用标识
 	local made: { Instance } = {}
 	local steps: { (number) -> () } = {}
@@ -55,7 +58,7 @@ function Template.play(ctx, params)
 		if kind == "bloom" then
 			local existing = Lighting:FindFirstChildOfClass("BloomEffect")
 			local strength = (pal.bloom or 1) * i
-			if existing and existing.Enabled then
+			if canBorrow and existing and existing.Enabled then
 				borrow(existing, "Intensity", 0.8 * strength)
 				borrow(existing, "Size", 16 * strength)
 				borrow(existing, "Threshold", -0.25 * strength)
@@ -83,7 +86,7 @@ function Template.play(ctx, params)
 		elseif kind == "rays" then
 			local existing = Lighting:FindFirstChildOfClass("SunRaysEffect")
 			local strength = (pal.rays or 0.6) * i
-			if existing and existing.Enabled then
+			if canBorrow and existing and existing.Enabled then
 				borrow(existing, "Intensity", 0.15 * strength)
 			else
 				local e = own("SunRaysEffect", "rays") :: SunRaysEffect

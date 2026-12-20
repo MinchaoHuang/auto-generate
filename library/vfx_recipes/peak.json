@@ -30,7 +30,7 @@
     {
       "template": "highlight",
       "params": {
-        "fill": 0.3,
+        "fill": 0.18,
         "outline": 1,
         "attack": 0.06,
         "hold": 0.35,

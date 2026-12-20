@@ -71,7 +71,7 @@
     {
       "template": "highlight",
       "params": {
-        "fill": 0.2,
+        "fill": 0.12,
         "outline": 1,
         "attack": 0.05,
         "hold": 0.8,
