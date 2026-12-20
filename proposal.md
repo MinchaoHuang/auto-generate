@@ -44,6 +44,7 @@ Dec 16, 2026 · @Max Huang · 最后更新 Dec 19, 2026
 | R15 没有手指关节 | 出拳时手是张开的，靠动作改不了 | 换手部网格，或接受张手 |
 | 编辑模式里 IKControl 不生效、粒子不到 1 秒就消失 | 程序化修饰只能在 playtest 里检查；特效预览要慢放截图 | 已在 `animgen vfx` 里处理 |
 | 锁脚还不完善 | 施法左脚没改善，锁脚后脚底会陷进地面 0.1–0.18 stud | 用脚的实际最低点代替包围盒，或改用只锁位置的 IK |
+| 同一批候选之间差异太小 | 第 4 步的 4 个候选高潮姿势几乎一样，只在起势快慢和收势手型上有差别，Max 在 playtest 里看觉得都差不多。原因是 4 帧全身姿势约束把节奏和姿势都钉死了，4 个样本又用同一句 prompt、同一个 seed 批次 | 多采样时主动拉开差异：分几批用不同 seed；同一需求改写 2–3 种 prompt（比如强调蓄力、强调爆发）；放松约束，只钉一个高潮帧，或只约束手的位置而不约束全身；必要时在 spec 里写明想要的变化维度。之后再看排序有没有意义 |
 | 特效风格和调色板是占位 | 可能和游戏现有 VFX 不一致 | 和 ADAMmrkeks 对齐 |
 | 截帧画面偏小、角色全黑 | 4 个候选的高潮姿势被约束成几乎一样，评审只能靠起势和收势区分；细节（仰头、穿模）要裁图近看 | 截帧相机拉近、给 proxy 换浅色或描边 |
 | 截帧舞台不干净 | 三个体型的 proxy 停在相距 40 stud 内（Feminine 和 Block 在同一位置），画面边缘会露出别的角色；第一次截帧时 Masculine 首帧外观还没加载（灰白） | proxy 停到镜头外，截帧前等外观加载 |
@@ -51,7 +52,7 @@ Dec 16, 2026 · @Max Huang · 最后更新 Dec 19, 2026
 | Codex 和 Antigravity 没实测 | 跨 agent 兼容只是按文档设计 | 装好后各跑一遍第 1 步 |
 | `generate_animation` 不可用 | 缺少 Roblox 原生基线 | Studio 每次更新后重测 |
 
-**下一步**：Max 在 `out/mvp4_aura_power_showcase/review.md` 里确认 c2（`animgen pick`），然后进第 5 步（局部修复用 Kimodo 的 fullbody 约束实现）。
+**下一步**：第 4 步已收尾，Max 选了 c2（和 agent 排名第一一致）。但 Max 在 playtest 里看下来觉得 4 个候选都差不多，多采样排序的价值没体现出来。进第 5 步（局部修复用 Kimodo 的 fullbody 约束实现）之前，先把多采样的多样性提上来（见已知限制）。
 
 ## 目标与范围
 
@@ -186,6 +187,7 @@ MVP 第 1 步实测（2026-12-17，Max 的 Mac，Studio 0.751.0 / StudioMCP 1.0.
 | 特效截帧（c2，火和水 × Masculine 和 Block） | 第一版胸口和脚下的 PointLight（range 14、16）把整片地面染色；第 40 帧“脚下光环”挂在 HumanoidRootPart，粒子实际在腰部 | 改成 range 8 和 9，脚下爆发改挂 LeftFoot、RightFoot 各 45 粒，重跑后位置正确，两种元素都看得清 |
 | marker 同步 | 三个 marker（9、21、40 帧）最大偏差 1 帧 | 达标（≤ 1） |
 | playtest 播放（从默认 idle 淡入 0.27 秒） | Masculine、Block 都正常播放。锁脚：Masculine 左脚 0.72 → 0.07 stud、右脚 0.99 → 0.10 stud；Block 左脚 0.70 → 0.07、右脚 0.95 → 0.10；脚底最低 -0.017 stud，基本不穿地 | `animgen vfx` 的 playtest 只用第一个体型，Block 是用 `--body Block --body Masculine` 另跑的 |
+| 人挑结果 | Max 在 playtest 里看完选了 c2，和 agent 排名第一一致；反馈是 4 个候选都差不多 | 候选多样性列为已知限制，第 5 步前先改 |
 | 人工查看 | 新增 `animgen viewer <clip>`：把全部候选（配了特效的带 marker）装进测试 place，Studio 里按 Play 后按 1–4 切换，自己的角色和面前三个测试体型同时播放，E 换元素。测试 place 开着 StreamingEnabled，测试体型要设成 Persistent 才能在客户端完整克隆 | 顺手修了导出的 `.vfx.luau` 把 `in` 当键名、Luau 编译不过的 bug（关键字现在加引号） |
 | 一个坑 | `animgen vfx` 第一次运行会把 `library/vfx_plans/` 的计划复制成 `out/<clip>/vfx.json`，之后只读这份副本；改了 library 里的计划要同步删掉或覆盖副本 | 以后可以改成比较修改时间 |
 
