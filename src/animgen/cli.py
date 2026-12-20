@@ -8,6 +8,7 @@
   animgen vfx <clip> [--element fire] [--playtest]
                                              按 out/<clip>/vfx.json 挂特效截帧、查 marker 同步、导出；
                                              --playtest 时在 playtest 里查程序化修饰（脚贴地、看向）
+  animgen viewer <clip>                      把候选装进测试 place，在 Studio 里按 Play 后按数字键切换着看
 所有命令都接受 --config（默认 config/animgen.toml；测试用 config/animgen.fake.toml）。
 """
 
@@ -54,6 +55,9 @@ def main(argv: list[str] | None = None) -> int:
     v.add_argument("--playtest", action="store_true", help="在 playtest 里检查程序化修饰（会启动并停止 playtest）")
     v.add_argument("-q", "--quiet", action="store_true")
 
+    w = sub.add_parser("viewer", help="把候选装进测试 place，playtest 里按键切换着看")
+    w.add_argument("clip")
+
     a = ap.parse_args(argv)
     cfg = load_config(a.config)
     if a.cmd == "check":
@@ -73,6 +77,8 @@ def main(argv: list[str] | None = None) -> int:
         _print(steps.pick(cfg, a.clip, a.candidate, a.note))
     elif a.cmd == "vfx":
         _print(steps.vfx(cfg, a.clip, a.element, a.body, a.playtest, verbose=not a.quiet))
+    elif a.cmd == "viewer":
+        _print(steps.viewer(cfg, a.clip))
     return 0
 
 

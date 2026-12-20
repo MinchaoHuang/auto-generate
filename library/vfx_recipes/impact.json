@@ -1,0 +1,11 @@
+{
+  "beat": "释放 / 命中：手推到最远、拳脚打到底、法术出手的那一帧",
+  "note": "全片最重的一拍：白闪 + 粒子炸开 + 灯光瞬亮 + 镜头冲出去。整段不超过 0.6 秒，干脆利落。",
+  "default_attach": "RightHand",
+  "effects": [
+    {"template": "particle_burst", "attach": "$attach", "params": {"count": 45, "scale": 1, "lifetime": 0.45}},
+    {"template": "light_rig", "attach": "$attach", "params": {"lights": ["key"], "brightness": 10, "range": 12, "attack": 0.02, "hold": 0.05, "release": 0.4}},
+    {"template": "post_fx", "params": {"effects": ["flash", "bloom", "color"], "attack": 0.03, "hold": 0.06, "release": 0.4}},
+    {"template": "camera_impulse", "params": {"amplitude": 0.3, "duration": 0.25, "fov_kick": 5}}
+  ]
+}

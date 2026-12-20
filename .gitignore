@@ -28,3 +28,7 @@ Thumbs.db
 *.rbxlx.lock
 *.blend1
 *.blend@
+
+# Kimodo run：只提交 sample_XX.json（重定向用的骨骼数据）、constraints.json、meta.json；原始 npz 和日志留在本地
+library/kimodo_runs/**/kimodo*/
+library/kimodo_runs/**/gen*.log

@@ -54,4 +54,5 @@ class Library:
 
     def vfx_templates(self) -> list[str]:
         d = self.root / "vfx_templates"
-        return [p.stem for p in sorted(d.glob("*.luau"))] if d.exists() else []
+        # 小写文件名是模板；首字母大写的是共享模块（Elements、FxKit）
+        return [p.stem for p in sorted(d.glob("*.luau")) if p.stem[:1].islower()] if d.exists() else []

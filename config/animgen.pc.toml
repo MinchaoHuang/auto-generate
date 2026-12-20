@@ -1,0 +1,27 @@
+# 3090 PC（Windows + WSL）上用：Kimodo 现场生成、PC 上没有 Studio，截帧用假数据。
+# 用途：生成 run、跑硬指标、画 scripts/r15_sketch.py 自查图；Studio 截帧和评审回到 Mac 上用 config/animgen.toml 跑。
+[generators]
+enabled = ["kimodo"]
+
+[generators.kimodo]
+mode = "wsl"                     # run 不存在时用 wsl.exe 调 scripts/kimodo_tools.py gen
+runs_dir = "library/kimodo_runs"
+wsl_distro = "Ubuntu"
+wsl_venv = "~/ml/kimodo/.venv"   # Kimodo 的 venv（见 SETUP.md）
+
+[studio]
+client = "fake"
+test_bodies = ["Masculine", "Feminine"]
+
+[pipeline]
+library_dir = "library"
+out_dir = "out"
+frames_per_body = 3
+
+[hard_check]
+pose_match_tol = 0.15
+foot_slide_tol = 0.05
+loop_seam_tol = 0.10
+ground_penetration_tol = 0.05
+contact_height = 0.08
+joint_flip_deg = 45

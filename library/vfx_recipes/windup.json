@@ -1,0 +1,11 @@
+{
+  "beat": "蓄力：动作往回收、准备发力的那一段起点（手收到最近 / 身体下沉 / 举手前）",
+  "note": "光从下往上慢慢亮起、轮廓若隐若现、画面微微偏色，暗示力量在聚集。不要粒子爆发，留给释放那一帧。",
+  "default_attach": "HumanoidRootPart",
+  "effects": [
+    {"template": "light_rig", "attach": "HumanoidRootPart", "params": {"lights": ["under"], "brightness": 4, "range": 10, "attack": 0.35, "hold": 0.15, "release": 0.3}},
+    {"template": "highlight", "params": {"fill": 0.12, "outline": 0.6, "attack": 0.35, "hold": 0.1, "release": 0.3}},
+    {"template": "aura_field", "params": {"duration": 0.5, "rate": 18, "parts": ["wisps"]}, "min_quality": 0.5},
+    {"template": "post_fx", "params": {"effects": ["color"], "intensity": 0.5, "attack": 0.35, "hold": 0.1, "release": 0.4}}
+  ]
+}

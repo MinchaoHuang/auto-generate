@@ -19,6 +19,7 @@ rubric 整理 `animgen-curator`（草稿）。源文件在 `.agents/skills/`。
 - `library/mixamo_raw/`（Mixamo 原始文件和换算缓存）不进 git，不放到公开的地方。
 - HY-Motion 的产出在许可确认前不能进 `library/`。用到新模型或工具前先确认 license 能否商用。
 - 回复用中文，结论先行，引用附来源。
+- git 相关内容一律用英文：commit message、分支名、PR 标题和描述（Max 2026-12-20 定）。
 
 ## 改说明文件
 只改源文件：本文件、`.agents/skills/`、`agents/`。改完运行 `python3 scripts/sync_agents.py`，

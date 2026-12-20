@@ -66,6 +66,39 @@ LIMB_DIR: dict[str, tuple[str, str]] = {
     "RightLowerLeg": ("RightLeg", "RightFoot"),
 }
 
+# Kimodo SOMA 骨架（somaskel77）→ R15。npz 的静止姿势是标准 T-pose，和 Mixamo 一样可以用同一套换算。
+# R15 没有脊柱中段：UpperTorso 取 Chest（LowerTorso→UpperTorso 的相对旋转包含 Spine1/Spine2/Chest 三节的弯曲）。
+SOMA_BONE_MAP: dict[str, str] = {
+    "LowerTorso": "Hips",
+    "UpperTorso": "Chest",
+    "Head": "Head",
+    "LeftUpperArm": "LeftArm",
+    "LeftLowerArm": "LeftForeArm",
+    "LeftHand": "LeftHand",
+    "RightUpperArm": "RightArm",
+    "RightLowerArm": "RightForeArm",
+    "RightHand": "RightHand",
+    "LeftUpperLeg": "LeftLeg",
+    "LeftLowerLeg": "LeftShin",
+    "LeftFoot": "LeftFoot",
+    "RightUpperLeg": "RightLeg",
+    "RightLowerLeg": "RightShin",
+    "RightFoot": "RightFoot",
+}
+SOMA_LIMB_DIR: dict[str, tuple[str, str]] = {
+    "LeftUpperArm": ("LeftArm", "LeftForeArm"),
+    "LeftLowerArm": ("LeftForeArm", "LeftHand"),
+    "LeftHand": ("LeftForeArm", "LeftHand"),
+    "RightUpperArm": ("RightArm", "RightForeArm"),
+    "RightLowerArm": ("RightForeArm", "RightHand"),
+    "RightHand": ("RightForeArm", "RightHand"),
+    "LeftUpperLeg": ("LeftLeg", "LeftShin"),
+    "LeftLowerLeg": ("LeftShin", "LeftFoot"),
+    "RightUpperLeg": ("RightLeg", "RightShin"),
+    "RightLowerLeg": ("RightShin", "RightFoot"),
+}
+RIGS = {"mixamo": (BONE_MAP, LIMB_DIR), "soma": (SOMA_BONE_MAP, SOMA_LIMB_DIR)}
+
 # R15 默认 rig（BodyTypeScale 0）里 LowerTorso 中心离地高度，stud（Studio 实测 3.192 - 0.8）
 R15_HIP_HEIGHT = 2.392
 
@@ -151,11 +184,14 @@ def _world_basis(rest: dict[str, Any]) -> M3:
     return [right, up, back]
 
 
-def dump_to_candidate(dump: dict[str, Any], cid: str, fps: int = 30, max_frames: int | None = None) -> Candidate:
+def dump_to_candidate(dump: dict[str, Any], cid: str, fps: int = 30, max_frames: int | None = None,
+                      rig: str = "mixamo") -> Candidate:
+    """骨骼世界旋转 dump（scripts/mixamo_dump.py 或 scripts/kimodo_tools.py 的输出）→ R15 Candidate。"""
+    bone_map, limb_dir = RIGS[rig]
     rest, anim = dump["rest"], dump["anim"]
-    missing = [b for b in BONE_MAP.values() if b not in rest]
+    missing = [b for b in bone_map.values() if b not in rest]
     if missing:
-        raise ValueError(f"{dump.get('source')}: 不是标准 Mixamo 骨架，缺少 {missing}")
+        raise ValueError(f"{dump.get('source')}: 不是标准 {rig} 骨架，缺少 {missing}")
     C = _world_basis(rest)
     Ct = tr(C)
 
@@ -164,15 +200,15 @@ def dump_to_candidate(dump: dict[str, Any], cid: str, fps: int = 30, max_frames:
 
     # T(p)：R15 部件在“对齐到 Mixamo 静止姿势”时的世界旋转
     T: dict[str, M3] = {}
-    for part in BONE_MAP:
-        if part in LIMB_DIR:
-            a, b = LIMB_DIR[part]
+    for part in bone_map:
+        if part in limb_dir:
+            a, b = limb_dir[part]
             d = mv(C, sub(rest[b]["head"], rest[a]["head"]))
             T[part] = align([0.0, -1.0, 0.0], d)
         else:
             T[part] = I3
 
-    rest_rbx = {p: to_rbx(rest[b]["mat"]) for p, b in BONE_MAP.items()}
+    rest_rbx = {p: to_rbx(rest[b]["mat"]) for p, b in bone_map.items()}
 
     # 髋高：Hips 到静止姿势最低的脚（脚趾末端）的高度
     ground = min(mv(C, rest[b]["head"])[1] for b in ("LeftToeBase", "RightToeBase", "LeftFoot", "RightFoot") if b in rest)
@@ -187,7 +223,7 @@ def dump_to_candidate(dump: dict[str, Any], cid: str, fps: int = 30, max_frames:
 
     for f in range(n):
         W: dict[str, M3] = {"HumanoidRootPart": I3}
-        for part, bone in BONE_MAP.items():
+        for part, bone in bone_map.items():
             D = mul(to_rbx(anim[bone][f]["mat"]), tr(rest_rbx[part]))
             W[part] = mul(D, T[part])
         for j in r15.JOINTS:
@@ -201,9 +237,10 @@ def dump_to_candidate(dump: dict[str, Any], cid: str, fps: int = 30, max_frames:
             p = mv(C, anim[foot][f]["head"])
             feet[foot].append([round(p[0] * scale, 4), round((p[1] - ground) * scale, 4), round(p[2] * scale, 4)])
 
-    return Candidate(id=cid, source="mixamo", rig="R15", fps=fps, frames=n, rotations=rotations,
-                     root=root, foot_pos=feet,
-                     meta={"mixamo_file": dump.get("source"), "src_fps": dump.get("fps"), "scale": round(scale, 4)})
+    src_key = "mixamo_file" if rig == "mixamo" else "source_file"
+    return Candidate(id=cid, source="mixamo" if rig == "mixamo" else "kimodo", rig="R15", fps=fps, frames=n,
+                     rotations=rotations, root=root, foot_pos=feet,
+                     meta={src_key: dump.get("source"), "src_fps": dump.get("fps"), "scale": round(scale, 4)})
 
 
 # ---------------------------------------------------------------- 本地动作库

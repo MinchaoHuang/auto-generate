@@ -1,0 +1,303 @@
+"""在 3090 PC 的 WSL 里、Kimodo 的 venv 中运行：按 spec 写姿势约束、调用 kimodo_gen、把 npz 转成重定向用的 JSON。
+
+用法（WSL，source ~/ml/kimodo/.venv/bin/activate 之后）：
+  python scripts/kimodo_tools.py gen <spec.json> <out_dir> [--seed N] [--n 4]
+      读 spec["kimodo"]，写 constraints.json，调用 kimodo_gen，再把每个样本转成 <out_dir>/sample_XX.json
+  python scripts/kimodo_tools.py constraints <spec.json> <constraints.json>
+      只写约束文件（调试用）
+  python scripts/kimodo_tools.py dump <in.npz> <out.json>
+      只做 npz → JSON
+
+spec["kimodo"] 字段：
+  prompt      英文描述（Kimodo 的文本编码器是英文的）
+  duration    秒，最长 10
+  model       默认 Kimodo-SOMA-RP-v1.2（NVIDIA Open Model License，可以商用）。不要用 SMPLX-RP（只许非商用）
+  keyposes    [{"frame": 帧号, "pose": "姿势名" 或 {骨骼: [左, 上, 前]}, "mode": "fullbody" | "hands"}]
+              fullbody（默认）约束全身关节位置；hands 只约束双手位置和朝向（加髋），身体其余部分由模型自由发挥
+  cfg_weight  可选，[文本权重, 约束权重]
+  variants    可选，提高候选多样性：[{"label", "prompt"?, "keyposes"?, "cfg_weight"?, "n"?}]
+              每个 variant 是一次独立的 kimodo_gen（自己的说法、约束和 seed），没写的字段沿用上面的默认值；
+              n 是这个 variant 出几个样本，默认把 --n 平均分。样本按 variant 顺序编号，meta.json 记录每个样本来自哪个 variant。
+
+姿势用“骨骼朝向”写：骨骼名是 SOMA 骨骼（LeftArm 上臂、LeftForeArm 前臂、LeftLeg 大腿、LeftShin 小腿、
+Chest 胸、Head 头），值是这节骨骼在角色自身坐标里的指向 [左, 上, 前]（会归一化）。
+没写的骨骼保持和父骨骼相同的相对姿态（即 T-pose 里的相对关系）。命名姿势见 POSES。
+
+输出 JSON 和 scripts/mixamo_dump.py 同格式（Kimodo 世界坐标：Y 朝上，角色初始面朝 +Z，单位米）：
+  {"fps", "frames", "source", "rest": {bone: {"head", "mat"}}, "anim": {bone: [{"head", "mat"}]}}
+Kimodo npz 的静止姿势是标准 T-pose，global_rot_mats 是相对 T-pose 的世界旋转，所以 rest 的 mat 都是单位阵。
+只导出重定向要用的骨骼，文件小，可以进 git（Kimodo 产出不受模型许可限制分发）。
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+import numpy as np
+
+# 重定向用到的 SOMA 骨骼（和 src/animgen/tools/mixamo.py 的 SOMA_BONE_MAP / SOMA_LIMB_DIR 对应）
+EXPORT_BONES = [
+    "Hips", "Chest", "Neck1", "Head",
+    "LeftShoulder", "LeftArm", "LeftForeArm", "LeftHand",
+    "RightShoulder", "RightArm", "RightForeArm", "RightHand",
+    "LeftLeg", "LeftShin", "LeftFoot", "LeftToeBase",
+    "RightLeg", "RightShin", "RightFoot", "RightToeBase",
+]
+
+# 命名姿势：骨骼 → [左, 上, 前]
+POSES: dict[str, dict[str, list[float]]] = {
+    # 自然站立，手臂下垂略外展，和 Roblox 默认 idle 接近
+    "idle": {
+        "LeftArm": [0.18, -1.0, 0.02], "LeftForeArm": [0.10, -1.0, 0.12],
+        "RightArm": [-0.18, -1.0, 0.02], "RightForeArm": [-0.10, -1.0, 0.12],
+    },
+    # 力量型展示：双臂高举成 V 字，挺胸微仰头
+    "power_v": {
+        "Chest": [0.0, 1.0, -0.12], "Head": [0.0, 1.0, -0.15],
+        "LeftArm": [0.55, 0.83, 0.05], "LeftForeArm": [0.45, 0.89, 0.05],
+        "RightArm": [-0.55, 0.83, 0.05], "RightForeArm": [-0.45, 0.89, 0.05],
+    },
+    # 力量型展示：双臂弯举秀肌肉（上臂水平外展，前臂竖直向上）
+    "flex_double": {
+        "Chest": [0.0, 1.0, -0.05],
+        "LeftArm": [1.0, 0.1, 0.0], "LeftForeArm": [0.1, 1.0, 0.1],
+        "RightArm": [-1.0, 0.1, 0.0], "RightForeArm": [-0.1, 1.0, 0.1],
+    },
+}
+
+
+# ---------------------------------------------------------------- 小工具
+def _norm(v):
+    v = np.asarray(v, dtype=np.float64)
+    return v / (np.linalg.norm(v) or 1.0)
+
+
+def align(a, b) -> np.ndarray:
+    """把方向 a 转到 b 的最小旋转。"""
+    a, b = _norm(a), _norm(b)
+    v = np.cross(a, b)
+    c = float(a @ b)
+    if c < -0.999999:
+        axis = _norm(np.cross(a, [1.0, 0, 0] if abs(a[0]) < 0.9 else [0, 1.0, 0]))
+        return 2 * np.outer(axis, axis) - np.eye(3)
+    vx = np.array([[0, -v[2], v[1]], [v[2], 0, -v[0]], [-v[1], v[0], 0]])
+    return np.eye(3) + vx + vx @ vx / (1 + c)
+
+
+def log_map(R: np.ndarray) -> np.ndarray:
+    """旋转矩阵 → 轴角。"""
+    c = np.clip((np.trace(R) - 1) / 2, -1.0, 1.0)
+    th = np.arccos(c)
+    if th < 1e-8:
+        return np.zeros(3)
+    if np.pi - th < 1e-5:  # 接近 180°
+        w, V = np.linalg.eigh((R + np.eye(3)) / 2)
+        return V[:, np.argmax(w)] * th
+    w = np.array([R[2, 1] - R[1, 2], R[0, 2] - R[2, 0], R[1, 0] - R[0, 1]]) / (2 * np.sin(th))
+    return w * th
+
+
+def skeleton():
+    from kimodo.skeleton import SOMASkeleton77
+
+    return SOMASkeleton77()
+
+
+def rest_positions(skel) -> np.ndarray:
+    """T-pose（局部旋转全为单位阵）下各关节的世界位置，髋在原点。"""
+    import torch
+
+    J = skel.nbjoints
+    rots = torch.eye(3).repeat(1, J, 1, 1)
+    _, pos, _ = skel.fk(rots, torch.zeros(1, 3))
+    return pos[0].numpy().astype(np.float64)
+
+
+# ---------------------------------------------------------------- 姿势 → fullbody 约束
+def pose_local_rots(skel, rest: np.ndarray, pose: dict[str, list[float]]) -> np.ndarray:
+    """按骨骼朝向算 77 个关节的局部旋转（相对 T-pose）。角色坐标 [左, 上, 前] = 世界 [+X, +Y, +Z]。"""
+    names = skel.bone_order_names
+    idx = skel.bone_index
+    parents = skel.bone_parents
+    # 每节骨骼的“指向”：到第一个子关节（Hips 用 Chest，Chest 用 Neck1，Head 用 HeadEnd）
+    child_of = {"Hips": "Spine1", "Chest": "Neck1", "Head": "HeadEnd"}
+    for n in names:
+        p = parents.get(n)
+        if p and p not in child_of:
+            child_of[p] = n
+    G = {}
+    local = np.tile(np.eye(3), (len(names), 1, 1))
+    for n in names:  # bone_order_names 是父在前的顺序
+        p = parents.get(n)
+        Gp = G[p] if p else np.eye(3)
+        Gn = Gp
+        if n in pose and n in child_of:
+            d_rest = rest[idx[child_of[n]]] - rest[idx[n]]
+            Gn = align(Gp @ d_rest, pose[n]) @ Gp
+        G[n] = Gn
+        local[idx[n]] = Gp.T @ Gn
+    return local
+
+
+def standing_root_y(skel, rest: np.ndarray, local: np.ndarray) -> float:
+    """按姿势做 FK，算脚底贴地时髋的高度。"""
+    import torch
+
+    _, pos, _ = skel.fk(torch.tensor(local, dtype=torch.float32)[None], torch.zeros(1, 3))
+    pos = pos[0].numpy()
+    feet = [skel.bone_index[b] for b in ("LeftToeEnd", "RightToeEnd", "LeftFoot", "RightFoot", "LeftToeBase", "RightToeBase")]
+    return float(-pos[feet, 1].min())
+
+
+def build_constraints(kspec: dict) -> list[dict]:
+    skel = skeleton()
+    rest = rest_positions(skel)
+    li, ri = skel.bone_index["LeftArm"], skel.bone_index["RightArm"]
+    assert rest[li, 0] > rest[ri, 0], "假设角色左手在 +X（面朝 +Z），和实际不符"
+    groups: dict[str, tuple[list, list, list]] = {}
+    for kp in kspec.get("keyposes", []):
+        pose = kp["pose"]
+        pose = POSES[pose] if isinstance(pose, str) else pose
+        bad = [b for b in pose if b not in skel.bone_index]
+        if bad:
+            raise ValueError(f"未知 SOMA 骨骼：{bad}")
+        local = pose_local_rots(skel, rest, pose)
+        y = standing_root_y(skel, rest, local) + float(kp.get("root_dy", 0.0))
+        mode = kp.get("mode", "fullbody")
+        if mode not in ("fullbody", "hands"):
+            raise ValueError(f"keypose mode 只能是 fullbody 或 hands：{mode}")
+        frames, rots, roots = groups.setdefault(mode, ([], [], []))
+        frames.append(int(kp["frame"]))
+        rots.append([log_map(R).round(6).tolist() for R in local])
+        roots.append([0.0, round(y, 4), 0.0])
+    out = []
+    for mode, (frames, rots, roots) in groups.items():
+        base = {"frame_indices": frames, "local_joints_rot": rots, "root_positions": roots,
+                "smooth_root_2d": [[0.0, 0.0] for _ in frames]}
+        if mode == "fullbody":
+            out.append({"type": "fullbody", **base})
+        else:
+            out += [{"type": "left-hand", **base}, {"type": "right-hand", **base}]
+    return out
+
+
+# ---------------------------------------------------------------- npz → JSON
+def dump_npz(npz: Path, out: Path, skel=None, rest=None) -> dict:
+    skel = skel or skeleton()
+    rest = rest if rest is not None else rest_positions(skel)
+    d = np.load(npz)
+    G, P = d["global_rot_mats"], d["posed_joints"]
+    T = G.shape[0]
+    hips0 = rest[skel.bone_index["Hips"]]
+    # rest 放到“脚底贴地”的高度，和 posed_joints 同一个地面（y=0）
+    lift = -rest[:, 1].min()
+    res = {"fps": 30, "frames": int(T), "source": npz.name, "skeleton": "somaskel77",
+           "rest": {}, "anim": {}, "foot_contacts": d["foot_contacts"].astype(int).tolist()}
+    for b in EXPORT_BONES:
+        i = skel.bone_index[b]
+        res["rest"][b] = {"head": (rest[i] - [0, 0, 0] + [0, lift, 0]).round(5).tolist(),
+                          "mat": np.eye(3).tolist()}
+        res["anim"][b] = [{"head": P[f, i].round(5).tolist(), "mat": G[f, i].round(6).tolist()} for f in range(T)]
+    res["rest_hips"] = (hips0 + [0, lift, 0]).round(5).tolist()
+    out.write_text(json.dumps(res))
+    return res
+
+
+# ---------------------------------------------------------------- 生成
+def _run_kimodo(prompt: str, model: str, duration: float, n: int, seed: int, cons: list, cfg_weight,
+                out_dir: Path, tag: str) -> list[Path]:
+    cpath = out_dir / f"constraints{tag}.json"
+    cpath.write_text(json.dumps(cons))
+    stem = out_dir / f"kimodo{tag}"
+    cmd = ["kimodo_gen", prompt, "--model", model, "--duration", str(duration),
+           "--num_samples", str(n), "--seed", str(seed), "--output", str(stem)]
+    if cons:
+        cmd += ["--constraints", str(cpath)]
+    if cfg_weight:
+        cmd += ["--cfg_weight", *[str(x) for x in cfg_weight]]
+    env = {**os.environ, "HF_HUB_OFFLINE": "1"}
+    print("[kimodo_tools]", " ".join(cmd), flush=True)
+    r = subprocess.run(cmd, env=env, capture_output=True, text=True)
+    (out_dir / f"gen{tag}.log").write_text(r.stdout + "\n" + r.stderr)
+    if r.returncode != 0:
+        raise SystemExit(f"kimodo_gen 失败，见 {out_dir / f'gen{tag}.log'}\n{r.stderr[-2000:]}")
+    return sorted(stem.glob("*.npz")) if stem.is_dir() else [stem.with_suffix(".npz")]
+
+
+def gen(spec_path: Path, out_dir: Path, seed: int, n: int) -> list[Path]:
+    spec = json.loads(spec_path.read_text(encoding="utf-8"))
+    k = spec["kimodo"]
+    model = k.get("model", "Kimodo-SOMA-RP-v1.2")
+    if "SMPLX" in model.upper():
+        raise SystemExit("SMPLX-RP 权重只许非商用研究，本项目不用")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    variants = k.get("variants") or [{"label": "default"}]
+    # 没写 n 的 variant 平均分剩下的样本数
+    fixed = sum(int(v["n"]) for v in variants if "n" in v)
+    free = [v for v in variants if "n" not in v]
+    counts = []
+    left = max(0, n - fixed)
+    for v in variants:
+        if "n" in v:
+            counts.append(int(v["n"]))
+        else:
+            share = left // len(free) + (1 if free.index(v) < left % len(free) else 0)
+            counts.append(share)
+    skel = skeleton()
+    rest = rest_positions(skel)
+    outs, sample_meta = [], []
+    for vi, (v, cnt) in enumerate(zip(variants, counts)):
+        if cnt <= 0:
+            continue
+        kv = {**k, **{f: v[f] for f in ("prompt", "keyposes", "cfg_weight", "duration") if f in v}}
+        cons = build_constraints(kv)
+        tag = "" if len(variants) == 1 else f"_v{vi}"
+        vseed = seed * 100 + vi  # 每个 variant 自己的 seed，换一批（seed+1）时也全部换掉
+        npzs = _run_kimodo(kv["prompt"], model, float(kv.get("duration", 3.0)), cnt, vseed, cons,
+                           kv.get("cfg_weight"), out_dir, tag)
+        for npz in npzs:
+            o = out_dir / f"sample_{len(outs):02d}.json"
+            dump_npz(npz, o, skel, rest)
+            outs.append(o)
+            sample_meta.append({"sample": o.name, "variant": v.get("label", f"v{vi}"), "seed": vseed,
+                                "prompt": kv["prompt"],
+                                "constraints": [f"{kp.get('mode', 'fullbody')}:{kp['pose'] if isinstance(kp['pose'], str) else 'custom'}@{kp['frame']}"
+                                                for kp in kv.get("keyposes", [])]})
+    meta = {"model": model, "seed": seed, "n": len(outs), "duration": k.get("duration", 3.0),
+            "samples": sample_meta}
+    (out_dir / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1))
+    print("[kimodo_tools] 写出", [str(o) for o in outs], flush=True)
+    return outs
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    g = sub.add_parser("gen")
+    g.add_argument("spec")
+    g.add_argument("out_dir")
+    g.add_argument("--seed", type=int, default=0)
+    g.add_argument("--n", type=int, default=4)
+    c = sub.add_parser("constraints")
+    c.add_argument("spec")
+    c.add_argument("out")
+    d = sub.add_parser("dump")
+    d.add_argument("npz")
+    d.add_argument("out")
+    a = ap.parse_args(argv)
+    if a.cmd == "gen":
+        gen(Path(a.spec), Path(a.out_dir), a.seed, a.n)
+    elif a.cmd == "constraints":
+        spec = json.loads(Path(a.spec).read_text(encoding="utf-8"))
+        Path(a.out).write_text(json.dumps(build_constraints(spec["kimodo"])))
+    elif a.cmd == "dump":
+        dump_npz(Path(a.npz), Path(a.out))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

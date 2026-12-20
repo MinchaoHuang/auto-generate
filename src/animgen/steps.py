@@ -8,6 +8,7 @@
   （agent 或 critic 子代理看联系表，写 out/<clip>/reviews.json）
   animgen rank <clip>                  读 reviews.json，写 ranking.json 和给人看的 review.md
   animgen pick <clip> <candidate_id>   记录人挑的结果（不统计一致率）
+  animgen viewer <clip>                把候选装进测试 place，人在 playtest 里按键切换着看（播放 + 特效）
 """
 
 from __future__ import annotations
@@ -22,6 +23,8 @@ from animgen.config import REPO_ROOT, Config
 from animgen.datatypes import Capture, MotionSpec
 from animgen.tools.generators import make_generators
 from animgen.tools.hard_check import hard_check
+from animgen.vfx_recipes import expand as expand_recipes
+from animgen.vfx_recipes import list_recipes
 from animgen.tools.library import Library
 from animgen.tools.studio import make_studio
 
@@ -55,6 +58,7 @@ def context(cfg: Config, request: str) -> dict[str, Any]:
         "rubric_categories": sorted(p.stem for p in (lib.root / "rubric").glob("*.md")),
         "poses": sorted(p.stem for p in (lib.root / "poses").glob("*.json")),
         "vfx_templates": lib.vfx_templates(),
+        "vfx_recipes": {k: v.get("beat", "") for k, v in list_recipes(lib.root / "vfx_recipes").items()},
         "generators": cfg.generators.get("enabled", []),
     }
     if "mixamo" in out["generators"]:
@@ -97,6 +101,12 @@ def preview(cfg: Config, spec_path: Path, seed: int = 0, verbose: bool = True) -
         say(c.id, c.meta.get("conform", ""), "| 硬指标", "通过" if checks[c.id].ok else "不通过",
             [i.check for i in checks[c.id].issues])
 
+    from animgen.tools.diversity import diversity
+
+    div = diversity(cands)
+    if div["summary"]:
+        say("候选差异：手轨迹平均差 {mean} stud（最像的一对 {min}）".format(**div["summary"]["hand_stud"]),
+            "| 关节平均差 {mean}°（最小 {min}°）".format(**div["summary"]["joint_deg"]))
     rejected = {c.id: [i.__dict__ for i in checks[c.id].issues] for c in cands if not checks[c.id].ok}
     t0 = time.time()
     caps: dict[str, dict[str, Any]] = {}
@@ -108,20 +118,22 @@ def preview(cfg: Config, spec_path: Path, seed: int = 0, verbose: bool = True) -
         sheet = contact_sheet(list(frames.values()), out / "captures" / c.id / "sheet.png")
         caps[c.id] = {"temp_anim_id": tid, "frames": frames, "sheet": str(sheet) if sheet else None,
                       "duration_s": round(c.frames / c.fps, 2), "source": c.source,
-                      "source_file": c.meta.get("mixamo_file"), "conform": c.meta.get("conform"),
+                      "source_file": c.meta.get("mixamo_file") or c.meta.get("source_file"), "conform": c.meta.get("conform"),
                       "hard_check": [i.__dict__ for i in checks[c.id].issues],
                       "metrics": checks[c.id].metrics}
         say("截帧", c.id)
     timing["studio_s"] = round(time.time() - t0, 2)
 
     state = {"clip": spec.clip, "spec": spec.to_dict(), "generator": gen.name, "seed": seed,
-             "timing": timing, "candidates": caps, "rejected_by_hard_check": rejected}
+             "timing": timing, "candidates": caps, "rejected_by_hard_check": rejected,
+             "diversity": div}
     _dump(out / "preview.json", state)
     task = _write_critic_task(out, spec, state, lib)
     say("评审任务：", task)
     return {"clip": spec.clip, "critic_task": str(task), "reviews_path": str(out / "reviews.json"),
             "rejected_by_hard_check": list(rejected),
-            "candidates": {cid: c["sheet"] or c["frames"] for cid, c in caps.items()}, "timing": timing}
+            "candidates": {cid: c["sheet"] or c["frames"] for cid, c in caps.items()}, "timing": timing,
+            "diversity": div["summary"]}
 
 
 def _write_critic_task(out: Path, spec: MotionSpec, state: dict[str, Any], lib: Library) -> Path:
@@ -228,6 +240,10 @@ VFX_FORMAT = """{
 }"""
 
 
+_LUAU_KEYWORDS = {"and", "break", "do", "else", "elseif", "end", "false", "for", "function", "if", "in", "local",
+                  "nil", "not", "or", "repeat", "return", "then", "true", "until", "while", "continue"}
+
+
 def _to_luau(v: Any, ind: str = "") -> str:
     """JSON 值 → Luau 字面量（导出特效计划用）。"""
     if isinstance(v, dict):
@@ -236,7 +252,7 @@ def _to_luau(v: Any, ind: str = "") -> str:
         inner = ind + "\t"
         items = []
         for k, x in v.items():
-            key = k if k.isidentifier() else f'["{k}"]'
+            key = k if (k.isidentifier() and k.isascii() and k not in _LUAU_KEYWORDS) else f'["{k}"]'
             items.append(f"{inner}{key} = {_to_luau(x, inner)},")
         return "{\n" + "\n".join(items) + f"\n{ind}}}"
     if isinstance(v, list):
@@ -291,13 +307,22 @@ def vfx(cfg: Config, clip: str, elements: list[str] | None = None, bodies: list[
 
     out = cfg.resolve("out_dir") / clip
     plan_path = out / "vfx.json"
+    shared = cfg.resolve("library_dir") / "vfx_plans" / f"{clip}.json"
+    if not plan_path.exists() and shared.exists():
+        # 进 git 的特效计划（比如在 PC 上写好、到 Mac 上跑 Studio）：复制到 out/ 再用
+        plan_path.parent.mkdir(parents=True, exist_ok=True)
+        plan_path.write_text(shared.read_text(encoding="utf-8"), encoding="utf-8")
+        say("用 library/vfx_plans 里的特效计划：", shared)
     if not plan_path.exists():
         raise SystemExit(f"先写 {plan_path}，格式：\n{VFX_FORMAT}")
     plan = json.loads(plan_path.read_text(encoding="utf-8"))
+    plan, recipe_errs = expand_recipes(plan, cfg.resolve("library_dir") / "vfx_recipes")
+    if recipe_errs:
+        raise SystemExit("vfx.json 有问题：\n- " + "\n- ".join(recipe_errs))
     cid = _vfx_candidate(out, plan)
     cand = Candidate(**json.loads((out / "candidates" / f"{cid}.json").read_text(encoding="utf-8")))
     lib = Library(cfg.resolve("library_dir"))
-    templates = sorted(p.stem for p in (lib.root / "vfx_templates").glob("*.luau") if p.stem != "Elements")
+    templates = sorted(p.stem for p in (lib.root / "vfx_templates").glob("*.luau") if p.stem[:1].islower())
     errs = validate_vfx_plan(plan, cand.frames, templates)
     if errs:
         raise SystemExit("vfx.json 有问题：\n- " + "\n- ".join(errs))
@@ -355,3 +380,42 @@ def vfx(cfg: Config, clip: str, elements: list[str] | None = None, bodies: list[
              "export": str(exp), "spec_text": spec.get("text")}
     _dump(out / "vfx_preview.json", state)
     return {k: state[k] for k in ("clip", "candidate", "max_sync_error_frames", "sheet", "procedural", "export")}
+
+
+# ---------------------------------------------------------------------------
+def viewer(cfg: Config, clip: str, verbose: bool = True) -> dict[str, Any]:
+    """把一个 clip 的所有候选装进测试 place 的候选查看器：重建 KeyframeSequence（配了特效的候选带 marker），
+    写 ReplicatedStorage.AnimgenViewer 和 StarterPlayerScripts 里的 LocalScript。之后人在 Studio 里按 Play，
+    按数字键切换候选。不保存、不发布。"""
+    from animgen.datatypes import Candidate
+
+    out = cfg.resolve("out_dir") / clip
+    rank_path = out / "ranking.json"
+    ranking = json.loads(rank_path.read_text(encoding="utf-8"))["ranking"] if rank_path.exists() else []
+    by_id = {r["candidate_id"]: r for r in ranking}
+    cand_files = sorted((out / "candidates").glob("*.json"))
+    if not cand_files:
+        raise SystemExit(f"{out / 'candidates'} 里没有候选，先跑 animgen preview")
+    vfx_state = out / "vfx_preview.json"
+    vfx_cid = json.loads(vfx_state.read_text(encoding="utf-8"))["candidate"] if vfx_state.exists() else None
+    plan_file = out / "export" / f"{clip}.vfx.luau"
+    plan_luau = plan_file.read_text(encoding="utf-8") if (vfx_cid and plan_file.exists()) else None
+    markers = json.loads((out / "vfx.json").read_text(encoding="utf-8")).get("markers", []) if plan_luau else []
+
+    studio = make_studio(cfg.studio)
+    cands, fade, duration = [], {"in": 0.2, "out": 0.2}, 0.0
+    for f in cand_files:
+        cand = Candidate(**json.loads(f.read_text(encoding="utf-8")))
+        studio.build_keyframe_sequence(cand, markers=markers if cand.id == vfx_cid else None)
+        r = by_id.get(cand.id, {})
+        cands.append({"id": cand.id, "label": cand.id.rsplit("_", 1)[-1], "rank": int(r.get("rank", 0)),
+                      "score": float(r.get("score", 0.0))})
+        fade = cand.meta.get("fade", fade)
+        duration = max(duration, cand.frames / cand.fps)
+    config_luau = "return " + _to_luau({"clip": clip, "candidates": cands, "fade": fade, "duration": duration})
+    res = studio.install_viewer(clip, config_luau, plan_luau, [c["id"] for c in cands])
+    if verbose:
+        print("[animgen] 候选查看器已装好：在 Studio 里按 Play，按数字键 1–%d 切换候选，E 切换特效元素" % len(cands),
+              flush=True)
+    return {"clip": clip, "candidates": [(c["label"], c["rank"], c["score"]) for c in cands],
+            "vfx_candidate": vfx_cid, **res}

@@ -10,6 +10,7 @@
 | `src/PlayAndCapture.luau` | 在 Masculine / Feminine 测试角色上播放，编辑模式下用 `Animator:StepAnimations` 逐帧推进，配合 MCP `screen_capture` 截帧 | `StudioClient.capture` |
 | `src/VfxRuntime.luau` | 运行时用 `AnimationTrack:GetMarkerReachedSignal` 触发特效模板 | `VfxArtist.make_vfx` |
 | `src/ProceduralLayers.luau` | IKControl 看向目标、脚贴地等程序化修饰 | `VfxArtist.add_procedural` |
+| `src/ViewerClient.luau` | 候选查看器（LocalScript）：playtest 里按数字键在自己角色和三个测试体型上切换播放候选，E 换特效元素，R 重新摆放测试体型 | `animgen viewer` |
 
 临时 ID 来自 `KeyframeSequenceProvider:RegisterKeyframeSequence`，只在 Studio 里有效，不产生线上资产。
 正式发布由动画师审核后 Save to Roblox。

@@ -107,16 +107,88 @@ class MixamoGenerator(Generator):
 
 
 class KimodoGenerator(Generator):
-    """Kimodo 推理服务（3090 PC）。只用 SOMA 权重（商用可），不用 Kimodo-SMPLX-RP。"""
+    """Kimodo（3090 PC 的 WSL 里）。只用 SOMA 权重（Kimodo-SOMA-RP-v1.2，NVIDIA Open Model License，可以商用），
+    不用 Kimodo-SMPLX-RP（只许非商用研究）。
+
+    一次生成存成一个 run：library/kimodo_runs/<clip>/r<seed>/sample_XX.json（scripts/kimodo_tools.py 写出，
+    骨骼世界旋转，和 Mixamo dump 同格式），这里读出来重定向成 R15。
+      - run 已存在（比如 PC 上生成后 git push、Mac 上 git pull）：直接读，不需要 GPU。
+      - run 不存在且 mode = "wsl"（在 PC 的 Windows 上跑 animgen）：用 wsl.exe 调 kimodo_tools.py gen 现场生成。
+    生成参数在 spec.kimodo（prompt、duration、keyposes 姿势约束），见 scripts/kimodo_tools.py。
+    """
 
     name = "kimodo"
-    outputs_r15 = False
+    outputs_r15 = True  # 重定向在这里做完
+
+    def __init__(self, settings=None, studio=None):
+        super().__init__(settings, studio)
+        from animgen.config import REPO_ROOT
+
+        self.repo = REPO_ROOT
+        root = Path(self.settings.get("runs_dir", "library/kimodo_runs"))
+        self.runs = root if root.is_absolute() else REPO_ROOT / root
+
+    def run_dir(self, spec: MotionSpec, seed: int) -> Path:
+        return self.runs / spec.clip / f"r{seed}"
 
     def generate(self, spec: MotionSpec, n: int, seed: int = 0) -> list[Candidate]:
-        raise NotImplementedError(f"Kimodo 服务未接入：{self.settings.get('endpoint')}")
+        import json
+
+        from animgen.tools.mixamo import dump_to_candidate
+
+        if not spec.kimodo.get("prompt"):
+            raise ValueError("router_hint 是 kimodo 的 spec 要写 kimodo.prompt（英文）")
+        d = self.run_dir(spec, seed)
+        samples = sorted(d.glob("sample_*.json"))
+        if len(samples) < n:
+            if self.settings.get("mode") != "wsl":
+                raise RuntimeError(f"{d} 里只有 {len(samples)} 个样本，需要 {n} 个。请在 3090 PC 上生成"
+                                   f"（mode = \"wsl\" 的配置跑 animgen preview，或直接跑 scripts/kimodo_tools.py gen）后同步过来")
+            self._gen_wsl(spec, d, seed, n)
+            samples = sorted(d.glob("sample_*.json"))
+        meta_p = d / "meta.json"
+        smeta = {}
+        if meta_p.exists():
+            smeta = {m["sample"]: m for m in json.loads(meta_p.read_text(encoding="utf-8")).get("samples", [])
+                     if isinstance(m, dict)}
+        out = []
+        for i, f in enumerate(samples[:n]):
+            dump = json.loads(f.read_text())
+            cand = dump_to_candidate(dump, f"{spec.clip}_r{seed}_c{i}", fps=spec.fps, rig="soma")
+            cand.meta["source_file"] = str(f.relative_to(self.repo)).replace("\\", "/")
+            m = smeta.get(f.name, {})
+            cand.meta["kimodo_prompt"] = m.get("prompt", spec.kimodo["prompt"])
+            if m:
+                cand.meta["kimodo_variant"] = m.get("variant")
+                cand.meta["kimodo_constraints"] = m.get("constraints")
+            out.append(cand)
+        return out
+
+    def _gen_wsl(self, spec: MotionSpec, d: Path, seed: int, n: int) -> None:
+        import json
+        import subprocess
+        import tempfile
+
+        def wsl_path(p: Path) -> str:
+            p = p.resolve()
+            return f"/mnt/{p.drive[0].lower()}{p.as_posix()[2:]}" if p.drive else p.as_posix()
+
+        venv = self.settings.get("wsl_venv", "~/ml/kimodo/.venv")
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, dir=self.runs.parent, encoding="utf-8") as fh:
+            json.dump(spec.to_dict(), fh, ensure_ascii=False)
+            tmp = Path(fh.name)
+        try:
+            cmd = (f"cd {wsl_path(self.repo)} && source {venv}/bin/activate && "
+                   f"python scripts/kimodo_tools.py gen {wsl_path(tmp)} {wsl_path(d)} --seed {seed} --n {n}")
+            r = subprocess.run(["wsl.exe", "-d", self.settings.get("wsl_distro", "Ubuntu"), "--", "bash", "-lc", cmd],
+                               capture_output=True, text=True, encoding="utf-8", errors="replace")
+            if r.returncode != 0:
+                raise RuntimeError(f"Kimodo 生成失败：\n{r.stdout[-2000:]}\n{r.stderr[-2000:]}")
+        finally:
+            tmp.unlink(missing_ok=True)
 
     def repair(self, cand: Candidate, frames: list[int], spec: MotionSpec) -> Candidate:
-        raise NotImplementedError("Kimodo 局部修复未接入")
+        raise NotImplementedError("Kimodo 局部修复未接入（第 5 步：其余帧写成 fullbody 约束重新生成）")
 
 
 class MotionBricksGenerator(Generator):
