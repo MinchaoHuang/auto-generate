@@ -1,6 +1,6 @@
 # Infinity Elements 动作量产 Agent 系统立项书
 
-Dec 16, 2026 · @Max Huang · 最后更新 Dec 19, 2026
+Dec 16, 2026 · @Max Huang · 最后更新 Dec 20, 2026
 
 ## 项目概述
 
@@ -334,6 +334,43 @@ playtest 验证（2026-12-20，本人角色特写，火和水，0.25 倍慢放�
 | 硬指标 | Python 脚本，处理关节轨迹 | 起止姿势、命中帧、位移、脚滑、穿模、循环接缝 | 阈值需要用前 50 个 clip 标定 |
 | VLM critic | agent 会话或评审子代理看截帧联系表 | 按 rubric 打分排序 | 不做系统性校准（人工成本高）；靠动画师打回原因更新 rubric |
 | 记忆 | Git 仓库：spec、rubric、范例库、姿势库，加一个向量索引 | 检索复用、few-shot 参考 | 无 |
+
+## 同类项目调研（2026-12-20）
+
+**结论**：目前没有一个成熟的产品或开源项目做到“一句自然语言 → 能直接在 Roblox 里用的 R15 动作 + 关键帧特效 + 自动质检”。市面上成熟的是**单次生成器**（输入文本、出一段动作，质量定位多是原型或打底），以及几个**把 Kimodo 包成 Unreal 插件**的工具；“规划 → 生成 → 看图评审 → 修复”的 agent 闭环只在论文里出现，而且没有一个面向 Roblox。最接近我们的是 Uthana：可商用的文本生成动作，能直接出 R15 骨架，还有给 Claude、Codex 用的 MCP；但它是按秒计费的云服务，只管生成，没有多采样排序、Studio 内评审和特效。我们的差异和价值仍然在 spec、多采样排序、Studio 内评审、特效绑定和记忆层，这和“风险”一节里“生成器随时可替换”的判断一致。
+
+**商业产品和插件**
+
+| 项目 | 做什么 | 成熟度 | 能否商用 | 和我们的差异 |
+| --- | --- | --- | --- | --- |
+| [Uthana](https://uthana.com/product/text-to-motion) | 文本/视频 → 动作，单次最长 10 秒，导出 FBX/GLB/BVH；可直接出 Roblox R15 骨架（[llms.txt](https://uthana.com/llms.txt)）；有开源 MCP（`uthana-mcp`）给 Claude、Codex、Cursor 调用；已接入 Unity AI（[博客](https://uthana.com/blog/uthana-in-unity-ai)） | 商用服务，在售 | 付费使用的输出可商用，以其使用条款为准（[定价页](https://uthana.com/pricing)，条款全文未细读）；$0.075–0.10/秒 | 最接近的现成生成器，但只是生成环节；云端付费，和“不调 API、本地跑”的现有决定冲突，最多作为对照生成器 |
+| [Unity AI Generators](https://docs.unity3d.com/Packages/com.unity.ai.assistant@2.6/manual/Animation/animation-create.html) | 编辑器里 Text to Motion，可调时长、裁剪、循环 | 官方功能，在售 | 用户拥有输出，合作方不拿数据训练（[Unity 条款](https://activation.unity3d.com/kr/legal/unityai-models-partners)） | 只在 Unity 里；单次生成，无评审闭环 |
+| [Embodied Space Studio](https://forums.unrealengine.com/t/coding-x-embodied-space-studio-kimodo-ai-motion-authoring-for-gameplay-cinematics/2735839)（UE 插件） | 包装 Kimodo：多段 prompt 时间轴、全身姿势/根轨迹/手脚位置约束、重定向、减脚滑、脚贴地、批量生成 | Fab 在售插件 | 插件不含权重，各组件按各自许可 | 和我们用同一个生成器；只在 UE 里，人来挑，无自动质检 |
+| [MIA MotionForge](https://forums.unrealengine.com/t/pr3vail-game-co-mia-motionforge-text-to-animation/2842724)（UE 插件，2026-10） | 基于 kimodo.cpp 本地跑 Kimodo：多 seed 多版本、姿势约束、IK 编辑、清理、一键重定向 | Fab 在售插件 | kimodo.cpp Apache-2.0；权重按 NVIDIA Open Model License + Llama 3 许可 | 同上；多 seed 出多版但不自动排序 |
+| [Altercode Text To Anim](https://forums.unrealengine.com/t/altercode-text-to-anim-local-ai-text-to-animation/2838544)（UE 插件，2026-10） | 本地 Kimodo；多段 prompt 自动过渡、**自动检测循环周期做无缝 loop**、通过 IK Retargeter 自动重定向 | Fab 在售插件 | 同上 | 循环检测值得借鉴；只在 UE 里 |
+| [Rokoko Create](https://www.cgchannel.com/2026/04/rokoko-create-generates-full-body-animations-for-free/) | 浏览器文本生成动作，导出 FBX | 免费生成，导出要 Rokoko Studio（免费版每月 5 次） | 商用条款文章未写 | 官方定位是原型和打底，不是成品 |
+| [DeepMotion SayMotion](https://deepmotion.com/saymotion-api) | 文本 → 动作，多版本生成，支持局部重画（inpainting） | 商用服务 | 付费档可商用（[Cinevva 汇总](https://app.cinevva.com/guides/ai-animation-generators-3d)）；API 只开放给认证合作方 | 单次生成 + 手动编辑 |
+| [Animcraft 6.0](https://digitalproduction.com/2026/09/14/animcraft-6-0-adds-ai-rigging-and-kimodo/) | 动画软件集成 Kimodo 做文本生成 | 在售软件 | 未说明用哪个 Kimodo 权重 | 桌面 DCC 工具，不是自动管线 |
+| Roblox 原生 | `generate_animation`（Studio beta，Max 的 Studio 0.751 不可用）；Cube 4D 只生成可交互物体，不生成角色动作（[Roblox 新闻稿](https://about.roblox.com/newsroom/2026/02/accelerating-creation-powered-roblox-cube-foundation-model)） | beta | Roblox 使用条款 | 平台取代风险仍在，见“风险” |
+
+**研究和开源的 agent 方案**
+
+| 项目 | 思路 | 代码 / 许可 | 对我们的意义 |
+| --- | --- | --- | --- |
+| [ArtiMo](https://arxiv.org/pdf/2608.20699)（2026） | VLM 感知 → LLM 规划 → 执行 → **VLM 评审从固定错误类型表里选标签、给有界修复提示** → 确定性修补，最多 3 轮 | 未见代码；对象是铰接物体（微波炉、门），不是人 | 和我们的闭环最像；“固定错误标签表 + 有界修复 + 最多 3 轮”可直接借来约束我们的 critic 和修复 |
+| [Motion-Agent](https://github.com/szqwu/Motion-Agent)（ICLR 2025） | GPT-4 拆解对话 + MotionLLM（Gemma2-2B）生成和编辑 | MIT；依赖 HumanML3D、Azure OpenAI；2025-05 后少更新 | 研究原型，质量和许可都不适合直接用 |
+| [Re2MoGen](https://arxiv.org/pdf/2604.17807)（2026） | LLM 规划骨盆和四肢末端关键帧 → 补全全身 → 强化学习修脚滑、悬空、穿地 | 未见代码 | 印证“LLM 只出关键点约束，生成器补全”的路线，正是我们给 Kimodo 写约束的做法 |
+| [LaMoGen](https://arxiv.org/html/2603.11605)（2026） | 检索相似描述当 few-shot，LLM 组合拉班符号再解码成动作 | 代码待发布 | 检索增强 spec 的思路可参考 |
+| [ReMoMask-2](https://huggingface.co/papers/2609.08365)（2026） | 检索增强的文本生成动作模型 | 开源，许可未写 | 需要训练，不符合本项目约束 |
+| [UniMate](https://digitaltrends.com/computing/new-ai-tool-could-save-game-developers-weeks-of-animating-weird-3d-characters)（SIGGRAPH Asia 2026） | 文本驱动任意带骨架角色（含四足） | 代码 MIT，权重 CC BY-NC 4.0 | 不能商用；以后做四足怪物时可作参考 |
+
+**对立项书的影响**
+
+1. **方向不变**：没有现成项目覆盖“Roblox 原生输出 + Studio 内评审 + 特效绑定”，继续做。
+2. **生成器选择得到印证**：三个 UE 商业插件都选了 Kimodo，说明它是目前可商用、可约束的开源首选。
+3. **值得借鉴的做法**：ArtiMo 的固定错误标签表和最多 3 轮修复（用在 critic 和第 5 步局部修复）；Altercode 的循环周期自动检测（用在 loop 类动作）；UE 插件普遍有的多段 prompt 时间轴（用在连招类动作）。
+4. **Uthana 可作为可选对照生成器**：能直接出 R15、有 MCP，可以拿来和 Kimodo 比质量；但它按秒收费、走云端，用不用要 Max 决定，目前不接。
+5. **kimodo.cpp**（[介绍](https://alphasignal.ai/news/kimodo-cpp-brings-nvidia-s-kimodo-motion-ai-to-any-gpu-without-cuda)）：C++/ggml 版 Kimodo，可走 Vulkan、不需要 CUDA。2026-08 时只支持不可商用的 SMPLX 权重、不支持约束；HF 上已有 SOMA 权重的 GGML 转换，如果后来补上约束，有可能在 Mac 上直接跑。暂不跟进。
 
 ## 大模型的角色与选型
 
