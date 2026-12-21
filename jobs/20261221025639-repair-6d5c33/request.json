@@ -1,0 +1,15 @@
+{
+  "kind": "repair",
+  "created": "2026-12-21T02:56:39+00:00",
+  "payload": {
+    "clip": "auto2_fire_uppercut",
+    "run": "library/kimodo_runs/auto2_fire_uppercut/r0/repair_sample_01_25_74",
+    "sample": "sample_02",
+    "frames": [
+      15,
+      74
+    ],
+    "prompt": "A fighter crouches and pulls the right fist down to the hip, steps forward with the left foot, then drives a powerful right uppercut upward, stopping sharply above chin height, holds for a moment, and returns to a relaxed standing pose. The key pose is reached clearly and fully, and held for a moment. The key pose is reached clearly and fully, and held for a moment.",
+    "force": false
+  }
+}
