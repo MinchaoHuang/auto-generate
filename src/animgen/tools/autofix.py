@@ -58,6 +58,18 @@ def plan_repair(tags: list[dict[str, Any]], table: dict[str, Any], n_frames: int
     return {"action": "repair", "frames": [lo, hi], "tags": sorted({t["tag"] for t, _ in reps}), "hints": hints}
 
 
+def to_source_frames(cand: Candidate, frames: list[int]) -> list[int]:
+    """候选的帧号 → 生成器原样本的帧号。conform 会裁剪、变速，循环动作还会只取一个周期（meta["src_window"]），
+    局部修复是在原样本上做的，帧段要换算回去。没有 src_window（老候选）时原样返回。"""
+    w = cand.meta.get("src_window")
+    if not w or cand.frames < 2:
+        return list(frames)
+    s0, s1 = float(w[0]), float(w[1])
+    k = (s1 - s0) / (cand.frames - 1)
+    lim = int(cand.meta.get("src_frames") or 10 ** 9) - 1
+    return [max(0, min(lim, round(s0 + f * k))) for f in frames]
+
+
 def autofix(cand: Candidate, spec: MotionSpec, gen, check_fn, conform_fn, table: dict[str, Any],
             critic_tags: list[dict[str, Any]] | None = None, include_warn: bool = False,
             max_rounds: int | None = None, say=print) -> tuple[Candidate | None, dict[str, Any]]:
@@ -86,7 +98,7 @@ def autofix(cand: Candidate, spec: MotionSpec, gen, check_fn, conform_fn, table:
         say(f"{cur.id} 第 {rnd + 1} 轮：{plan['tags']} → 修复第 {plan['frames'][0]}–{plan['frames'][1]} 帧")
         rspec = MotionSpec.from_dict({**spec.to_dict(), "kimodo": {**(spec.kimodo or {}), "repair_prompt": prompt}})
         try:
-            fixed = gen.repair(cur, plan["frames"], rspec)
+            fixed = gen.repair(cur, to_source_frames(cur, plan["frames"]), rspec)
         except Exception as e:  # noqa: BLE001  生成失败也记进日志，不中断整批
             log["status"] = "error"
             log["error"] = str(e)

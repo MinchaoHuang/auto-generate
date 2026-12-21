@@ -178,7 +178,12 @@ def conform(cand: Candidate, spec: MotionSpec, poses: dict[str, Any]) -> Candida
       blend_frames: 过渡的最少帧数，默认 8（约 0.27 秒）；离 idle 越远自动越长，最多 frames/4
       blend_max_deg_per_frame: 过渡段每帧允许的最大关节转角，默认 5°（也用来算建议 fadeTime）
       ground_fix: 脚穿地时抬高根节点，默认 true
+      loop: spec.loop 为真时的周期查找参数（min_s、max_s、skip_s、in_place……），见 tools/loop.py
     """
+    if spec.loop:  # 走、跑、待机这类循环动作：自动找周期，见 tools/loop.py
+        from animgen.tools.loop import conform_loop
+
+        return conform_loop(cand, spec)
     opt: dict[str, Any] = {"window": "auto", "max_speedup": 1.15, "blend_frames": 8, **(spec.conform or {})}
     n = spec.frames
     src = cand.frames
@@ -192,7 +197,8 @@ def conform(cand: Candidate, spec: MotionSpec, poses: dict[str, Any]) -> Candida
         start, length, how = float(s0), float(n - 1), f"自动裁剪 {s0}–{s0 + n - 1}"
     rots, root = _resample(cand, start, length, n)
     out = Candidate(id=cand.id, source=cand.source, rig=cand.rig, fps=spec.fps, frames=n, rotations=rots,
-                    root=root, meta={**cand.meta, "conform": how, "src_frames": src})
+                    root=root, meta={**cand.meta, "conform": how, "src_frames": src,
+                                     "src_window": [round(start, 3), round(start + length, 3)]})
     # 裁剪后根位移的水平分量从 0 开始
     x0, z0 = out.root[0][0], out.root[0][2]
     out.root = [[r[0] - x0, r[1], r[2] - z0] for r in out.root]
@@ -245,3 +251,76 @@ def ground_fix(cand: Candidate, smooth: int = 2) -> float:
             for f in r15.FEET:
                 cand.foot_pos[f][i][1] = round(cand.foot_pos[f][i][1] + d, 4)
     return max(lift) if lift else 0.0
+
+
+def foot_roll_clamp(cand: Candidate, margin: float = 0.0, smooth: int = 2, cyclic: bool = False) -> dict[str, int]:
+    """补 R15 没有脚趾关节的缺口：脚跟着地（脚尖翘起）或蹬地（脚跟抬起）时，源骨架是绕脚跟或脚趾转的，
+    R15 的脚是一整块，照搬旋转的话脚跟角或脚尖角会插进地里 0.1–0.2 stud。
+
+    逐帧检查每只脚：最低角低于地面、但脚放平时不穿地，就算出要把这只脚的世界旋转往“放平”（只保留朝向）
+    插值多少（t，二分 12 次）才正好贴地。t 先做滑动最大值再做滑动平均（各 ±smooth 帧，cyclic 时按循环首尾相接），
+    所以平滑后仍然不穿地、也不会在着地那一帧突然一折。只改 Foot 关节，腿和根不动；脚放平也穿地（整条腿太低）
+    的帧不处理，留给硬指标报 ground_penetration。原地修改，返回每只脚改了几帧。"""
+    from animgen.tools.mixamo import euler_xyz, mul, mv, tr
+
+    g = ground_y()
+    n = cand.frames
+    fixed = {f: 0 for f in r15.FEET}
+    frames = [fk_frame(cand, f) for f in range(n)]
+    for foot in r15.FEET:
+        if foot not in cand.rotations:
+            continue
+        size = r15.PART_SIZES[foot]
+        a1 = r15.JOINT_OFFSETS[foot][1]
+        need = [0.0] * n
+        for f in range(n):
+            rot, pos = frames[f][foot]
+            if part_lowest_y(rot, pos, size) - g >= -margin:
+                continue
+            joint = [pos[i] + mv(rot, a1)[i] for i in range(3)]
+            flat = m_to_q(_level(rot))
+            q0 = m_to_q(rot)
+
+            def low(t: float) -> float:
+                m = q_to_m(slerp(q0, flat, t))
+                return part_lowest_y(m, [joint[i] - mv(m, a1)[i] for i in range(3)], size) - g
+
+            if low(1.0) < -margin:
+                continue
+            lo, hi = 0.0, 1.0
+            for _ in range(12):
+                mid = (lo + hi) / 2
+                lo, hi = (mid, hi) if low(mid) < -margin else (lo, mid)
+            need[f] = hi
+        if not any(need):
+            continue
+
+        def win(arr, f):
+            idx = range(f - smooth, f + smooth + 1)
+            return [arr[i % n] for i in idx] if cyclic else [arr[i] for i in idx if 0 <= i < n]
+
+        mx = [max(win(need, f)) for f in range(n)]
+        sm = [max(sum(w) / len(w), need[f]) for f, w in ((f, win(mx, f)) for f in range(n))]
+        for f in range(n):
+            if sm[f] <= 0:
+                continue
+            rot, _ = frames[f][foot]
+            pr, _ = frames[f][r15.PARENT[foot]]
+            m = q_to_m(slerp(m_to_q(rot), m_to_q(_level(rot)), min(1.0, sm[f])))
+            cand.rotations[foot][f] = [round(v, 5) for v in euler_xyz(mul(tr(pr), m))]
+            fixed[foot] += 1
+    if any(fixed.values()):
+        cand.foot_pos = compute_feet(cand)
+    return fixed
+
+
+def _level(rot):
+    """只保留绕竖直轴的朝向、脚底放平的旋转（R15 部件的 -Z 是脚尖方向）。"""
+    fx, fz = -rot[0][2], -rot[2][2]
+    n = math.hypot(fx, fz)
+    if n < 1e-6:
+        return [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]]
+    fx, fz = fx / n, fz / n
+    # 列向量：x = 右，y = 上，z = 后（= -前）
+    right = [-fz, 0.0, fx]
+    return [[right[0], 0.0, -fx], [0.0, 1.0, 0.0], [right[2], 0.0, -fz]]

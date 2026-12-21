@@ -400,6 +400,16 @@ def handoff(cand: Candidate, spec: MotionSpec, review: dict | None = None, candi
     review = review or {}
     fade = cand.meta.get("fade") if isinstance(cand.meta.get("fade"), dict) else None
     fps = cand.fps or spec.fps
+    lp = cand.meta.get("loop") or {}
+    if lp and "error" not in lp:
+        # 循环动作：交给游戏的是周期、自然速度（按 当前速度 / 自然速度 调播放速度）和落脚帧；不找出招节拍
+        loop = {k: lp.get(k) for k in ("period_s", "period_frames", "speed", "heading_deg", "in_place", "footsteps")}
+        return {"version": 1, "clip": spec.clip, "text": spec.text, "category": spec.category, "candidate": cand.id,
+                "candidate_file": candidate_file, "fps": fps, "frames": cand.frames,
+                "duration_s": round(cand.frames / fps, 3) if fps else 0.0, "score": review.get("score"),
+                "notes": list(review.get("notes") or []), "tags": list(review.get("tags") or []),
+                "fade": {"in_s": float(fade.get("in", 0.0)), "out_s": float(fade.get("out", 0.0))} if fade else None,
+                "loop": loop, "beats": [], "curves": _r3(curves(cand))}
     return {
         "version": 1,
         "clip": spec.clip,

@@ -43,7 +43,10 @@ frames_per_body = 6       # 每个体型截几帧
 # 阈值要用前 50 个 clip 标定，现在是占位值
 pose_match_tol = 0.15       # 起止姿势与 pose_ref 的平均关节角差（弧度）
 foot_slide_tol = 0.05       # 接触帧内脚的水平位移（stud/帧）
-loop_seam_tol = 0.10
+loop_seam_tol = 0.10        # 循环：找到的周期首尾平均关节角差（弧度）
+loop_seam_jerk_deg = 6.0    # 循环：接缝处比原动作多出的角加速度（°/帧²）
+loop_foot_slide_tol = 0.2   # 原地走跑循环：按自然速度推着走时，一个站立段里脚在世界里滑了多少 stud 算脚滑
+loop_heading_deg = 20       # 原地移动循环：移动方向偏离正前方多少度算斜着走（warn）
 ground_penetration_tol = 0.05  # 脚底低于地面多少 stud 算穿地
 contact_height = 0.08          # 自动识别接触段：脚底离地低于这个高度
 joint_flip_deg = 45            # 单帧关节转角超过这个度数算翻转

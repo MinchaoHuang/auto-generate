@@ -37,6 +37,20 @@ description: 为 Infinity Elements 做一个 R15 人形动作：输入只是一�
    - `contacts` 写每只脚着地的帧段，硬指标据此查脚滑；特效不写在 spec 里，动作选定后另写 `out/<clip>/vfx.json`（见 `animgen-vfx`）。
    - `n_candidates`：mixamo 一般 3 到 4；kimodo 写 6（3 个 variant × 2）。
 
+### 循环动作（走、跑、待机）
+走、跑、慢跑、冲刺、各种待机这类要循环播放的动作，spec 写 `"loop": true`，系统自动在生成的长动作里找最顺的一个周期、
+切出来做成首尾无缝的循环（`src/animgen/tools/loop.py`，2026-12-21）。例子：`library/specs/loop_walk.json`、`loop_run.json`、`loop_idle.json`。
+- `start_pose` / `end_pose` 写 `null`（循环不接 idle）；`priority` 走跑写 `Movement`、待机写 `Idle`；`category` 走跑写 `locomotion`、待机写 `idle`（各有 rubric）。
+- `kimodo.duration` 写长一点：走 6 秒、跑 6 秒、待机 8 秒。开头约 0.6 秒是从站立起步，会被跳过；要能放下好几个周期。
+- 走跑**不要加姿势约束**（约束会把髋钉在原点，人走不出去）；待机可以在第 0 帧放 `idle`。prompt 写 “in a straight line, at a steady pace”，让模型匀速直线走。
+- `conform.loop` 给周期范围（秒）：走 `{"min_s": 0.8, "max_s": 2.6}`，跑 `{"min_s": 0.5, "max_s": 1.8}`，待机 `{"min_s": 1.5, "max_s": 4.0}`。
+  默认 `in_place: true`：去掉根的水平位移，游戏里由 Humanoid 推着走；去掉的平均速度记成“自然速度”。
+- 候选的 `meta.loop` 里有：周期、自然速度（stud/s）、方向偏差、找到的源帧段、首尾差、接缝多出的角加速度、落脚帧（用 Kimodo 自带的触地标记）。
+  硬指标：首尾差大于 `loop_seam_tol`、接缝比原动作多出的角加速度大于 `loop_seam_jerk_deg` 报 `loop_seam`；
+  按自然速度推着走时站立脚在世界里滑超过 `loop_foot_slide_tol` 报 `foot_slide`；斜着走报 warn。
+- 截帧对循环动作改成从正侧面拍，6 帧均匀取在一圈里。
+- 游戏里：`track.Looped = true`，移动时 `track:AdjustSpeed(当前速度 / 自然速度)`，脚才不滑；导出的 `<clip>.vfx.luau` 开头有说明。
+
 ## 2. 出候选并截帧
 `animgen preview library/specs/<clip>.json`。约 20 到 30 秒；输出里有 `critic_task`（评审任务文件）和每个候选的联系表。
 

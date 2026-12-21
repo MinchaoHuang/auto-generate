@@ -194,6 +194,37 @@ def _gesture_hand(c) -> tuple[str, int, int]:
     return h, act[0], act[-1]
 
 
+def loop_plan(cand_id: str, loop: dict[str, Any], frames: int) -> dict[str, Any]:
+    """循环动作（tools/loop.py 做的）：走跑在每个落脚帧放 step_L / step_R + 轻量 footstep 配方；待机不放特效。
+    程序化只加 foot_plant（移动时锁站立脚，见 ProceduralLayers）。不套“全片一个最重节点”的规则：循环每圈都触发，不能有重的。"""
+    moving = loop.get("speed", 0.0) > 0.5
+    markers, effects, notes = [], [], []
+    if moving:
+        for s in loop.get("footsteps", []):
+            if s["frame"] >= frames - 1:  # 最后一帧和第 0 帧相同，放在第 0 帧就够
+                continue
+            name = "step_" + s["foot"][0]
+            if any(m["name"] == name for m in markers):
+                name += str(sum(1 for m in markers if m["name"].startswith(name)) + 1)
+            markers.append({"name": name, "frame": s["frame"]})
+            effects.append({"marker": name, "recipe": "footstep", "attach": s["foot"]})
+            notes.append(f"{name}@{s['frame']} → footstep：{s['foot']} 落地")
+    kind = "locomotion" if moving else "idle_loop"
+    if not markers:
+        notes.append("循环待机：不放特效 marker" if not moving else "没测到落脚帧，没放脚步 marker")
+    markers.sort(key=lambda m: m["frame"])
+    return {
+        "candidate": cand_id,
+        "note": f"animgen vfx-auto 草稿（循环动作 {kind}，周期 {loop.get('period_s')}s，自然速度 {loop.get('speed')} stud/s）。"
+                + "；".join(notes),
+        "markers": markers,
+        "effects": effects,
+        "procedural": [{"layer": "foot_plant"}],
+        "loop": {k: loop[k] for k in ("period_s", "speed", "heading_deg", "in_place") if k in loop},
+        "auto": {"kind": kind, "beats": [], "decisions": notes},
+    }
+
+
 def plan_from_beats(clip: str, cand_id: str, beats: list[dict[str, Any]], c: dict[str, Any] | None,
                     text: str, category: str, frames: int, fps: int) -> dict[str, Any]:
     kind = classify(text, category)
@@ -422,10 +453,15 @@ def vfx_auto(out_dir: Path, library_dir: Path, clip: str, verbose: bool = True, 
         if prev.exists():
             spec = json.loads(prev.read_text(encoding="utf-8")).get("spec", {})
             text, category = spec.get("request") or spec.get("text", ""), spec.get("category", "")
-    c = curves(cand)
-    beats = sel.get("beats") or _fk_beats(cand, c)
-    plan = plan_from_beats(clip, cid, beats, c, text, category, cand.frames, cand.fps)
-    plan["auto"]["source"] = "selected.json" if sel.get("beats") else "fk"
+    lp = cand.meta.get("loop") or {}
+    if lp and "error" not in lp:
+        plan = loop_plan(cid, lp, cand.frames)
+        plan["auto"]["source"] = "loop"
+    else:
+        c = curves(cand)
+        beats = sel.get("beats") or _fk_beats(cand, c)
+        plan = plan_from_beats(clip, cid, beats, c, text, category, cand.frames, cand.fps)
+        plan["auto"]["source"] = "selected.json" if sel.get("beats") else "fk"
     shared = library_dir / "vfx_plans" / f"{clip}.json"
     targets = [shared, out / "vfx.json"]
     if shared.exists() and "auto" not in json.loads(shared.read_text(encoding="utf-8")) and not force:

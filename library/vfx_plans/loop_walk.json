@@ -1,0 +1,46 @@
+{
+  "candidate": "loop_walk_r0_c3",
+  "note": "animgen vfx-auto 草稿（循环动作 locomotion，周期 1.167s，自然速度 3.72 stud/s）。step_L@14 → footstep：LeftFoot 落地；step_R@30 → footstep：RightFoot 落地",
+  "markers": [
+    {
+      "name": "step_L",
+      "frame": 14
+    },
+    {
+      "name": "step_R",
+      "frame": 30
+    }
+  ],
+  "effects": [
+    {
+      "marker": "step_L",
+      "recipe": "footstep",
+      "attach": "LeftFoot"
+    },
+    {
+      "marker": "step_R",
+      "recipe": "footstep",
+      "attach": "RightFoot"
+    }
+  ],
+  "procedural": [
+    {
+      "layer": "foot_plant"
+    }
+  ],
+  "loop": {
+    "period_s": 1.167,
+    "speed": 3.72,
+    "heading_deg": -2.5,
+    "in_place": true
+  },
+  "auto": {
+    "kind": "locomotion",
+    "beats": [],
+    "decisions": [
+      "step_L@14 → footstep：LeftFoot 落地",
+      "step_R@30 → footstep：RightFoot 落地"
+    ],
+    "source": "loop"
+  }
+}

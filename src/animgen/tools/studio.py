@@ -37,8 +37,10 @@ class StudioClient(ABC):
         """关节数据 → KeyframeSequence → 临时动画 ID（RegisterKeyframeSequence，只在 Studio 内有效）。"""
 
     @abstractmethod
-    def capture(self, temp_id: str, bodies: list[str], out_dir: Path, n_frames: int = 6) -> dict[str, list[str]]:
-        """在每种体型上播放并截帧，返回 体型 → 图片路径。"""
+    def capture(self, temp_id: str, bodies: list[str], out_dir: Path, n_frames: int = 6,
+                loop: bool = False) -> dict[str, list[str]]:
+        """在每种体型上播放并截帧，返回 体型 → 图片路径。loop=True（走跑待机循环）：从侧面拍，
+        n_frames 帧均匀取在一个周期里（不含和第 0 帧相同的最后一帧）。"""
 
     def preview_vfx(self, temp_id: str, plan: dict[str, Any], bodies: list[str], elements: list[str],
                     out_dir: Path, shot_frames: list[int], fps: int) -> dict[str, Any]:
@@ -82,7 +84,8 @@ class FakeStudio(StudioClient):
         self._n += 1
         return f"rbxtemp://fake/{self._n}"
 
-    def capture(self, temp_id: str, bodies: list[str], out_dir: Path, n_frames: int = 6) -> dict[str, list[str]]:
+    def capture(self, temp_id: str, bodies: list[str], out_dir: Path, n_frames: int = 6,
+                loop: bool = False) -> dict[str, list[str]]:
         out_dir.mkdir(parents=True, exist_ok=True)
         frames: dict[str, list[str]] = {}
         for body in bodies:
@@ -110,6 +113,9 @@ class FakeStudio(StudioClient):
 
     def procedural_check(self, temp_id, plan, body, fade_in, fps, frames, fade_out=0.3, ground="flat"):
         return {"layers": [p["layer"] for p in plan.get("procedural", [])], "without": {}, "with": {}}
+
+    def locomotion_check(self, plan, body, natural_speed, cases=None, seconds=3.0):
+        return {"natural_speed": natural_speed, "cases": {}, "fake": True}
 
     def install_viewer(self, clip, config_luau, plan_luau, ks_names):
         return {"installed": True, "missing": [], "fake": True}
@@ -160,7 +166,11 @@ class MCPStudio(StudioClient):
     def build_keyframe_sequence(self, cand: Candidate, markers: list[dict[str, Any]] | None = None) -> str:
         import json as _json
 
-        data = {"id": cand.id, "fps": cand.fps, "frames": cand.frames, "loop": False, "priority": "Action",
+        lp = cand.meta.get("loop") or {}
+        looped = bool(lp) and "error" not in lp
+        data = {"id": cand.id, "fps": cand.fps, "frames": cand.frames, "loop": looped,
+                "priority": cand.meta.get("priority") or ("Movement" if looped and lp.get("speed", 0) > 0.5 else
+                                                          "Idle" if looped else "Action"),
                 "rotations": cand.rotations, "root": cand.root, "markers": markers or []}
         payload = _json.dumps(data, separators=(",", ":"))
         code = (
@@ -226,7 +236,8 @@ return string.format('%f %f %f %f', st.track.Length, rig.HumanoidRootPart.Positi
             raise RuntimeError(f"{temp_id} 在 {body} 上加载失败（Length=0）")
         return length, hrp_y, height, width, x
 
-    def capture(self, temp_id: str, bodies: list[str], out_dir: Path, n_frames: int = 6) -> dict[str, list[str]]:
+    def capture(self, temp_id: str, bodies: list[str], out_dir: Path, n_frames: int = 6,
+                loop: bool = False) -> dict[str, list[str]]:
         out_dir.mkdir(parents=True, exist_ok=True)
         frames: dict[str, list[str]] = {}
         for bi, body in enumerate(bodies):
@@ -234,12 +245,13 @@ return string.format('%f %f %f %f', st.track.Length, rig.HumanoidRootPart.Positi
             k = max(1.0, height / 5.0, width / 2.6)  # 高个或宽的体型拉远镜头
             paths = []
             for i in range(n_frames):
-                t = length * i / max(1, n_frames - 1)
+                t = length * i / (n_frames if loop else max(1, n_frames - 1))
                 t = min(t, max(0.0, length - 1e-3))
                 # 推进后等两帧再截图：否则截到的是上一帧渲染的姿势（2026-12-17 实测）
                 self.mcp.luau(f"_G.AnimgenP.seek({t}) task.wait() task.wait() return 'ok'")
                 p = out_dir / f"{body}_{i:02d}.png"
-                cam = [x + 4.0 * k, hrp_y + 1.0 * k, -7.5 * k]
+                # 循环（走跑）从正侧面看步幅和抬腿；其它动作从右前方看
+                cam = [x + 8.0 * k, hrp_y + 0.6 * k, -1.0 * k] if loop else [x + 4.0 * k, hrp_y + 1.0 * k, -7.5 * k]
                 self.mcp.screenshot(p, f"{out_dir.name}_{body}_{i}", cam, [x, hrp_y - 0.5 * k, 0.0])
                 paths.append(str(p))
             # 同一体型所有帧字节相同，说明没拍到动的角色（相机没对准或动画没播），直接报错，别让评审看空图
@@ -458,6 +470,113 @@ return HS:JSONEncode(res)
                 **{k: {**_summarize_samples(v["samples"]), "steps": v["steps"]} for k, v in data.items()}}
 
 
+    # 默认三种情况：速度对上（WalkSpeed = 自然速度）、游戏默认 16 并按比例调播放速度、16 但忘了调播放速度
+    LOCO_CASES = (("matched", None, 1.0), ("ws16_scaled", 16.0, None), ("ws16_unscaled", 16.0, 1.0))
+
+    def locomotion_check(self, plan, body, natural_speed, cases=None, seconds=3.0):
+        """playtest 里让测试角色真的走起来（Humanoid:Move 往前，循环播放走跑动作），每种情况跑两遍（不加 / 用
+        ProceduralLayers.bind 加 foot_plant），逐帧量两只脚在世界里的位置：踩实（离地不超过本次最低 + 0.04 stud）时
+        每秒滑多少 stud、脚底最低最高、补了几步、角色实际速度。会启动并停止 playtest。
+        cases：[(名字, WalkSpeed（None = 自然速度）, 播放速度倍数（None = WalkSpeed / 自然速度）)]。"""
+        import json as _json
+        import time as _time
+
+        ks_name = plan.get("_ks_name")
+        layers = [L for L in plan.get("procedural", []) if L.get("layer") == "foot_plant"] or [{"layer": "foot_plant"}]
+        runs = []
+        for name, ws, rate in cases or self.LOCO_CASES:
+            ws = float(ws if ws is not None else natural_speed)
+            runs.append({"name": name, "ws": ws, "rate": float(rate if rate is not None else ws / natural_speed)})
+        code = f"""
+local HS = game:GetService('HttpService')
+local RunService = game:GetService('RunService')
+local src = workspace.AnimgenStage:FindFirstChild('Test_{body}') or workspace.AnimgenStage:FindFirstChild('Proxy_{body}')
+if not src then return HS:JSONEncode({{error = 'no rig'}}) end
+local PL = {self._module("ProceduralLayers")}
+local ks = game:GetService('ServerStorage').AnimgenKS:FindFirstChild('{ks_name}')
+local id = game:GetService('KeyframeSequenceProvider'):RegisterKeyframeSequence(ks)
+local rig = src:Clone()
+rig.Name = 'AnimgenWalker'
+rig.Parent = workspace
+for _, d in rig:GetDescendants() do if d:IsA('Script') or d:IsA('LocalScript') then d:Destroy() end end
+local hum = rig:FindFirstChildOfClass('Humanoid')
+local animator = hum:FindFirstChildOfClass('Animator') or Instance.new('Animator', hum)
+local root = rig.HumanoidRootPart
+local a = Instance.new('Animation') a.AnimationId = id
+local tr = animator:LoadAnimation(a)
+local t0 = os.clock() while tr.Length == 0 and os.clock() - t0 < 8 do task.wait() end
+tr.Looped = true
+tr.Priority = Enum.AnimationPriority.Movement
+local layers = HS:JSONDecode([==[{_json.dumps(layers)}]==])
+local runs = HS:JSONDecode([==[{_json.dumps(runs)}]==])
+local rayParams = RaycastParams.new() rayParams.FilterDescendantsInstances = {{rig}} rayParams.FilterType = Enum.RaycastFilterType.Exclude
+local function lowest(p)
+	local cf, s = p.CFrame, p.Size
+	return cf.Y - (math.abs(cf.RightVector.Y) * s.X + math.abs(cf.UpVector.Y) * s.Y + math.abs(cf.LookVector.Y) * s.Z) / 2
+end
+local function groundAt(pos)
+	local hit = workspace:Raycast(pos + Vector3.new(0, 1.5, 0), Vector3.new(0, -6, 0), rayParams)
+	return hit and hit.Position.Y or 0
+end
+local startPos = Vector3.new(-120, 0, 120)
+local function one(run, withLayers)
+	for _, t in animator:GetPlayingAnimationTracks() do t:Stop(0) end
+	hum:Move(Vector3.zero)
+	root.Anchored = true
+	rig:PivotTo(CFrame.new(startPos + Vector3.new(0, groundAt(startPos + Vector3.new(0, 20, 0)) + hum.HipHeight + root.Size.Y / 2, 0)))
+	root.Anchored = false
+	root.AssemblyLinearVelocity = Vector3.zero
+	task.wait(0.5)
+	hum.WalkSpeed = run.ws
+	local handle
+	if withLayers then handle = PL.bind(tr, rig, layers, {{fadeOut = 0.2}}) end
+	tr:Play(0.1)
+	tr:AdjustSpeed(run.rate)
+	hum:Move(Vector3.new(0, 0, -1))
+	task.wait(0.6) -- 起步加速和淡入不算
+	local samples = {{}}
+	local p0, c0 = root.Position, os.clock()
+	while os.clock() - c0 < {seconds} do
+		local s = {{t = os.clock() - c0}}
+		for _, side in {{'Left', 'Right'}} do
+			local f = rig:FindFirstChild(side .. 'Foot')
+			s[side] = {{f.Position.X, lowest(f) - groundAt(f.Position), f.Position.Z}}
+		end
+		table.insert(samples, s)
+		RunService.PostSimulation:Wait()
+	end
+	local dist = (root.Position - p0) * Vector3.new(1, 0, 1)
+	hum:Move(Vector3.zero)
+	tr:Stop(0.2)
+	task.wait(0.4)
+	local steps = handle and handle.stats.steps or 0
+	if handle then handle.destroy() end
+	return {{samples = samples, steps = steps, speed = dist.Magnitude / (os.clock() - c0)}}
+end
+local out = {{}}
+for _, run in runs do
+	out[run.name] = {{ws = run.ws, rate = run.rate, without = one(run, false), with = one(run, true)}}
+end
+rig:Destroy()
+return HS:JSONEncode(out)
+"""
+        self.mcp.call_text("start_stop_play", {"is_start": True})
+        try:
+            _time.sleep(5)
+            raw = self.mcp.luau(code, datamodel="Server", timeout=60 + len(runs) * 2 * (seconds + 2.5))
+        finally:
+            self.mcp.call_text("start_stop_play", {"is_start": False})
+        data = _json.loads(raw)
+        if "error" in data:
+            raise RuntimeError(data["error"])
+        res = {}
+        for name, d in data.items():
+            res[name] = {"walk_speed": d["ws"], "anim_rate": round(d["rate"], 3)}
+            for k in ("without", "with"):
+                v = d[k]
+                res[name][k] = {**_planted_rate(v["samples"]), "steps": v["steps"], "speed": round(v["speed"], 2)}
+        return {"natural_speed": natural_speed, "body": body, "cases": res}
+
     def install_viewer(self, clip, config_luau, plan_luau, ks_names):
         import json as _json
 
@@ -533,6 +652,28 @@ def _summarize_samples(samples: list[dict[str, Any]], contact_h: float = 0.1, pl
     hands = [s["hand"] for s in samples if "hand" in s]
     if hands:
         out["hand_min_dist"] = round(min(hands), 3)
+    return out
+
+
+def _planted_rate(samples: list[dict[str, Any]], planted_h: float = 0.04) -> dict[str, Any]:
+    """移动中的锁脚口径：脚底离地不超过本次最低 + planted_h（踩实）时，这只脚在世界里每秒滑多少 stud，
+    以及踩实时间占比、脚底最低和最高（离地）。角色在走，所以不能用“整段总滑动”，要按踩实的时间归一。"""
+    import math
+
+    out: dict[str, Any] = {}
+    for side in ("Left", "Right"):
+        ys = [s[side][1] for s in samples]
+        lo = min(ys)
+        dist = tsum = 0.0
+        for a, b in zip(samples, samples[1:]):
+            if a[side][1] < lo + planted_h and b[side][1] < lo + planted_h:
+                dist += math.hypot(b[side][0] - a[side][0], b[side][2] - a[side][2])
+                tsum += b["t"] - a["t"]
+        span = samples[-1]["t"] - samples[0]["t"] if len(samples) > 1 else 1.0
+        out[f"{side}_planted_slide_per_s"] = round(dist / tsum, 3) if tsum else None
+        out[f"{side}_planted_frac"] = round(tsum / span, 2)
+        out[f"{side}_min_y"] = round(lo, 3)
+        out[f"{side}_max_y"] = round(max(ys), 3)
     return out
 
 

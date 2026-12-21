@@ -97,3 +97,9 @@ track:Play(bundle.fade["in"])
 ## 规矩
 - 只在测试 place 里跑（命令会检查 PlaceId）。不发布、不上传资产。
 - 特效风格最终要和游戏现有 VFX 对齐（负责人 ADAMmrkeks），现在的模板和调色板是占位。
+
+## 循环动作（走、跑、待机）
+`animgen vfx-auto` 对循环动作不找出招节拍：走跑在每个落脚帧放 `step_L` / `step_R` marker，配 `footstep` 配方（脚下几粒元素火花 + 脚步声挂点，
+asset 留空由游戏按地面材质填）；待机不放 marker。程序化只加 `foot_plant`。循环每圈都会触发，所以不要加重的特效、镜头或后期。
+`animgen vfx <clip> --playtest` 对走跑循环改成让测试角色真的走起来量锁脚（`locomotion_check`）：三种情况——速度对上、WalkSpeed 16 并按比例加快播放、
+WalkSpeed 16 但没调播放速度——各跑不加 / 加 `foot_plant` 两遍，报踩实时脚每秒在世界里滑多少 stud。

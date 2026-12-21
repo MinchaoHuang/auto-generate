@@ -167,6 +167,9 @@ class KimodoGenerator(Generator):
             dump = json.loads(f.read_text())
             cand = dump_to_candidate(dump, f"{spec.clip}_r{seed}_c{i}", fps=spec.fps, rig="soma")
             cand.meta["source_file"] = str(f.relative_to(self.repo)).replace("\\", "/")
+            fc = kimodo_contacts(dump)
+            if fc:
+                cand.meta["foot_contacts"] = fc
             m = smeta.get(f.name, {})
             cand.meta["kimodo_prompt"] = m.get("prompt", spec.kimodo["prompt"])
             if m:
@@ -242,7 +245,11 @@ class KimodoGenerator(Generator):
                 raise RuntimeError(f"kimodo_repair.py 跑完了，但 {out} 里没有结果")
         best, others = self._pick_repair_sample(meta)
         f = out / best["sample"]
-        fixed = dump_to_candidate(json.loads(f.read_text()), f"{cand.id}_fix{a}_{b}", fps=spec.fps, rig="soma")
+        rdump = json.loads(f.read_text())
+        fixed = dump_to_candidate(rdump, f"{cand.id}_fix{a}_{b}", fps=spec.fps, rig="soma")
+        fc = kimodo_contacts(rdump)
+        if fc:
+            fixed.meta["foot_contacts"] = fc
         fixed.meta.update({
             "source_file": self._rel(f),
             "repaired_from": cand.id,
@@ -267,8 +274,9 @@ class KimodoGenerator(Generator):
         if not frames:
             raise ValueError("局部修复要给帧段 [起, 止]")
         a, b = int(min(frames)), int(max(frames))
-        if a < 0 or (cand.frames and b >= cand.frames):
-            raise ValueError(f"帧段 [{a}, {b}] 超出候选 {cand.id} 的 0..{cand.frames - 1}")
+        n = int(cand.meta.get("src_frames") or cand.frames or 0)  # 帧段是原样本的帧号（见 autofix.to_source_frames）
+        if a < 0 or (n and b >= n):
+            raise ValueError(f"帧段 [{a}, {b}] 超出候选 {cand.id} 原样本的 0..{n - 1}")
         src = cand.meta.get("source_file")
         if not src:
             raise ValueError(f"候选 {cand.id} 没有 source_file，不是从 Kimodo run 读出来的，没法局部修复")
@@ -326,6 +334,17 @@ class KimodoGenerator(Generator):
                            capture_output=True, text=True, encoding="utf-8", errors="replace")
         if r.returncode != 0:
             raise RuntimeError(f"Kimodo 局部修复失败：\n{r.stdout[-2000:]}\n{r.stderr[-2000:]}")
+
+
+def kimodo_contacts(dump: dict) -> dict[str, str] | None:
+    """Kimodo 样本自带的逐帧触地标记（6 列：左脚 3 个点、右脚 3 个点）→ {"LeftFoot": "0011…", "RightFoot": …}，
+    任一点触地算这只脚触地。循环动作用它找落脚帧、量站立脚滑动（R15 的脚是一整块，用几何高度判断触地不准）。"""
+    fc = dump.get("foot_contacts")
+    if not fc or not isinstance(fc[0], list) or len(fc[0]) < 2:
+        return None
+    h = len(fc[0]) // 2
+    return {"LeftFoot": "".join("1" if any(r[:h]) else "0" for r in fc),
+            "RightFoot": "".join("1" if any(r[h:]) else "0" for r in fc)}
 
 
 class MotionBricksGenerator(Generator):

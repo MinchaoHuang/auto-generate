@@ -14,6 +14,7 @@
 from __future__ import annotations
 
 import json
+import math
 import subprocess
 import time
 from pathlib import Path
@@ -155,13 +156,17 @@ def preview(cfg: Config, spec_path: Path, seed: int = 0, verbose: bool = True, a
 
 def _capture_one(studio, c, spec: MotionSpec, out: Path, n_frames: int, chk) -> dict[str, Any]:
     tid = studio.build_keyframe_sequence(c)
-    frames = studio.capture(tid, spec.test_bodies, out / "captures" / c.id, n_frames=n_frames)
+    lp = c.meta.get("loop")
+    looped = bool(lp) and "error" not in lp
+    frames = studio.capture(tid, spec.test_bodies, out / "captures" / c.id, n_frames=n_frames, loop=looped)
     sheet = contact_sheet(list(frames.values()), out / "captures" / c.id / "sheet.png")
     return {"temp_anim_id": tid, "frames": frames, "sheet": str(sheet) if sheet else None,
             "duration_s": round(c.frames / c.fps, 2), "source": c.source,
             "source_file": c.meta.get("mixamo_file") or c.meta.get("source_file"), "conform": c.meta.get("conform"),
             "hard_check": [i.__dict__ for i in chk.issues], "metrics": chk.metrics,
-            "repaired_from": c.meta.get("repaired_from"), "power": _power(c)}
+            "repaired_from": c.meta.get("repaired_from"),
+            **({"loop": {k: lp.get(k) for k in ("period_s", "speed", "heading_deg", "match_pose_rad", "seam_extra_deg",
+                                                 "footsteps", "window")}} if looped else {"power": _power(c)})}
 
 
 def _power(c) -> dict[str, Any] | None:
@@ -178,6 +183,13 @@ def _power(c) -> dict[str, Any] | None:
 
 
 def _power_line(c: dict[str, Any]) -> list[str]:
+    lp = c.get("loop")
+    if lp:
+        steps = "、".join(f"{s['foot'][:-4]}@{s['frame']}" for s in lp.get("footsteps") or []) or "没测到"
+        return [f"- 循环（自动找的周期）：一圈 {lp['period_s']} 秒，取自原样本第 {lp['window'][0]}–{lp['window'][1]} 帧，"
+                f"首尾差 {round(math.degrees(lp['match_pose_rad']), 1)}°，接缝多出的角加速度 {lp.get('seam_extra_deg')}°/帧²；"
+                f"自然速度 {lp['speed']} stud/s，方向偏 {lp['heading_deg']}°；落脚 {steps}。"
+                "联系表从侧面拍，6 帧均匀取在一圈里，最后一帧之后接回第一帧"]
     pw = c.get("power")
     if not pw:
         return []
@@ -191,7 +203,8 @@ def _write_critic_task(out: Path, spec: MotionSpec, state: dict[str, Any], lib: 
     lines = [f"# 评审任务：{spec.clip}", "",
              f"动作：{spec.text}（类别 {spec.category}，spec 要求 {spec.frames} 帧 @ {spec.fps}fps）", "",
              "每个候选一张联系表：每行是一种体型（" + "、".join(spec.test_bodies) + "），从左到右是时间，"
-             f"每行 {n_per_row} 帧均匀取自整段动作（首帧到末帧）。", ""]
+             + (f"每行 {n_per_row} 帧均匀取在一圈循环里（侧面拍），最后一帧之后接回第一帧。" if spec.loop else
+              f"每行 {n_per_row} 帧均匀取自整段动作（首帧到末帧）。"), ""]
     for cid, c in state["candidates"].items():
         img = c["sheet"] or ", ".join(p for ps in c["frames"].values() for p in ps)
         lines += [f"## {cid}", f"- 时长 {c['duration_s']} 秒；来源 {c['source']} {c['source_file'] or ''}",
@@ -468,7 +481,13 @@ def vfx(cfg: Config, clip: str, elements: list[str] | None = None, bodies: list[
     say("特效截帧：", sheet, "| marker 最大偏差", worst, "帧")
 
     proc = None
-    if playtest and plan.get("procedural"):
+    lp = cand.meta.get("loop") or {}
+    moving_loop = bool(lp) and "error" not in lp and lp.get("speed", 0) > 0.5
+    if playtest and moving_loop:
+        # 走跑循环：让角色真的走起来量锁脚（原地 fade 进出的检查对它没意义）
+        proc = studio.locomotion_check({**plan, "_ks_name": cand.id}, bodies[0], float(lp["speed"]))
+        say("走跑锁脚检查：", proc)
+    elif playtest and plan.get("procedural"):
         fade = cand.meta.get("fade", {})
         proc = studio.procedural_check(tid, {**plan, "_ks_name": cand.id}, bodies[0], float(fade.get("in", 0.3)),
                                        cand.fps, cand.frames, float(fade.get("out", 0.3)), ground)
@@ -481,8 +500,14 @@ def vfx(cfg: Config, clip: str, elements: list[str] | None = None, bodies: list[
     bundle = {"clip": clip, "candidate": cid, "fps": cand.fps, "frames": cand.frames, "fade": fade,
               "markers": plan.get("markers", []), "effects": plan.get("effects", []),
               "procedural": plan.get("procedural", [])}
+    loop_note = ""
+    if lp and "error" not in lp:
+        bundle["loop"] = {"period_s": lp["period_s"], "natural_speed": lp["speed"], "in_place": lp.get("in_place", True)}
+        loop_note = (f"-- 循环动作：track.Looped = true；"
+                     + (f"原地走跑，自然速度 {lp['speed']} stud/s：移动时 track:AdjustSpeed(humanoid 当前速度 / bundle.loop.natural_speed)，"
+                        "脚才不滑（Humanoid 负责位移）\n" if moving_loop else "待机循环，原速播放\n"))
     (exp / f"{clip}.vfx.luau").write_text(
-        f"-- {clip}：特效计划，由 animgen vfx 从 vfx.json 生成。用法见 studio/src/VfxRuntime.luau。\n"
+        f"-- {clip}：特效计划，由 animgen vfx 从 vfx.json 生成。用法见 studio/src/VfxRuntime.luau。\n" + loop_note +
         f"-- 程序化修饰（procedural）：ProceduralLayers.bind(track, character, bundle.procedural,\n"
         f"--   {{targets = {{enemy = ...}}, fps = bundle.fps, markers = bundle.markers, fadeOut = {fade.get('out', 0.1)}}})，先 bind 再 Play\n"
         f"-- 播放：track:Play({fade.get('in', 0.1)})，停止：track:Stop({fade.get('out', 0.1)})\n"
@@ -562,7 +587,9 @@ def repair(cfg: Config, clip: str, cid: str, frames: list[int], prompt: str | No
     gen = gens.get(cand.source) or gens.get(spec.router_hint)
     if gen is None:
         raise SystemExit(f"配置里没有启用 {cand.source} 生成器")
-    fixed = gen.repair(cand, list(frames), spec)
+    from animgen.tools.autofix import to_source_frames
+
+    fixed = gen.repair(cand, to_source_frames(cand, list(frames)), spec)
     poses: dict[str, Any] = {}
     for k, name in (("start", spec.start_pose), ("end", spec.end_pose)):
         if name:

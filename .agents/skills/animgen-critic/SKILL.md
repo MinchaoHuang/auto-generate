@@ -33,3 +33,8 @@ description: 看 Roblox Studio 里截出的动作联系表，按 rubric 给同�
    **auto 模式**（`critic_task.md` 末尾有“auto 模式”一节）：只写 reviews.json（可以跑 rank 校验），不跑 autofix 和 pick，由 `animgen auto next` 做；修复轮只评审列出的新候选，已有评审保留。
 
 不调用任何大模型 API；评分只来自你看到的图。
+
+## 循环动作（走、跑、待机）
+`critic_task.md` 里循环候选多一行“循环”：周期、首尾差、接缝、自然速度、落脚帧。联系表从正侧面拍，6 帧是一圈里均匀取的，
+最后一帧之后接回第一帧；原地循环里人不往前走是对的。按 `library/rubric/locomotion.md` 或 `idle.md` 看：步态、手脚反向摆动、
+上身稳不稳、脚放平贴地、整圈节奏均匀。不要因为自然速度慢就扣分（游戏会按速度调播放速度），但读起来像散步还是快走要和 text 对得上。
