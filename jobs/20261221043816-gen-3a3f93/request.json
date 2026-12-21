@@ -1,0 +1,59 @@
+{
+  "kind": "gen",
+  "created": "2026-12-21T04:38:17+00:00",
+  "payload": {
+    "spec": {
+      "clip": "loop_walk",
+      "category": "locomotion",
+      "request": "循环走路：自然步速向前走",
+      "text": "普通走路循环：自然步速直线向前走，双臂自然摆动，原地循环（游戏里由 Humanoid 推着走）",
+      "router_hint": "kimodo",
+      "fps": 30,
+      "frames": 78,
+      "loop": true,
+      "priority": "Movement",
+      "start_pose": null,
+      "end_pose": null,
+      "n_candidates": 6,
+      "test_bodies": [
+        "Masculine",
+        "Feminine",
+        "Block"
+      ],
+      "kimodo": {
+        "prompt": "A person walks forward in a straight line at a steady, relaxed pace, arms swinging naturally.",
+        "duration": 6.0,
+        "keyposes": [],
+        "variants": [
+          {
+            "label": "plain",
+            "prompt": "A person walks forward in a straight line at a steady, relaxed pace, arms swinging naturally.",
+            "keyposes": [],
+            "n": 2
+          },
+          {
+            "label": "brisk",
+            "prompt": "Someone walks straight ahead at a normal walking speed with a confident upright posture and relaxed arm swing.",
+            "keyposes": [],
+            "n": 2
+          },
+          {
+            "label": "casual",
+            "prompt": "A person strolls forward casually in a straight line, keeping an even rhythm with each step.",
+            "keyposes": [],
+            "n": 2
+          }
+        ]
+      },
+      "conform": {
+        "loop": {
+          "min_s": 0.8,
+          "max_s": 2.6,
+          "in_place": true
+        }
+      }
+    },
+    "seed": 0,
+    "n": 6
+  }
+}
