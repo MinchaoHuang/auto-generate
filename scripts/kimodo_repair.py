@@ -234,11 +234,15 @@ def evaluate(orig, new, a: int, b: int, cons_frames: list[int], idx: list[int]) 
 
 
 # ---------------------------------------------------------------- 生成
-def _generate(kt, prompt: str, model: str, duration: float, n: int, seed: int, cons: list, cfg_weight,
-              out_dir: Path):
+def _generate(kt, prompt, model: str, duration: float, n: int, seed: int, cons: list, cfg_weight,
+              out_dir: Path, seg_frames: list[int] | None = None):
     """用 kimodo_tools._run_kimodo（主线程版本是进程内常驻模型；老版本调用 kimodo_gen 命令），
-    写出 out_dir/constraints.json 和 out_dir/kimodo/kimodo_XX.npz（n = 1 时可能是 out_dir/kimodo.npz）。"""
-    npzs = kt._run_kimodo(prompt, model, duration, n, seed, cons, cfg_weight, out_dir, "")
+    写出 out_dir/constraints.json 和 out_dir/kimodo/kimodo_XX.npz（n = 1 时可能是 out_dir/kimodo.npz）。
+    prompt 是列表时按多段时间轴生成（seg_frames 每段帧数），约束帧号是全局的，和一段时一样。"""
+    if seg_frames:
+        npzs = kt._run_kimodo(prompt, model, duration, n, seed, cons, cfg_weight, out_dir, "", seg_frames)
+    else:
+        npzs = kt._run_kimodo(prompt, model, duration, n, seed, cons, cfg_weight, out_dir, "")
     return sorted(Path(p) for p in npzs)
 
 
@@ -278,6 +282,10 @@ def repair(run_dir: Path, sample: str, a: int, b: int, n: int = 3, prompt: str |
     run_meta = json.loads((run_dir / "meta.json").read_text(encoding="utf-8")) if (run_dir / "meta.json").exists() else {}
     entry = next((s for s in run_meta.get("samples", []) if isinstance(s, dict)
                   and normalize_sample_name(s.get("sample", "x_0")) == sample), {})
+    # 源样本是多段时间轴生成的、又没给新说法：修复也按原来的分段生成（每段的说法留在它自己的时间里）
+    segs = None if prompt else entry.get("segments")
+    if segs and sum(int(x["end"]) - int(x["start"]) for x in segs) != T:
+        segs = None
     prompt = prompt or entry.get("prompt")
     if not prompt:
         raise SystemExit(f"{run_dir / 'meta.json'} 里没有 {sample} 的 prompt，请用 --prompt 指定")
@@ -296,7 +304,11 @@ def repair(run_dir: Path, sample: str, a: int, b: int, n: int = 3, prompt: str |
 
     cons = build_repair_constraints(d, frames)
     t0 = time.time()
-    npzs = _generate(kt, prompt, model, (T + 0.01) / FPS, n, seed, cons, cfg_weight, out)
+    if segs:
+        npzs = _generate(kt, [x["prompt"] for x in segs], model, T / FPS, n, seed, cons, cfg_weight, out,
+                         [int(x["end"]) - int(x["start"]) for x in segs])
+    else:
+        npzs = _generate(kt, prompt, model, (T + 0.01) / FPS, n, seed, cons, cfg_weight, out)
     gen_s = time.time() - t0
 
     skel = kt.skeleton()
@@ -317,7 +329,7 @@ def repair(run_dir: Path, sample: str, a: int, b: int, n: int = 3, prompt: str |
         outs.append(o)
         samples.append({"sample": o.name, "npz": str(final.relative_to(out)).replace("\\", "/"),
                         "raw_npz": str(p.relative_to(out)).replace("\\", "/"), "seed": seed, "prompt": prompt,
-                        "variant": "repair", "metrics": m,
+                        "variant": "repair", "metrics": m, **({"segments": segs} if segs else {}),
                         "metrics_raw": {k: raw_m[k] for k in ("constraint_err_cm", "outside_err_cm", "seam_jerk_deg")}})
     meta = {"model": model, "repaired_from": {"run": str(run_dir), "sample": sample, "npz": str(src_npz)},
             "frames": [a, b], "n": len(outs), "seed": seed, "prompt": prompt, "duration": T / FPS,

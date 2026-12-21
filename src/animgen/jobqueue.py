@@ -370,8 +370,11 @@ def make_kimodo_handlers(cfg) -> dict[str, Callable[[dict], list[Path]]]:
     def handle_gen(payload: dict) -> list[Path]:
         spec = MotionSpec.from_dict(payload["spec"])
         seed, n = int(payload.get("seed", 0)), int(payload.get("n", 1))
-        if not (spec.kimodo or {}).get("prompt"):
-            raise ValueError("spec.kimodo.prompt 为空")
+        from animgen.tools.timeline import validate_spec
+
+        errs = validate_spec(spec)
+        if errs:
+            raise ValueError("kimodo spec 有问题：" + "；".join(errs))
         d = gen.run_dir(spec, seed)
         if len(list(d.glob("sample_*.json"))) < n:  # 已有足够样本就不重跑（和 generate 的逻辑一致）
             gen._gen_wsl(spec, d, seed, n)

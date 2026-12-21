@@ -416,4 +416,13 @@ def handoff(cand: Candidate, spec: MotionSpec, review: dict | None = None, candi
         "fade": {"in_s": float(fade.get("in", 0.0)), "out_s": float(fade.get("out", 0.0))} if fade else None,
         "beats": detect_beats(cand, spec),
         "curves": _r3(curves(cand)),
+        "segments": _segments(cand),
     }
+
+
+def _segments(cand: Candidate) -> list[dict] | None:
+    """多段描述时间轴生成的候选：各段标签和帧段（conform 之后的帧号），特效可以按段界对齐。"""
+    from animgen.tools.timeline import candidate_segments
+
+    segs = candidate_segments(cand)
+    return [{"label": s["label"], "start": s["start"], "end": s["end"]} for s in segs] if segs else None

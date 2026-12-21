@@ -118,7 +118,8 @@ class KimodoGenerator(Generator):
         交给 PC 上的 `animgen worker` 生成，等结果文件回传到本地 run 目录后照常读。
         可选设置：queue_remote（默认 origin）、queue_branch（默认 animgen-queue）、
         queue_timeout_s（默认 1800）、queue_poll_s（默认 10）。
-    生成参数在 spec.kimodo（prompt、duration、keyposes 姿势约束），见 scripts/kimodo_tools.py。
+    生成参数在 spec.kimodo（prompt、duration、keyposes 姿势约束；或 segments 多段时间轴，见 tools/timeline.py），
+    见 scripts/kimodo_tools.py。
     """
 
     name = "kimodo"
@@ -140,8 +141,11 @@ class KimodoGenerator(Generator):
 
         from animgen.tools.mixamo import dump_to_candidate
 
-        if not spec.kimodo.get("prompt"):
-            raise ValueError("router_hint 是 kimodo 的 spec 要写 kimodo.prompt（英文）")
+        from animgen.tools.timeline import validate_spec
+
+        errs = validate_spec(spec)
+        if errs:
+            raise ValueError("kimodo spec 有问题：\n- " + "\n- ".join(errs))
         d = self.run_dir(spec, seed)
         samples = sorted(d.glob("sample_*.json"))
         if len(samples) < n:
@@ -168,7 +172,9 @@ class KimodoGenerator(Generator):
             cand = dump_to_candidate(dump, f"{spec.clip}_r{seed}_c{i}", fps=spec.fps, rig="soma")
             cand.meta["source_file"] = str(f.relative_to(self.repo)).replace("\\", "/")
             m = smeta.get(f.name, {})
-            cand.meta["kimodo_prompt"] = m.get("prompt", spec.kimodo["prompt"])
+            cand.meta["kimodo_prompt"] = m.get("prompt", spec.kimodo.get("prompt", ""))
+            if m.get("segments"):
+                cand.meta["kimodo_segments"] = m["segments"]
             if m:
                 cand.meta["kimodo_variant"] = m.get("variant")
                 cand.meta["kimodo_constraints"] = m.get("constraints")
@@ -251,7 +257,9 @@ class KimodoGenerator(Generator):
             "repair_metrics": best.get("metrics"),
             "repair_alternatives": [self._rel(out / s["sample"]) for s in others],
         })
-        for k in ("kimodo_variant", "kimodo_constraints"):
+        if best.get("segments"):
+            fixed.meta["kimodo_segments"] = best["segments"]
+        for k in ("kimodo_variant", "kimodo_constraints", "kimodo_segments"):
             if k in cand.meta:
                 fixed.meta[k] = cand.meta[k]
         return fixed
