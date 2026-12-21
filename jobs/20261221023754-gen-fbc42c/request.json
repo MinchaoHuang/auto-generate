@@ -1,0 +1,77 @@
+{
+  "kind": "gen",
+  "created": "2026-12-21T02:37:54+00:00",
+  "payload": {
+    "spec": {
+      "clip": "auto2_fire_uppercut",
+      "category": "combat",
+      "text": "火焰上勾拳：右拳收在腰侧、身体下沉蓄力，左脚向前跨一步，同时右拳从下往上猛力勾起到下巴前上方、急停，停顿片刻后收拳回到站立",
+      "router_hint": "kimodo",
+      "rig": "R15",
+      "fps": 30,
+      "frames": 75,
+      "loop": false,
+      "priority": "Action",
+      "start_pose": "idle_default",
+      "end_pose": "idle_default",
+      "keyframes": [],
+      "contacts": {},
+      "test_bodies": [
+        "Masculine",
+        "Feminine",
+        "Block"
+      ],
+      "n_candidates": 6,
+      "vfx": [],
+      "procedural": [],
+      "kimodo": {
+        "prompt": "A fighter crouches and pulls the right fist down to the hip, steps forward with the left foot, then drives a powerful right uppercut upward, stopping sharply above chin height, holds for a moment, and returns to a relaxed standing pose.",
+        "duration": 2.5,
+        "keyposes": [
+          {
+            "frame": 0,
+            "pose": "idle"
+          }
+        ],
+        "variants": [
+          {
+            "label": "text_a",
+            "n": 2,
+            "keyposes": [
+              {
+                "frame": 0,
+                "pose": "idle"
+              }
+            ],
+            "prompt": "A fighter crouches and pulls the right fist down to the hip, steps forward with the left foot, then drives a powerful right uppercut upward, stopping sharply above chin height, holds for a moment, and returns to a relaxed standing pose."
+          },
+          {
+            "label": "text_b",
+            "n": 2,
+            "keyposes": [
+              {
+                "frame": 0,
+                "pose": "idle"
+              }
+            ],
+            "prompt": "A boxer dips the body low and explodes upward with a fast right uppercut punch, the fist rising from the waist to above the head in one sharp motion, then lowers the arm and stands up straight."
+          },
+          {
+            "label": "text_c",
+            "n": 2,
+            "keyposes": [
+              {
+                "frame": 0,
+                "pose": "idle"
+              }
+            ],
+            "prompt": "A person lunges one step forward and swings the right fist upward hard as if launching an enemy into the air, the arm snapping to a stop, then steps back to a neutral stance."
+          }
+        ]
+      },
+      "conform": {}
+    },
+    "seed": 0,
+    "n": 6
+  }
+}
