@@ -226,7 +226,52 @@ def _load(model: str):
         os.environ.setdefault("HF_HUB_OFFLINE", "1")
         dev = "cuda" if torch.cuda.is_available() else "cpu"
         _MODELS[model] = load_model(model, device=dev, default_family="Kimodo")
+        _skip_empty_constraints(_MODELS[model])
     return _MODELS[model]
+
+
+def _skip_empty_constraints(m) -> None:
+    """多段生成时 Kimodo 把全局约束按段裁剪（crop_move），落不进某段的约束会变成 0 帧的约束集，
+    create_conditions 对 0 帧 reshape 报错（2026-12-21 实测，kimodo/motion_rep/conditioning.py write_frames）。
+    这里在建条件前把 0 帧的约束集去掉；一段时约束都有帧，不受影响。"""
+    rep = getattr(m, "motion_rep", None)
+    if rep is None or getattr(rep, "_animgen_skip_empty", False):
+        return
+    orig = rep.create_conditions_from_constraints
+
+    def filtered(constraints_lst, *args, **kwargs):
+        keep = [c for c in constraints_lst if getattr(c, "frame_indices", None) is None or len(c.frame_indices) > 0]
+        return orig(keep, *args, **kwargs)
+
+    rep.create_conditions_from_constraints = filtered
+    rep._animgen_skip_empty = True
+
+    # 后处理（post_processing=True）每段也拿裁剪后的约束，同样去掉 0 帧的
+    try:
+        import kimodo.model.kimodo_model as km
+    except ImportError:
+        return
+    if getattr(km, "_animgen_skip_empty", False) or not hasattr(km, "post_process_motion"):
+        return
+    orig_pp = km.post_process_motion
+
+    def _nonempty(c) -> bool:
+        return getattr(c, "frame_indices", None) is None or len(c.frame_indices) > 0
+
+    def pp(*args, **kwargs):
+        args = list(args)
+        cons = kwargs.get("constraint_lst", args[4] if len(args) > 4 else None)
+        if isinstance(cons, list):
+            cons = [[c for c in x if _nonempty(c)] if isinstance(x, list) else x for x in cons]
+            cons = [x for x in cons if not hasattr(x, "frame_indices") or _nonempty(x)]
+            if "constraint_lst" in kwargs:
+                kwargs["constraint_lst"] = cons
+            else:
+                args[4] = cons
+        return orig_pp(*args, **kwargs)
+
+    km.post_process_motion = pp
+    km._animgen_skip_empty = True
 
 
 def segment_plan(kv: dict, fps: int = 30) -> tuple[list[str], list[int]]:
