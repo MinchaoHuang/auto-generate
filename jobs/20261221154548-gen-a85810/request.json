@@ -1,0 +1,140 @@
+{
+  "kind": "gen",
+  "created": "2026-12-21T15:45:48+00:00",
+  "payload": {
+    "spec": {
+      "clip": "ms_punch_straight_seg",
+      "category": "combat",
+      "text": "右手直拳：抬手准备、重心后移，右手沿直线快速打出到手臂伸直、急停，然后收回放下站好",
+      "router_hint": "kimodo",
+      "rig": "R15",
+      "fps": 30,
+      "frames": 60,
+      "loop": false,
+      "priority": "Action",
+      "start_pose": "idle_default",
+      "end_pose": "idle_default",
+      "keyframes": [],
+      "contacts": {},
+      "test_bodies": [
+        "Masculine",
+        "Feminine",
+        "Block"
+      ],
+      "n_candidates": 6,
+      "vfx": [],
+      "procedural": [],
+      "kimodo": {
+        "keyposes": [
+          {
+            "frame": 0,
+            "pose": "idle"
+          }
+        ],
+        "variants": [
+          {
+            "label": "seg_a_traj",
+            "n": 2,
+            "keyposes": [
+              {
+                "frame": 0,
+                "pose": "idle"
+              }
+            ],
+            "segments": [
+              {
+                "label": "windup",
+                "duration": 0.6,
+                "prompt": "A person brings both hands up in front of the chest and draws the right elbow back slightly, shifting weight onto the back foot."
+              },
+              {
+                "label": "strike",
+                "duration": 0.4,
+                "prompt": "A person drives the right arm straight forward at shoulder height in one fast motion, fully extending the elbow and stopping sharply."
+              },
+              {
+                "label": "recover",
+                "duration": 1.0,
+                "prompt": "A person pulls the right arm back, lowers both arms to the sides and stands relaxed."
+              }
+            ]
+          },
+          {
+            "label": "seg_b_boxing",
+            "n": 2,
+            "keyposes": [
+              {
+                "frame": 0,
+                "pose": "idle"
+              }
+            ],
+            "segments": [
+              {
+                "label": "windup",
+                "duration": 0.6,
+                "prompt": "A boxer raises both fists to the chin in a guard stance."
+              },
+              {
+                "label": "strike",
+                "duration": 0.4,
+                "prompt": "A boxer throws a hard right cross, snapping the right fist straight out at the target."
+              },
+              {
+                "label": "recover",
+                "duration": 1.0,
+                "prompt": "A boxer retracts the fist to the guard, then drops the hands and stands normally."
+              }
+            ]
+          },
+          {
+            "label": "seg_c_body",
+            "n": 2,
+            "keyposes": [
+              {
+                "frame": 0,
+                "pose": "idle"
+              }
+            ],
+            "segments": [
+              {
+                "label": "windup",
+                "duration": 0.6,
+                "prompt": "A fighter steps the left foot slightly forward and cocks the right hand beside the hip."
+              },
+              {
+                "label": "strike",
+                "duration": 0.4,
+                "prompt": "A fighter punches straight ahead with the right hand, rotating the hips and shoulders into the punch."
+              },
+              {
+                "label": "recover",
+                "duration": 1.0,
+                "prompt": "A fighter brings the right hand back and returns to a relaxed standing pose."
+              }
+            ]
+          }
+        ],
+        "segments": [
+          {
+            "label": "windup",
+            "duration": 0.6,
+            "prompt": "A person brings both hands up in front of the chest and draws the right elbow back slightly, shifting weight onto the back foot."
+          },
+          {
+            "label": "strike",
+            "duration": 0.4,
+            "prompt": "A person drives the right arm straight forward at shoulder height in one fast motion, fully extending the elbow and stopping sharply."
+          },
+          {
+            "label": "recover",
+            "duration": 1.0,
+            "prompt": "A person pulls the right arm back, lowers both arms to the sides and stands relaxed."
+          }
+        ]
+      },
+      "conform": {}
+    },
+    "seed": 0,
+    "n": 6
+  }
+}
