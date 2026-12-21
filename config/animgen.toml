@@ -31,7 +31,7 @@ endpoint = "http://<3090-PC>:8002"   # 占位
 client = "mcp"           # mcp：直接起 Studio 自带的 StudioMCP（stdio）；fake：本地假数据
 test_bodies = ["Masculine", "Feminine"]
 # 只在未发布的空 place（PlaceId 0）上操作；要用存好的测试 place 时把它的 PlaceId 加进来
-allowed_place_ids = []
+allowed_place_ids = [73307446451168]   # "auto test"：Max 2026-12-21 存成私有体验的测试 place
 # studio_name = "Place1"   # 开着多个 Studio 时用名字选
 
 [pipeline]
