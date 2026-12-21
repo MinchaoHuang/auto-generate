@@ -301,8 +301,19 @@ VFX_FORMAT = """{
     {"marker": "cast", "template": "element_burst", "attach": "RightHand", "params": {"count": 60}},
     {"marker": "cast", "template": "glow", "attach": "RightHand", "params": {"duration": 0.6}}
   ],
-  "procedural": [{"layer": "foot_plant"}, {"layer": "look_at", "params": {"weight": 0.6}}]
+  "procedural": [
+    {"layer": "foot_plant"},
+    {"layer": "look_at", "params": {"target": "enemy", "offset": [0, 1.8, -6], "weight": 0.5}},
+    {"layer": "hand_reach", "params": {"side": "Right", "target": "enemy", "offset": [1.0, 1.7, -2.4],
+                                       "window": {"start": "swing", "peak": "cast", "release": 38, "finish": 44}}}
+  ]
 }"""
+
+PROCEDURAL_LAYERS = {
+    "foot_plant": {"snap", "release", "step", "step_time", "step_height", "fast", "blend", "hip", "hip_max"},
+    "look_at": {"target", "offset", "weight", "smooth", "chain_root", "max_angle", "window"},
+    "hand_reach": {"side", "target", "offset", "window", "weight", "smooth", "pole"},
+}
 
 
 _LUAU_KEYWORDS = {"and", "break", "do", "else", "elseif", "end", "false", "for", "function", "if", "in", "local",
@@ -354,14 +365,50 @@ def validate_vfx_plan(plan: dict[str, Any], frames: int, templates: list[str]) -
             errs.append(f"特效 {e.get('template')} 用了不存在的 marker {e.get('marker')}")
         if e.get("template") not in templates:
             errs.append(f"没有特效模板 {e.get('template')}（有：{templates}）")
-    for p in plan.get("procedural", []):
-        if p.get("layer") not in ("foot_plant", "look_at"):
-            errs.append(f"不认识的程序化修饰 {p.get('layer')}（有 foot_plant、look_at）")
+    errs += validate_procedural(plan.get("procedural", []), names, frames)
+    return errs
+
+
+def validate_procedural(layers: list[dict[str, Any]], markers: set[str], frames: int) -> list[str]:
+    """程序化修饰层的参数检查（运行时见 studio/src/ProceduralLayers.luau）。"""
+    errs = []
+
+    def frame_ref(v: Any, where: str) -> None:
+        if isinstance(v, bool) or not isinstance(v, (int, str)):
+            errs.append(f"{where} 要写 marker 名或帧号，现在是 {v!r}")
+        elif isinstance(v, str) and v not in markers:
+            errs.append(f"{where} 用了不存在的 marker {v}")
+        elif isinstance(v, int) and not 0 <= v < frames:
+            errs.append(f"{where} 帧号 {v} 超出 0–{frames - 1}")
+
+    for L in layers:
+        kind, params = L.get("layer"), L.get("params") or {}
+        if kind not in PROCEDURAL_LAYERS:
+            errs.append(f"不认识的程序化修饰 {kind}（有 {'、'.join(PROCEDURAL_LAYERS)}）")
+            continue
+        extra = set(params) - PROCEDURAL_LAYERS[kind]
+        if extra:
+            errs.append(f"{kind} 不认识的参数 {sorted(extra)}")
+        if kind in ("look_at", "hand_reach") and not (params.get("target") or params.get("offset")):
+            errs.append(f"{kind} 要写 target（游戏传入的目标名）或 offset（以角色根为原点的点，-Z 前方）")
+        if "offset" in params and not (isinstance(params["offset"], list) and len(params["offset"]) == 3):
+            errs.append(f"{kind} 的 offset 要是 [x, y, z]")
+        if kind == "hand_reach":
+            if params.get("side", "Right") not in ("Left", "Right"):
+                errs.append(f"hand_reach 的 side 只能是 Left 或 Right")
+            win = params.get("window")
+            if not isinstance(win, dict) or not {"start", "peak", "finish"} <= set(win):
+                errs.append("hand_reach 要写 window：{start, peak, release?, finish}（marker 名或帧号）")
+        win = params.get("window")
+        if isinstance(win, dict):
+            for k in ("start", "peak", "release", "finish"):
+                if k in win:
+                    frame_ref(win[k], f"{kind}.window.{k}")
     return errs
 
 
 def vfx(cfg: Config, clip: str, elements: list[str] | None = None, bodies: list[str] | None = None,
-        playtest: bool = False, verbose: bool = True) -> dict[str, Any]:
+        playtest: bool = False, verbose: bool = True, ground: str = "flat") -> dict[str, Any]:
     """读 agent 写的 out/<clip>/vfx.json：搭带 marker 的 KeyframeSequence，编辑模式挂特效逐帧播放截图，
     检查 marker 触发时刻；--playtest 时再在 playtest 里检查程序化修饰。导出 out/<clip>/export/。"""
     from animgen.datatypes import Candidate
@@ -422,8 +469,9 @@ def vfx(cfg: Config, clip: str, elements: list[str] | None = None, bodies: list[
 
     proc = None
     if playtest and plan.get("procedural"):
-        fade_in = float(cand.meta.get("fade", {}).get("in", 0.3))
-        proc = studio.procedural_check(tid, {**plan, "_ks_name": cand.id}, bodies[0], fade_in, cand.fps, cand.frames)
+        fade = cand.meta.get("fade", {})
+        proc = studio.procedural_check(tid, {**plan, "_ks_name": cand.id}, bodies[0], float(fade.get("in", 0.3)),
+                                       cand.fps, cand.frames, float(fade.get("out", 0.3)), ground)
         say("程序化修饰检查：", proc)
 
     # 导出：动作数据 + marker + 特效计划（Luau 表，给 VfxRuntime.bind 用）+ 建议淡入淡出
@@ -435,6 +483,8 @@ def vfx(cfg: Config, clip: str, elements: list[str] | None = None, bodies: list[
               "procedural": plan.get("procedural", [])}
     (exp / f"{clip}.vfx.luau").write_text(
         f"-- {clip}：特效计划，由 animgen vfx 从 vfx.json 生成。用法见 studio/src/VfxRuntime.luau。\n"
+        f"-- 程序化修饰（procedural）：ProceduralLayers.bind(track, character, bundle.procedural,\n"
+        f"--   {{targets = {{enemy = ...}}, fps = bundle.fps, markers = bundle.markers, fadeOut = {fade.get('out', 0.1)}}})，先 bind 再 Play\n"
         f"-- 播放：track:Play({fade.get('in', 0.1)})，停止：track:Stop({fade.get('out', 0.1)})\n"
         f"return {_to_luau(bundle)}\n", encoding="utf-8")
     _dump(exp / f"{clip}.keyframes.json", {**cand.to_dict(), "markers": plan.get("markers", [])})

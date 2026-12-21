@@ -6,6 +6,7 @@ import unittest
 from pathlib import Path
 
 from animgen.config import REPO_ROOT
+from animgen import steps
 from animgen.vfx_auto import classify, detect_beats, plan_from_beats, vfx_auto
 from animgen.vfx_recipes import expand, list_recipes
 
@@ -46,6 +47,17 @@ class BeatTest(unittest.TestCase):
         self.assertIn("swing", recipes)
         impact = next(e for e in plan["effects"] if e["recipe"] == "impact")
         self.assertEqual(impact["attach"], "RightHand")
+        # 没有手位置曲线（老的 selected.json）时只加锁脚
+        self.assertEqual(plan["procedural"], [{"layer": "foot_plant"}])
+        c["hand_pos"] = {h: [[0.5, 1.0, -2.0]] * N for h in ("RightHand", "LeftHand")}
+        c["head_pos"] = [[0.0, 1.7, -0.5]] * N
+        plan = plan_from_beats("t", "t_c0", beats, c, "右手一记直拳", "combat", N, FPS)
+        layers = {L["layer"]: L.get("params", {}) for L in plan["procedural"]}
+        self.assertEqual(set(layers), {"foot_plant", "look_at", "hand_reach"})
+        hr = layers["hand_reach"]
+        hit = next(m["frame"] for m in plan["markers"] if m["name"] == "release")
+        self.assertEqual((hr["side"], hr["target"], hr["window"]["peak"]), ("Right", "enemy", hit))
+        self.assertEqual(steps.validate_procedural(plan["procedural"], {m["name"] for m in plan["markers"]}, N), [])
 
     def test_jump(self):
         c = base_curves()

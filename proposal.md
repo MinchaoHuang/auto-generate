@@ -1,6 +1,6 @@
 # Infinity Elements 动作量产 Agent 系统立项书
 
-Dec 16, 2026 · @Max Huang · 最后更新 Dec 20, 2026
+Dec 16, 2026 · @Max Huang · 最后更新 Dec 21, 2026
 
 ## 项目概述
 
@@ -33,6 +33,7 @@ Dec 16, 2026 · @Max Huang · 最后更新 Dec 20, 2026
 | 错误标签 + 自动修复（2026-12-20） | 固定 15 个错误标签，每个对应修复、淘汰或只记录；batch1 硬指标不过的 6 个候选全部 1 轮修好，48 个候选全部通过 | 见“错误标签和自动修复” |
 | 第 4 步：接 Kimodo | 光环展示动作（V 字高举）4 个候选，姿势约束全部命中，硬指标通过；Studio 评审 c2 第一，特效同步 ≤ 1 帧，两种体型 playtest 播放正常 | 见“第 4 步结果” |
 | 高级特效层（2026-12-20） | 8 个新模板（多层粒子、多层拖尾、动态打光、后期拉起并复原、轮廓光、镜头 FOV 冲击、地面冲击波、持续光环场）+ 5 个按动作节点的配方 + skill 里的特效设计分册；后期和镜头只改本人画面、结束复原，手机自动降级 | 见“高级特效层” |
+| 程序化修饰层（2026-12-21） | 脚贴地、看向、手部到位三层在 Roblox 运行时叠到动作上，`bind` 挂到动作轨道。batch1 八个动作加上勾拳，从 idle 淡入淡出时站立脚滑动从 0.3–1.8 stud 降到 0.03–0.23 stud，不增加穿地，跳和踢的抬脚高度不变；手打到目标的距离从 0.50–0.65 降到 0.03 stud | 见“程序化修饰层” |
 | 特效自动配 + Mac 整段联调（2026-12-21） | `animgen vfx-auto` 从动作节拍自动选配方写特效草稿；batch1 的 8 个动作全部自动选定、配好特效并导出，marker 偏差 ≤ 1 帧。Mac 上 queue 模式用新句子“向前跨一步，右手猛地打出一记火焰上勾拳”走完生成到特效导出，状态 done，人没跑命令 | 见“特效自动配和 Mac 整段联调” |
 
 **今天定下的几件事**
@@ -49,7 +50,7 @@ Dec 16, 2026 · @Max Huang · 最后更新 Dec 20, 2026
 | 动作来源只有 9 个 Mixamo 动作 | 出拳（0.55）和施法（0.58）没有合格候选，只有庆祝（0.82）达标 | Kimodo 已接通（第 4 步），可以用它重做出拳和施法 |
 | R15 没有手指关节 | 出拳时手是张开的，靠动作改不了 | 换手部网格，或接受张手 |
 | 编辑模式里 IKControl 不生效、粒子不到 1 秒就消失 | 程序化修饰只能在 playtest 里检查；特效预览要慢放截图 | 已在 `animgen vfx` 里处理 |
-| 锁脚还不完善 | 施法左脚没改善，锁脚后脚底会陷进地面 0.1–0.18 stud | 用脚的实际最低点代替包围盒，或改用只锁位置的 IK |
+| 锁脚（2026-12-21 已重做） | 旧版的左脚没改善、脚陷地 0.1–0.18 stud 都已解决。还剩：动画本身在地上拖着脚走（直拳的弓步，右脚 2.9 stud）只能降到约 1 stud；骨盆下沉只在代码里，没在“地面比站立处低”的场景实测 | 拖脚走的动作交给评审和局部修复；以后加一个坑洼地面的检查 |
 | 同一批候选之间差异太小（2026-12-20 已改进） | 第 4 步的 4 个候选高潮姿势几乎一样，Max 在 playtest 里看觉得都差不多。原因是 4 帧全身姿势约束把节奏和姿势都钉死了，4 个样本又用同一句 prompt | spec 加 `kimodo.variants`：3 种说法 × 3 种约束松紧（起始 idle + 高潮帧全身 / 高潮帧只约束双手 / 不加约束），每种自己一个 seed。新加候选差异度量（`tools/diversity.py`）：手轨迹两两平均差从 0.27 升到 0.82 stud，关节平均差从 6.9° 升到 22.3°。代价是生成时间从 34 秒到 89 秒（每种说法要重新加载一次文本编码器），不加约束的 2 个里有 1 个、只约束手的 2 个里有 1 个被关节翻转挡掉 |
 | 特效风格和调色板是占位 | 可能和游戏现有 VFX 不一致。2026-12-20 加了高级特效层后，效果强度和颜色更显眼，风格偏差也更明显 | 和 ADAMmrkeks 对齐；元素风格集中在 `Elements.luau`，配方强度集中在 `library/vfx_recipes/`，对齐时只改这两处 |
 | 截帧画面偏小、角色全黑 | 4 个候选的高潮姿势被约束成几乎一样，评审只能靠起势和收势区分；细节（仰头、穿模）要裁图近看 | 截帧相机拉近、给 proxy 换浅色或描边 |
@@ -179,6 +180,46 @@ Dec 16, 2026 · @Max Huang · 最后更新 Dec 20, 2026
   - vfx-auto 的规则只在 batch1 和这一句上校过。
   - 集成分支还没开 PR。
 
+### 程序化修饰层（2026-12-21）
+
+**结论**：程序化修饰做成了一个运行时模块 `studio/src/ProceduralLayers.luau`，只用 Roblox 自带的 IKControl 和关节 Transform，没有第三方库，不涉及模型训练、场景或物理。游戏里在播放动作前调用 `ProceduralLayers.bind(track, character, bundle.procedural, {targets = {enemy = ...}})`，三层随动作的淡入淡出生效和收起。在 Mac 的 Studio playtest 里用 batch1 的 8 个动作和上勾拳验证，每个动作都从默认 idle 淡入、结尾淡出回 idle，各跑一遍不加修饰和加修饰做对比。
+
+- **三层**：
+  - `foot_plant` 脚贴地：踩实的脚钉在原地；淡入淡出时站姿宽窄不同，脚被拖开超过 0.35 stud 就补一小步（0.14 秒、抬脚 0.18 stud），不再直接滑过去。动画里脚抬高超过 0.15 stud 就松开，所以踮脚、踢腿、跳跃照常。脚不穿地，地面高低不平时脚落在实际地面上，地面比站立处低时骨盆下沉（最多 0.6 stud）。
+  - `look_at` 看向：上身到头转向目标，目标偏到身后超过 110° 时自动淡出。
+  - `hand_reach` 手部到位：在 marker 定的时间窗里（起拉、到位、开始松、松完）把手拉到目标，比如打中敌人。
+  - 层里写的 `target`（`enemy`、`focus`）由游戏运行时传入，没传就跳过这一层；`offset` 只给预览和检查用。
+- **旧锁脚失效的三个原因**（都在 playtest 里实测确认）：
+  - 任何时候读部件位置，读到的都是上一帧 IK 之后的结果。旧版拿它判断落地和被拖，脚一锁上就再也松不开。改成在 `PreSimulation` 里从 HumanoidRootPart 顺着关节 Transform 正向计算，得到动画本来的脚位置，误差小于 0.002 stud。
+  - Position 类型的 IKControl 会按引擎自己的腿模型重解整条腿，即使权重为 0 也会把脚尖压下约 15°、脚底穿地 0.2 stud。改用 Transform 类型，目标旋转取动画本来的旋转；权重为 0 时关掉 Enabled。
+  - IKControl 会遵守 Avatar Joint Upgrade 加在关节上的 BallSocketConstraint 限制（脚踝 10°、髋 40°）。生成的动作常超出这些限制，目标只要偏一点，求解器就把关节夹回限制内，脚整体掉下 0.2–0.35 stud。手脚 IK 生效时临时关掉这条链的限制，误差降到 0.001 stud 以下；权重回到 0、动作结束或角色死亡时恢复原值，不影响布娃娃。看向不关，转头转腰本来就该有限度。
+- **对比结果**（Masculine 体型；滑动是脚底离地 0.1 stud 以内时的水平移动，和第 3 步同一口径）：
+
+| 动作 | 站立脚滑动，左 / 右（stud） | 穿地 | 其他 |
+| --- | --- | --- | --- |
+| 火球施法 | 0.97 / 1.52 → 0.08 / 0.20 | 不增加 | 补了 4 步 |
+| 晶石失望 | 0.68 / 1.68 → 0.06 / 0.22 | 不增加 | |
+| 稀有晶石欢呼 | 1.64 / 1.77 → 0.23 / 0.21 | 原来 -0.21 / -0.13，现在 -0.01 / -0.03 | |
+| 正面受击 | 0.43 / 1.39 → 0.09 / 0.22 | 不增加 | 后退的抬脚高度不变 |
+| 蓄力跳 | 1.23 / 1.49 → 0.15 / 0.21 | 原来 -0.12 / -0.17，现在 -0.05 / -0.16（落地那帧动画本身就穿） | 离地 2.2 / 1.7 stud 不变 |
+| NPC 招手 / 挥手 | 0.97 / 1.38 → 0.08 / 0.14；0.98 / 1.39 → 0.14 / 0.17 | 不增加 | |
+| 直拳 | 0.31 / 2.89 → 0.03 / 0.97 | 不增加 | 右脚是源动作里拖着地走的弓步，只能减一部分；加 `hand_reach` 后手到目标 0.65 → 0.03 stud |
+| 火焰上勾拳（三层全开） | 1.37 / 1.58 → 0.14 / 0.16 | 不增加 | 目标放在左前方 45°，头朝目标的点积 0.57 → 0.88；手到目标 0.50 → 0.03 stud |
+
+  - 体型：上勾拳在 Feminine 和 Block 上也一样（1.18 / 1.44 → 0.10 / 0.18，1.13 / 1.64 → 0.21 / 0.15）。
+  - 不平地面：右脚下垫 0.4 stud 台阶（`animgen vfx --playtest --ground step`），不加修饰时右脚整个陷在台阶里（-0.43），加了以后右脚落在台阶面上（0.00），整段两只脚都不滑。
+  - 代价：补步时脚会离地 0.17 stud 左右，所以“最高离地”比不加时高一点；稀有晶石欢呼这类原本就站得稳的动作，补步带来 0.1 stud 左右的移动。
+- **接进流水线**：
+  - `animgen vfx --playtest` 改用 `bind` 检查，多报几项：踩实脚滑动、去掉开头 0.15 秒的最低离地高度、最高离地（确认没把踢腿锁死）、手离目标最近距离、补了几步。
+  - `vfx.json` 的 `procedural` 有参数校验（层名、参数名、时间窗里的 marker 和帧号、目标）。
+  - `vfx-auto` 起草时自动写：都有 `foot_plant`；出招类加 `look_at enemy` 和出手那只手的 `hand_reach enemy`，时间窗是命中帧前 8 帧到后 8 帧；手势类加 `look_at focus`。上勾拳、直拳、招手、挥手四个已定稿计划也补上了这些层。
+  - 导出的 `<clip>.vfx.luau` 开头写了 `bind` 的用法。
+- **还没做的**：
+  - 骨盆下沉只在代码里，没测“地面比站立处低”的场景；也没在坑洼地形、斜坡上测。
+  - 只测了升级后的 AnimationConstraint 关节。老的 Motor6D 关节代码里有分支，但没测。
+  - 游戏里角色在移动时（走跑混合）的锁脚没测，现在只覆盖原地动作和它前后的淡入淡出。
+  - 多人时由每个客户端各自给看得见的角色挂修饰，没实测性能。
+
 ## 目标与范围
 
 第一期的目标：输入一句需求，系统自动产出能直接在 Roblox 里播放的 R15 动画，以及挂在动画关键帧上的特效和程序化修饰，动画师只需要审核和小修。
@@ -232,6 +273,7 @@ Dec 16, 2026 · @Max Huang · 最后更新 Dec 20, 2026
 | `Animator:StepAnimations` 可以手动推进动画，官方示例用于在 Studio 里预览（[Animator](https://create.roblox.com/docs/reference/engine/classes/Animator)）；配合 `execute_luau` 在编辑模式下逐帧推进，再用 `screen_capture` 截帧 | 预览不进 playtest，截帧时间点可以精确控制；2026-12-17 实测可行（见下表） |
 | `Keyframe:AddMarker` 可以给关键帧加 KeyframeMarker（[Keyframe](https://create.roblox.com/docs/reference/engine/classes/Keyframe)） | 搭 KeyframeSequence 时直接写入特效 marker，运行时用 `GetMarkerReachedSignal` 触发 |
 | 商用：Roblox 使用条款 §5.3 写明不对生成内容主张新的知识产权，但不保证生成结果唯一，也不提供赔偿；§3.6.1 的 AI 披露要求是否覆盖制作阶段用 AI 做的动画，条款没写清（[Roblox Terms of Use](https://en.help.roblox.com/hc/en-us/articles/52986395990932-Roblox-Terms-of-Use)） | 可以商用，但撞车风险自担；AI 披露问题列入待确认 |
+| IKControl 只在 playtest / 游戏里生效；读部件位置拿到的是上一帧 IK 后的结果，`PreSimulation` 里关节 Transform 才是这一帧动画本来的姿势；Position 类型会重解整条链；IK 遵守 Avatar Joint Upgrade 加的 BallSocketConstraint 角度限制（[IKControl](https://create.roblox.com/docs/reference/engine/classes/IKControl)、[AnimationConstraint](https://create.roblox.com/docs/reference/engine/classes/AnimationConstraint)；后三条是 2026-12-21 实测） | 程序化修饰从关节 Transform 正向算动画姿势，手脚用 Transform 类型 IK，生效时临时放开关节限制，见“程序化修饰层” |
 | Animation Capture 可以把单人、15 秒以内的视频转成 R15 动画（[Animation capture](https://create.roblox.com/docs/animation/capture)） | 备用路径：模型做不好的动作，由动画师拍参考视频转换 |
 | 装了 HumanoidRigDescription 的自定义角色可以播放任意 R15 动画（[Adaptive Animation](https://create.roblox.com/docs/characters/adaptive-animation)） | 二期做怪物和特殊 NPC 时可以走这条路 |
 | 测试角色可以选 Masculine 或 Feminine 体型（[Import emotes](https://create.roblox.com/docs/avatar/emotes/import)） | 每个动画至少在两种体型上检查穿模 |
@@ -480,7 +522,7 @@ playtest 验证（2026-12-20，本人角色特写，火和水，0.25 倍慢放�
 | `build_in_studio` | 关节数据 → KeyframeSequence → 临时 ID | Studio MCP `execute_luau` |
 | `hard_check` | 起止姿势、命中帧、位移、脚滑、穿模、循环接缝，返回带帧号的诊断 | Python |
 | `make_vfx` | 选定动作后，在关键帧加 KeyframeMarker，套用特效模板（粒子、光效、拖尾、镜头震动、音效） | agent 写 `vfx.json`，`animgen vfx` 截帧验证并导出；运行时 `VfxRuntime.bind` 用 `GetMarkerReachedSignal` 触发 |
-| `add_procedural` | 叠加 IK 看向、脚贴地（锁脚）等程序化修饰 | `studio/src/ProceduralLayers.luau`（IKControl），`animgen vfx --playtest` 验证 |
+| `add_procedural` | 叠加脚贴地（锁脚、补步、贴合不平地面）、看向、手部到位 | `studio/src/ProceduralLayers.luau`（IKControl + 关节 Transform），`bind` 挂到动作轨道；`animgen vfx --playtest` 验证；`vfx-auto` 自动起草 |
 | `capture` | 在三种官方体型上逐帧推进并截图，拼成联系表 | `animgen preview`：编辑模式 `StepAnimations` + `screen_capture` |
 | `vlm_review` | 按 rubric 打分、排序、写出带时间点的问题 | agent 或评审子代理看联系表，写 `reviews.json`，`animgen rank` 出排序 |
 | `submit` / `escalate` | 送动画师审核 / 预算用完转人工 | 审核队列 |

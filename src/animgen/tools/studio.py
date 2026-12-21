@@ -46,7 +46,7 @@ class StudioClient(ABC):
         raise NotImplementedError
 
     def procedural_check(self, temp_id: str, plan: dict[str, Any], body: str, fade_in: float,
-                         fps: int, frames: int) -> dict[str, Any]:
+                         fps: int, frames: int, fade_out: float = 0.3, ground: str = "flat") -> dict[str, Any]:
         """在 playtest 里从 idle 淡入播放，叠上程序化修饰，逐帧量脚底高度、脚滑和头部朝向。"""
         raise NotImplementedError
 
@@ -108,7 +108,7 @@ class FakeStudio(StudioClient):
         fired = [{"marker": m["name"], "time": m["frame"] / fps} for m in plan.get("markers", [])]
         return {"shots": shots, "fired": {el: fired for el in elements}}
 
-    def procedural_check(self, temp_id, plan, body, fade_in, fps, frames):
+    def procedural_check(self, temp_id, plan, body, fade_in, fps, frames, fade_out=0.3, ground="flat"):
         return {"layers": [p["layer"] for p in plan.get("procedural", [])], "without": {}, "with": {}}
 
     def install_viewer(self, clip, config_luau, plan_luau, ks_names):
@@ -331,13 +331,16 @@ return 'ok'
         self.mcp.luau("for _, c in (_G.AnimgenVfxConns or {}) do c:Disconnect() end _G.AnimgenVfxConns = nil return 'ok'")
         return {"shots": shots, "fired": fired}
 
-    def procedural_check(self, temp_id, plan, body, fade_in, fps, frames):
-        """playtest 里跑两遍（不加 / 加程序化修饰），对比脚底高度、接触段脚滑和头部朝向。会启动并停止 playtest。"""
+    def procedural_check(self, temp_id, plan, body, fade_in, fps, frames, fade_out=0.3, ground="flat"):
+        """playtest 里从默认 idle 淡入播放、结尾淡出回 idle，跑两遍（不加 / 用 ProceduralLayers.bind 加程序化修饰），
+        逐帧量最终姿势：脚底高度、接触段脚滑、抬脚高度、头和目标的夹角、手到目标的距离。会启动并停止 playtest。
+        ground="step"：在右脚下垫一块 0.4 stud 高的台阶，检查地面不平时的贴地和骨盆下沉。"""
         import json as _json
         import time as _time
 
         ks_name = plan.get("_ks_name")
         layers = plan.get("procedural", [])
+        opts = {"fps": fps, "markers": plan.get("markers", []), "fadeOut": fade_out}
         code = f"""
 local HS = game:GetService('HttpService')
 local rig = workspace.AnimgenStage:FindFirstChild('Test_{body}') or workspace.AnimgenStage:FindFirstChild('Proxy_{body}')
@@ -358,57 +361,101 @@ local clip = load(id)
 clip.Priority = Enum.AnimationPriority.Action
 clip.Looped = false
 local layers = HS:JSONDecode([==[{_json.dumps(layers)}]==])
+local opts = HS:JSONDecode([==[{_json.dumps(opts)}]==])
 local rayParams = RaycastParams.new() rayParams.FilterDescendantsInstances = {{rig}} rayParams.FilterType = Enum.RaycastFilterType.Exclude
+local root = rig.HumanoidRootPart
+-- 测试 place 里有的体型叠在同一个位置：把离得近的其他测试角色挪开（playtest 里改的，停止后复原）
+for _, m in workspace.AnimgenStage:GetChildren() do
+	local r = m ~= rig and m:FindFirstChild('HumanoidRootPart')
+	if r and (r.Position - root.Position).Magnitude < 8 then m:PivotTo(m:GetPivot() + Vector3.new(0, 0, 30)) end
+end
 local groundY = (function()
-	local hit = workspace:Raycast(rig.HumanoidRootPart.Position, Vector3.new(0, -50, 0), rayParams)
+	local hit = workspace:Raycast(root.Position, Vector3.new(0, -50, 0), rayParams)
 	return hit and hit.Position.Y or 0
 end)()
+local block
+if '{ground}' == 'step' then
+	block = Instance.new('Part') block.Anchored = true block.Size = Vector3.new(1.6, 0.4, 2.4)
+	block.CFrame = CFrame.new(rig.RightFoot.Position.X, groundY + 0.2, rig.RightFoot.Position.Z) * root.CFrame.Rotation
+	block.Parent = workspace
+end
+local function lowest(p)
+	local cf, s = p.CFrame, p.Size
+	return cf.Y - (math.abs(cf.RightVector.Y) * s.X + math.abs(cf.UpVector.Y) * s.Y + math.abs(cf.LookVector.Y) * s.Z) / 2
+end
+local function groundAt(pos)
+	local hit = workspace:Raycast(pos + Vector3.new(0, 1.5, 0), Vector3.new(0, -4, 0), rayParams)
+	return hit and hit.Position.Y or groundY
+end
+-- 目标点（两遍用同一批，没修饰的那一遍当基线）
+local function targetPos(L)
+	local o = L.params and L.params.offset
+	if not o then return nil end
+	return root.CFrame:PointToWorldSpace(Vector3.new(o[1], o[2], o[3]))
+end
 local function run(withLayers)
 	for _, t in animator:GetPlayingAnimationTracks() do t:Stop(0) end
-	idle:Play(0) task.wait(0.5)
-	local made = {{}}
-	local target
-	for _, L in layers do
-		if L.layer == 'look_at' then
-			-- 两遍都放目标，没有修饰的那一遍也量头和目标的夹角，当基线
-			target = Instance.new('Part') target.Anchored = true target.CanCollide = false target.Transparency = 1
-			local o = L.params and L.params.offset or {{-4, 0.5, -6}}
-			target.Position = rig.Head.Position + Vector3.new(o[1], o[2], o[3]) target.Parent = workspace
-			if withLayers then for _, x in PL.lookAt(rig, target, L.params) do table.insert(made, x) end end
-		elseif L.layer == 'foot_plant' and withLayers then
-			for _, x in PL.footPlant(rig, L.params) do table.insert(made, x) end
+	idle:Play(0) task.wait(0.6)
+	local probes = {{}}
+	for i, L in layers do
+		local p = targetPos(L)
+		if p then
+			local a = Instance.new('Attachment') a.WorldPosition = p a.Parent = workspace.Terrain
+			probes[i] = a
 		end
+	end
+	local handle
+	if withLayers then
+		local o = table.clone(opts) o.targets = {{}}
+		for i, L in layers do if probes[i] and L.params and L.params.target then o.targets[L.params.target] = probes[i] end end
+		-- 没写 target 名的层直接用 offset（模块自己放点）；有名字的用上面放好的同一个点
+		handle = PL.bind(clip, rig, layers, o)
 	end
 	clip:Play({fade_in})
 	local samples = {{}}
 	local t0 = os.clock()
-	while os.clock() - t0 < {frames / fps + fade_in} do
-		local s = {{t = os.clock() - t0}}
+	local len = clip.Length
+	local stopped = false
+	while os.clock() - t0 < len + 0.1 do -- 动作在 len - fade_out 开始淡出，len 时淡完；之后修饰松开，回到不带修饰的 idle
+		local now = os.clock() - t0
+		if not stopped and now >= len - {fade_out} then clip:Stop({fade_out}) idle:Play(0) stopped = true end
+		local s = {{t = now, ct = clip.TimePosition}}
 		for _, side in {{'Left', 'Right'}} do
 			local f = rig:FindFirstChild(side .. 'Foot')
-			s[side] = {{f.Position.X, f.Position.Y - f.Size.Y / 2 - groundY, f.Position.Z}}
+			s[side] = {{f.Position.X, lowest(f) - groundAt(f.Position), f.Position.Z}}
 		end
-		if target then s.look = rig.Head.CFrame.LookVector:Dot((target.Position - rig.Head.Position).Unit) end
+		for i, L in layers do
+			local a = probes[i]
+			if a and L.layer == 'look_at' then
+				s.look = rig.Head.CFrame.LookVector:Dot((a.WorldPosition - rig.Head.Position).Unit)
+			elseif a and L.layer == 'hand_reach' then
+				local hand = rig:FindFirstChild((L.params.side or 'Right') .. 'Hand')
+				s.hand = (hand.Position - a.WorldPosition).Magnitude
+			end
+		end
 		table.insert(samples, s)
 		task.wait(1 / {fps})
 	end
-	clip:Stop(0)
-	if target then target:Destroy() end
-	PL.remove(made)
-	return samples
+	local steps = handle and handle.stats.steps or 0
+	if handle then handle.destroy() end
+	for _, a in probes do a:Destroy() end
+	return {{samples = samples, steps = steps}}
 end
-return HS:JSONEncode({{without = run(false), with = run(true)}})
+local res = {{without = run(false), with = run(true)}}
+if block then block:Destroy() end
+return HS:JSONEncode(res)
 """
         self.mcp.call_text("start_stop_play", {"is_start": True})
         try:
             _time.sleep(5)
-            raw = self.mcp.luau(code, datamodel="Server", timeout=180)
+            raw = self.mcp.luau(code, datamodel="Server", timeout=240)
         finally:
             self.mcp.call_text("start_stop_play", {"is_start": False})
         data = _json.loads(raw)
         if "error" in data:
             raise RuntimeError(data["error"])
-        return {"layers": [p["layer"] for p in layers], **{k: _summarize_samples(v) for k, v in data.items()}}
+        return {"layers": [p["layer"] for p in layers], "ground": ground,
+                **{k: {**_summarize_samples(v["samples"]), "steps": v["steps"]} for k, v in data.items()}}
 
 
     def install_viewer(self, clip, config_luau, plan_luau, ks_names):
@@ -456,22 +503,36 @@ return HS:JSONEncode({{without = run(false), with = run(true)}})
         return _json.loads(self.mcp.luau(code, timeout=120))
 
 
-def _summarize_samples(samples: list[dict[str, Any]], contact_h: float = 0.1) -> dict[str, Any]:
-    """脚底高度和接触时脚滑（stud）、头和目标方向的平均点积。"""
+def _summarize_samples(samples: list[dict[str, Any]], contact_h: float = 0.1, planted_h: float = 0.04) -> dict[str, Any]:
+    """脚底离地高度（最低、最高）、接触时脚滑（stud）、头和目标方向的平均点积、手离目标的最近距离。
+    contact_slide：脚底离地 < contact_h 时的水平移动（旧口径，补步的起落段也会算进去）；
+    planted_slide：脚底离地不超过这只脚本次最低高度 + planted_h 时的水平移动（真正踩实的脚在滑）。"""
     import math
 
     out: dict[str, Any] = {"n": len(samples)}
     for side in ("Left", "Right"):
         ys = [s[side][1] for s in samples]
-        out[f"{side}_min_y"] = round(min(ys), 3)
-        slide = 0.0
+        lo = min(ys)
+        out[f"{side}_min_y"] = round(lo, 3)
+        settled = [s[side][1] for s in samples if s.get("t", 1.0) > 0.15]
+        if settled:
+            out[f"{side}_min_y_settled"] = round(min(settled), 3)  # 去掉开头 IK 权重渐入的 0.15 秒
+        out[f"{side}_max_y"] = round(max(ys), 3)
+        slide = planted = 0.0
         for a, b in zip(samples, samples[1:]):
+            d = math.hypot(b[side][0] - a[side][0], b[side][2] - a[side][2])
             if a[side][1] < contact_h and b[side][1] < contact_h:
-                slide += math.hypot(b[side][0] - a[side][0], b[side][2] - a[side][2])
+                slide += d
+            if a[side][1] < lo + planted_h and b[side][1] < lo + planted_h:
+                planted += d
         out[f"{side}_contact_slide"] = round(slide, 3)
+        out[f"{side}_planted_slide"] = round(planted, 3)
     looks = [s["look"] for s in samples if "look" in s]
     if looks:
         out["look_dot_mean"] = round(sum(looks) / len(looks), 3)
+    hands = [s["hand"] for s in samples if "hand" in s]
+    if hands:
+        out["hand_min_dist"] = round(min(hands), 3)
     return out
 
 

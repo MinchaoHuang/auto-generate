@@ -14,9 +14,9 @@
   animgen autofix <clip>... [--include-warn] 按错误标签（评审 + 硬指标）自动局部修复，最多 3 轮，不过就淘汰
   animgen vfx-auto <clip>                    从选定动作找节拍（蓄力、出手、受击、高潮、落地……），按规则选特效配方，
                                              写特效计划草稿 library/vfx_plans/<clip>.json（不需要 Studio）
-  animgen vfx <clip> [--element fire] [--playtest]
+  animgen vfx <clip> [--element fire] [--playtest [--ground step]]
                                              按 out/<clip>/vfx.json 挂特效截帧、查 marker 同步、导出；
-                                             --playtest 时在 playtest 里查程序化修饰（脚贴地、看向）
+                                             --playtest 时在 playtest 里查程序化修饰（脚贴地、看向、手部到位）
   animgen viewer <clip>                      把候选装进测试 place，在 Studio 里按 Play 后按数字键切换着看
 所有命令都接受 --config（默认 config/animgen.toml；测试用 config/animgen.fake.toml）。
 """
@@ -84,6 +84,8 @@ def main(argv: list[str] | None = None) -> int:
     v.add_argument("--element", action="append", help="预览哪些元素，可重复；默认 fire 和 water")
     v.add_argument("--body", action="append", help="预览哪些体型，可重复；默认 Masculine 和 Block")
     v.add_argument("--playtest", action="store_true", help="在 playtest 里检查程序化修饰（会启动并停止 playtest）")
+    v.add_argument("--ground", choices=["flat", "step"], default="flat",
+                   help="playtest 检查用的地面：step 在右脚下垫 0.4 stud 台阶，查地面不平时的贴地")
     v.add_argument("-q", "--quiet", action="store_true")
 
     w = sub.add_parser("viewer", help="把候选装进测试 place，playtest 里按键切换着看")
@@ -132,7 +134,7 @@ def main(argv: list[str] | None = None) -> int:
 
         _print([vfx_auto(cfg.resolve("out_dir"), cfg.resolve("library_dir"), c, force=a.force) for c in a.clip])
     elif a.cmd == "vfx":
-        _print(steps.vfx(cfg, a.clip, a.element, a.body, a.playtest, verbose=not a.quiet))
+        _print(steps.vfx(cfg, a.clip, a.element, a.body, a.playtest, verbose=not a.quiet, ground=a.ground))
     elif a.cmd == "viewer":
         _print(steps.viewer(cfg, a.clip))
     return 0

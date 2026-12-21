@@ -1,6 +1,6 @@
 {
   "candidate": "auto2_fire_uppercut_r2_c2",
-  "note": "animgen vfx-auto 草稿（动作类型 strike）。windup@11 → windup：开始下沉蓄力（第 11 帧）；swing@21 → swing：出手前 8 帧挂拖尾；release@29 → impact：RightHand 速度峰后伸到最远（第 29 帧），全片最重（agent 审过：FK 核对蓄力下沉第 10–16 帧、手打到顶第 29–30 帧，草稿直接采用）",
+  "note": "animgen vfx-auto 草稿（动作类型 strike）。windup@11 → windup：开始下沉蓄力（第 11 帧）；swing@21 → swing：出手前 8 帧挂拖尾；release@29 → impact：RightHand 速度峰后伸到最远（第 29 帧），全片最重（agent 审过：FK 核对蓄力下沉第 10–16 帧、手打到顶第 29–30 帧，草稿直接采用）。程序化：Right 手第 21–37 帧拉向 enemy（命中第 29 帧），看向 enemy（2026-12-21 补程序化修饰）",
   "markers": [
     {
       "name": "windup",
@@ -40,6 +40,36 @@
   "procedural": [
     {
       "layer": "foot_plant"
+    },
+    {
+      "layer": "look_at",
+      "params": {
+        "target": "enemy",
+        "offset": [
+          0.0,
+          1.77,
+          -6.0
+        ],
+        "weight": 0.5
+      }
+    },
+    {
+      "layer": "hand_reach",
+      "params": {
+        "side": "Right",
+        "target": "enemy",
+        "offset": [
+          0.855,
+          1.924,
+          -2.206
+        ],
+        "window": {
+          "start": 21,
+          "peak": 29,
+          "release": 31,
+          "finish": 37
+        }
+      }
     }
   ]
 }

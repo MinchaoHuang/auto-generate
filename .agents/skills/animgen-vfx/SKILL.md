@@ -38,7 +38,12 @@ description: 给选定的 R15 动作配特效和程序化修饰：在关键帧�
     {"marker": "cast", "recipe": "impact", "attach": "RightHand", "intensity": 1.2, "skip": ["post_fx"]},
     {"marker": "cast", "template": "shockwave", "params": {"parts": ["ring"], "radius": 6}, "delay": 0.05, "min_quality": 0.5}
   ],
-  "procedural": [{"layer": "foot_plant"}, {"layer": "look_at", "params": {"weight": 0.5, "offset": [-4, 0.5, -7]}}]
+  "procedural": [
+    {"layer": "foot_plant"},
+    {"layer": "look_at", "params": {"target": "enemy", "offset": [-3, 1.8, -5], "weight": 0.5}},
+    {"layer": "hand_reach", "params": {"side": "Right", "target": "enemy", "offset": [0.6, 2.0, -2.2],
+                                       "window": {"start": "raise", "peak": "cast", "release": 36, "finish": 42}}}
+  ]
 }
 ```
 - 配方条目：`recipe`、`attach`（替换配方里的 `$attach`；`$hands`、`$feet` 展开成左右两个）、`intensity`（乘到每层）、
@@ -53,16 +58,27 @@ description: 给选定的 R15 动作配特效和程序化修饰：在关键帧�
 - 首字母大写的是共享模块：`Elements.luau`（元素风格表）、`FxKit.luau`（画质、包络、借用复原、内置贴图）。
 - 颜色不要写死：元素由运行时传入（玩家当前光环）。
 - 挂点用 R15 部件名（RightHand、LeftHand、Head、UpperTorso、HumanoidRootPart……）；省略 = HumanoidRootPart。
-- 程序化修饰：`foot_plant`（锁脚，站着的脚在淡入淡出和原地动作里不滑）基本都加；`look_at`（头和上身转向目标）
-  只在动作有朝向对象时加。
+- 程序化修饰（运行时代码 `studio/src/ProceduralLayers.luau`，游戏里用 `ProceduralLayers.bind` 挂到动作轨道上）：
+  - `foot_plant` 基本都加：踩实的脚不滑；淡入淡出时站姿宽窄不同，脚被拖开超过 0.35 stud 就补一小步（不再直接滑过去）；
+    脚不穿地；地面高低不平时脚落在实际地面上，地面比角色站的地低时骨盆下沉。参数一般不用改，见模块开头。
+  - `look_at`：头和上身转向目标，只在动作有朝向对象时加。目标偏到身后（超过 `max_angle`，默认 110°）自动淡出。
+  - `hand_reach`：命中类动作在 `window`（`start` 起拉、`peak` 到位、`release` 开始松、`finish` 松完；marker 名或帧号）里
+    把手拉到目标，打中游戏里的敌人。`peak` 放在命中 marker 上。
+  - `target` 是游戏运行时传进来的目标名（`enemy`、`focus`……），没传就跳过这一层；`offset` 是以角色根为原点（-Z 前方）
+    的点，只给预览和 playtest 检查用。hand_reach 的 offset 要放在动画手的位置附近（差 0.3–0.6 stud），检查时才看得出 IK 在拉。
+  - `vfx-auto` 草稿会自动写：都有 foot_plant；出招类加 `look_at enemy` 和出手那只手的 `hand_reach enemy`
+    （offset 是动画里命中帧的手位置）；手势类加 `look_at focus`。
 
 ## 3. 运行
 `PYTHONPATH=src python3 -m animgen vfx <clip> --playtest`
 - 编辑模式下挂特效逐帧播放，每个 marker 截 3 张（当帧、+3、+8 帧），火和水两种元素 × Masculine 和 Block，
   拼成 `out/<clip>/vfx/sheet.png`。特效按 0.2 倍慢放截图，和动画时间对得上（编辑模式下粒子不到 1 秒就不画了）。
 - 记录每个 marker 实际触发的时间，`max_sync_error_frames` 应 ≤ 1。
-- `--playtest` 会启动并停止 playtest（只在测试 place 里），从默认 idle 淡入播放两遍（不加 / 加程序化修饰），
-  比较脚底最低高度、接触时脚滑和头朝目标的程度。IKControl 在编辑模式下不生效，所以这一步必须在 playtest 里。
+- `--playtest` 会启动并停止 playtest（只在测试 place 里），从默认 idle 淡入播放、结尾淡出回 idle，跑两遍
+  （不加 / 用 `ProceduralLayers.bind` 加），比较：`*_planted_slide`（踩实的脚滑了多少，应 ≤ 0.15）、`*_min_y`（穿地，
+  不应比不加时更低）、`*_max_y`（抬脚高度，应和不加时一样，说明没把踢腿、跳跃锁住）、`look_dot_mean`、
+  `hand_min_dist`（手离目标最近距离，应 ≤ 0.05）、`steps`（补了几步）。IKControl 在编辑模式下不生效，所以这一步必须在 playtest 里。
+  `--ground step` 在右脚下垫 0.4 stud 台阶，查地面不平时的贴地。
 - 看 sheet：按 design.md 第 6 节的自检清单过。不满意就改 vfx.json 再跑。
 - 编辑模式截图里看得到后期（挂在 Studio 镜头上），看不到镜头冲击（只在 playtest 生效）。镜头冲击、复原和画质降级
   用 `animgen viewer <clip>` 在 playtest 里看：按 1–N 播放，E 换元素，Q 切画质（自动 / 手机 0.5 / 极简 0.3）。
@@ -71,7 +87,12 @@ description: 给选定的 R15 动作配特效和程序化修饰：在关键帧�
 `out/<clip>/export/` 里有 `<clip>.vfx.luau`（特效计划 + marker + 建议淡入淡出时间，游戏里交给
 `studio/src/VfxRuntime.luau` 的 `bind(track, character, plan, aura, templates, Elements, onFire, FxKit)`；
 游戏里把 `library/vfx_templates/` 的模板、Elements、FxKit 都放成 ReplicatedStorage 下的 ModuleScript，在客户端绑定）和 `<clip>.keyframes.json`（带 marker 的动作数据）。
-连同 sheet 一起给人审核。程序化修饰的运行时代码在 `studio/src/ProceduralLayers.luau`。
+连同 sheet 一起给人审核。程序化修饰在游戏里这样挂（先 bind 再 Play，淡入段也能锁脚；玩家角色在自己的客户端上挂）：
+```lua
+local h = ProceduralLayers.bind(track, character, bundle.procedural,
+    { targets = { enemy = enemyHRP }, fps = bundle.fps, markers = bundle.markers, fadeOut = bundle.fade.out })
+track:Play(bundle.fade["in"])
+```
 
 ## 规矩
 - 只在测试 place 里跑（命令会检查 PlaceId）。不发布、不上传资产。

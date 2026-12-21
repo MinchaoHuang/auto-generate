@@ -1,9 +1,15 @@
 {
   "candidate": "batch1_punch_straight_r0_c4",
-  "note": "定稿（特效师审稿）。FK 核对：护架在头部高度，第 10 帧右手收得最近（离肩 0.77、前伸 z -0.37，加速前速度最低），第 12 帧开始加速，第 19 帧速度峰（10.3 stud/s），第 24 帧伸到最远（z -2.96、离肩 1.29）且速度骤降到 1.5，之后收回。评审说 c4 正面看像从头顶落下的摆拳，但根坐标系里手只从 y 1.27 升到 1.67、向前推了 2.6 stud，真正的出拳就是 12→24 这段。改动：windup 从 13（已在加速中）挪到 10（蓄拳点）；去掉第 16 帧单独的 swing marker（离 windup 3 帧、离 release 8 帧，违反 0.3 秒间隔），拖尾改挂在 windup 节点上延迟 0.07 秒（≈第 12 帧开始加速）持续 0.4 秒到出拳到底；release 留在 24，全片唯一最重节点；灯光 range 按 design.md 收到 6–9。",
+  "note": "定稿（特效师审稿）。FK 核对：护架在头部高度，第 10 帧右手收得最近（离肩 0.77、前伸 z -0.37，加速前速度最低），第 12 帧开始加速，第 19 帧速度峰（10.3 stud/s），第 24 帧伸到最远（z -2.96、离肩 1.29）且速度骤降到 1.5，之后收回。评审说 c4 正面看像从头顶落下的摆拳，但根坐标系里手只从 y 1.27 升到 1.67、向前推了 2.6 stud，真正的出拳就是 12→24 这段。改动：windup 从 13（已在加速中）挪到 10（蓄拳点）；去掉第 16 帧单独的 swing marker（离 windup 3 帧、离 release 8 帧，违反 0.3 秒间隔），拖尾改挂在 windup 节点上延迟 0.07 秒（≈第 12 帧开始加速）持续 0.4 秒到出拳到底；release 留在 24，全片唯一最重节点；灯光 range 按 design.md 收到 6–9。程序化：Right 手第 16–32 帧拉向 enemy（命中第 24 帧），看向 enemy（2026-12-21 补程序化修饰）",
   "markers": [
-    {"name": "windup", "frame": 10},
-    {"name": "release", "frame": 24}
+    {
+      "name": "windup",
+      "frame": 10
+    },
+    {
+      "name": "release",
+      "frame": 24
+    }
   ],
   "effects": [
     {
@@ -11,9 +17,16 @@
       "recipe": "windup",
       "intensity": 0.6,
       "params": {
-        "light_rig": {"range": 7, "attack": 0.25},
-        "highlight": {"attack": 0.25},
-        "post_fx": {"attack": 0.25}
+        "light_rig": {
+          "range": 7,
+          "attack": 0.25
+        },
+        "highlight": {
+          "attack": 0.25
+        },
+        "post_fx": {
+          "attack": 0.25
+        }
       }
     },
     {
@@ -22,16 +35,56 @@
       "attach": "RightHand",
       "intensity": 0.8,
       "delay": 0.07,
-      "params": {"trail_layers": {"duration": 0.4}}
+      "params": {
+        "trail_layers": {
+          "duration": 0.4
+        }
+      }
     },
     {
       "marker": "release",
       "recipe": "impact",
       "attach": "RightHand",
-      "params": {"light_rig": {"range": 8}}
+      "params": {
+        "light_rig": {
+          "range": 8
+        }
+      }
     }
   ],
   "procedural": [
-    {"layer": "foot_plant"}
+    {
+      "layer": "foot_plant"
+    },
+    {
+      "layer": "look_at",
+      "params": {
+        "target": "enemy",
+        "offset": [
+          0.0,
+          1.47,
+          -6.0
+        ],
+        "weight": 0.5
+      }
+    },
+    {
+      "layer": "hand_reach",
+      "params": {
+        "side": "Right",
+        "target": "enemy",
+        "offset": [
+          0.337,
+          1.672,
+          -2.959
+        ],
+        "window": {
+          "start": 16,
+          "peak": 24,
+          "release": 26,
+          "finish": 32
+        }
+      }
+    }
   ]
 }

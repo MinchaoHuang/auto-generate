@@ -60,6 +60,9 @@ def curves(cand: Candidate) -> dict[str, Any]:
         "root_height": [round(pos["LowerTorso"][f][1] - pos["LowerTorso"][0][1], 3) for f in range(n)],
         "feet_height": [round(min(pos["LeftFoot"][f][1], pos["RightFoot"][f][1]) - foot0, 3) for f in range(n)],
         "torso_speed": [round(x, 3) for x in speed(pos["UpperTorso"])],
+        # 以 HumanoidRootPart 为原点（-Z 前方）的手和头位置，程序化修饰草稿用来定 offset
+        "hand_pos": {h: [[round(v, 3) for v in pos[h][f]] for f in range(n)] for h in HANDS},
+        "head_pos": [[round(v, 3) for v in pos["Head"][f]] for f in range(n)],
     }
 
 
@@ -195,6 +198,7 @@ def plan_from_beats(clip: str, cand_id: str, beats: list[dict[str, Any]], c: dic
                     text: str, category: str, frames: int, fps: int) -> dict[str, Any]:
     kind = classify(text, category)
     picks: list[tuple[str, int, dict[str, Any], str]] = []  # (marker 名, 帧, 条目, 理由)
+    strike_rel: dict[str, Any] | None = None
 
     def want(name, frame, entry, why):
         picks.append((name, int(max(0, min(frames - 1, frame))), entry, why))
@@ -251,6 +255,7 @@ def plan_from_beats(clip: str, cand_id: str, beats: list[dict[str, Any]], c: dic
             want("swing", sw, {"recipe": "swing", "attach": att,
                                "params": {"trail_layers": {"duration": round((rel["frame"] - sw + 4) / fps, 2)}}},
                  "出手前 8 帧挂拖尾")
+            strike_rel = rel
             want("release", rel["frame"], {"recipe": "impact", "attach": att},
                  f"{rel['joint']} 速度峰后伸到最远（第 {rel['frame']} 帧），全片最重")
         else:
@@ -344,9 +349,35 @@ def plan_from_beats(clip: str, cand_id: str, beats: list[dict[str, Any]], c: dic
         "note": f"animgen vfx-auto 草稿（动作类型 {kind}）。" + "；".join(notes),
         "markers": markers,
         "effects": effects,
-        "procedural": [{"layer": "foot_plant"}],
+        "procedural": procedural_draft(kind, strike_rel, c, frames, notes),
         "auto": {"kind": kind, "beats": beats, "decisions": notes},
     }
+
+
+def procedural_draft(kind: str, rel: dict[str, Any] | None, c: dict[str, Any] | None, frames: int,
+                     notes: list[str]) -> list[dict[str, Any]]:
+    """程序化修饰草稿（运行时代码见 studio/src/ProceduralLayers.luau）：
+    - foot_plant 都加；
+    - 出招（strike）：出手那只手在命中帧前后用 hand_reach 拉到游戏传入的 "enemy"，头和上身 look_at "enemy"；
+    - 手势（gesture，招手、打招呼）：look_at "focus"（游戏传对话对象或玩家）。
+    target 名在游戏里没传时这一层自动跳过；offset 只给预览和 playtest 检查用（hand_reach 的 offset 就是动画里命中帧的手位置，
+    检查时可以改成偏一点的位置看 IK 拉手的效果）。"""
+    layers: list[dict[str, Any]] = [{"layer": "foot_plant"}]
+    if c is None or "hand_pos" not in c:
+        return layers
+    def ahead(f: int) -> list[float]:
+        return [0.0, round(c["head_pos"][f][1], 2), -6.0]
+    if kind == "strike" and rel and rel.get("joint") in HANDS:
+        f, side = int(rel["frame"]), rel["joint"].replace("Hand", "")
+        win = {"start": max(0, f - 8), "peak": f, "release": min(frames - 1, f + 2), "finish": min(frames - 1, f + 8)}
+        layers.append({"layer": "look_at", "params": {"target": "enemy", "offset": ahead(f), "weight": 0.5}})
+        layers.append({"layer": "hand_reach", "params": {"side": side, "target": "enemy",
+                                                         "offset": c["hand_pos"][rel["joint"]][f], "window": win}})
+        notes.append(f"程序化：{side} 手第 {win['start']}–{win['finish']} 帧拉向 enemy（命中第 {f} 帧），看向 enemy")
+    elif kind == "gesture":
+        layers.append({"layer": "look_at", "params": {"target": "focus", "offset": ahead(0), "weight": 0.5}})
+        notes.append("程序化：看向 focus（对话对象 / 玩家）")
+    return layers
 
 
 # ---------------------------------------------------------------- 入口

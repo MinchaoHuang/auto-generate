@@ -9,7 +9,7 @@
 | `src/BuildKeyframeSequence.luau` | 关节旋转 JSON → KeyframeSequence（含 KeyframeMarker）→ 临时动画 ID | `StudioClient.build_keyframe_sequence` |
 | `src/PlayAndCapture.luau` | 在 Masculine / Feminine 测试角色上播放，编辑模式下用 `Animator:StepAnimations` 逐帧推进，配合 MCP `screen_capture` 截帧 | `StudioClient.capture` |
 | `src/VfxRuntime.luau` | 运行时用 `AnimationTrack:GetMarkerReachedSignal` 触发特效模板 | `VfxArtist.make_vfx` |
-| `src/ProceduralLayers.luau` | IKControl 看向目标、脚贴地等程序化修饰 | `VfxArtist.add_procedural` |
+| `src/ProceduralLayers.luau` | 运行时程序化修饰：脚贴地（锁脚、补步、贴合不平地面）、看向目标、手部到位；`bind(track, character, layers, opts)` 挂到动作轨道上。已在 Studio 0.751 playtest 实测（2026-12-21） | `animgen vfx --playtest`（`MCPStudio.procedural_check`） |
 | `src/ViewerClient.luau` | 候选查看器（LocalScript）：playtest 里按数字键在自己角色和三个测试体型上切换播放候选，E 换特效元素，R 重新摆放测试体型 | `animgen viewer` |
 
 临时 ID 来自 `KeyframeSequenceProvider:RegisterKeyframeSequence`，只在 Studio 里有效，不产生线上资产。
