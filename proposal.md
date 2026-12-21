@@ -35,7 +35,7 @@ Dec 16, 2026 · @Max Huang · 最后更新 Dec 21, 2026
 | 高级特效层（2026-12-20） | 8 个新模板（多层粒子、多层拖尾、动态打光、后期拉起并复原、轮廓光、镜头 FOV 冲击、地面冲击波、持续光环场）+ 5 个按动作节点的配方 + skill 里的特效设计分册；后期和镜头只改本人画面、结束复原，手机自动降级 | 见“高级特效层” |
 | 程序化修饰层（2026-12-21） | 脚贴地、看向、手部到位三层在 Roblox 运行时叠到动作上，`bind` 挂到动作轨道。batch1 八个动作加上勾拳，从 idle 淡入淡出时站立脚滑动从 0.3–1.8 stud 降到 0.03–0.23 stud，不增加穿地，跳和踢的抬脚高度不变；手打到目标的距离从 0.50–0.65 降到 0.03 stud | 见“程序化修饰层” |
 | 特效自动配 + Mac 整段联调（2026-12-21） | `animgen vfx-auto` 从动作节拍自动选配方写特效草稿；batch1 的 8 个动作全部自动选定、配好特效并导出，marker 偏差 ≤ 1 帧。Mac 上 queue 模式用新句子“向前跨一步，右手猛地打出一记火焰上勾拳”走完生成到特效导出，状态 done，人没跑命令 | 见“特效自动配和 Mac 整段联调” |
-| 自动上传进游戏（2026-12-21，第一次真上传待 Max 确认） | 找到不需要 API key 的发布路径：Studio 里 `AssetService:CreatePlatformContentAsync` 直接把带 marker 的 KeyframeSequence 发成 Animation 资产，改动后发新版本、ID 不变。`animgen publish`（默认只列计划）、`animgen game-kit`、`animgen grant` 和游戏侧 `AnimgenPlayer` 已写好；playtest 里用临时 ID 跑上勾拳，marker 偏差 ≤ 0.5 帧，锁脚 IK 播放时生效、播完清理干净 | 见“自动上传进游戏” |
+| 自动上传进游戏（2026-12-21） | 找到不需要 API key 的发布路径：Studio 里 `AssetService:CreatePlatformContentAsync` 直接把带 marker 的 KeyframeSequence 发成 Animation 资产，改动后发新版本、ID 不变。`animgen publish`（默认只列计划）、`animgen game-kit`、`animgen grant` 和游戏侧 `AnimgenPlayer` 已写好；火焰上勾拳已发到 Max 个人账号（`rbxassetid://76158330559068`），playtest 里用真实资产 ID 播放，marker 偏差 ≤ 0.5 帧，锁脚 IK 生效、播完清理干净 | 见“自动上传进游戏” |
 
 **今天定下的几件事**
 
@@ -223,7 +223,7 @@ Dec 16, 2026 · @Max Huang · 最后更新 Dec 21, 2026
 
 ### 自动上传进游戏（2026-12-21）
 
-**结论**：发布不需要 API key，也不用人点 Save to Roblox。在开着的 Studio 里通过 StudioMCP 的 `execute_luau` 调 `AssetService:CreatePlatformContentAsync(kfs, Enum.AssetType.Animation, opts)`，直接把搭好的 KeyframeSequence（带 KeyframeMarker）发布成 Animation 资产，返回 `rbxassetid://<id>&version=<n>`（[AssetService](https://create.roblox.com/docs/reference/engine/classes/AssetService)）。同一个动作改了以后用 `UpdateTarget` 发新版本，资产 ID 不变，游戏里不用改引用。代码和游戏侧接线已写好并在 playtest 里验证；**第一次真上传还没做，等 Max 定账号或群组和首批动作**。
+**结论**：发布不需要 API key，也不用人点 Save to Roblox。在开着的 Studio 里通过 StudioMCP 的 `execute_luau` 调 `AssetService:CreatePlatformContentAsync(kfs, Enum.AssetType.Animation, opts)`，直接把搭好的 KeyframeSequence（带 KeyframeMarker）发布成 Animation 资产，返回 `rbxassetid://<id>&version=<n>`（[AssetService](https://create.roblox.com/docs/reference/engine/classes/AssetService)）。同一个动作改了以后用 `UpdateTarget` 发新版本，资产 ID 不变，游戏里不用改引用。代码和游戏侧接线已写好并在 playtest 里验证；2026-12-21 第一次真上传完成：火焰上勾拳发到 Max 个人账号，在 playtest 里用真实资产 ID 播放正常。
 
 - **三条路径对比**：
 
@@ -243,8 +243,8 @@ Dec 16, 2026 · @Max Huang · 最后更新 Dec 21, 2026
   - `animgen vfx` 导出时多写一份 `<clip>.bundle.json`；老的导出没有它时，publish 按 `vfx.json` 重建。
 - **验证（不上传）**：在测试 place 的 playtest 服务器上装好 game kit，把 `animationId` 换成临时 ID，用 `AnimgenPlayer` 在 Masculine 体型上播放火焰上勾拳：三个 marker 在第 11 / 21.5 / 29.5 帧触发（计划 11 / 21 / 29），播放中 2 个锁脚 IKControl 生效，播完 IK 和特效实例都清理干净。假数据测试覆盖了只列计划、内容不变跳过、改 marker 发新版本、不能换所有者、game kit 内容和授权请求。
 - **还没做的**：
-  - 第一次真上传（2026-12-21 尝试）：Max 定了发到个人账号、先只传火焰上勾拳。在未发布的测试 place 里调用被拒：`NotAllowed / Declined`，提示要在这个 experience 的 Assistant 权限里开 `asset:write`（Publish & manage assets）。等 Max 在 Studio 的 Assistant 设置里打开后重试。
-  - 原计划：要 Max 定资产发到哪个账号或群组（应该和游戏所有者一致），以及先传哪些动作；还要确认 Assistant 权限里 `asset:write` 已开（权限按游戏分，测试 place 没发布，可能要用默认权限或先发布一个空的测试 place，上传时才能确认）。
+  - **第一次真上传（2026-12-21，已完成）**：Max 定了发到个人账号、先只传火焰上勾拳。第一次在未发布的测试 place 里调用被拒（`NotAllowed / Declined`，缺 `asset:write`），而且未发布的 place 不能设 MCP 权限（设置页提示先 Save to Roblox）。Max 把测试 place 存成个人名下的私有 experience“auto test”（PlaceId 73307446451168，已加进 `allowed_place_ids`），开了 `asset:write` 后重跑：`IE_auto2_fire_uppercut` 发布成 `rbxassetid://76158330559068`（v1），记录在 `library/published/animations.json`。在 auto test 的 playtest 里用 game kit 加载这个真实资产 ID 播放：marker 照样在第 11 / 21.5 / 29.5 帧触发，说明 KeyframeMarker 随资产一起上传；锁脚 IK 生效、播完清理干净。
+  - 经验：MCP 发布资产的前提是 place 已经存到 Roblox，并在这个 experience 的 Assistant 权限里开 Publish & manage assets。测试 experience 和正式游戏分开，权限只开在测试 experience 上。
   - 上传后在真实游戏里播放：资产 ID 在线上加载、marker 触发、多人下的表现。
   - 新上传的动画要过 Roblox 审核，审核期间能否立即在游戏里播放没测。
 
