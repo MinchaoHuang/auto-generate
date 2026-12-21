@@ -26,6 +26,16 @@ description: 为 Infinity Elements 做一个 R15 人形动作：输入只是一�
      也可以直接写 `{SOMA 骨骼: [左, 上, 前]}` 朝向）。起止帧放 `idle`，高潮帧放目标姿势，节奏会跟着约束走。
      例子：`library/specs/mvp4_aura_power_showcase.json`。
      **prompt 别写 fist、chin 这类词**：Kimodo 看到它们常生成双手抱头、捂脸的动作（batch1 直拳、auto2 上勾拳都踩过）。出拳类改写成手臂的轨迹和方向，例如 “drives the right arm up from the hip in a short rising arc, ending above the shoulder” 代替 “uppercut to the chin with the fist”；需要握拳时只写 “closed hand”。
+   - **多段描述时间轴**（`kimodo.segments`，2026-12-21 起）：有明确先后节奏的动作（出招、连招、蓄力后释放、起跳落地）
+     **由你把这句话拆成 2–4 段**，人不用写分段。每段 `{"label", "duration", "prompt"}`，例如直拳拆成
+     windup 0.6 秒（抬手、重心后移）→ strike 0.4 秒（手臂沿直线打出、急停）→ recover 1.0 秒（收回、站好）。规则：
+     - 每段 prompt 是完整的一句英文，只写这一段身体在做什么，不写“然后”；各段主语一致（都写 A person）。
+     - 每段至少 0.3 秒（段间有 5 帧混合）；出手段 0.3–0.5 秒，蓄力 0.5–0.8 秒，收招 0.8–1.2 秒。
+     - 各段时长加起来等于 `frames / fps`（`animgen` 会检查），总长不超过 10 秒。写了 segments 就不用写 `prompt`/`duration`。
+     - `keyposes` 的帧号是整段的全局帧号，照旧只放第 0 帧 idle 和站立的帧。
+     - variant 里可以各自写 `segments`（不同说法、不同段长都算多样性），也可以混一个只写 `prompt` 的一句话 variant。
+     - 待机、走跑循环、单一姿态的展示这类没有先后阶段的动作，继续用一句话。
+     例子：`library/specs/ms_uppercut_seg.json`。生成后评审任务里会列出每个候选的分段、手速峰落在哪段，以及双手贴头的帧占比。
    - **kimodo 候选要有差别**：同一句 prompt 加多帧全身约束，出来的候选几乎一样（Max 2026-12-20 反馈）。写 `kimodo.variants`：
      2–3 种说法（你来改写，动作含义不变、措辞和细节不同），约束松紧也错开：一个只约束起始 idle 和高潮帧全身，
      一个高潮帧只约束手（`"mode": "hands"`），一个不加约束只靠文字。每个 variant 自己一个 seed。
