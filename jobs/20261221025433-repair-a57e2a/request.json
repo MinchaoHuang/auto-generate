@@ -1,0 +1,15 @@
+{
+  "kind": "repair",
+  "created": "2026-12-21T02:54:33+00:00",
+  "payload": {
+    "clip": "auto2_fire_uppercut",
+    "run": "library/kimodo_runs/auto2_fire_uppercut/r0/repair_sample_05_11_60",
+    "sample": "sample_00",
+    "frames": [
+      19,
+      68
+    ],
+    "prompt": "A person lunges one step forward and swings the right fist upward hard as if launching an enemy into the air, the arm snapping to a stop, then steps back to a neutral stance. The motion is smooth and continuous with no sudden twists. The arms and hands stay clear of the body and head.",
+    "force": false
+  }
+}
