@@ -1,0 +1,140 @@
+{
+  "kind": "gen",
+  "created": "2026-12-21T04:32:43+00:00",
+  "payload": {
+    "spec": {
+      "clip": "ms_uppercut_seg",
+      "category": "combat",
+      "text": "右手上勾拳：屈膝下沉、右手放低蓄力，右臂从髋部向上猛力勾起过头、急停，然后放下站好",
+      "router_hint": "kimodo",
+      "rig": "R15",
+      "fps": 30,
+      "frames": 75,
+      "loop": false,
+      "priority": "Action",
+      "start_pose": "idle_default",
+      "end_pose": "idle_default",
+      "keyframes": [],
+      "contacts": {},
+      "test_bodies": [
+        "Masculine",
+        "Feminine",
+        "Block"
+      ],
+      "n_candidates": 6,
+      "vfx": [],
+      "procedural": [],
+      "kimodo": {
+        "keyposes": [
+          {
+            "frame": 0,
+            "pose": "idle"
+          }
+        ],
+        "variants": [
+          {
+            "label": "seg_a_traj",
+            "n": 2,
+            "keyposes": [
+              {
+                "frame": 0,
+                "pose": "idle"
+              }
+            ],
+            "segments": [
+              {
+                "label": "windup",
+                "duration": 0.8,
+                "prompt": "A person bends the knees and dips the body, lowering the right hand beside the right hip."
+              },
+              {
+                "label": "strike",
+                "duration": 0.5,
+                "prompt": "A person drives the right arm up from the hip in a fast rising arc, extending upward until the hand is above the head, and stops sharply."
+              },
+              {
+                "label": "recover",
+                "duration": 1.2,
+                "prompt": "A person lowers the right arm and straightens up into a relaxed standing pose."
+              }
+            ]
+          },
+          {
+            "label": "seg_b_boxing",
+            "n": 2,
+            "keyposes": [
+              {
+                "frame": 0,
+                "pose": "idle"
+              }
+            ],
+            "segments": [
+              {
+                "label": "windup",
+                "duration": 0.8,
+                "prompt": "A boxer crouches slightly and drops the right fist low."
+              },
+              {
+                "label": "strike",
+                "duration": 0.5,
+                "prompt": "A boxer throws a powerful right uppercut to the opponent's chin with the fist."
+              },
+              {
+                "label": "recover",
+                "duration": 1.2,
+                "prompt": "A boxer returns the fist to the guard, then relaxes and stands normally."
+              }
+            ]
+          },
+          {
+            "label": "seg_c_body",
+            "n": 2,
+            "keyposes": [
+              {
+                "frame": 0,
+                "pose": "idle"
+              }
+            ],
+            "segments": [
+              {
+                "label": "windup",
+                "duration": 0.8,
+                "prompt": "A person steps forward with the left foot and sinks the weight down, the right arm hanging low."
+              },
+              {
+                "label": "strike",
+                "duration": 0.5,
+                "prompt": "A person swings the right arm upward hard from low to high, like hitting a ball upward, stopping at head height."
+              },
+              {
+                "label": "recover",
+                "duration": 1.2,
+                "prompt": "A person lowers the arm and returns to a neutral standing pose."
+              }
+            ]
+          }
+        ],
+        "segments": [
+          {
+            "label": "windup",
+            "duration": 0.8,
+            "prompt": "A person bends the knees and dips the body, lowering the right hand beside the right hip."
+          },
+          {
+            "label": "strike",
+            "duration": 0.5,
+            "prompt": "A person drives the right arm up from the hip in a fast rising arc, extending upward until the hand is above the head, and stops sharply."
+          },
+          {
+            "label": "recover",
+            "duration": 1.2,
+            "prompt": "A person lowers the right arm and straightens up into a relaxed standing pose."
+          }
+        ]
+      },
+      "conform": {}
+    },
+    "seed": 1,
+    "n": 6
+  }
+}
