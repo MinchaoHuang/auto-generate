@@ -520,13 +520,15 @@ local function groundAt(pos)
 end
 local startPos = Vector3.new(-120, 0, 120)
 local function one(run, withLayers)
+	if hum:GetState() == Enum.HumanoidStateType.Dead then return {{error = 'dead'}} end
 	for _, t in animator:GetPlayingAnimationTracks() do t:Stop(0) end
 	hum:Move(Vector3.zero)
 	root.Anchored = true
-	rig:PivotTo(CFrame.new(startPos + Vector3.new(0, groundAt(startPos + Vector3.new(0, 20, 0)) + hum.HipHeight + root.Size.Y / 2, 0)))
+	-- 测试角色的 pivot 在脚底：直接放到地面高度，等站稳（第一次放下来要落地、起身）
+	rig:PivotTo(CFrame.new(startPos + Vector3.new(0, groundAt(startPos + Vector3.new(0, 20, 0)), 0)))
 	root.Anchored = false
 	root.AssemblyLinearVelocity = Vector3.zero
-	task.wait(0.5)
+	task.wait(1.2)
 	hum.WalkSpeed = run.ws
 	local handle
 	if withLayers then handle = PL.bind(tr, rig, layers, {{fadeOut = 0.2}}) end
@@ -534,15 +536,14 @@ local function one(run, withLayers)
 	tr:AdjustSpeed(run.rate)
 	hum:Move(Vector3.new(0, 0, -1))
 	task.wait(0.6) -- 起步加速和淡入不算
+	-- 结果超过 10 万字符会被 MCP 截断：每帧压成一行 "t,Lx,Ly,Lz,Rx,Ry,Rz"，保留 3 位小数
 	local samples = {{}}
 	local p0, c0 = root.Position, os.clock()
 	while os.clock() - c0 < {seconds} do
-		local s = {{t = os.clock() - c0}}
-		for _, side in {{'Left', 'Right'}} do
-			local f = rig:FindFirstChild(side .. 'Foot')
-			s[side] = {{f.Position.X, lowest(f) - groundAt(f.Position), f.Position.Z}}
-		end
-		table.insert(samples, s)
+		local L, R = rig.LeftFoot, rig.RightFoot
+		table.insert(samples, string.format('%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f', os.clock() - c0,
+			L.Position.X, lowest(L) - groundAt(L.Position), L.Position.Z,
+			R.Position.X, lowest(R) - groundAt(R.Position), R.Position.Z))
 		RunService.PostSimulation:Wait()
 	end
 	local dist = (root.Position - p0) * Vector3.new(1, 0, 1)
@@ -551,8 +552,10 @@ local function one(run, withLayers)
 	task.wait(0.4)
 	local steps = handle and handle.stats.steps or 0
 	if handle then handle.destroy() end
-	return {{samples = samples, steps = steps, speed = dist.Magnitude / (os.clock() - c0)}}
+	return {{samples = table.concat(samples, ';'), steps = steps, speed = dist.Magnitude / (os.clock() - c0)}}
 end
+-- 克隆出来的角色第一次放下时会摔倒（2026-12-21 实测，第一遍的脚底高度到 ±2.5 stud），先空跑一遍不记录
+one(runs[1], false)
 local out = {{}}
 for _, run in runs do
 	out[run.name] = {{ws = run.ws, rate = run.rate, without = one(run, false), with = one(run, true)}}
@@ -563,7 +566,7 @@ return HS:JSONEncode(out)
         self.mcp.call_text("start_stop_play", {"is_start": True})
         try:
             _time.sleep(5)
-            raw = self.mcp.luau(code, datamodel="Server", timeout=60 + len(runs) * 2 * (seconds + 2.5))
+            raw = self.mcp.luau(code, datamodel="Server", timeout=60 + (len(runs) * 2 + 1) * (seconds + 3.5))
         finally:
             self.mcp.call_text("start_stop_play", {"is_start": False})
         data = _json.loads(raw)
@@ -574,7 +577,12 @@ return HS:JSONEncode(out)
             res[name] = {"walk_speed": d["ws"], "anim_rate": round(d["rate"], 3)}
             for k in ("without", "with"):
                 v = d[k]
-                res[name][k] = {**_planted_rate(v["samples"]), "steps": v["steps"], "speed": round(v["speed"], 2)}
+                if "error" in v:
+                    res[name][k] = v
+                    continue
+                rows = [[float(x) for x in r.split(",")] for r in v["samples"].split(";") if r]
+                smp = [{"t": r[0], "Left": r[1:4], "Right": r[4:7]} for r in rows]
+                res[name][k] = {**_planted_rate(smp), "steps": v["steps"], "speed": round(v["speed"], 2)}
         return {"natural_speed": natural_speed, "body": body, "cases": res}
 
     def install_viewer(self, clip, config_luau, plan_luau, ks_names):
@@ -655,24 +663,26 @@ def _summarize_samples(samples: list[dict[str, Any]], contact_h: float = 0.1, pl
     return out
 
 
-def _planted_rate(samples: list[dict[str, Any]], planted_h: float = 0.04) -> dict[str, Any]:
-    """移动中的锁脚口径：脚底离地不超过本次最低 + planted_h（踩实）时，这只脚在世界里每秒滑多少 stud，
-    以及踩实时间占比、脚底最低和最高（离地）。角色在走，所以不能用“整段总滑动”，要按踩实的时间归一。"""
+def _planted_rate(samples: list[dict[str, Any]], slow: float = 1.0) -> dict[str, Any]:
+    """移动中的锁脚口径：每只脚在世界里的水平速度（stud/s）。走路时总有一段时间这只脚应该踩在地上不动，
+    所以看“最慢的 30% 帧”的平均速度（stance_speed，脚踩实就接近 0，滑脚时等于滑的速度）和速度低于 slow 的时间占比
+    （planted_frac）。不按离地高度判断踩实：R15 的脚是一整块，摆动腿的脚尖也几乎擦地（2026-12-21 实测）。
+    另报脚底最低、最高（离地）。"""
     import math
 
     out: dict[str, Any] = {}
     for side in ("Left", "Right"):
-        ys = [s[side][1] for s in samples]
-        lo = min(ys)
-        dist = tsum = 0.0
+        sp = []
         for a, b in zip(samples, samples[1:]):
-            if a[side][1] < lo + planted_h and b[side][1] < lo + planted_h:
-                dist += math.hypot(b[side][0] - a[side][0], b[side][2] - a[side][2])
-                tsum += b["t"] - a["t"]
-        span = samples[-1]["t"] - samples[0]["t"] if len(samples) > 1 else 1.0
-        out[f"{side}_planted_slide_per_s"] = round(dist / tsum, 3) if tsum else None
-        out[f"{side}_planted_frac"] = round(tsum / span, 2)
-        out[f"{side}_min_y"] = round(lo, 3)
+            dt = b["t"] - a["t"]
+            if dt > 1e-4:
+                sp.append(math.hypot(b[side][0] - a[side][0], b[side][2] - a[side][2]) / dt)
+        sp.sort()
+        k = max(1, int(0.3 * len(sp)))
+        ys = [s[side][1] for s in samples]
+        out[f"{side}_stance_speed"] = round(sum(sp[:k]) / k, 3) if sp else None
+        out[f"{side}_planted_frac"] = round(sum(1 for v in sp if v < slow) / len(sp), 2) if sp else 0.0
+        out[f"{side}_min_y"] = round(min(ys), 3)
         out[f"{side}_max_y"] = round(max(ys), 3)
     return out
 

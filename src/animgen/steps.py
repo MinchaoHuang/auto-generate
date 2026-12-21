@@ -462,7 +462,10 @@ def vfx(cfg: Config, clip: str, elements: list[str] | None = None, bodies: list[
     shot_frames: list[int] = []
     for m in plan.get("markers", []):
         shot_frames += [int(m["frame"]) + d for d in (0, 3, 8)]
-    shot_frames = sorted({min(f, cand.frames - 1) for f in shot_frames})
+    lp = cand.meta.get("loop") or {}
+    # 循环动作的最后一帧等于第 0 帧，播放到那里会绕回开头，逐帧推进永远到不了：最多截到倒数第二帧
+    last_shot = cand.frames - (2 if lp and "error" not in lp else 1)
+    shot_frames = sorted({min(f, last_shot) for f in shot_frames})
     res = studio.preview_vfx(tid, plan, bodies, elements, out / "vfx", shot_frames, cand.fps)
 
     # 触发时刻：回调里读到的 TimePosition 和 marker 帧号比
@@ -481,7 +484,6 @@ def vfx(cfg: Config, clip: str, elements: list[str] | None = None, bodies: list[
     say("特效截帧：", sheet, "| marker 最大偏差", worst, "帧")
 
     proc = None
-    lp = cand.meta.get("loop") or {}
     moving_loop = bool(lp) and "error" not in lp and lp.get("speed", 0) > 0.5
     if playtest and moving_loop:
         # 走跑循环：让角色真的走起来量锁脚（原地 fade 进出的检查对它没意义）
@@ -504,8 +506,9 @@ def vfx(cfg: Config, clip: str, elements: list[str] | None = None, bodies: list[
     if lp and "error" not in lp:
         bundle["loop"] = {"period_s": lp["period_s"], "natural_speed": lp["speed"], "in_place": lp.get("in_place", True)}
         loop_note = (f"-- 循环动作：track.Looped = true；"
-                     + (f"原地走跑，自然速度 {lp['speed']} stud/s：移动时 track:AdjustSpeed(humanoid 当前速度 / bundle.loop.natural_speed)，"
-                        "脚才不滑（Humanoid 负责位移）\n" if moving_loop else "待机循环，原速播放\n"))
+                     + (f"原地走跑，自然速度 {lp['speed']} stud/s：WalkSpeed 设成接近它（Max 2026-12-21 选定），"
+                        "移动时 track:AdjustSpeed(实际速度 / bundle.loop.natural_speed)，实际速度用 Humanoid.Running 的 speed 或根的水平速度，"
+                        "不要用 WalkSpeed（实测 WalkSpeed 3.72 时实际只有 3.28）；再 bind foot_plant 把剩下的滑动锁掉\n" if moving_loop else "待机循环，原速播放\n"))
     (exp / f"{clip}.vfx.luau").write_text(
         f"-- {clip}：特效计划，由 animgen vfx 从 vfx.json 生成。用法见 studio/src/VfxRuntime.luau。\n" + loop_note +
         f"-- 程序化修饰（procedural）：ProceduralLayers.bind(track, character, bundle.procedural,\n"
