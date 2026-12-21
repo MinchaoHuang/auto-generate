@@ -1,0 +1,68 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "seed": 1,
+ "n": 6,
+ "duration": 2.5,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "variant": "text_a",
+   "seed": 100,
+   "npz": "kimodo_v0/kimodo_v0_00.npz",
+   "prompt": "A person bends the knees and lowers the right arm down beside the right hip, then swings the right arm sharply upward in front of the body with the elbow bent, the right hand stopping just in front of the face, the left arm stays low, then lowers the arm and stands normally.",
+   "constraints": [
+    "fullbody:idle@0"
+   ]
+  },
+  {
+   "sample": "sample_01.json",
+   "variant": "text_a",
+   "seed": 100,
+   "npz": "kimodo_v0/kimodo_v0_01.npz",
+   "prompt": "A person bends the knees and lowers the right arm down beside the right hip, then swings the right arm sharply upward in front of the body with the elbow bent, the right hand stopping just in front of the face, the left arm stays low, then lowers the arm and stands normally.",
+   "constraints": [
+    "fullbody:idle@0"
+   ]
+  },
+  {
+   "sample": "sample_02.json",
+   "variant": "text_b",
+   "seed": 101,
+   "npz": "kimodo_v1/kimodo_v1_00.npz",
+   "prompt": "A boxer throws a single right uppercut: the right hand starts low near the waist and rises quickly straight up in front of the chest to face height with a bent elbow, the body twisting slightly to the left, then the arm drops back down to a relaxed standing pose.",
+   "constraints": [
+    "fullbody:idle@0"
+   ]
+  },
+  {
+   "sample": "sample_03.json",
+   "variant": "text_b",
+   "seed": 101,
+   "npz": "kimodo_v1/kimodo_v1_01.npz",
+   "prompt": "A boxer throws a single right uppercut: the right hand starts low near the waist and rises quickly straight up in front of the chest to face height with a bent elbow, the body twisting slightly to the left, then the arm drops back down to a relaxed standing pose.",
+   "constraints": [
+    "fullbody:idle@0"
+   ]
+  },
+  {
+   "sample": "sample_04.json",
+   "variant": "text_c",
+   "seed": 102,
+   "npz": "kimodo_v2/kimodo_v2_00.npz",
+   "prompt": "A person takes one step forward with the left foot while scooping the right arm from below the waist upward in a fast arc in front of the body, as if hitting something above, freezes briefly, then steps back and relaxes.",
+   "constraints": [
+    "fullbody:idle@0"
+   ]
+  },
+  {
+   "sample": "sample_05.json",
+   "variant": "text_c",
+   "seed": 102,
+   "npz": "kimodo_v2/kimodo_v2_01.npz",
+   "prompt": "A person takes one step forward with the left foot while scooping the right arm from below the waist upward in a fast arc in front of the body, as if hitting something above, freezes briefly, then steps back and relaxes.",
+   "constraints": [
+    "fullbody:idle@0"
+   ]
+  }
+ ]
+}

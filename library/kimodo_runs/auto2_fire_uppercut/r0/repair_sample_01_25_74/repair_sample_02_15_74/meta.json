@@ -1,0 +1,178 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "repaired_from": {
+  "run": "/mnt/e/GitHub/auto-generate/library/kimodo_runs/auto2_fire_uppercut/r0/repair_sample_01_25_74",
+  "sample": "sample_02",
+  "npz": "/mnt/e/GitHub/auto-generate/library/kimodo_runs/auto2_fire_uppercut/r0/repair_sample_01_25_74/kimodo/kimodo_02_spliced.npz"
+ },
+ "frames": [
+  15,
+  74
+ ],
+ "n": 3,
+ "seed": 25015,
+ "prompt": "A fighter crouches and pulls the right fist down to the hip, steps forward with the left foot, then drives a powerful right uppercut upward, stopping sharply above chin height, holds for a moment, and returns to a relaxed standing pose. The key pose is reached clearly and fully, and held for a moment. The key pose is reached clearly and fully, and held for a moment.",
+ "duration": 2.5,
+ "cfg_weight": null,
+ "spliced": true,
+ "stride": 3,
+ "margin": 8,
+ "constraint_frames": 11,
+ "constraint_frame_list": [
+  0,
+  3,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14
+ ],
+ "gen_seconds": 27.0,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "npz": "kimodo/kimodo_00_spliced.npz",
+   "raw_npz": "kimodo/kimodo_00.npz",
+   "seed": 25015,
+   "prompt": "A fighter crouches and pulls the right fist down to the hip, steps forward with the left foot, then drives a powerful right uppercut upward, stopping sharply above chin height, holds for a moment, and returns to a relaxed standing pose. The key pose is reached clearly and fully, and held for a moment. The key pose is reached clearly and fully, and held for a moment.",
+   "variant": "repair",
+   "metrics": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.0
+    },
+    "inside_diff_cm": {
+     "mean": 5.43,
+     "max": 28.57
+    },
+    "seam_jerk_deg": {
+     "15": {
+      "new": 7.74,
+      "orig": 5.3
+     }
+    },
+    "max_ang_vel_deg": {
+     "new": 25.3,
+     "orig": 27.2
+    },
+    "jerk_p95_deg": 6.18
+   },
+   "metrics_raw": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.04
+    },
+    "seam_jerk_deg": {
+     "15": {
+      "new": 7.74,
+      "orig": 5.3
+     }
+    }
+   }
+  },
+  {
+   "sample": "sample_01.json",
+   "npz": "kimodo/kimodo_01_spliced.npz",
+   "raw_npz": "kimodo/kimodo_01.npz",
+   "seed": 25015,
+   "prompt": "A fighter crouches and pulls the right fist down to the hip, steps forward with the left foot, then drives a powerful right uppercut upward, stopping sharply above chin height, holds for a moment, and returns to a relaxed standing pose. The key pose is reached clearly and fully, and held for a moment. The key pose is reached clearly and fully, and held for a moment.",
+   "variant": "repair",
+   "metrics": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.0
+    },
+    "inside_diff_cm": {
+     "mean": 3.56,
+     "max": 17.58
+    },
+    "seam_jerk_deg": {
+     "15": {
+      "new": 8.42,
+      "orig": 5.3
+     }
+    },
+    "max_ang_vel_deg": {
+     "new": 24.8,
+     "orig": 27.2
+    },
+    "jerk_p95_deg": 5.23
+   },
+   "metrics_raw": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.03
+    },
+    "seam_jerk_deg": {
+     "15": {
+      "new": 8.42,
+      "orig": 5.3
+     }
+    }
+   }
+  },
+  {
+   "sample": "sample_02.json",
+   "npz": "kimodo/kimodo_02_spliced.npz",
+   "raw_npz": "kimodo/kimodo_02.npz",
+   "seed": 25015,
+   "prompt": "A fighter crouches and pulls the right fist down to the hip, steps forward with the left foot, then drives a powerful right uppercut upward, stopping sharply above chin height, holds for a moment, and returns to a relaxed standing pose. The key pose is reached clearly and fully, and held for a moment. The key pose is reached clearly and fully, and held for a moment.",
+   "variant": "repair",
+   "metrics": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.0
+    },
+    "inside_diff_cm": {
+     "mean": 5.73,
+     "max": 24.86
+    },
+    "seam_jerk_deg": {
+     "15": {
+      "new": 10.54,
+      "orig": 5.3
+     }
+    },
+    "max_ang_vel_deg": {
+     "new": 33.8,
+     "orig": 27.2
+    },
+    "jerk_p95_deg": 6.57
+   },
+   "metrics_raw": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.03
+    },
+    "seam_jerk_deg": {
+     "15": {
+      "new": 10.54,
+      "orig": 5.3
+     }
+    }
+   }
+  }
+ ]
+}
