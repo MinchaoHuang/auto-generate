@@ -28,5 +28,6 @@ description: 看 Roblox Studio 里截出的动作联系表，按 rubric 给同�
 5. 运行 `animgen rank <clip>`（会校验标签）；报错就按提示补全。有 repair/reject 标签时再运行
    `animgen autofix <clip>`：每个带标签的候选最多修 3 轮，修好的是新候选（id 带 `_fix`），
    要重新看它的联系表再 rank；修满 3 轮还不过或有 reject 标签的淘汰。作为子代理时，最后只回报排序和每个候选一句话。
+   **auto 模式**（`critic_task.md` 末尾有“auto 模式”一节）：只写 reviews.json（可以跑 rank 校验），不跑 autofix 和 pick，由 `animgen auto next` 做；修复轮只评审列出的新候选，已有评审保留。
 
 不调用任何大模型 API；评分只来自你看到的图。

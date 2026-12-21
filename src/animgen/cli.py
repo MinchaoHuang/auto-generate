@@ -1,5 +1,9 @@
 """命令行入口。这些命令是给 agent（Claude Code / Codex / Antigravity）调用的工具，本身不调用任何大模型。
 
+  animgen auto start <spec.json>... [--seed N] 全自动主入口：出候选（Mac 上经 PC 队列）→ 自动修复 → 截帧 → 等评审
+  animgen auto next <clip>...                评审写好后推进：排序 → 按评审标签修复 → 自动选定 → 写 selected.json → 等特效 → done
+  animgen auto status [<clip>...]            各 clip 的状态和下一步
+  animgen worker [--once]                    PC 上跑：处理 Mac 经 git 队列发来的 Kimodo 生成和修复任务
   animgen check                              检查 Blender、动作库、Studio 连接
   animgen context "<需求>"                    写 spec 用的参考（相似 spec、rubric、姿势、动作库）
   animgen preview <spec.json>... [--seed N]  出候选 → 硬指标 → Studio 截帧 → 联系表 → 评审任务
@@ -38,6 +42,13 @@ def main(argv: list[str] | None = None) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     sub.add_parser("check", help="检查环境")
+    au = sub.add_parser("auto", help="全自动状态机")
+    au.add_argument("action", choices=["start", "next", "status"])
+    au.add_argument("items", nargs="*", help="start：spec 文件；next/status：clip 名")
+    au.add_argument("--seed", type=int, default=0)
+    wk = sub.add_parser("worker", help="PC 端队列 worker")
+    wk.add_argument("--once", action="store_true")
+    wk.add_argument("--poll", type=float, default=10)
     c = sub.add_parser("context", help="写 spec 用的参考")
     c.add_argument("request")
     p = sub.add_parser("preview", help="出候选并在 Studio 截帧")
@@ -98,6 +109,21 @@ def main(argv: list[str] | None = None) -> int:
         _print(steps.pick(cfg, a.clip, a.candidate, a.note))
     elif a.cmd == "repair":
         _print(steps.repair(cfg, a.clip, a.candidate, a.frames, a.prompt))
+    elif a.cmd == "auto":
+        from animgen import auto
+        if a.action == "start":
+            if not a.items:
+                ap.error("auto start 要给 spec 文件")
+            _print(auto.start(cfg, [Path(s) for s in a.items], a.seed))
+        elif a.action == "next":
+            if not a.items:
+                ap.error("auto next 要给 clip 名")
+            _print(auto.advance(cfg, a.items))
+        else:
+            _print(auto.status(cfg, a.items or None))
+    elif a.cmd == "worker":
+        from animgen import jobqueue
+        jobqueue.worker(cfg, poll_s=a.poll, once=a.once)
     elif a.cmd == "autofix":
         res = [steps.autofix(cfg, c, a.include_warn, a.max_rounds) for c in a.clip]
         _print(res[0] if len(res) == 1 else res)

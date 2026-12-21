@@ -114,6 +114,10 @@ class KimodoGenerator(Generator):
     骨骼世界旋转，和 Mixamo dump 同格式），这里读出来重定向成 R15。
       - run 已存在（比如 PC 上生成后 git push、Mac 上 git pull）：直接读，不需要 GPU。
       - run 不存在且 mode = "wsl"（在 PC 的 Windows 上跑 animgen）：用 wsl.exe 调 kimodo_tools.py gen 现场生成。
+      - run 不存在且 mode = "queue"（Mac 上）：通过 git 任务队列（animgen.jobqueue，分支 animgen-queue）
+        交给 PC 上的 `animgen worker` 生成，等结果文件回传到本地 run 目录后照常读。
+        可选设置：queue_remote（默认 origin）、queue_branch（默认 animgen-queue）、
+        queue_timeout_s（默认 1800）、queue_poll_s（默认 10）。
     生成参数在 spec.kimodo（prompt、duration、keyposes 姿势约束），见 scripts/kimodo_tools.py。
     """
 
@@ -141,11 +145,18 @@ class KimodoGenerator(Generator):
         d = self.run_dir(spec, seed)
         samples = sorted(d.glob("sample_*.json"))
         if len(samples) < n:
-            if self.settings.get("mode") != "wsl":
+            mode = self.settings.get("mode")
+            if mode == "queue":
+                self._queue_run("gen", {"spec": spec.to_dict(), "seed": seed, "n": n})
+            elif mode == "wsl":
+                self._gen_wsl(spec, d, seed, n)
+            else:
                 raise RuntimeError(f"{d} 里只有 {len(samples)} 个样本，需要 {n} 个。请在 3090 PC 上生成"
-                                   f"（mode = \"wsl\" 的配置跑 animgen preview，或直接跑 scripts/kimodo_tools.py gen）后同步过来")
-            self._gen_wsl(spec, d, seed, n)
+                                   f"（mode = \"wsl\" 的配置跑 animgen preview，或直接跑 scripts/kimodo_tools.py gen）后同步过来，"
+                                   f"或者在 Mac 上设 mode = \"queue\" 让 PC 上的 animgen worker 代跑")
             samples = sorted(d.glob("sample_*.json"))
+            if len(samples) < n:
+                raise RuntimeError(f"生成完了，但 {d} 里只有 {len(samples)} 个样本，需要 {n} 个")
         meta_p = d / "meta.json"
         smeta = {}
         if meta_p.exists():
@@ -163,6 +174,17 @@ class KimodoGenerator(Generator):
                 cand.meta["kimodo_constraints"] = m.get("constraints")
             out.append(cand)
         return out
+
+    def _queue_run(self, kind: str, payload: dict) -> dict:
+        """mode = "queue"：提交到 git 任务队列，等 PC worker 做完，结果文件已拷回本地仓库。"""
+        from animgen import jobqueue
+
+        remote = self.settings.get("queue_remote", jobqueue.DEFAULT_REMOTE)
+        branch = self.settings.get("queue_branch", jobqueue.DEFAULT_BRANCH)
+        job_id = jobqueue.submit(self.repo, kind, payload, remote=remote, branch=branch)
+        print(f"[kimodo] 已提交队列任务 {job_id}，等 PC worker 处理……", flush=True)
+        return jobqueue.wait(self.repo, job_id, timeout_s=float(self.settings.get("queue_timeout_s", 1800)),
+                             poll_s=float(self.settings.get("queue_poll_s", 10)), remote=remote, branch=branch)
 
     def _gen_wsl(self, spec: MotionSpec, d: Path, seed: int, n: int) -> None:
         import json
@@ -190,7 +212,7 @@ class KimodoGenerator(Generator):
     def repair(self, cand: Candidate, frames: list[int], spec: MotionSpec) -> Candidate:
         """局部修复（第 5 步）：只重生成 frames = [起, 止] 这段，其余帧写成 Kimodo 的 fullbody 约束
         （scripts/kimodo_repair.py）。结果存在 <run>/repair_<sample>_<起>_<止>/，已存在就直接读（Mac 上也能用）；
-        不存在时只有 mode = "wsl" 能现场生成。出 repair_n（默认 3）个样本，返回接缝最平滑的一个，
+        不存在时 mode = "wsl" 现场生成，mode = "queue" 交给 PC worker。出 repair_n（默认 3）个样本，返回接缝最平滑的一个，
         其余记在 meta["repair_alternatives"]。
 
         可选设置：repair_n、repair_cfg_weight（[文本, 约束]）、gpu_lock（默认 ~/ml/gpu.lock，空字符串不加锁）、
@@ -205,11 +227,16 @@ class KimodoGenerator(Generator):
         prompt = (spec.kimodo or {}).get("repair_prompt")
         meta = self._read_repair_meta(out, prompt)
         if meta is None or self.settings.get("repair_force"):
-            if self.settings.get("mode") != "wsl":
+            if self.settings.get("mode") == "queue":
+                self._queue_run("repair", {"clip": spec.clip, "run": self._rel(run_dir), "sample": sample,
+                                           "frames": [a, b], "prompt": prompt,
+                                           "force": bool(self.settings.get("repair_force"))})
+            elif self.settings.get("mode") != "wsl":
                 raise RuntimeError(f"{out} 里没有现成的修复结果。Kimodo 局部修复要在 3090 PC 上跑（mode = \"wsl\" 的配置，"
                                    f"或 WSL 里直接跑 scripts/kimodo_repair.py {run_dir.name} {sample} --frames {a} {b}），"
                                    f"再把 {out.name}/ 同步过来")
-            self._repair_wsl(run_dir, sample, a, b, prompt)
+            else:
+                self._repair_wsl(run_dir, sample, a, b, prompt)
             meta = self._read_repair_meta(out, prompt)
             if meta is None:
                 raise RuntimeError(f"kimodo_repair.py 跑完了，但 {out} 里没有结果")
