@@ -28,7 +28,9 @@ from animgen.vfx_recipes import list_recipes
 from animgen.tools.library import Library
 from animgen.tools.studio import make_studio
 
-REVIEW_FORMAT = '{"reviews": [{"candidate_id": "...", "score": 0.0-1.0, "notes": ["带时间点的具体问题", "..."]}]}'
+REVIEW_FORMAT = ('{"reviews": [{"candidate_id": "...", "score": 0.0-1.0, '
+                 '"tags": [{"tag": "<library/rubric/error_tags.json 里的标签>", "frames": [起, 止], "note": "一句话"}], '
+                 '"notes": ["带时间点的具体问题", "..."]}]}')
 
 
 def _dump(p: Path, obj: Any) -> None:
@@ -68,7 +70,7 @@ def context(cfg: Config, request: str) -> dict[str, Any]:
     return out
 
 
-def preview(cfg: Config, spec_path: Path, seed: int = 0, verbose: bool = True) -> dict[str, Any]:
+def preview(cfg: Config, spec_path: Path, seed: int = 0, verbose: bool = True, autofix: bool = False) -> dict[str, Any]:
     def say(*a):
         if verbose:
             print("[animgen]", *a, flush=True)
@@ -107,33 +109,80 @@ def preview(cfg: Config, spec_path: Path, seed: int = 0, verbose: bool = True) -
     if div["summary"]:
         say("候选差异：手轨迹平均差 {mean} stud（最像的一对 {min}）".format(**div["summary"]["hand_stud"]),
             "| 关节平均差 {mean}°（最小 {min}°）".format(**div["summary"]["joint_deg"]))
+    fix_log: list[dict[str, Any]] = []
+    if autofix:
+        # 硬指标不过的候选按错误标签表局部修复，最多 3 轮；修好的顶替原候选去截帧
+        from animgen.tools.autofix import autofix as run_autofix, load_tag_table
+
+        table = load_tag_table(lib.root)
+        new = []
+        for c in cands:
+            if checks[c.id].ok:
+                new.append(c)
+                continue
+            fixed, lg = run_autofix(c, spec, gen, lambda x: hard_check(x, spec, cfg.hard_check, lib.root),
+                                    lambda x: conform(x, spec, poses), table, say=say)
+            fix_log.append(lg)
+            say(c.id, "自动修复：", lg["status"], lg.get("final", ""))
+            if fixed is not None:
+                checks[fixed.id] = hard_check(fixed, spec, cfg.hard_check, lib.root)
+                _dump(out / "candidates" / f"{fixed.id}.json", fixed.to_dict())
+                new.append(fixed)
+            else:
+                new.append(c)
+        cands = new
     rejected = {c.id: [i.__dict__ for i in checks[c.id].issues] for c in cands if not checks[c.id].ok}
     t0 = time.time()
     caps: dict[str, dict[str, Any]] = {}
     for c in cands:
         if c.id in rejected:
             continue
-        tid = studio.build_keyframe_sequence(c)
-        frames = studio.capture(tid, spec.test_bodies, out / "captures" / c.id, n_frames=n_frames)
-        sheet = contact_sheet(list(frames.values()), out / "captures" / c.id / "sheet.png")
-        caps[c.id] = {"temp_anim_id": tid, "frames": frames, "sheet": str(sheet) if sheet else None,
-                      "duration_s": round(c.frames / c.fps, 2), "source": c.source,
-                      "source_file": c.meta.get("mixamo_file") or c.meta.get("source_file"), "conform": c.meta.get("conform"),
-                      "hard_check": [i.__dict__ for i in checks[c.id].issues],
-                      "metrics": checks[c.id].metrics}
+        caps[c.id] = _capture_one(studio, c, spec, out, n_frames, checks[c.id])
         say("截帧", c.id)
     timing["studio_s"] = round(time.time() - t0, 2)
 
     state = {"clip": spec.clip, "spec": spec.to_dict(), "generator": gen.name, "seed": seed,
              "timing": timing, "candidates": caps, "rejected_by_hard_check": rejected,
-             "diversity": div}
+             "diversity": div, "autofix": fix_log}
     _dump(out / "preview.json", state)
     task = _write_critic_task(out, spec, state, lib)
     say("评审任务：", task)
     return {"clip": spec.clip, "critic_task": str(task), "reviews_path": str(out / "reviews.json"),
-            "rejected_by_hard_check": list(rejected),
+            "rejected_by_hard_check": list(rejected), "autofix": [(x["candidate"], x["status"]) for x in fix_log],
             "candidates": {cid: c["sheet"] or c["frames"] for cid, c in caps.items()}, "timing": timing,
             "diversity": div["summary"]}
+
+
+def _capture_one(studio, c, spec: MotionSpec, out: Path, n_frames: int, chk) -> dict[str, Any]:
+    tid = studio.build_keyframe_sequence(c)
+    frames = studio.capture(tid, spec.test_bodies, out / "captures" / c.id, n_frames=n_frames)
+    sheet = contact_sheet(list(frames.values()), out / "captures" / c.id / "sheet.png")
+    return {"temp_anim_id": tid, "frames": frames, "sheet": str(sheet) if sheet else None,
+            "duration_s": round(c.frames / c.fps, 2), "source": c.source,
+            "source_file": c.meta.get("mixamo_file") or c.meta.get("source_file"), "conform": c.meta.get("conform"),
+            "hard_check": [i.__dict__ for i in chk.issues], "metrics": chk.metrics,
+            "repaired_from": c.meta.get("repaired_from"), "power": _power(c)}
+
+
+def _power(c) -> dict[str, Any] | None:
+    """出手力度参考（给评审看，FK 测的）：手速峰值和帧号，出手后有没有急停（impact 节拍），蓄力（windup）有没有。"""
+    try:
+        from animgen.tools.beats import curves as beat_curves, detect_beats
+        cv, bs = beat_curves(c), detect_beats(c)
+    except Exception:  # noqa: BLE001  参考信息，算不出来就不给
+        return None
+    hand, f, v = max(((h, i, x) for h, xs in cv["hand_speed"].items() for i, x in enumerate(xs)), key=lambda t: t[2])
+    kinds = {b["kind"] for b in bs}
+    return {"peak_hand_speed": round(v, 1), "frame": f, "hand": hand,
+            "hard_stop": "impact" in kinds, "windup": "windup" in kinds}
+
+
+def _power_line(c: dict[str, Any]) -> list[str]:
+    pw = c.get("power")
+    if not pw:
+        return []
+    return [f"- 出手力度（FK 参考）：手速峰 {pw['peak_hand_speed']} stud/s（{pw['hand']}，第 {pw['frame']} 帧），"
+            f"出手后{'有' if pw['hard_stop'] else '没有'}急停，{'有' if pw['windup'] else '没测到'}蓄力"]
 
 
 def _write_critic_task(out: Path, spec: MotionSpec, state: dict[str, Any], lib: Library) -> Path:
@@ -146,8 +195,15 @@ def _write_critic_task(out: Path, spec: MotionSpec, state: dict[str, Any], lib: 
     for cid, c in state["candidates"].items():
         img = c["sheet"] or ", ".join(p for ps in c["frames"].values() for p in ps)
         lines += [f"## {cid}", f"- 时长 {c['duration_s']} 秒；来源 {c['source']} {c['source_file'] or ''}",
-                  f"- 硬指标：{c['hard_check'] or '无问题'}", f"- 图：{img}", ""]
+                  f"- 硬指标：{c['hard_check'] or '无问题'}", *_power_line(c), f"- 图：{img}", ""]
+    from animgen.tools.autofix import load_tag_table
+
+    act = {"repair": "自动局部修复", "reject": "淘汰", "ignore": "只记录"}
+    tags = load_tag_table(lib.root)["tags"]
     lines += ["## Rubric", "", lib.rubric(spec.category), "",
+              "## 错误标签（只能从这里选，写进 tags，带帧段）", "",
+              *[f"- `{k}`：{v['label']}（{act[v['action']]}）" for k, v in tags.items() if v["source"] != "auto"],
+              "", "硬指标的标签（joint_flip、foot_slide 等）会自动加上，不用重复写。", "",
               "## 输出", "", f"把下面格式的 JSON 写进 `{out / 'reviews.json'}`，然后运行 `animgen rank {spec.clip}`：",
               "", REVIEW_FORMAT, ""]
     p = out / "critic_task.md"
@@ -162,15 +218,24 @@ def rank(cfg: Config, clip: str, reviews_path: Path | None = None, reviewer: str
     data = json.loads(Path(rp).read_text(encoding="utf-8"))
     reviews = data["reviews"] if isinstance(data, dict) else data
     caps = state["candidates"]
+    # autofix 淘汰或顶替掉的候选：它们的旧评审可以留在 reviews.json 里（animgen auto 合并评审），排序时跳过
+    gone = set(state.get("eliminated", {}))
+    reviews = [r for r in reviews if r["candidate_id"] not in gone or r["candidate_id"] in caps]
     unknown = [r["candidate_id"] for r in reviews if r["candidate_id"] not in caps]
     if unknown:
         raise SystemExit(f"reviews 里有不存在的候选：{unknown}")
     missing = [cid for cid in caps if cid not in {r["candidate_id"] for r in reviews}]
     if missing:
         raise SystemExit(f"reviews 漏了候选：{missing}")
+    from animgen.tools.autofix import load_tag_table, validate_tags
+
+    table = load_tag_table(cfg.resolve("library_dir"))
+    bad = [e for r in reviews for e in validate_tags(r.get("tags", []), table)]
+    if bad:
+        raise SystemExit("reviews 里的标签有问题：\n- " + "\n- ".join(bad))
     reviews = sorted(reviews, key=lambda r: float(r["score"]), reverse=True)
     ranking = [{"rank": i + 1, "candidate_id": r["candidate_id"], "score": float(r["score"]),
-                "notes": list(r.get("notes", [])), **{k: caps[r["candidate_id"]][k] for k in
+                "notes": list(r.get("notes", [])), "tags": list(r.get("tags", [])), **{k: caps[r["candidate_id"]][k] for k in
                                                        ("source_file", "duration_s", "temp_anim_id", "sheet", "frames", "hard_check")}}
                for i, r in enumerate(reviews)]
     result = {"clip": clip, "status": "waiting_for_pick", "text": state["spec"]["text"],
@@ -394,6 +459,12 @@ def viewer(cfg: Config, clip: str, verbose: bool = True) -> dict[str, Any]:
     ranking = json.loads(rank_path.read_text(encoding="utf-8"))["ranking"] if rank_path.exists() else []
     by_id = {r["candidate_id"]: r for r in ranking}
     cand_files = sorted((out / "candidates").glob("*.json"))
+    # 只装最近一次 preview 的那一批（out/ 里会留着之前 seed 的候选），按键顺序才和这一批对得上
+    prev = out / "preview.json"
+    if prev.exists():
+        seed = json.loads(prev.read_text(encoding="utf-8")).get("seed")
+        if seed is not None:
+            cand_files = [f for f in cand_files if f"_r{seed}_" in f.stem] or cand_files
     if not cand_files:
         raise SystemExit(f"{out / 'candidates'} 里没有候选，先跑 animgen preview")
     vfx_state = out / "vfx_preview.json"
@@ -408,7 +479,7 @@ def viewer(cfg: Config, clip: str, verbose: bool = True) -> dict[str, Any]:
         cand = Candidate(**json.loads(f.read_text(encoding="utf-8")))
         studio.build_keyframe_sequence(cand, markers=markers if cand.id == vfx_cid else None)
         r = by_id.get(cand.id, {})
-        cands.append({"id": cand.id, "label": cand.id.rsplit("_", 1)[-1], "rank": int(r.get("rank", 0)),
+        cands.append({"id": cand.id, "label": "_".join(cand.id.rsplit("_", 2)[-2:]), "rank": int(r.get("rank", 0)),
                       "score": float(r.get("score", 0.0))})
         fade = cand.meta.get("fade", fade)
         duration = max(duration, cand.frames / cand.fps)
@@ -419,3 +490,98 @@ def viewer(cfg: Config, clip: str, verbose: bool = True) -> dict[str, Any]:
               flush=True)
     return {"clip": clip, "candidates": [(c["label"], c["rank"], c["score"]) for c in cands],
             "vfx_candidate": vfx_cid, **res}
+
+
+def repair(cfg: Config, clip: str, cid: str, frames: list[int], prompt: str | None = None,
+           verbose: bool = True) -> dict[str, Any]:
+    """局部修复：只重生成候选的 [起, 止] 帧段，其余帧保持原样（第 5 步）。修复结果作为新候选
+    写进 out/<clip>/candidates/，跑同样的 conform 和硬指标，之后可以照常截帧、评审、配特效。
+    Kimodo 的修复要在 PC 上生成（config/animgen.pc.toml）；生成过的结果进 git 后 Mac 上直接读。"""
+    from animgen.datatypes import Candidate
+    from animgen.tools.hard_check import load_pose
+    from animgen.tools.motion_ops import conform
+
+    out = cfg.resolve("out_dir") / clip
+    state = json.loads((out / "preview.json").read_text(encoding="utf-8"))
+    spec = MotionSpec.from_dict(state["spec"])
+    if prompt:
+        spec.kimodo = {**spec.kimodo, "repair_prompt": prompt}
+    cand = Candidate(**json.loads((out / "candidates" / f"{cid}.json").read_text(encoding="utf-8")))
+    lib = Library(cfg.resolve("library_dir"))
+    gens = make_generators(cfg.generators, None)
+    gen = gens.get(cand.source) or gens.get(spec.router_hint)
+    if gen is None:
+        raise SystemExit(f"配置里没有启用 {cand.source} 生成器")
+    fixed = gen.repair(cand, list(frames), spec)
+    poses: dict[str, Any] = {}
+    for k, name in (("start", spec.start_pose), ("end", spec.end_pose)):
+        if name:
+            poses[k], poses[k + "_root"] = load_pose(lib.root, name, with_root=True)
+    fixed = conform(fixed, spec, poses)
+    chk = hard_check(fixed, spec, cfg.hard_check, lib.root)
+    _dump(out / "candidates" / f"{fixed.id}.json", fixed.to_dict())
+    if verbose:
+        print("[animgen] 修复结果", fixed.id, "| 硬指标", "通过" if chk.ok else "不通过", [i.check for i in chk.issues],
+              flush=True)
+    return {"candidate": fixed.id, "ok": chk.ok, "issues": [i.__dict__ for i in chk.issues],
+            "repair_metrics": fixed.meta.get("repair_metrics")}
+
+
+def autofix(cfg: Config, clip: str, include_warn: bool = False, max_rounds: int | None = None,
+            verbose: bool = True) -> dict[str, Any]:
+    """评审之后的修复循环：读 reviews.json 里每个候选的错误标签（加上硬指标），按 library/rubric/error_tags.json
+    处理：repair 标签局部修复（最多 max_rounds 轮），reject 标签淘汰。修好的候选截帧后加进 preview.json，
+    被顶替或淘汰的移出；之后重新评审（critic_task.md 会更新）。日志写 out/<clip>/autofix.json。"""
+    from animgen.datatypes import Candidate
+    from animgen.tools.autofix import autofix as run_autofix, load_tag_table, validate_tags
+    from animgen.tools.hard_check import load_pose
+    from animgen.tools.motion_ops import conform
+
+    def say(*a):
+        if verbose:
+            print("[animgen]", *a, flush=True)
+
+    out = cfg.resolve("out_dir") / clip
+    state = json.loads((out / "preview.json").read_text(encoding="utf-8"))
+    spec = MotionSpec.from_dict(state["spec"])
+    lib = Library(cfg.resolve("library_dir"))
+    table = load_tag_table(lib.root)
+    rp = out / "reviews.json"
+    reviews = json.loads(rp.read_text(encoding="utf-8"))["reviews"] if rp.exists() else []
+    tags_by = {r["candidate_id"]: r.get("tags", []) for r in reviews}
+    bad = [e for t in tags_by.values() for e in validate_tags(t, table)]
+    if bad:
+        raise SystemExit("reviews 里的标签有问题：\n- " + "\n- ".join(bad))
+    studio = make_studio(cfg.studio)
+    gens = make_generators(cfg.generators, studio)
+    gen = gens.get(state["generator"]) or gens.get(spec.router_hint)
+    poses: dict[str, Any] = {}
+    for k, name in (("start", spec.start_pose), ("end", spec.end_pose)):
+        if name:
+            poses[k], poses[k + "_root"] = load_pose(lib.root, name, with_root=True)
+    check = lambda x: hard_check(x, spec, cfg.hard_check, lib.root)  # noqa: E731
+    n_frames = int(cfg.pipeline.get("frames_per_body", 6))
+    logs = []
+    for cid in list(state["candidates"]):
+        tags = tags_by.get(cid, [])
+        cand = Candidate(**json.loads((out / "candidates" / f"{cid}.json").read_text(encoding="utf-8")))
+        if not tags and check(cand).ok and not include_warn:
+            continue
+        fixed, lg = run_autofix(cand, spec, gen, check, lambda x: conform(x, spec, poses), table,
+                                critic_tags=tags, include_warn=include_warn, max_rounds=max_rounds, say=say)
+        logs.append(lg)
+        say(cid, "→", lg["status"], lg.get("final", ""))
+        if lg["status"] == "passed":
+            continue
+        state["candidates"].pop(cid, None)
+        state.setdefault("eliminated", {})[cid] = lg
+        if fixed is not None:
+            _dump(out / "candidates" / f"{fixed.id}.json", fixed.to_dict())
+            state["candidates"][fixed.id] = _capture_one(studio, fixed, spec, out, n_frames, check(fixed))
+            say("截帧", fixed.id)
+    state.setdefault("autofix", []).extend(logs)
+    _dump(out / "preview.json", state)
+    _dump(out / "autofix.json", logs)
+    task = _write_critic_task(out, spec, state, lib) if state["candidates"] else None
+    return {"clip": clip, "results": [(x["candidate"], x["status"], x.get("final")) for x in logs],
+            "candidates": list(state["candidates"]), "critic_task": str(task) if task else None}

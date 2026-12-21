@@ -1,0 +1,66 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "seed": 0,
+ "n": 6,
+ "duration": 2.5,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "variant": "start_end_idle",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_00.npz",
+   "prompt": "A person crouches down to build up power, swings the arms and jumps straight up in place, lands softly with the knees bending to absorb the impact, then stands back up.",
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:idle@74"
+   ]
+  },
+  {
+   "sample": "sample_01.json",
+   "variant": "start_end_idle",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_01.npz",
+   "prompt": "A person crouches down to build up power, swings the arms and jumps straight up in place, lands softly with the knees bending to absorb the impact, then stands back up.",
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:idle@74"
+   ]
+  },
+  {
+   "sample": "sample_02.json",
+   "variant": "start_idle",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_00.npz",
+   "prompt": "A person bends the knees deeply and swings both arms back, then springs upward into a vertical jump, lands on the same spot in a slight crouch to cushion the landing, and rises to standing.",
+   "constraints": [
+    "fullbody:idle@0"
+   ]
+  },
+  {
+   "sample": "sample_03.json",
+   "variant": "start_idle",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_01.npz",
+   "prompt": "A person bends the knees deeply and swings both arms back, then springs upward into a vertical jump, lands on the same spot in a slight crouch to cushion the landing, and rises to standing.",
+   "constraints": [
+    "fullbody:idle@0"
+   ]
+  },
+  {
+   "sample": "sample_04.json",
+   "variant": "text_only",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_00.npz",
+   "prompt": "Gathering strength in a low squat, a person leaps high straight up, comes down on both feet with a small bounce of the knees, and settles into a relaxed standing pose.",
+   "constraints": []
+  },
+  {
+   "sample": "sample_05.json",
+   "variant": "text_only",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_01.npz",
+   "prompt": "Gathering strength in a low squat, a person leaps high straight up, comes down on both feet with a small bounce of the knees, and settles into a relaxed standing pose.",
+   "constraints": []
+  }
+ ]
+}

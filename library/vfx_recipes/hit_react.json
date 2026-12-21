@@ -1,0 +1,12 @@
+{
+  "beat": "受击：被打中、身体开始后仰的前一两帧",
+  "note": "胸口炸开白闪和火花，全身一下白色轮廓（受击闪白），镜头横震、轻推近。时间极短（≤ 0.4 秒），不要余烬和光环场。元素色仍然来自攻击方 / 当前光环。",
+  "default_attach": "UpperTorso",
+  "effects": [
+    {"template": "particle_burst", "attach": "UpperTorso", "params": {"layers": ["flash", "sparks", "ring"], "count": 30, "scale": 0.8, "lifetime": 0.3}},
+    {"template": "highlight", "params": {"fill": 0.5, "outline": 1, "attack": 0.01, "hold": 0.05, "release": 0.2}},
+    {"template": "light_rig", "attach": "UpperTorso", "params": {"lights": ["key"], "brightness": 8, "range": 7, "attack": 0.01, "hold": 0.04, "release": 0.25}},
+    {"template": "post_fx", "params": {"effects": ["flash"], "intensity": 0.6, "attack": 0.02, "hold": 0.03, "release": 0.2}},
+    {"template": "camera_impulse", "params": {"amplitude": 0.3, "duration": 0.2, "fov_kick": -3, "fov_release": 0.3}}
+  ]
+}

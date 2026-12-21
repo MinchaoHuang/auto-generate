@@ -3,6 +3,8 @@
 用法（WSL，source ~/ml/kimodo/.venv/bin/activate 之后）：
   python scripts/kimodo_tools.py gen <spec.json> <out_dir> [--seed N] [--n 4]
       读 spec["kimodo"]，写 constraints.json，调用 kimodo_gen，再把每个样本转成 <out_dir>/sample_XX.json
+  python scripts/kimodo_tools.py batch <spec1.json> [spec2.json ...] [--seed N] [--runs library/kimodo_runs]
+      一个进程里跑完多个 spec（模型和文本编码器只加载一次），每个 spec 写到 <runs>/<clip>/r<seed>/
   python scripts/kimodo_tools.py constraints <spec.json> <constraints.json>
       只写约束文件（调试用）
   python scripts/kimodo_tools.py dump <in.npz> <out.json>
@@ -209,14 +211,61 @@ def dump_npz(npz: Path, out: Path, skel=None, rest=None) -> dict:
 
 
 # ---------------------------------------------------------------- 生成
+_MODELS: dict = {}
+
+
+def _load(model: str):
+    """进程内常驻模型：同一个进程里的多次生成只加载一次文本编码器和扩散模型。"""
+    if model not in _MODELS:
+        import torch
+        from kimodo import load_model
+
+        os.environ.setdefault("HF_HUB_OFFLINE", "1")
+        dev = "cuda" if torch.cuda.is_available() else "cpu"
+        _MODELS[model] = load_model(model, device=dev, default_family="Kimodo")
+    return _MODELS[model]
+
+
 def _run_kimodo(prompt: str, model: str, duration: float, n: int, seed: int, cons: list, cfg_weight,
                 out_dir: Path, tag: str) -> list[Path]:
+    """生成 n 个样本，存成 <out_dir>/kimodo<tag>/kimodo<tag>_XX.npz（和 kimodo_gen 命令行同样的命名）。
+    默认进程内调用（模型常驻）；环境变量 KIMODO_SUBPROCESS=1 时退回调用 kimodo_gen 命令。"""
     cpath = out_dir / f"constraints{tag}.json"
     cpath.write_text(json.dumps(cons))
     stem = out_dir / f"kimodo{tag}"
+    if os.environ.get("KIMODO_SUBPROCESS") == "1":
+        return _run_kimodo_cli(prompt, model, duration, n, seed, cpath if cons else None, cfg_weight, stem, out_dir, tag)
+    from kimodo.constraints import load_constraints_lst
+    from kimodo.exports.motion_io import save_kimodo_npz
+    from kimodo.tools import seed_everything
+
+    m = _load(model)
+    num_frames = int(round(duration * m.fps))
+    cl = load_constraints_lst(str(cpath), m.skeleton) if cons else []
+    seed_everything(seed)
+    kw = {}
+    if cfg_weight:
+        kw = {"cfg_type": "separated" if len(cfg_weight) == 2 else "regular",
+              "cfg_weight": list(cfg_weight) if len(cfg_weight) == 2 else float(cfg_weight[0])}
+    print(f"[kimodo_tools] 生成 {n} 个，{num_frames} 帧，seed {seed}，约束 {len(cl)} 组：{prompt[:80]}", flush=True)
+    out = m([prompt], [num_frames], constraint_lst=cl, num_denoising_steps=100, num_samples=n,
+            multi_prompt=True, num_transition_frames=5, post_processing=True, return_numpy=True, **kw)
+    stem.mkdir(parents=True, exist_ok=True)
+    k = int(out["posed_joints"].shape[0])
+    paths = []
+    for i in range(k):
+        single = {key: (v[i] if hasattr(v, "shape") and len(v.shape) > 0 and v.shape[0] == k else v)
+                  for key, v in out.items()}
+        pth = stem / f"{stem.name}_{i:02d}.npz"
+        save_kimodo_npz(str(pth), single)
+        paths.append(pth)
+    return paths
+
+
+def _run_kimodo_cli(prompt, model, duration, n, seed, cpath, cfg_weight, stem, out_dir, tag) -> list[Path]:
     cmd = ["kimodo_gen", prompt, "--model", model, "--duration", str(duration),
            "--num_samples", str(n), "--seed", str(seed), "--output", str(stem)]
-    if cons:
+    if cpath:
         cmd += ["--constraints", str(cpath)]
     if cfg_weight:
         cmd += ["--cfg_weight", *[str(x) for x in cfg_weight]]
@@ -265,6 +314,7 @@ def gen(spec_path: Path, out_dir: Path, seed: int, n: int) -> list[Path]:
             dump_npz(npz, o, skel, rest)
             outs.append(o)
             sample_meta.append({"sample": o.name, "variant": v.get("label", f"v{vi}"), "seed": vseed,
+                                "npz": str(npz.relative_to(out_dir)),
                                 "prompt": kv["prompt"],
                                 "constraints": [f"{kp.get('mode', 'fullbody')}:{kp['pose'] if isinstance(kp['pose'], str) else 'custom'}@{kp['frame']}"
                                                 for kp in kv.get("keyposes", [])]})
@@ -273,6 +323,29 @@ def gen(spec_path: Path, out_dir: Path, seed: int, n: int) -> list[Path]:
     (out_dir / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1))
     print("[kimodo_tools] 写出", [str(o) for o in outs], flush=True)
     return outs
+
+
+def batch(specs: list[Path], runs_root: Path, seed: int, force: bool = False) -> dict:
+    """一个进程里按顺序跑多个 spec（模型只加载一次）。每个 spec 写到 <runs_root>/<clip>/r<seed>/，
+    已有样本的 run 跳过（--force 重跑）。返回 {clip: 状态}。"""
+    import time
+
+    res = {}
+    for sp in specs:
+        spec = json.loads(Path(sp).read_text(encoding="utf-8"))
+        clip, n = spec["clip"], int(spec.get("n_candidates", 4))
+        d = runs_root / clip / f"r{seed}"
+        if not force and len(list(d.glob("sample_*.json"))) >= n:
+            res[clip] = "已有，跳过"
+            continue
+        t0 = time.time()
+        try:
+            outs = gen(Path(sp), d, seed, n)
+            res[clip] = f"{len(outs)} 个样本，{time.time() - t0:.0f} 秒"
+        except Exception as e:  # 一个 spec 失败不影响其余
+            res[clip] = f"失败：{e}"
+        print(f"[kimodo_tools] {clip}: {res[clip]}", flush=True)
+    return res
 
 
 def main(argv=None):
@@ -286,12 +359,20 @@ def main(argv=None):
     c = sub.add_parser("constraints")
     c.add_argument("spec")
     c.add_argument("out")
+    b = sub.add_parser("batch", help="一个进程里跑多个 spec，模型常驻")
+    b.add_argument("specs", nargs="+")
+    b.add_argument("--runs", default="library/kimodo_runs")
+    b.add_argument("--seed", type=int, default=0)
+    b.add_argument("--force", action="store_true")
     d = sub.add_parser("dump")
     d.add_argument("npz")
     d.add_argument("out")
     a = ap.parse_args(argv)
     if a.cmd == "gen":
         gen(Path(a.spec), Path(a.out_dir), a.seed, a.n)
+    elif a.cmd == "batch":
+        res = batch([Path(x) for x in a.specs], Path(a.runs), a.seed, a.force)
+        print(json.dumps(res, ensure_ascii=False, indent=1))
     elif a.cmd == "constraints":
         spec = json.loads(Path(a.spec).read_text(encoding="utf-8"))
         Path(a.out).write_text(json.dumps(build_constraints(spec["kimodo"])))

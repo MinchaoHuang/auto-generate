@@ -148,6 +148,24 @@ python3 local_infer.py --model_path ckpts/tencent/HY-Motion-1.0-Lite
 - 调度服务保证同一时间只有一个模型占显存：收到请求时卸载其他模型，加载目标模型。同类请求攒批，减少来回切换。
 - 实现用 FastAPI 即可，这部分代码进项目仓库，不在本清单范围。
 
+### 3.6 git 任务队列 worker（Mac 一条命令跑全流程）
+
+Mac 和 PC 之间没有直连网络，改用 git 传任务：Mac 上 `[generators.kimodo]` 设 `mode = "queue"` 后，缺 Kimodo run 或局部修复结果时，
+animgen 往 origin 上的孤儿分支 `animgen-queue` 提交任务（本地 worktree 在 `.animgen-queue/`，已 gitignore），
+PC 上的 worker 认领、在 WSL 里跑 Kimodo，再把 `sample_*.json`、`meta.json`、`constraints*.json` 推回队列，Mac 自动拷到 `library/kimodo_runs/` 下。
+原始 npz 和日志仍然只留在 PC 上（局部修复要用，所以修复任务也必须由生成它的那台 PC 处理）。
+
+PC 上在仓库根目录（Windows 的 git-bash）开着这个进程：
+
+```bash
+PYTHONUTF8=1 PYTHONPATH=src python -m animgen --config config/animgen.pc.toml worker
+```
+
+- 先确认 PC 上能 `git push` 到 origin（凭据已保存，不会弹密码框）。第一次运行时如果远端还没有 `animgen-queue` 分支，会自动建。
+- worker 每 10 秒拉一次队列，按提交顺序一个个做；单个任务出错只记成该任务的 error，Mac 那边会报出 worker 的错误信息。
+- Mac 上等一个任务默认最多 30 分钟（`queue_timeout_s`）；超时多半是 PC worker 没开。
+- worker 生成的文件也留在 PC 仓库的工作区里（未提交），和以前在 PC 上直接生成一样。
+
 ## 4. Mac 端
 
 ### 4.1 基础工具

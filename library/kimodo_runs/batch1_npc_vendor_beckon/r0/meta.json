@@ -1,0 +1,68 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "seed": 0,
+ "n": 6,
+ "duration": 3.0,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "variant": "peak_fullbody",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_00.npz",
+   "prompt": "A friendly shopkeeper leans slightly forward, extends the right hand with the palm up and beckons a customer to come closer by curling the hand toward themselves twice, then lowers the arm and stands.",
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@26"
+   ]
+  },
+  {
+   "sample": "sample_01.json",
+   "variant": "peak_fullbody",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_01.npz",
+   "prompt": "A friendly shopkeeper leans slightly forward, extends the right hand with the palm up and beckons a customer to come closer by curling the hand toward themselves twice, then lowers the arm and stands.",
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@26"
+   ]
+  },
+  {
+   "sample": "sample_02.json",
+   "variant": "peak_hands",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_00.npz",
+   "prompt": "A street vendor waves someone over with one hand, reaching out in front and repeatedly pulling the hand back toward the chest in a come-here gesture, then relaxes to a standing pose.",
+   "constraints": [
+    "fullbody:idle@0",
+    "hands:custom@26"
+   ]
+  },
+  {
+   "sample": "sample_03.json",
+   "variant": "peak_hands",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_01.npz",
+   "prompt": "A street vendor waves someone over with one hand, reaching out in front and repeatedly pulling the hand back toward the chest in a come-here gesture, then relaxes to a standing pose.",
+   "constraints": [
+    "fullbody:idle@0",
+    "hands:custom@26"
+   ]
+  },
+  {
+   "sample": "sample_04.json",
+   "variant": "text_only",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_00.npz",
+   "prompt": "A merchant invites a passerby to their stall, gesturing come here with one hand a couple of times while nodding warmly, then rests the hand at their side.",
+   "constraints": []
+  },
+  {
+   "sample": "sample_05.json",
+   "variant": "text_only",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_01.npz",
+   "prompt": "A merchant invites a passerby to their stall, gesturing come here with one hand a couple of times while nodding warmly, then rests the hand at their side.",
+   "constraints": []
+  }
+ ]
+}

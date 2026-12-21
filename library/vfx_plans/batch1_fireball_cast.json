@@ -1,0 +1,19 @@
+{
+  "candidate": "batch1_fireball_cast_r0_c1",
+  "note": "双手胸前聚能 → 前推出手。FK：双手间距在第 22 帧收到最近（胸前合手），第 29–32 帧前推加速（双手速度峰在第 31 帧），第 33 帧左手推到最远、速度骤降，之后第 35–62 帧定格、末段收手。windup@22：蓄力光从脚下升起，attack 0.35 秒正好在出手前亮满；前推拖尾挂在同一节点，delay 0.23 秒对上第 29 帧开始的前推（草稿里 swing@25 离 windup 只差 1 帧、离 release 不到 0.3 秒，且早于真正的前推，合并掉）。release@33：impact 全片最重，双手各一份，粒子 35×2、主光 range 降到 8（design 主光 6–9，双灯 12 会染整片地面）。定格和收手不配爆发。",
+  "markers": [
+    {"name": "windup", "frame": 22},
+    {"name": "release", "frame": 33}
+  ],
+  "effects": [
+    {"marker": "windup", "recipe": "windup", "intensity": 0.7,
+     "params": {"light_rig": {"range": 8}}},
+    {"marker": "windup", "recipe": "swing", "attach": "$hands", "delay": 0.23,
+     "params": {"trail_layers": {"duration": 0.2, "lifetime": 0.25}}},
+    {"marker": "release", "recipe": "impact", "attach": "$hands",
+     "params": {"particle_burst": {"count": 35}, "light_rig": {"range": 8}}}
+  ],
+  "procedural": [
+    {"layer": "foot_plant"}
+  ]
+}

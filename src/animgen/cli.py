@@ -1,10 +1,19 @@
 """命令行入口。这些命令是给 agent（Claude Code / Codex / Antigravity）调用的工具，本身不调用任何大模型。
 
+  animgen auto start <spec.json>... [--seed N] 全自动主入口：出候选（Mac 上经 PC 队列）→ 自动修复 → 截帧 → 等评审
+  animgen auto next <clip>...                评审写好后推进：排序 → 按评审标签修复 → 自动选定 → 写 selected.json → 等特效 → done
+  animgen auto status [<clip>...]            各 clip 的状态和下一步
+  animgen worker [--once]                    PC 上跑：处理 Mac 经 git 队列发来的 Kimodo 生成和修复任务
   animgen check                              检查 Blender、动作库、Studio 连接
   animgen context "<需求>"                    写 spec 用的参考（相似 spec、rubric、姿势、动作库）
-  animgen preview <spec.json> [--seed N]     出候选 → 硬指标 → Studio 截帧 → 联系表 → 评审任务
+  animgen preview <spec.json>... [--seed N]  出候选 → 硬指标 → Studio 截帧 → 联系表 → 评审任务
   animgen rank <clip> [--reviews FILE]       读 agent 写的 reviews.json，出 ranking.json 和 review.md
   animgen pick <clip> <candidate_id>         记录人挑的结果
+  animgen repair <clip> <candidate> --frames A B [--prompt ...]
+                                             局部修复：只重生成 A–B 帧，其余帧不变（Kimodo 在 PC 上生成）
+  animgen autofix <clip>... [--include-warn] 按错误标签（评审 + 硬指标）自动局部修复，最多 3 轮，不过就淘汰
+  animgen vfx-auto <clip>                    从选定动作找节拍（蓄力、出手、受击、高潮、落地……），按规则选特效配方，
+                                             写特效计划草稿 library/vfx_plans/<clip>.json（不需要 Studio）
   animgen vfx <clip> [--element fire] [--playtest]
                                              按 out/<clip>/vfx.json 挂特效截帧、查 marker 同步、导出；
                                              --playtest 时在 playtest 里查程序化修饰（脚贴地、看向）
@@ -33,12 +42,20 @@ def main(argv: list[str] | None = None) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     sub.add_parser("check", help="检查环境")
+    au = sub.add_parser("auto", help="全自动状态机")
+    au.add_argument("action", choices=["start", "next", "status"])
+    au.add_argument("items", nargs="*", help="start：spec 文件；next/status：clip 名")
+    au.add_argument("--seed", type=int, default=0)
+    wk = sub.add_parser("worker", help="PC 端队列 worker")
+    wk.add_argument("--once", action="store_true")
+    wk.add_argument("--poll", type=float, default=10)
     c = sub.add_parser("context", help="写 spec 用的参考")
     c.add_argument("request")
     p = sub.add_parser("preview", help="出候选并在 Studio 截帧")
-    p.add_argument("spec")
+    p.add_argument("spec", nargs="+", help="可以给多个 spec，依次跑（批量）")
     p.add_argument("--seed", type=int, default=0, help="换一批候选时加 1")
     p.add_argument("-q", "--quiet", action="store_true")
+    p.add_argument("--autofix", action="store_true", help="硬指标不过的候选按错误标签表自动局部修复（最多 3 轮）")
     r = sub.add_parser("rank", help="读 reviews.json 出排序")
     r.add_argument("clip")
     r.add_argument("--reviews")
@@ -48,6 +65,20 @@ def main(argv: list[str] | None = None) -> int:
     k.add_argument("candidate")
     k.add_argument("--note", default="")
 
+    rp = sub.add_parser("repair", help="局部修复：只重生成候选的一段帧")
+    rp.add_argument("clip")
+    rp.add_argument("candidate")
+    rp.add_argument("--frames", type=int, nargs=2, required=True, metavar=("START", "END"))
+    rp.add_argument("--prompt", help="修复段换一种说法（英文）；修出明显不同的动作通常需要换说法、段长约 50 帧以上")
+
+    af = sub.add_parser("autofix", help="按评审和硬指标的错误标签自动修复，最多 3 轮，不过就淘汰")
+    af.add_argument("clip", nargs="+")
+    af.add_argument("--include-warn", action="store_true", help="硬指标的 warn 也当标签")
+    af.add_argument("--max-rounds", type=int)
+
+    va = sub.add_parser("vfx-auto", help="找节拍、选配方，写特效计划草稿（不需要 Studio）")
+    va.add_argument("clip", nargs="+")
+    va.add_argument("--force", action="store_true", help="覆盖已定稿（不是 vfx-auto 写的）计划")
     v = sub.add_parser("vfx", help="挂特效截帧、查 marker 同步、导出")
     v.add_argument("clip")
     v.add_argument("--element", action="append", help="预览哪些元素，可重复；默认 fire 和 water")
@@ -68,13 +99,38 @@ def main(argv: list[str] | None = None) -> int:
     if a.cmd == "context":
         _print(steps.context(cfg, a.request))
     elif a.cmd == "preview":
-        _print(steps.preview(cfg, Path(a.spec), seed=a.seed, verbose=not a.quiet))
+        res = [steps.preview(cfg, Path(sp), seed=a.seed, verbose=not a.quiet, autofix=a.autofix) for sp in a.spec]
+        _print(res[0] if len(res) == 1 else res)
     elif a.cmd == "rank":
         res = steps.rank(cfg, a.clip, Path(a.reviews) if a.reviews else None, a.reviewer)
         _print({"clip": res["clip"], "review_page": str(cfg.resolve("out_dir") / a.clip / "review.md"),
                 "ranking": [(x["candidate_id"], x["score"]) for x in res["ranking"]]})
     elif a.cmd == "pick":
         _print(steps.pick(cfg, a.clip, a.candidate, a.note))
+    elif a.cmd == "repair":
+        _print(steps.repair(cfg, a.clip, a.candidate, a.frames, a.prompt))
+    elif a.cmd == "auto":
+        from animgen import auto
+        if a.action == "start":
+            if not a.items:
+                ap.error("auto start 要给 spec 文件")
+            _print(auto.start(cfg, [Path(s) for s in a.items], a.seed))
+        elif a.action == "next":
+            if not a.items:
+                ap.error("auto next 要给 clip 名")
+            _print(auto.advance(cfg, a.items))
+        else:
+            _print(auto.status(cfg, a.items or None))
+    elif a.cmd == "worker":
+        from animgen import jobqueue
+        jobqueue.worker(cfg, poll_s=a.poll, once=a.once)
+    elif a.cmd == "autofix":
+        res = [steps.autofix(cfg, c, a.include_warn, a.max_rounds) for c in a.clip]
+        _print(res[0] if len(res) == 1 else res)
+    elif a.cmd == "vfx-auto":
+        from animgen.vfx_auto import vfx_auto
+
+        _print([vfx_auto(cfg.resolve("out_dir"), cfg.resolve("library_dir"), c, force=a.force) for c in a.clip])
     elif a.cmd == "vfx":
         _print(steps.vfx(cfg, a.clip, a.element, a.body, a.playtest, verbose=not a.quiet))
     elif a.cmd == "viewer":

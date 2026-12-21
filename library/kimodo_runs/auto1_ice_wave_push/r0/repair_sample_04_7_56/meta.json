@@ -1,0 +1,210 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "repaired_from": {
+  "run": "/mnt/e/GitHub/auto-generate/library/kimodo_runs/auto1_ice_wave_push/r0",
+  "sample": "sample_04",
+  "npz": "/mnt/e/GitHub/auto-generate/library/kimodo_runs/auto1_ice_wave_push/r0/kimodo_v2/kimodo_v2_00.npz"
+ },
+ "frames": [
+  7,
+  56
+ ],
+ "n": 3,
+ "seed": 2007,
+ "prompt": "A mage gathers energy between both hands near the stomach, then shoves both hands forward as if releasing a powerful wave, keeping the feet planted, and lowers the arms afterwards. The motion is smooth and continuous with no sudden twists.",
+ "duration": 2.5,
+ "cfg_weight": null,
+ "spliced": true,
+ "stride": 3,
+ "margin": 8,
+ "constraint_frames": 19,
+ "constraint_frame_list": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  57,
+  58,
+  59,
+  60,
+  61,
+  62,
+  63,
+  64,
+  65,
+  68,
+  71,
+  74
+ ],
+ "gen_seconds": 33.9,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "npz": "kimodo/kimodo_00_spliced.npz",
+   "raw_npz": "kimodo/kimodo_00.npz",
+   "seed": 2007,
+   "prompt": "A mage gathers energy between both hands near the stomach, then shoves both hands forward as if releasing a powerful wave, keeping the feet planted, and lowers the arms afterwards. The motion is smooth and continuous with no sudden twists.",
+   "variant": "repair",
+   "metrics": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.0
+    },
+    "inside_diff_cm": {
+     "mean": 7.64,
+     "max": 46.69
+    },
+    "seam_jerk_deg": {
+     "7": {
+      "new": 1.87,
+      "orig": 0.49
+     },
+     "57": {
+      "new": 4.77,
+      "orig": 7.89
+     }
+    },
+    "max_ang_vel_deg": {
+     "new": 29.8,
+     "orig": 87.9
+    },
+    "jerk_p95_deg": 6.36
+   },
+   "metrics_raw": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.02
+    },
+    "seam_jerk_deg": {
+     "7": {
+      "new": 1.87,
+      "orig": 0.49
+     },
+     "57": {
+      "new": 4.77,
+      "orig": 7.89
+     }
+    }
+   }
+  },
+  {
+   "sample": "sample_01.json",
+   "npz": "kimodo/kimodo_01_spliced.npz",
+   "raw_npz": "kimodo/kimodo_01.npz",
+   "seed": 2007,
+   "prompt": "A mage gathers energy between both hands near the stomach, then shoves both hands forward as if releasing a powerful wave, keeping the feet planted, and lowers the arms afterwards. The motion is smooth and continuous with no sudden twists.",
+   "variant": "repair",
+   "metrics": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.0
+    },
+    "inside_diff_cm": {
+     "mean": 4.74,
+     "max": 44.65
+    },
+    "seam_jerk_deg": {
+     "7": {
+      "new": 1.92,
+      "orig": 0.49
+     },
+     "57": {
+      "new": 4.41,
+      "orig": 7.89
+     }
+    },
+    "max_ang_vel_deg": {
+     "new": 17.7,
+     "orig": 87.9
+    },
+    "jerk_p95_deg": 5.61
+   },
+   "metrics_raw": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.02
+    },
+    "seam_jerk_deg": {
+     "7": {
+      "new": 1.92,
+      "orig": 0.49
+     },
+     "57": {
+      "new": 4.41,
+      "orig": 7.89
+     }
+    }
+   }
+  },
+  {
+   "sample": "sample_02.json",
+   "npz": "kimodo/kimodo_02_spliced.npz",
+   "raw_npz": "kimodo/kimodo_02.npz",
+   "seed": 2007,
+   "prompt": "A mage gathers energy between both hands near the stomach, then shoves both hands forward as if releasing a powerful wave, keeping the feet planted, and lowers the arms afterwards. The motion is smooth and continuous with no sudden twists.",
+   "variant": "repair",
+   "metrics": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.0
+    },
+    "inside_diff_cm": {
+     "mean": 5.66,
+     "max": 40.81
+    },
+    "seam_jerk_deg": {
+     "7": {
+      "new": 2.49,
+      "orig": 0.49
+     },
+     "57": {
+      "new": 3.76,
+      "orig": 7.89
+     }
+    },
+    "max_ang_vel_deg": {
+     "new": 23.7,
+     "orig": 87.9
+    },
+    "jerk_p95_deg": 6.0
+   },
+   "metrics_raw": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.02
+    },
+    "seam_jerk_deg": {
+     "7": {
+      "new": 2.49,
+      "orig": 0.49
+     },
+     "57": {
+      "new": 3.76,
+      "orig": 7.89
+     }
+    }
+   }
+  }
+ ]
+}

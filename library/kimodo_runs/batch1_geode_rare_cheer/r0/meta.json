@@ -1,0 +1,68 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "seed": 0,
+ "n": 6,
+ "duration": 3.0,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "variant": "peak_fullbody",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_00.npz",
+   "prompt": "A person is surprised, then jumps up excitedly in celebration, lands, and cheers with both fists raised high above the head, before lowering the arms back to a relaxed stance.",
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:power_v@58"
+   ]
+  },
+  {
+   "sample": "sample_01.json",
+   "variant": "peak_fullbody",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_01.npz",
+   "prompt": "A person is surprised, then jumps up excitedly in celebration, lands, and cheers with both fists raised high above the head, before lowering the arms back to a relaxed stance.",
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:power_v@58"
+   ]
+  },
+  {
+   "sample": "sample_02.json",
+   "variant": "peak_hands",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_00.npz",
+   "prompt": "An overjoyed person hops into the air with a big cheer, then pumps both arms up toward the sky several times, shaking with excitement, and finally relaxes back to standing.",
+   "constraints": [
+    "fullbody:idle@0",
+    "hands:power_v@58"
+   ]
+  },
+  {
+   "sample": "sample_03.json",
+   "variant": "peak_hands",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_01.npz",
+   "prompt": "An overjoyed person hops into the air with a big cheer, then pumps both arms up toward the sky several times, shaking with excitement, and finally relaxes back to standing.",
+   "constraints": [
+    "fullbody:idle@0",
+    "hands:power_v@58"
+   ]
+  },
+  {
+   "sample": "sample_04.json",
+   "variant": "text_only",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_00.npz",
+   "prompt": "A person celebrates a lucky win: they leap with joy, throw both fists in the air, bounce on their feet while cheering, then calm down and stand.",
+   "constraints": []
+  },
+  {
+   "sample": "sample_05.json",
+   "variant": "text_only",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_01.npz",
+   "prompt": "A person celebrates a lucky win: they leap with joy, throw both fists in the air, bounce on their feet while cheering, then calm down and stand.",
+   "constraints": []
+  }
+ ]
+}

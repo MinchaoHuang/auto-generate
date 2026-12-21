@@ -1,0 +1,210 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "repaired_from": {
+  "run": "/mnt/e/GitHub/auto-generate/library/kimodo_runs/batch1_jump_charged/r0",
+  "sample": "sample_00",
+  "npz": "/mnt/e/GitHub/auto-generate/library/kimodo_runs/batch1_jump_charged/r0/kimodo_v0/kimodo_v0_00.npz"
+ },
+ "frames": [
+  18,
+  67
+ ],
+ "n": 3,
+ "seed": 18,
+ "prompt": "A person crouches down to build up power, swings the arms and jumps straight up in place, lands softly with the knees bending to absorb the impact, then stands back up. The motion is smooth and continuous with no sudden twists.",
+ "duration": 2.5,
+ "cfg_weight": null,
+ "spliced": true,
+ "stride": 3,
+ "margin": 8,
+ "constraint_frames": 19,
+ "constraint_frame_list": [
+  0,
+  3,
+  6,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  68,
+  69,
+  70,
+  71,
+  72,
+  73,
+  74
+ ],
+ "gen_seconds": 25.8,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "npz": "kimodo/kimodo_00_spliced.npz",
+   "raw_npz": "kimodo/kimodo_00.npz",
+   "seed": 18,
+   "prompt": "A person crouches down to build up power, swings the arms and jumps straight up in place, lands softly with the knees bending to absorb the impact, then stands back up. The motion is smooth and continuous with no sudden twists.",
+   "variant": "repair",
+   "metrics": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.0
+    },
+    "inside_diff_cm": {
+     "mean": 24.1,
+     "max": 113.9
+    },
+    "seam_jerk_deg": {
+     "18": {
+      "new": 7.05,
+      "orig": 4.74
+     },
+     "68": {
+      "new": 1.92,
+      "orig": 1.28
+     }
+    },
+    "max_ang_vel_deg": {
+     "new": 46.6,
+     "orig": 63.0
+    },
+    "jerk_p95_deg": 13.86
+   },
+   "metrics_raw": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.07
+    },
+    "seam_jerk_deg": {
+     "18": {
+      "new": 7.05,
+      "orig": 4.74
+     },
+     "68": {
+      "new": 1.92,
+      "orig": 1.28
+     }
+    }
+   }
+  },
+  {
+   "sample": "sample_01.json",
+   "npz": "kimodo/kimodo_01_spliced.npz",
+   "raw_npz": "kimodo/kimodo_01.npz",
+   "seed": 18,
+   "prompt": "A person crouches down to build up power, swings the arms and jumps straight up in place, lands softly with the knees bending to absorb the impact, then stands back up. The motion is smooth and continuous with no sudden twists.",
+   "variant": "repair",
+   "metrics": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.0
+    },
+    "inside_diff_cm": {
+     "mean": 30.31,
+     "max": 116.24
+    },
+    "seam_jerk_deg": {
+     "18": {
+      "new": 9.56,
+      "orig": 4.74
+     },
+     "68": {
+      "new": 0.76,
+      "orig": 1.28
+     }
+    },
+    "max_ang_vel_deg": {
+     "new": 46.3,
+     "orig": 63.0
+    },
+    "jerk_p95_deg": 17.38
+   },
+   "metrics_raw": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.07
+    },
+    "seam_jerk_deg": {
+     "18": {
+      "new": 9.56,
+      "orig": 4.74
+     },
+     "68": {
+      "new": 0.76,
+      "orig": 1.28
+     }
+    }
+   }
+  },
+  {
+   "sample": "sample_02.json",
+   "npz": "kimodo/kimodo_02_spliced.npz",
+   "raw_npz": "kimodo/kimodo_02.npz",
+   "seed": 18,
+   "prompt": "A person crouches down to build up power, swings the arms and jumps straight up in place, lands softly with the knees bending to absorb the impact, then stands back up. The motion is smooth and continuous with no sudden twists.",
+   "variant": "repair",
+   "metrics": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.0
+    },
+    "inside_diff_cm": {
+     "mean": 11.8,
+     "max": 90.86
+    },
+    "seam_jerk_deg": {
+     "18": {
+      "new": 10.34,
+      "orig": 4.74
+     },
+     "68": {
+      "new": 1.44,
+      "orig": 1.28
+     }
+    },
+    "max_ang_vel_deg": {
+     "new": 31.8,
+     "orig": 63.0
+    },
+    "jerk_p95_deg": 10.17
+   },
+   "metrics_raw": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.06
+    },
+    "seam_jerk_deg": {
+     "18": {
+      "new": 10.34,
+      "orig": 4.74
+     },
+     "68": {
+      "new": 1.44,
+      "orig": 1.28
+     }
+    }
+   }
+  }
+ ]
+}

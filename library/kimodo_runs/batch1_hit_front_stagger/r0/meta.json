@@ -1,0 +1,60 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "seed": 0,
+ "n": 6,
+ "duration": 2.0,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "variant": "start_idle",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_00.npz",
+   "prompt": "A person standing still is suddenly hit hard in the chest from the front, the upper body snaps backward, they stumble one step back, then regain balance and stand upright.",
+   "constraints": [
+    "fullbody:idle@0"
+   ]
+  },
+  {
+   "sample": "sample_01.json",
+   "variant": "start_idle",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_01.npz",
+   "prompt": "A person standing still is suddenly hit hard in the chest from the front, the upper body snaps backward, they stumble one step back, then regain balance and stand upright.",
+   "constraints": [
+    "fullbody:idle@0"
+   ]
+  },
+  {
+   "sample": "sample_02.json",
+   "variant": "text_alt",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_00.npz",
+   "prompt": "A person takes a heavy blow to the front of the torso, jerks backward with arms flailing, staggers back a step to catch themselves, and steadies into a standing pose.",
+   "constraints": []
+  },
+  {
+   "sample": "sample_03.json",
+   "variant": "text_alt",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_01.npz",
+   "prompt": "A person takes a heavy blow to the front of the torso, jerks backward with arms flailing, staggers back a step to catch themselves, and steadies into a standing pose.",
+   "constraints": []
+  },
+  {
+   "sample": "sample_04.json",
+   "variant": "text_only",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_00.npz",
+   "prompt": "Struck from the front, a person recoils, leaning back sharply with the head thrown back, stumbles one step backward, then recovers their footing and stands still.",
+   "constraints": []
+  },
+  {
+   "sample": "sample_05.json",
+   "variant": "text_only",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_01.npz",
+   "prompt": "Struck from the front, a person recoils, leaning back sharply with the head thrown back, stumbles one step backward, then recovers their footing and stands still.",
+   "constraints": []
+  }
+ ]
+}

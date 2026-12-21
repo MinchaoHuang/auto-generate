@@ -1,0 +1,212 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "repaired_from": {
+  "run": "/mnt/e/GitHub/auto-generate/library/kimodo_runs/auto1_ice_wave_push/r0/repair_sample_02_5_54",
+  "sample": "sample_01",
+  "npz": "/mnt/e/GitHub/auto-generate/library/kimodo_runs/auto1_ice_wave_push/r0/repair_sample_02_5_54/kimodo/kimodo_01_spliced.npz"
+ },
+ "frames": [
+  15,
+  64
+ ],
+ "n": 3,
+ "seed": 1005015,
+ "prompt": "A martial artist pulls both open hands to one side of the waist, sinks the weight into the legs, then explodes forward with a two-handed palm strike straight ahead, freezes in the extended pose, and slowly stands back up. The key pose is reached clearly and fully, and held for a moment. The key pose is reached clearly and fully, and held for a moment.",
+ "duration": 2.5,
+ "cfg_weight": null,
+ "spliced": true,
+ "stride": 3,
+ "margin": 8,
+ "constraint_frames": 21,
+ "constraint_frame_list": [
+  0,
+  3,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  65,
+  66,
+  67,
+  68,
+  69,
+  70,
+  71,
+  72,
+  73,
+  74
+ ],
+ "gen_seconds": 33.5,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "npz": "kimodo/kimodo_00_spliced.npz",
+   "raw_npz": "kimodo/kimodo_00.npz",
+   "seed": 1005015,
+   "prompt": "A martial artist pulls both open hands to one side of the waist, sinks the weight into the legs, then explodes forward with a two-handed palm strike straight ahead, freezes in the extended pose, and slowly stands back up. The key pose is reached clearly and fully, and held for a moment. The key pose is reached clearly and fully, and held for a moment.",
+   "variant": "repair",
+   "metrics": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.0
+    },
+    "inside_diff_cm": {
+     "mean": 2.54,
+     "max": 17.39
+    },
+    "seam_jerk_deg": {
+     "15": {
+      "new": 5.53,
+      "orig": 1.53
+     },
+     "65": {
+      "new": 0.78,
+      "orig": 0.38
+     }
+    },
+    "max_ang_vel_deg": {
+     "new": 14.6,
+     "orig": 28.5
+    },
+    "jerk_p95_deg": 3.66
+   },
+   "metrics_raw": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.02
+    },
+    "seam_jerk_deg": {
+     "15": {
+      "new": 5.53,
+      "orig": 1.53
+     },
+     "65": {
+      "new": 0.78,
+      "orig": 0.38
+     }
+    }
+   }
+  },
+  {
+   "sample": "sample_01.json",
+   "npz": "kimodo/kimodo_01_spliced.npz",
+   "raw_npz": "kimodo/kimodo_01.npz",
+   "seed": 1005015,
+   "prompt": "A martial artist pulls both open hands to one side of the waist, sinks the weight into the legs, then explodes forward with a two-handed palm strike straight ahead, freezes in the extended pose, and slowly stands back up. The key pose is reached clearly and fully, and held for a moment. The key pose is reached clearly and fully, and held for a moment.",
+   "variant": "repair",
+   "metrics": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.0
+    },
+    "inside_diff_cm": {
+     "mean": 2.23,
+     "max": 18.14
+    },
+    "seam_jerk_deg": {
+     "15": {
+      "new": 2.07,
+      "orig": 1.53
+     },
+     "65": {
+      "new": 0.85,
+      "orig": 0.38
+     }
+    },
+    "max_ang_vel_deg": {
+     "new": 14.7,
+     "orig": 28.5
+    },
+    "jerk_p95_deg": 3.4
+   },
+   "metrics_raw": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.02
+    },
+    "seam_jerk_deg": {
+     "15": {
+      "new": 2.07,
+      "orig": 1.53
+     },
+     "65": {
+      "new": 0.86,
+      "orig": 0.38
+     }
+    }
+   }
+  },
+  {
+   "sample": "sample_02.json",
+   "npz": "kimodo/kimodo_02_spliced.npz",
+   "raw_npz": "kimodo/kimodo_02.npz",
+   "seed": 1005015,
+   "prompt": "A martial artist pulls both open hands to one side of the waist, sinks the weight into the legs, then explodes forward with a two-handed palm strike straight ahead, freezes in the extended pose, and slowly stands back up. The key pose is reached clearly and fully, and held for a moment. The key pose is reached clearly and fully, and held for a moment.",
+   "variant": "repair",
+   "metrics": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.0
+    },
+    "inside_diff_cm": {
+     "mean": 2.2,
+     "max": 20.98
+    },
+    "seam_jerk_deg": {
+     "15": {
+      "new": 3.39,
+      "orig": 1.53
+     },
+     "65": {
+      "new": 0.68,
+      "orig": 0.38
+     }
+    },
+    "max_ang_vel_deg": {
+     "new": 14.6,
+     "orig": 28.5
+    },
+    "jerk_p95_deg": 3.43
+   },
+   "metrics_raw": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.02
+    },
+    "seam_jerk_deg": {
+     "15": {
+      "new": 3.39,
+      "orig": 1.53
+     },
+     "65": {
+      "new": 0.69,
+      "orig": 0.38
+     }
+    }
+   }
+  }
+ ]
+}

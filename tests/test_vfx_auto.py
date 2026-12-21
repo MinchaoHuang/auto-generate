@@ -1,0 +1,108 @@
+"""vfx-auto：用合成曲线测节拍检测和配方选择（不需要 FK 和 Studio）。"""
+
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from animgen.config import REPO_ROOT
+from animgen.vfx_auto import classify, detect_beats, plan_from_beats, vfx_auto
+from animgen.vfx_recipes import expand, list_recipes
+
+N, FPS = 60, 30
+
+
+def flat(v=0.0):
+    return [v] * N
+
+
+def base_curves():
+    return {"fps": FPS, "frames": N,
+            "hand_speed": {"RightHand": flat(0.5), "LeftHand": flat(0.5)},
+            "hand_reach": {"RightHand": flat(1.0), "LeftHand": flat(1.0)},
+            "hand_above_head": {"RightHand": flat(-2.0), "LeftHand": flat(-2.0)},
+            "root_height": flat(), "feet_height": flat(), "torso_speed": flat(0.5)}
+
+
+class BeatTest(unittest.TestCase):
+    def test_punch(self):
+        c = base_curves()
+        sp, reach = c["hand_speed"]["RightHand"], c["hand_reach"]["RightHand"]
+        for i, v in enumerate([3, 8, 14, 18, 10, 4, 2, 1]):
+            sp[16 + i] = v
+        for i in range(10, 16):
+            reach[i] = 0.6  # 先收
+        for i in range(19, 25):
+            reach[i] = 2.4  # 再推出去
+        beats = detect_beats(c)
+        rel = [b for b in beats if b["kind"] == "release"]
+        self.assertEqual(len(rel), 1)
+        self.assertEqual(rel[0]["joint"], "RightHand")
+        self.assertTrue(any(b["kind"] == "windup" and b["frame"] < rel[0]["frame"] for b in beats))
+        plan = plan_from_beats("t", "t_c0", beats, c, "右手一记直拳", "combat", N, FPS)
+        recipes = [e["recipe"] for e in plan["effects"]]
+        self.assertEqual(plan["auto"]["kind"], "strike")
+        self.assertIn("impact", recipes)
+        self.assertIn("swing", recipes)
+        impact = next(e for e in plan["effects"] if e["recipe"] == "impact")
+        self.assertEqual(impact["attach"], "RightHand")
+
+    def test_jump(self):
+        c = base_curves()
+        for i in range(12, 20):
+            c["root_height"][i] = -0.5  # 下蹲
+        for i in range(22, 34):
+            c["feet_height"][i] = 1.5
+        beats = detect_beats(c)
+        kinds = {b["kind"]: b["frame"] for b in beats}
+        self.assertEqual(kinds["airborne"], 22)
+        self.assertEqual(kinds["land"], 34)
+        plan = plan_from_beats("t", "t_c0", beats, c, "原地蓄力起跳", "combat", N, FPS)
+        self.assertEqual(plan["auto"]["kind"], "jump")
+        self.assertEqual([e["recipe"] for e in plan["effects"]][-1], "land")
+
+    def test_marker_gap(self):
+        c = base_curves()
+        beats = [{"kind": "peak", "frame": 20, "t": 0.67, "joint": "RightHand", "strength": 0.8},
+                 {"kind": "land", "frame": 24, "t": 0.8, "joint": "Root", "strength": 0.5}]
+        plan = plan_from_beats("t", "t_c0", beats, c, "欢呼", "emote", N, FPS)
+        frames = [m["frame"] for m in plan["markers"]]
+        self.assertGreaterEqual(frames[1] - frames[0], 9)
+
+    def test_classify(self):
+        self.assertEqual(classify("开晶石失望：垂头叹气", "emote"), "sad")
+        self.assertEqual(classify("被正面击中", "reaction"), "hit")
+        self.assertEqual(classify("友好地挥手打招呼", "emote"), "gesture")
+        self.assertEqual(classify("", "npc"), "gesture")
+
+    def test_all_auto_recipes_exist_and_expand(self):
+        recipes = list_recipes(REPO_ROOT / "library" / "vfx_recipes")
+        for name in ("windup", "swing", "impact", "peak", "aura_reveal", "land", "hit_react", "deflate", "sparkle"):
+            self.assertIn(name, recipes)
+        c = base_curves()
+        plan = plan_from_beats("t", "t_c0", [], c, "挥手", "emote", N, FPS)
+        out, errs = expand(plan, REPO_ROOT / "library" / "vfx_recipes")
+        self.assertEqual(errs, [])
+        self.assertTrue(out["effects"])
+
+    def test_does_not_overwrite_final_plan(self):
+        tmp = Path(tempfile.mkdtemp())
+        src = REPO_ROOT / "out" / "mvp4_aura_power_showcase"
+        if not (src / "candidates").exists():
+            self.skipTest("没有本地候选")
+        out_dir, lib = tmp / "out", tmp / "library"
+        clip = out_dir / "x"
+        (clip / "candidates").mkdir(parents=True)
+        cid = "mvp4_aura_power_showcase_r0_c2"
+        (clip / "candidates" / f"{cid}.json").write_text((src / "candidates" / f"{cid}.json").read_text())
+        (clip / "selected.json").write_text(json.dumps({"candidate": cid, "text": "获得新光环的力量展示", "category": "emote"}))
+        (lib / "vfx_plans").mkdir(parents=True)
+        (lib / "vfx_plans" / "x.json").write_text(json.dumps({"markers": [], "effects": []}))
+        res = vfx_auto(out_dir, lib, "x", verbose=False)
+        self.assertTrue(res["plan"].endswith("vfx.auto.json"))
+        self.assertEqual(json.loads((lib / "vfx_plans" / "x.json").read_text()), {"markers": [], "effects": []})
+        self.assertEqual([m for m, _ in res["markers"]], ["raise", "peak", "aura"])
+
+
+if __name__ == "__main__":
+    unittest.main()

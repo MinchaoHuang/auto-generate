@@ -1,0 +1,31 @@
+{
+  "candidate": "batch1_geode_rare_cheer_r0_c2",
+  "note": "FK 核对后定稿。f11–14 小跳 + 双手抱头（一愣），f22 落回最低点、手还在头上、举手前一刻 → windup 0.7（蓄力，从脚下聚光）；f44–45 第二次弹起到顶、双手最高（2.74，草稿的 f29 只是第一次举到 95% 的那帧，离真正最高点还差半秒）→ peak 全片最重，余光盖住 f50–66 的挥舞和宽 V；f67 后放手收势不配特效。两节点间隔 0.77 秒。",
+  "markers": [
+    {
+      "name": "windup",
+      "frame": 22
+    },
+    {
+      "name": "peak",
+      "frame": 45
+    }
+  ],
+  "effects": [
+    {
+      "marker": "windup",
+      "recipe": "windup",
+      "intensity": 0.7
+    },
+    {
+      "marker": "peak",
+      "recipe": "peak",
+      "attach": "$hands"
+    }
+  ],
+  "procedural": [
+    {
+      "layer": "foot_plant"
+    }
+  ]
+}

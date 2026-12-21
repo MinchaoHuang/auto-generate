@@ -1,0 +1,11 @@
+{
+  "beat": "落地：跳起后双脚重新着地的那一帧",
+  "note": "地面冲击环 + 尘浪 + 双脚火花，镜头轻震。没有光柱（那是光环亮相专用）。",
+  "default_attach": "$feet",
+  "effects": [
+    {"template": "shockwave", "params": {"parts": ["ring", "dust"], "radius": 6, "duration": 0.5}},
+    {"template": "particle_burst", "attach": "$feet", "params": {"layers": ["sparks", "mist"], "count": 18, "scale": 0.9, "lifetime": 0.4, "spread": 70}},
+    {"template": "light_rig", "attach": "HumanoidRootPart", "params": {"lights": ["under"], "brightness": 5, "range": 8, "attack": 0.02, "hold": 0.05, "release": 0.35}},
+    {"template": "camera_impulse", "params": {"amplitude": 0.28, "duration": 0.22, "fov_kick": 0, "roll": 0.4}}
+  ]
+}

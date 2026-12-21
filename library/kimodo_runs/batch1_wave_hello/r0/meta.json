@@ -1,0 +1,66 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "seed": 0,
+ "n": 6,
+ "duration": 2.5,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "variant": "idle_plus_wave_hands",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_00.npz",
+   "prompt": "A person raises the right hand beside the head and waves it side to side in a friendly greeting a few times, then lowers the arm back to a relaxed standing pose.",
+   "constraints": [
+    "fullbody:idle@0",
+    "hands:custom@22"
+   ]
+  },
+  {
+   "sample": "sample_01.json",
+   "variant": "idle_plus_wave_hands",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_01.npz",
+   "prompt": "A person raises the right hand beside the head and waves it side to side in a friendly greeting a few times, then lowers the arm back to a relaxed standing pose.",
+   "constraints": [
+    "fullbody:idle@0",
+    "hands:custom@22"
+   ]
+  },
+  {
+   "sample": "sample_02.json",
+   "variant": "start_idle",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_00.npz",
+   "prompt": "A cheerful person lifts their right arm high and waves hello with an open palm, tilting the head slightly with a friendly attitude, then drops the arm to their side.",
+   "constraints": [
+    "fullbody:idle@0"
+   ]
+  },
+  {
+   "sample": "sample_03.json",
+   "variant": "start_idle",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_01.npz",
+   "prompt": "A cheerful person lifts their right arm high and waves hello with an open palm, tilting the head slightly with a friendly attitude, then drops the arm to their side.",
+   "constraints": [
+    "fullbody:idle@0"
+   ]
+  },
+  {
+   "sample": "sample_04.json",
+   "variant": "text_only",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_00.npz",
+   "prompt": "Someone greets a friend from a distance by waving one hand back and forth above shoulder height, then relaxes and stands still.",
+   "constraints": []
+  },
+  {
+   "sample": "sample_05.json",
+   "variant": "text_only",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_01.npz",
+   "prompt": "Someone greets a friend from a distance by waving one hand back and forth above shoulder height, then relaxes and stands still.",
+   "constraints": []
+  }
+ ]
+}
