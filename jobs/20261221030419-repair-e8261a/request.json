@@ -1,0 +1,15 @@
+{
+  "kind": "repair",
+  "created": "2026-12-21T03:04:19+00:00",
+  "payload": {
+    "clip": "auto2_fire_uppercut",
+    "run": "library/kimodo_runs/auto2_fire_uppercut/r0/repair_sample_04_25_74/repair_sample_01_25_74",
+    "sample": "sample_00",
+    "frames": [
+      25,
+      74
+    ],
+    "prompt": "A person lunges one step forward and swings the right fist upward hard as if launching an enemy into the air, the arm snapping to a stop, then steps back to a neutral stance. The key pose is reached clearly and fully, and held for a moment. The key pose is reached clearly and fully, and held for a moment. The key pose is reached clearly and fully, and held for a moment. The person keeps their balance with the weight centered.",
+    "force": false
+  }
+}
