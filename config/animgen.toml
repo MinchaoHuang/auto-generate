@@ -47,3 +47,9 @@ loop_seam_tol = 0.10
 ground_penetration_tol = 0.05  # 脚底低于地面多少 stud 算穿地
 contact_height = 0.08          # 自动识别接触段：脚底离地低于这个高度
 joint_flip_deg = 45            # 单帧关节转角超过这个度数算翻转
+
+[publish]
+# animgen publish：把选定动作发布成 Roblox Animation 资产（经 Studio 的 CreatePlatformContentAsync，不需要 API key）。
+# 资产要发到游戏所有者名下（游戏在群组里就写 group:<群组ID>），否则游戏里放不出来，要另外用 animgen grant 授权。
+# creator = "group:<群组ID>"     # 或 "user:<用户ID>"；第一次上传前和 Max 确认
+name_prefix = "IE_"

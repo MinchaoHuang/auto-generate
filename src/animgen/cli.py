@@ -18,6 +18,13 @@
                                              按 out/<clip>/vfx.json 挂特效截帧、查 marker 同步、导出；
                                              --playtest 时在 playtest 里查程序化修饰（脚贴地、看向、手部到位）
   animgen viewer <clip>                      把候选装进测试 place，在 Studio 里按 Play 后按数字键切换着看
+  animgen publish <clip>... [--creator user:ID|group:ID] [--upload]
+                                             把 vfx 导出的动作（带 marker）发布成 Roblox Animation 资产（经 Studio，
+                                             不需要 API key）；默认只列计划，--upload 才发布；记录在 library/published/
+  animgen game-kit [<clip>...]               生成 out/game_kit/Animgen/（资产 ID 表 + AnimgenPlayer + 特效和修饰运行时），
+                                             游戏里放到 ReplicatedStorage
+  animgen grant <clip>... --universe ID [--upload]
+                                             给另一个所有者的游戏授权使用这些动画（Open Cloud，要环境变量里的 API key）
 所有命令都接受 --config（默认 config/animgen.toml；测试用 config/animgen.fake.toml）。
 """
 
@@ -91,6 +98,18 @@ def main(argv: list[str] | None = None) -> int:
     w = sub.add_parser("viewer", help="把候选装进测试 place，playtest 里按键切换着看")
     w.add_argument("clip")
 
+    pb = sub.add_parser("publish", help="发布成 Roblox Animation 资产（默认只列计划）")
+    pb.add_argument("clip", nargs="+")
+    pb.add_argument("--creator", help="user:<用户ID> 或 group:<群组ID>；不给就用配置 [publish] creator")
+    pb.add_argument("--upload", action="store_true", help="真的发布（对外操作，先确认账号和动作）")
+    gk = sub.add_parser("game-kit", help="生成给游戏用的运行时包")
+    gk.add_argument("clip", nargs="*")
+    gk.add_argument("--out", help="输出目录，默认 out/game_kit")
+    gr = sub.add_parser("grant", help="给游戏授权使用动画（Open Cloud）")
+    gr.add_argument("clip", nargs="+")
+    gr.add_argument("--universe", type=int, required=True)
+    gr.add_argument("--upload", action="store_true")
+
     a = ap.parse_args(argv)
     cfg = load_config(a.config)
     if a.cmd == "check":
@@ -137,6 +156,15 @@ def main(argv: list[str] | None = None) -> int:
         _print(steps.vfx(cfg, a.clip, a.element, a.body, a.playtest, verbose=not a.quiet, ground=a.ground))
     elif a.cmd == "viewer":
         _print(steps.viewer(cfg, a.clip))
+    elif a.cmd == "publish":
+        from animgen import publish
+        _print(publish.publish(cfg, a.clip, upload=a.upload, creator=a.creator))
+    elif a.cmd == "game-kit":
+        from animgen import publish
+        _print({"game_kit": str(publish.build_game_kit(cfg, Path(a.out) if a.out else None, a.clip or None))})
+    elif a.cmd == "grant":
+        from animgen import publish
+        _print(publish.grant(cfg, a.clip, a.universe, upload=a.upload))
     return 0
 
 

@@ -50,6 +50,12 @@ class StudioClient(ABC):
         """在 playtest 里从 idle 淡入播放，叠上程序化修饰，逐帧量脚底高度、脚滑和头部朝向。"""
         raise NotImplementedError
 
+    def publish_animation(self, cand: Candidate, markers: list[dict[str, Any]], name: str, description: str,
+                          creator: dict[str, Any] | None, update_target: str | None = None) -> str:
+        """把带 marker 的 KeyframeSequence 发布成 Roblox Animation 资产，返回 rbxassetid://<id>&version=<n>。
+        这是对外操作：只有 `animgen publish --upload` 会调。"""
+        raise NotImplementedError
+
     def install_viewer(self, clip: str, config_luau: str, plan_luau: str | None, ks_names: list[str]) -> dict[str, Any]:
         """把候选查看器装进测试 place（ReplicatedStorage.AnimgenViewer + StarterPlayerScripts 里的 LocalScript），
         playtest 时人自己按键切换候选看播放和特效。不保存、不发布。"""
@@ -113,6 +119,15 @@ class FakeStudio(StudioClient):
 
     def install_viewer(self, clip, config_luau, plan_luau, ks_names):
         return {"installed": True, "missing": [], "fake": True}
+
+    def publish_animation(self, cand, markers, name, description, creator, update_target=None):
+        if update_target:
+            aid = update_target.split("rbxassetid://")[-1].split("&")[0]
+            ver = int(self.settings.get("_fake_version", 1)) + 1
+            self.settings["_fake_version"] = ver
+            return f"rbxassetid://{aid}&version={ver}"
+        self._n += 1
+        return f"rbxassetid://{900000 + self._n}&version=1"
 
 
 class MCPStudio(StudioClient):
@@ -457,6 +472,37 @@ return HS:JSONEncode(res)
         return {"layers": [p["layer"] for p in layers], "ground": ground,
                 **{k: {**_summarize_samples(v["samples"]), "steps": v["steps"]} for k, v in data.items()}}
 
+
+    def publish_animation(self, cand, markers, name, description, creator, update_target=None):
+        import json as _json
+
+        self.build_keyframe_sequence(cand, markers=markers)
+        if update_target:
+            opts = {"UpdateTarget": update_target}
+        else:
+            opts = {"Name": name, "Description": description}
+            if creator:
+                opts["CreatorId"] = int(creator["id"])
+        ctype = "Group" if (creator and not update_target and creator["type"] == "Group") else None
+        code = "\n".join([
+            "local AS = game:GetService('AssetService')",
+            "local HS = game:GetService('HttpService')",
+            f"local kfs = game:GetService('ServerStorage').AnimgenKS:FindFirstChild({_json.dumps(cand.id)})",
+            "if not kfs then return HS:JSONEncode({error = 'KeyframeSequence 没搭出来'}) end",
+            f"local opts = HS:JSONDecode([==[{_json.dumps(opts, ensure_ascii=False)}]==])",
+            f"if {_json.dumps(ctype == 'Group')} then opts.CreatorType = Enum.AssetCreatorType.Group end",
+            "local ok, res = pcall(function() return AS:CreatePlatformContentAsync(kfs, Enum.AssetType.Animation, opts) end)",
+            "if ok then return HS:JSONEncode({content = tostring(res.Uri or res)}) end",
+            "if type(res) == 'table' then",
+            "  local t = {} for k, v in res do t[tostring(k)] = tostring(v) end",
+            "  return HS:JSONEncode({error = t})",
+            "end",
+            "return HS:JSONEncode({error = tostring(res)})",
+        ])
+        data = _json.loads(self.mcp.luau(code, timeout=300))
+        if "error" in data:
+            raise RuntimeError(f"发布 {name} 失败：{data['error']}")
+        return data["content"]
 
     def install_viewer(self, clip, config_luau, plan_luau, ks_names):
         import json as _json

@@ -94,6 +94,14 @@ local h = ProceduralLayers.bind(track, character, bundle.procedural,
 track:Play(bundle.fade["in"])
 ```
 
+## 5. 发布进游戏（对外操作）
+
+`animgen publish <clip>...` 先列计划（新发 / 发新版本 / 没变跳过），**不会上传**。真的上传要加 `--upload`，
+而且第一次上传前必须问人：发到哪个账号或群组（要和游戏所有者一致，写在配置 `[publish] creator` 或 `--creator`），
+发哪些动作。上传后跑 `animgen game-kit` 生成 `out/game_kit/Animgen/`，交给游戏放进 ReplicatedStorage，
+用 `AnimgenPlayer:play(character, clip, {targets = ..., aura = ...})` 播放。动画和游戏不同所有者时用
+`animgen grant <clip> --universe <ID>`（要人自己在环境变量里设 API key，不要让人把 key 发到聊天里）。
+
 ## 规矩
 - 只在测试 place 里跑（命令会检查 PlaceId）。不发布、不上传资产。
 - 特效风格最终要和游戏现有 VFX 对齐（负责人 ADAMmrkeks），现在的模板和调色板是占位。
