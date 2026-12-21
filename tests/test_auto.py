@@ -123,6 +123,37 @@ class AutoTest(unittest.TestCase):
         self.assertEqual(r["state"], "needs_vfx")
         self.assertEqual(r["selected"], ids[1])
 
+    def test_fallback_to_tagged_original_when_repairs_worse(self):
+        ids = self.start()
+        pen = [{"tag": "self_penetration", "frames": [5, 20], "note": "需要近看"}]
+        self.review({ids[0]: 0.55, ids[1]: 0.3, ids[2]: 0.2}, {ids[0]: pen})
+        for rnd in range(1, 4):
+            r = self.next()
+            self.assertEqual((r["state"], r["review_round"]), ("needs_review", rnd))
+            new = self.auto_state()["pending"]
+            self.review({new[0]: 0.3 + 0.01 * rnd}, {new[0]: pen})
+        r = self.next()
+        self.assertEqual(r["state"], "needs_vfx")
+        self.assertEqual(r["selected"], ids[0])
+        sel = json.loads((self.out / "selected.json").read_text(encoding="utf-8"))
+        self.assertIn("带标签选定，需近看", sel["notes"])
+        picked = json.loads((self.out / "picked.json").read_text(encoding="utf-8"))
+        self.assertIn("需近看", picked["note"])
+
+    def test_no_fallback_when_a_repair_scores_higher(self):
+        ids = self.start()
+        pen = [{"tag": "self_penetration", "frames": [5, 20]}]
+        self.review({ids[0]: 0.55, ids[1]: 0.3, ids[2]: 0.2}, {ids[0]: pen})
+        for rnd in range(1, 4):
+            self.next()
+            new = self.auto_state()["pending"]
+            self.review({new[0]: 0.4 if rnd < 3 else 0.6}, {new[0]: pen})
+        r = self.next()
+        # 原版有一个修复版比它高 → 原版不算；最高的修复版自己没有更高的子版本 → 选它
+        self.assertEqual(r["state"], "needs_vfx")
+        self.assertNotEqual(r["selected"], ids[0])
+        self.assertTrue(r["selected"].startswith(ids[0] + "_fix"))
+
     def test_failed_all_rejected_then_retry(self):
         ids = self.start()
         wrong = [{"tag": "wrong_action", "frames": [0, 29]}]

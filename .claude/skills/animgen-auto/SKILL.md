@@ -28,6 +28,7 @@ description: 全自动做动作（主入口）：用户给一句或几句自然�
 ## 1. 写 spec
 每句话一个 spec，写 `library/specs/<clip>.json`。怎么写（字段、`kimodo.variants` 的多样性、约束放哪、候选数）
 **照 `animgen-produce-clip` 第 1 步**，这里不重复。原句记在 `request` 字段。批量时 clip 名用同一个前缀。
+**prompt 别写 fist、chin 这类词**：Kimodo 看到它们常生成双手抱头、捂脸的动作（batch1 直拳、auto2 上勾拳都踩过）。出拳类改写成手臂的轨迹和方向，例如 “drives the right arm up from the hip in a short rising arc, ending above the shoulder” 代替 “uppercut to the chin with the fist”；需要握拳时只写 “closed hand”。
 
 ## 2. 出候选
 ```
@@ -50,6 +51,7 @@ animgen auto next <clip> [<clip> ...]
 - 有 repair / reject 标签、且没满 3 轮：自动 `autofix`。修出新候选 → 回到 `needs_review`，`critic_task.md` 只列新候选，
   回第 3 步（旧评审保留，auto 按 candidate_id 合并，critic 只写新候选也行）。
 - 否则在没有 repair/reject 标签的候选里取分数最高的：≥ 0.5 → 自动选定 → `needs_vfx`；否则 `failed`。
+- 退路：没有合格的无标签候选时，在评过的所有候选（含被修复版顶替的原版）里，找 ≥ 0.5、只带 repair 类标签、且它所有修复版分数都比它低的，取最高分选定，notes 和 `picked.json` 标“带标签选定，需近看”（修复越修越差时原版才是最好的）。汇报时要把这类 clip 单独列出来。
 重复第 3–4 步，直到每个 clip 都是 `needs_vfx`、`done` 或 `failed`。
 
 ## 5. 配特效（needs_vfx）

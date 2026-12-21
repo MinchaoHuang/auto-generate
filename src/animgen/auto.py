@@ -156,13 +156,22 @@ def _select(cfg: Config, st: dict[str, Any], ranking: list[dict[str, Any]], tabl
     clip = st["clip"]
     out = _out(cfg, clip)
     alive = [r for r in ranking if not _bad_tags(r, table)]
-    if not alive:
-        return _fail(cfg, st, "所有候选都被淘汰（评审标签修不好或是 reject）")
-    best = alive[0]
-    if best["score"] < MIN_SCORE:
-        return _fail(cfg, st, f"最高分太低（{best['candidate_id']} {best['score']:.2f} < {MIN_SCORE}）")
-    cid = best["candidate_id"]
-    steps.pick(cfg, clip, cid, AUTO_NOTE)
+    best = alive[0] if alive else None
+    if best is None or best["score"] < MIN_SCORE:
+        fb = _fallback(st, table)
+        if fb is None:
+            if best is None:
+                return _fail(cfg, st, "所有候选都被淘汰（评审标签修不好或是 reject）")
+            return _fail(cfg, st, f"最高分太低（{best['candidate_id']} {best['score']:.2f} < {MIN_SCORE}）")
+        best = {**fb, "notes": list(fb.get("notes", [])) + [FALLBACK_NOTE]}
+        st["reviews"][best["candidate_id"]] = best
+        cid = best["candidate_id"]
+        steps._dump(out / "picked.json", {"clip": clip, "picked": cid, "agent_rank": None,
+                                          "note": f"{AUTO_NOTE}；{FALLBACK_NOTE}", "t": _now()})
+        st["history"].append({"t": _now(), "event": "fallback_select", "candidate": cid, "score": best["score"]})
+    else:
+        cid = best["candidate_id"]
+        steps.pick(cfg, clip, cid, AUTO_NOTE)
     from animgen.tools.beats import handoff
 
     state = _load(out / "preview.json")
@@ -174,6 +183,26 @@ def _select(cfg: Config, st: dict[str, Any], ranking: list[dict[str, Any]], tabl
     st["reason"] = None
     _set_state(st, "needs_vfx", selected=cid, score=best["score"])
     _save_auto(cfg, st)
+
+
+FALLBACK_NOTE = "带标签选定，需近看"
+
+
+def _fallback(st: dict[str, Any], table: dict[str, Any]) -> dict[str, Any] | None:
+    """没有合格的无标签候选时的退路：在评过的所有候选（含已被修复版顶替的）里，找分数 ≥ MIN_SCORE、
+    只带 repair 类标签（没有 reject）、而且它所有修复版（id 以 <它>_fix 开头）分数都比它低的，取分数最高的。
+    修复越修越差时，原版往往才是最好的。"""
+    known = table["tags"]
+    revs = st.get("reviews", {})
+    ok = []
+    for cid, r in revs.items():
+        acts = {known.get(t.get("tag"), {}).get("action") for t in r.get("tags", [])}
+        if float(r.get("score", 0)) < MIN_SCORE or "reject" in acts:
+            continue
+        kids = [float(k["score"]) for k_id, k in revs.items() if k_id.startswith(cid + "_fix")]
+        if all(x < float(r["score"]) for x in kids):
+            ok.append(r)
+    return max(ok, key=lambda r: float(r["score"])) if ok else None
 
 
 def _vfx_done(cfg: Config, clip: str, cid: str | None) -> bool:
