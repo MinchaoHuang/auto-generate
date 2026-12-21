@@ -1,7 +1,12 @@
 {
-  "state": "running",
+  "state": "done",
   "error": "",
-  "elapsed_s": 0.0,
-  "files": [],
-  "started": "2026-12-21T02:53:32+00:00"
+  "files": [
+    "library/kimodo_runs/auto2_fire_uppercut/r0/repair_sample_04_25_74/constraints.json",
+    "library/kimodo_runs/auto2_fire_uppercut/r0/repair_sample_04_25_74/meta.json",
+    "library/kimodo_runs/auto2_fire_uppercut/r0/repair_sample_04_25_74/sample_00.json",
+    "library/kimodo_runs/auto2_fire_uppercut/r0/repair_sample_04_25_74/sample_01.json",
+    "library/kimodo_runs/auto2_fire_uppercut/r0/repair_sample_04_25_74/sample_02.json"
+  ],
+  "elapsed_s": 30.6
 }
