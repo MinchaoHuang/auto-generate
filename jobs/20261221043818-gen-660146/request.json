@@ -1,0 +1,59 @@
+{
+  "kind": "gen",
+  "created": "2026-12-21T04:38:19+00:00",
+  "payload": {
+    "spec": {
+      "clip": "loop_run",
+      "category": "locomotion",
+      "request": "循环跑步：向前匀速跑",
+      "text": "跑步循环：匀速向前跑，手臂前后摆动，原地循环（游戏里由 Humanoid 推着跑）",
+      "router_hint": "kimodo",
+      "fps": 30,
+      "frames": 54,
+      "loop": true,
+      "priority": "Movement",
+      "start_pose": null,
+      "end_pose": null,
+      "n_candidates": 6,
+      "test_bodies": [
+        "Masculine",
+        "Feminine",
+        "Block"
+      ],
+      "kimodo": {
+        "prompt": "A person runs forward in a straight line at a steady pace, arms pumping back and forth.",
+        "duration": 6.0,
+        "keyposes": [],
+        "variants": [
+          {
+            "label": "plain",
+            "prompt": "A person runs forward in a straight line at a steady pace, arms pumping back and forth.",
+            "keyposes": [],
+            "n": 2
+          },
+          {
+            "label": "jog",
+            "prompt": "Someone jogs straight ahead at a constant speed with an upright torso and rhythmic arm swing.",
+            "keyposes": [],
+            "n": 2
+          },
+          {
+            "label": "sprint",
+            "prompt": "An athlete runs fast in a straight line with long strides, leaning slightly forward, arms driving.",
+            "keyposes": [],
+            "n": 2
+          }
+        ]
+      },
+      "conform": {
+        "loop": {
+          "min_s": 0.5,
+          "max_s": 1.8,
+          "in_place": true
+        }
+      }
+    },
+    "seed": 0,
+    "n": 6
+  }
+}
