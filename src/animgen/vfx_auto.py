@@ -175,8 +175,15 @@ def _hands_attach(beat, beats) -> str:
 
 
 def _gesture_hand(c) -> tuple[str, int, int]:
-    """手势类：运动量最大的那只手，以及它速度超过 2 stud/s 的整段。"""
+    """手势类：运动量最大的那只手，以及手举起 / 伸出到位的那一段（抬手和放下是起势收势，不配特效）。
+    手的抬高或伸出比开头多 0.3 stud 以上时，取它到达最大值 60% 的整段；否则退回手速度超过阈值的整段。"""
     h = max(HANDS, key=lambda x: sum(c["hand_speed"][x]))
+    up, rc = c["hand_above_head"][h], c["hand_reach"][h]
+    off = [max(up[f] - up[0], rc[f] - rc[0]) for f in range(len(up))]
+    top = max(off)
+    if top > 0.3:
+        act = [f for f, v in enumerate(off) if v >= 0.6 * top]
+        return h, act[0], act[-1]
     sp = c["hand_speed"][h]
     # 跳过开头淡入（前 5 帧），阈值用这只手峰值速度的 35%，避免把从 idle 抬手的那点速度当成手势
     thr = max(2.0, 0.35 * max(sp))
@@ -257,19 +264,37 @@ def plan_from_beats(clip: str, cand_id: str, beats: list[dict[str, Any]], c: dic
             want("land", land["frame"], {"recipe": "land"}, "没有高举，用落地当高潮")
     if kind == "hit":
         im = _pick(beats, "impact")
-        f = im["frame"] if im else int(frames * 0.15)
-        # 受击闪光要比身体后仰早一点：上身速度峰往前 3 帧
-        want("impact", max(0, f - 3), {"recipe": "hit_react"}, f"上身速度峰（第 {f} 帧）前 3 帧，全片最重")
+        hs = next((b for b in beats if b["kind"] == "hold_start" and b.get("joint") == "Head"), None)
+        if im:
+            # 受击闪光要比身体后仰早一点：上身速度峰往前 3 帧
+            f, why = max(0, im["frame"] - 3), f"上身速度峰（第 {im['frame']} 帧）前 3 帧，全片最重"
+        elif hs:
+            # 后仰到底（头部定格开始）往前 0.25 秒，大约是刚开始被推开的那一帧
+            f, why = max(0, hs["frame"] - round(0.25 * fps)), f"后仰到底（第 {hs['frame']} 帧）前 0.25 秒，全片最重"
+        else:
+            f, why = int(frames * 0.1), "没测到节拍，取片长 10%"
+        want("impact", f, {"recipe": "hit_react"}, why)
     if kind == "sad":
-        # 低头叹气：上身速度峰（沉肩）或片中
+        # 低头叹气：beats.py 给的头部定格（hold_start, joint=Head）往前 0.4 秒，让调色拉满时正好头垂到底；
+        # 否则用上身速度峰（沉肩），再不行取片长 40%
+        hs = next((b for b in beats if b["kind"] == "hold_start" and b.get("joint") == "Head"), None)
         im = _pick(beats, "impact")
-        f = im["frame"] if im else int(frames * 0.4)
-        want("slump", f, {"recipe": "deflate"}, f"肩膀下沉最快（第 {f} 帧）")
+        if hs:
+            f = max(0, hs["frame"] - round(0.4 * fps))
+            why = f"头垂到底前 0.4 秒（定格从第 {hs['frame']} 帧开始）"
+        elif im:
+            f, why = im["frame"], f"上身下沉最快（第 {im['frame']} 帧）"
+        else:
+            f, why = int(frames * 0.4), "没测到节拍，取片长 40%"
+        want("slump", f, {"recipe": "deflate"}, why)
     if kind == "gesture" and c is not None:
         h, a, b = _gesture_hand(c)
+        hs = _pick(beats, "hold_start", best=False)
+        if hs and a < hs["frame"] < b:
+            a = hs["frame"]  # 手到位、停住开始做手势的那一帧
         want("gesture", a, {"recipe": "sparkle", "attach": h,
                             "params": {"trail_layers": {"duration": round(max(0.3, (b - a) / fps), 2)}}},
-             f"{h} 运动量最大，第 {a}–{b} 帧在动")
+             f"{h} 运动量最大，第 {a}–{b} 帧举起 / 伸出到位")
 
     # marker 去重：拖尾（swing）只是铺垫，位置不受限；其余节点之间至少隔 MIN_GAP 帧，太近的后者往后挪，放不下就丢
     picks.sort(key=lambda x: x[1])
@@ -282,6 +307,13 @@ def plan_from_beats(clip: str, cand_id: str, beats: list[dict[str, Any]], c: dic
                 notes.append(f"丢掉 {name}：离上一个节点太近，放不下")
                 continue
             last = frame
+        prev = markers[-1] if markers else None
+        if entry.get("recipe") == "swing" and prev and 0 <= frame - prev["frame"] < MIN_GAP:
+            # 拖尾离上一个节点太近：不单独放 marker，挂到上一个节点上，用 delay 对上开始挥动的那一帧
+            d = round((frame - prev["frame"]) / fps, 2)
+            effects.append({"marker": prev["name"], **entry, **({"delay": d} if d else {})})
+            notes.append(f"{name} 并进 {prev['name']}（delay {d}s）→ swing：{why}")
+            continue
         mname, i = name, 2
         while mname in used:
             mname, i = f"{name}{i}", i + 1
@@ -316,6 +348,19 @@ def _selected(out: Path) -> dict[str, Any]:
     raise SystemExit(f"{out} 里没有 selected.json / picked.json / ranking.json，先选定动作")
 
 
+def _fk_beats(cand: Candidate, c: dict[str, Any]) -> list[dict[str, Any]]:
+    """没有 selected.json 的 beats 时：本模块的 FK 节拍，再补上 tools/beats.py 测到的定格（头部定格管垂头、受击后仰，
+    双手定格管手势），这两类本模块测不到。"""
+    beats = detect_beats(c)
+    try:
+        from animgen.tools.beats import detect_beats as shared_beats
+    except ImportError:
+        return beats
+    have = {b["kind"] for b in beats}
+    extra = [b for b in shared_beats(cand) if b["kind"] in ("hold_start", "hold_end") and b["kind"] not in have]
+    return sorted(beats + extra, key=lambda b: b["frame"])
+
+
 def vfx_auto(out_dir: Path, library_dir: Path, clip: str, verbose: bool = True, force: bool = False) -> dict[str, Any]:
     out = out_dir / clip
     sel = _selected(out)
@@ -331,7 +376,7 @@ def vfx_auto(out_dir: Path, library_dir: Path, clip: str, verbose: bool = True, 
             spec = json.loads(prev.read_text(encoding="utf-8")).get("spec", {})
             text, category = spec.get("request") or spec.get("text", ""), spec.get("category", "")
     c = curves(cand)
-    beats = sel.get("beats") or detect_beats(c)
+    beats = sel.get("beats") or _fk_beats(cand, c)
     plan = plan_from_beats(clip, cid, beats, c, text, category, cand.frames, cand.fps)
     plan["auto"]["source"] = "selected.json" if sel.get("beats") else "fk"
     shared = library_dir / "vfx_plans" / f"{clip}.json"

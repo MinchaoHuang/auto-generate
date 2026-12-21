@@ -1,0 +1,21 @@
+{
+  "candidate": "batch1_geode_disappointed_r0_c4",
+  "note": "失望只配一个泄气节点。FK：肩膀几乎不动（y 变化 < 0.03 stud），下沉主要是低头 + 上身前倾；头下落速度峰在第 29 帧（0.97 秒，-0.89 stud/s），第 45–50 帧垂到最低，第 51 帧起恢复。marker 放第 29 帧：deflate 的调色 0.4 秒拉满正好对上头垂到底，hold 0.6 秒到恢复开始时淡出。恢复段是收势，不加特效。",
+  "markers": [
+    {
+      "name": "slump",
+      "frame": 29
+    }
+  ],
+  "effects": [
+    {
+      "marker": "slump",
+      "recipe": "deflate"
+    }
+  ],
+  "procedural": [
+    {
+      "layer": "foot_plant"
+    }
+  ]
+}

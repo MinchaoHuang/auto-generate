@@ -7,6 +7,6 @@
     {"template": "highlight", "params": {"fill": 0.5, "outline": 1, "attack": 0.01, "hold": 0.05, "release": 0.2}},
     {"template": "light_rig", "attach": "UpperTorso", "params": {"lights": ["key"], "brightness": 8, "range": 7, "attack": 0.01, "hold": 0.04, "release": 0.25}},
     {"template": "post_fx", "params": {"effects": ["flash"], "intensity": 0.6, "attack": 0.02, "hold": 0.03, "release": 0.2}},
-    {"template": "camera_impulse", "params": {"amplitude": 0.35, "duration": 0.2, "fov_kick": -3, "fov_release": 0.3}}
+    {"template": "camera_impulse", "params": {"amplitude": 0.3, "duration": 0.2, "fov_kick": -3, "fov_release": 0.3}}
   ]
 }

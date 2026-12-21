@@ -1,0 +1,26 @@
+{
+  "candidate": "batch1_hit_front_stagger_r0_c4",
+  "note": "受击只配一个节点。FK：头从第 2 帧开始后移（+z），上身被推开速度峰在第 5 帧（头速 8.2 stud/s），第 12 帧后仰到底，第 24–27 帧回正是收势不配。impact 放在速度峰前 3 帧的第 2 帧（身体开始后仰那一刻），用 hit_react，全片最重；镜头震动按 design.md 压到 0.3。脚没有真的后退一步，只加锁脚。",
+  "markers": [
+    {
+      "name": "impact",
+      "frame": 2
+    }
+  ],
+  "effects": [
+    {
+      "marker": "impact",
+      "recipe": "hit_react",
+      "params": {
+        "camera_impulse": {
+          "amplitude": 0.3
+        }
+      }
+    }
+  ],
+  "procedural": [
+    {
+      "layer": "foot_plant"
+    }
+  ]
+}

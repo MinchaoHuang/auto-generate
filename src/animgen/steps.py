@@ -161,7 +161,28 @@ def _capture_one(studio, c, spec: MotionSpec, out: Path, n_frames: int, chk) -> 
             "duration_s": round(c.frames / c.fps, 2), "source": c.source,
             "source_file": c.meta.get("mixamo_file") or c.meta.get("source_file"), "conform": c.meta.get("conform"),
             "hard_check": [i.__dict__ for i in chk.issues], "metrics": chk.metrics,
-            "repaired_from": c.meta.get("repaired_from")}
+            "repaired_from": c.meta.get("repaired_from"), "power": _power(c)}
+
+
+def _power(c) -> dict[str, Any] | None:
+    """出手力度参考（给评审看，FK 测的）：手速峰值和帧号，出手后有没有急停（impact 节拍），蓄力（windup）有没有。"""
+    try:
+        from animgen.tools.beats import curves as beat_curves, detect_beats
+        cv, bs = beat_curves(c), detect_beats(c)
+    except Exception:  # noqa: BLE001  参考信息，算不出来就不给
+        return None
+    hand, f, v = max(((h, i, x) for h, xs in cv["hand_speed"].items() for i, x in enumerate(xs)), key=lambda t: t[2])
+    kinds = {b["kind"] for b in bs}
+    return {"peak_hand_speed": round(v, 1), "frame": f, "hand": hand,
+            "hard_stop": "impact" in kinds, "windup": "windup" in kinds}
+
+
+def _power_line(c: dict[str, Any]) -> list[str]:
+    pw = c.get("power")
+    if not pw:
+        return []
+    return [f"- 出手力度（FK 参考）：手速峰 {pw['peak_hand_speed']} stud/s（{pw['hand']}，第 {pw['frame']} 帧），"
+            f"出手后{'有' if pw['hard_stop'] else '没有'}急停，{'有' if pw['windup'] else '没测到'}蓄力"]
 
 
 def _write_critic_task(out: Path, spec: MotionSpec, state: dict[str, Any], lib: Library) -> Path:
@@ -174,7 +195,7 @@ def _write_critic_task(out: Path, spec: MotionSpec, state: dict[str, Any], lib: 
     for cid, c in state["candidates"].items():
         img = c["sheet"] or ", ".join(p for ps in c["frames"].values() for p in ps)
         lines += [f"## {cid}", f"- 时长 {c['duration_s']} 秒；来源 {c['source']} {c['source_file'] or ''}",
-                  f"- 硬指标：{c['hard_check'] or '无问题'}", f"- 图：{img}", ""]
+                  f"- 硬指标：{c['hard_check'] or '无问题'}", *_power_line(c), f"- 图：{img}", ""]
     from animgen.tools.autofix import load_tag_table
 
     act = {"repair": "自动局部修复", "reject": "淘汰", "ignore": "只记录"}

@@ -1,0 +1,51 @@
+{
+  "candidate": "batch1_jump_charged_r0_c2",
+  "note": "原地蓄力起跳。windup@12：手臂后摆到最远、开始下蹲（蓄力段起点），0.35 秒 attack 正好在第 20–21 帧蹲到最低时亮满，起跳后衰减；底光 range 压到 8 防地面整片染色。takeoff@28：双脚都离地的第一帧，脚下拖尾 0.25 秒跟到第 35 帧最高点。land@43：双脚重新着地（第 42 帧只有左脚触地），全片最重，之后第 50 帧蹲到底缓冲不另配特效。节点间隔 0.53 / 0.5 秒。",
+  "markers": [
+    {
+      "name": "windup",
+      "frame": 12
+    },
+    {
+      "name": "takeoff",
+      "frame": 28
+    },
+    {
+      "name": "land",
+      "frame": 43
+    }
+  ],
+  "effects": [
+    {
+      "marker": "windup",
+      "recipe": "windup",
+      "intensity": 0.8,
+      "params": {
+        "light_rig": {
+          "range": 8
+        }
+      }
+    },
+    {
+      "marker": "takeoff",
+      "recipe": "swing",
+      "attach": "$feet",
+      "intensity": 0.7,
+      "params": {
+        "trail_layers": {
+          "duration": 0.25,
+          "width": 0.5
+        }
+      }
+    },
+    {
+      "marker": "land",
+      "recipe": "land"
+    }
+  ],
+  "procedural": [
+    {
+      "layer": "foot_plant"
+    }
+  ]
+}

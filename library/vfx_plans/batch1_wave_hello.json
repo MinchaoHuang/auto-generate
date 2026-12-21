@@ -1,0 +1,13 @@
+{
+  "candidate": "batch1_wave_hello_r0_c0",
+  "note": "手势动作，只配一条 sparkle。FK：第 0–21 帧右手从体侧抬到头侧（21 帧手高到顶、速度从 8 降到 2.4 stud/s），第 22–55 帧手停在头侧左右 / 前后摆动，第 56–74 帧放下。marker 放在第 21 帧手刚到头侧、开始挥的那一刻：小光点在挥手起点洒出，细光带跟着挥手段 1.15 秒（到第 55 帧），放手收势不再拖光带。不打光、不动镜头和后期，锁脚保留，无朝向对象不加 look_at。",
+  "markers": [
+    {"name": "wave", "frame": 21}
+  ],
+  "effects": [
+    {"marker": "wave", "recipe": "sparkle", "attach": "RightHand", "params": {"trail_layers": {"duration": 1.15}}}
+  ],
+  "procedural": [
+    {"layer": "foot_plant"}
+  ]
+}

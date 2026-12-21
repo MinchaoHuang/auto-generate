@@ -1,0 +1,32 @@
+{
+  "candidate": "batch1_npc_vendor_beckon_r0_c0",
+  "note": "NPC 摊主招手，特效克制：只在勾手那一段配一次 sparkle。FK：第 1–22 帧右手抬起到脸侧，22–34 帧停住，34–44 帧向内勾、45–68 帧张开前送再收回（招呼两下），69–80 帧放下。草稿从第 5 帧起开 2.47 秒拖尾，把抬手和放下也画上光带，读起来像放技能；改为第 34 帧（停顿后开始勾手）起，拖尾 1.1 秒覆盖到第 68 帧，抬手和放下不配。整体 intensity 0.8、光点减到 8 粒，不打光、不动镜头和后期。",
+  "markers": [
+    {
+      "name": "beckon",
+      "frame": 34
+    }
+  ],
+  "effects": [
+    {
+      "marker": "beckon",
+      "recipe": "sparkle",
+      "attach": "RightHand",
+      "intensity": 0.8,
+      "params": {
+        "trail_layers": {
+          "duration": 1.1
+        },
+        "particle_burst": {
+          "count": 8,
+          "scale": 0.4
+        }
+      }
+    }
+  ],
+  "procedural": [
+    {
+      "layer": "foot_plant"
+    }
+  ]
+}
