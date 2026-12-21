@@ -1,0 +1,178 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "repaired_from": {
+  "run": "/mnt/e/GitHub/auto-generate/library/kimodo_runs/auto2_fire_uppercut/r0/repair_sample_01_25_74/repair_sample_02_15_74",
+  "sample": "sample_00",
+  "npz": "/mnt/e/GitHub/auto-generate/library/kimodo_runs/auto2_fire_uppercut/r0/repair_sample_01_25_74/repair_sample_02_15_74/kimodo/kimodo_00_spliced.npz"
+ },
+ "frames": [
+  15,
+  74
+ ],
+ "n": 3,
+ "seed": 25015015,
+ "prompt": "A fighter crouches and pulls the right fist down to the hip, steps forward with the left foot, then drives a powerful right uppercut upward, stopping sharply above chin height, holds for a moment, and returns to a relaxed standing pose. The key pose is reached clearly and fully, and held for a moment. The key pose is reached clearly and fully, and held for a moment. The key pose is reached clearly and fully, and held for a moment.",
+ "duration": 2.5,
+ "cfg_weight": null,
+ "spliced": true,
+ "stride": 3,
+ "margin": 8,
+ "constraint_frames": 11,
+ "constraint_frame_list": [
+  0,
+  3,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14
+ ],
+ "gen_seconds": 26.4,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "npz": "kimodo/kimodo_00_spliced.npz",
+   "raw_npz": "kimodo/kimodo_00.npz",
+   "seed": 25015015,
+   "prompt": "A fighter crouches and pulls the right fist down to the hip, steps forward with the left foot, then drives a powerful right uppercut upward, stopping sharply above chin height, holds for a moment, and returns to a relaxed standing pose. The key pose is reached clearly and fully, and held for a moment. The key pose is reached clearly and fully, and held for a moment. The key pose is reached clearly and fully, and held for a moment.",
+   "variant": "repair",
+   "metrics": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.0
+    },
+    "inside_diff_cm": {
+     "mean": 5.05,
+     "max": 47.85
+    },
+    "seam_jerk_deg": {
+     "15": {
+      "new": 5.55,
+      "orig": 7.74
+     }
+    },
+    "max_ang_vel_deg": {
+     "new": 27.0,
+     "orig": 25.3
+    },
+    "jerk_p95_deg": 5.7
+   },
+   "metrics_raw": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.04
+    },
+    "seam_jerk_deg": {
+     "15": {
+      "new": 5.55,
+      "orig": 7.74
+     }
+    }
+   }
+  },
+  {
+   "sample": "sample_01.json",
+   "npz": "kimodo/kimodo_01_spliced.npz",
+   "raw_npz": "kimodo/kimodo_01.npz",
+   "seed": 25015015,
+   "prompt": "A fighter crouches and pulls the right fist down to the hip, steps forward with the left foot, then drives a powerful right uppercut upward, stopping sharply above chin height, holds for a moment, and returns to a relaxed standing pose. The key pose is reached clearly and fully, and held for a moment. The key pose is reached clearly and fully, and held for a moment. The key pose is reached clearly and fully, and held for a moment.",
+   "variant": "repair",
+   "metrics": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.0
+    },
+    "inside_diff_cm": {
+     "mean": 4.61,
+     "max": 21.52
+    },
+    "seam_jerk_deg": {
+     "15": {
+      "new": 7.11,
+      "orig": 7.74
+     }
+    },
+    "max_ang_vel_deg": {
+     "new": 22.7,
+     "orig": 25.3
+    },
+    "jerk_p95_deg": 5.5
+   },
+   "metrics_raw": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.03
+    },
+    "seam_jerk_deg": {
+     "15": {
+      "new": 7.11,
+      "orig": 7.74
+     }
+    }
+   }
+  },
+  {
+   "sample": "sample_02.json",
+   "npz": "kimodo/kimodo_02_spliced.npz",
+   "raw_npz": "kimodo/kimodo_02.npz",
+   "seed": 25015015,
+   "prompt": "A fighter crouches and pulls the right fist down to the hip, steps forward with the left foot, then drives a powerful right uppercut upward, stopping sharply above chin height, holds for a moment, and returns to a relaxed standing pose. The key pose is reached clearly and fully, and held for a moment. The key pose is reached clearly and fully, and held for a moment. The key pose is reached clearly and fully, and held for a moment.",
+   "variant": "repair",
+   "metrics": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.0
+    },
+    "inside_diff_cm": {
+     "mean": 5.29,
+     "max": 27.9
+    },
+    "seam_jerk_deg": {
+     "15": {
+      "new": 3.16,
+      "orig": 7.74
+     }
+    },
+    "max_ang_vel_deg": {
+     "new": 21.1,
+     "orig": 25.3
+    },
+    "jerk_p95_deg": 4.88
+   },
+   "metrics_raw": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.03
+    },
+    "seam_jerk_deg": {
+     "15": {
+      "new": 3.16,
+      "orig": 7.74
+     }
+    }
+   }
+  }
+ ]
+}

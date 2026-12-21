@@ -1,0 +1,63 @@
+{
+  "clip": "auto2_fire_uppercut",
+  "category": "combat",
+  "request": "向前跨一步，右手猛地打出一记火焰上勾拳",
+  "text": "火焰上勾拳：右拳收在腰侧、身体下沉蓄力，左脚向前跨一步，同时右拳从下往上猛力勾起到下巴前上方、急停，停顿片刻后收拳回到站立",
+  "router_hint": "kimodo",
+  "fps": 30,
+  "frames": 75,
+  "start_pose": "idle_default",
+  "end_pose": "idle_default",
+  "n_candidates": 6,
+  "test_bodies": [
+    "Masculine",
+    "Feminine",
+    "Block"
+  ],
+  "kimodo": {
+    "prompt": "A person bends the knees and lowers the right arm down beside the right hip, then swings the right arm sharply upward in front of the body with the elbow bent, the right hand stopping just in front of the face, the left arm stays low, then lowers the arm and stands normally.",
+    "duration": 2.5,
+    "keyposes": [
+      {
+        "frame": 0,
+        "pose": "idle"
+      }
+    ],
+    "variants": [
+      {
+        "label": "text_a",
+        "n": 2,
+        "keyposes": [
+          {
+            "frame": 0,
+            "pose": "idle"
+          }
+        ],
+        "prompt": "A person bends the knees and lowers the right arm down beside the right hip, then swings the right arm sharply upward in front of the body with the elbow bent, the right hand stopping just in front of the face, the left arm stays low, then lowers the arm and stands normally."
+      },
+      {
+        "label": "text_b",
+        "n": 2,
+        "keyposes": [
+          {
+            "frame": 0,
+            "pose": "idle"
+          }
+        ],
+        "prompt": "A boxer throws a single right uppercut: the right hand starts low near the waist and rises quickly straight up in front of the chest to face height with a bent elbow, the body twisting slightly to the left, then the arm drops back down to a relaxed standing pose."
+      },
+      {
+        "label": "text_c",
+        "n": 2,
+        "keyposes": [
+          {
+            "frame": 0,
+            "pose": "idle"
+          }
+        ],
+        "prompt": "A person takes one step forward with the left foot while scooping the right arm from below the waist upward in a fast arc in front of the body, as if hitting something above, freezes briefly, then steps back and relaxes."
+      }
+    ]
+  },
+  "note": "第 2 次：第 1 次的 prompt 写 fist / chin，Kimodo 多出双手抱头；改成描述手臂从腰侧往上划的轨迹"
+}

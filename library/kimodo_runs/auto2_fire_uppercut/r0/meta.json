@@ -1,0 +1,68 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "seed": 0,
+ "n": 6,
+ "duration": 2.5,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "variant": "text_a",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_00.npz",
+   "prompt": "A fighter crouches and pulls the right fist down to the hip, steps forward with the left foot, then drives a powerful right uppercut upward, stopping sharply above chin height, holds for a moment, and returns to a relaxed standing pose.",
+   "constraints": [
+    "fullbody:idle@0"
+   ]
+  },
+  {
+   "sample": "sample_01.json",
+   "variant": "text_a",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_01.npz",
+   "prompt": "A fighter crouches and pulls the right fist down to the hip, steps forward with the left foot, then drives a powerful right uppercut upward, stopping sharply above chin height, holds for a moment, and returns to a relaxed standing pose.",
+   "constraints": [
+    "fullbody:idle@0"
+   ]
+  },
+  {
+   "sample": "sample_02.json",
+   "variant": "text_b",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_00.npz",
+   "prompt": "A boxer dips the body low and explodes upward with a fast right uppercut punch, the fist rising from the waist to above the head in one sharp motion, then lowers the arm and stands up straight.",
+   "constraints": [
+    "fullbody:idle@0"
+   ]
+  },
+  {
+   "sample": "sample_03.json",
+   "variant": "text_b",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_01.npz",
+   "prompt": "A boxer dips the body low and explodes upward with a fast right uppercut punch, the fist rising from the waist to above the head in one sharp motion, then lowers the arm and stands up straight.",
+   "constraints": [
+    "fullbody:idle@0"
+   ]
+  },
+  {
+   "sample": "sample_04.json",
+   "variant": "text_c",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_00.npz",
+   "prompt": "A person lunges one step forward and swings the right fist upward hard as if launching an enemy into the air, the arm snapping to a stop, then steps back to a neutral stance.",
+   "constraints": [
+    "fullbody:idle@0"
+   ]
+  },
+  {
+   "sample": "sample_05.json",
+   "variant": "text_c",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_01.npz",
+   "prompt": "A person lunges one step forward and swings the right fist upward hard as if launching an enemy into the air, the arm snapping to a stop, then steps back to a neutral stance.",
+   "constraints": [
+    "fullbody:idle@0"
+   ]
+  }
+ ]
+}
