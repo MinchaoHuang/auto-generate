@@ -1,0 +1,178 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "repaired_from": {
+  "run": "/mnt/e/GitHub/auto-generate/library/kimodo_runs/auto2_fire_uppercut/r0",
+  "sample": "sample_03",
+  "npz": "/mnt/e/GitHub/auto-generate/library/kimodo_runs/auto2_fire_uppercut/r0/kimodo_v1/kimodo_v1_01.npz"
+ },
+ "frames": [
+  15,
+  74
+ ],
+ "n": 3,
+ "seed": 1015,
+ "prompt": "A boxer dips the body low and explodes upward with a fast right uppercut punch, the fist rising from the waist to above the head in one sharp motion, then lowers the arm and stands up straight. The key pose is reached clearly and fully, and held for a moment. The arms and hands stay clear of the body and head.",
+ "duration": 2.5,
+ "cfg_weight": null,
+ "spliced": true,
+ "stride": 3,
+ "margin": 8,
+ "constraint_frames": 11,
+ "constraint_frame_list": [
+  0,
+  3,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14
+ ],
+ "gen_seconds": 28.1,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "npz": "kimodo/kimodo_00_spliced.npz",
+   "raw_npz": "kimodo/kimodo_00.npz",
+   "seed": 1015,
+   "prompt": "A boxer dips the body low and explodes upward with a fast right uppercut punch, the fist rising from the waist to above the head in one sharp motion, then lowers the arm and stands up straight. The key pose is reached clearly and fully, and held for a moment. The arms and hands stay clear of the body and head.",
+   "variant": "repair",
+   "metrics": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.0
+    },
+    "inside_diff_cm": {
+     "mean": 5.3,
+     "max": 38.26
+    },
+    "seam_jerk_deg": {
+     "15": {
+      "new": 9.76,
+      "orig": 14.21
+     }
+    },
+    "max_ang_vel_deg": {
+     "new": 37.4,
+     "orig": 37.4
+    },
+    "jerk_p95_deg": 8.26
+   },
+   "metrics_raw": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.11
+    },
+    "seam_jerk_deg": {
+     "15": {
+      "new": 9.76,
+      "orig": 14.21
+     }
+    }
+   }
+  },
+  {
+   "sample": "sample_01.json",
+   "npz": "kimodo/kimodo_01_spliced.npz",
+   "raw_npz": "kimodo/kimodo_01.npz",
+   "seed": 1015,
+   "prompt": "A boxer dips the body low and explodes upward with a fast right uppercut punch, the fist rising from the waist to above the head in one sharp motion, then lowers the arm and stands up straight. The key pose is reached clearly and fully, and held for a moment. The arms and hands stay clear of the body and head.",
+   "variant": "repair",
+   "metrics": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.0
+    },
+    "inside_diff_cm": {
+     "mean": 6.05,
+     "max": 31.15
+    },
+    "seam_jerk_deg": {
+     "15": {
+      "new": 13.01,
+      "orig": 14.21
+     }
+    },
+    "max_ang_vel_deg": {
+     "new": 37.4,
+     "orig": 37.4
+    },
+    "jerk_p95_deg": 8.26
+   },
+   "metrics_raw": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.11
+    },
+    "seam_jerk_deg": {
+     "15": {
+      "new": 13.01,
+      "orig": 14.21
+     }
+    }
+   }
+  },
+  {
+   "sample": "sample_02.json",
+   "npz": "kimodo/kimodo_02_spliced.npz",
+   "raw_npz": "kimodo/kimodo_02.npz",
+   "seed": 1015,
+   "prompt": "A boxer dips the body low and explodes upward with a fast right uppercut punch, the fist rising from the waist to above the head in one sharp motion, then lowers the arm and stands up straight. The key pose is reached clearly and fully, and held for a moment. The arms and hands stay clear of the body and head.",
+   "variant": "repair",
+   "metrics": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.0
+    },
+    "inside_diff_cm": {
+     "mean": 7.3,
+     "max": 42.06
+    },
+    "seam_jerk_deg": {
+     "15": {
+      "new": 12.16,
+      "orig": 14.21
+     }
+    },
+    "max_ang_vel_deg": {
+     "new": 37.4,
+     "orig": 37.4
+    },
+    "jerk_p95_deg": 8.26
+   },
+   "metrics_raw": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.11
+    },
+    "seam_jerk_deg": {
+     "15": {
+      "new": 12.16,
+      "orig": 14.21
+     }
+    }
+   }
+  }
+ ]
+}
