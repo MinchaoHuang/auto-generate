@@ -225,12 +225,28 @@ def plan_from_beats(clip: str, cand_id: str, beats: list[dict[str, Any]], c: dic
             k = max(range(p, min(len(sp), p + 7)), key=lambda i: reach[i])
             rel = {"kind": "release", "frame": k, "t": round(k / fps, 3), "joint": h, "strength": 0.6, "fallback": True}
             beats = beats + [rel]
+        if rel and c is not None and rel.get("joint") in HANDS:
+            # selected.json 的 release 是速度峰；命中要放在手打到底、速度掉到峰值 45% 以下的那一帧（最多往后 8 帧）
+            sp = c["hand_speed"][rel["joint"]]
+            f0 = rel["frame"]
+            stop = next((i for i in range(f0, min(len(sp), f0 + 9)) if sp[i] < 0.45 * max(sp[max(0, f0 - 2):f0 + 3])), None)
+            if stop is not None and stop != f0:
+                rel = {**rel, "frame": stop, "t": round(stop / fps, 3), "from_peak": f0}
         if rel:
             att = _hands_attach(rel, beats)
             wu = [b for b in beats if b["kind"] == "windup" and b["frame"] < rel["frame"] - 4]
+            if not wu and c is not None:
+                # 没测到 windup：出手前 25 帧里根下沉最深 ≥ 0.15 stud 时，下沉开始（到最深 30%）那帧当蓄力
+                rh = c["root_height"]
+                lo = max(0, rel["frame"] - 25)
+                m = min(range(lo, rel["frame"]), key=lambda i: rh[i], default=None)
+                if m is not None and rh[m] < -0.15:
+                    w0 = next(i for i in range(lo, m + 1) if rh[i] <= 0.3 * rh[m])
+                    wu = [{"kind": "windup", "frame": w0, "joint": "Root", "strength": 0.5, "fallback": True}]
             if wu:
                 w = max(wu, key=lambda b: b["frame"])
-                want("windup", w["frame"], {"recipe": "windup", "intensity": 0.7}, f"出手前手收得最近（第 {w['frame']} 帧）")
+                want("windup", w["frame"], {"recipe": "windup", "intensity": 0.7},
+                     f"开始下沉蓄力（第 {w['frame']} 帧）" if w.get("joint") == "Root" else f"出手前手收得最近（第 {w['frame']} 帧）")
             sw = max(0, rel["frame"] - 8)
             want("swing", sw, {"recipe": "swing", "attach": att,
                                "params": {"trail_layers": {"duration": round((rel["frame"] - sw + 4) / fps, 2)}}},

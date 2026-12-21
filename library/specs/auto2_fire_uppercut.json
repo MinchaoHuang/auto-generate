@@ -15,7 +15,7 @@
     "Block"
   ],
   "kimodo": {
-    "prompt": "A person bends the knees and lowers the right arm down beside the right hip, then swings the right arm sharply upward in front of the body with the elbow bent, the right hand stopping just in front of the face, the left arm stays low, then lowers the arm and stands normally.",
+    "prompt": "A person punches upward into the air with the right hand, driving the arm from the hip straight up above the head in one fast motion, then brings the arm back down and stands normally.",
     "duration": 2.5,
     "keyposes": [
       {
@@ -33,7 +33,7 @@
             "pose": "idle"
           }
         ],
-        "prompt": "A person bends the knees and lowers the right arm down beside the right hip, then swings the right arm sharply upward in front of the body with the elbow bent, the right hand stopping just in front of the face, the left arm stays low, then lowers the arm and stands normally."
+        "prompt": "A person punches upward into the air with the right hand, driving the arm from the hip straight up above the head in one fast motion, then brings the arm back down and stands normally."
       },
       {
         "label": "text_b",
@@ -44,7 +44,7 @@
             "pose": "idle"
           }
         ],
-        "prompt": "A boxer throws a single right uppercut: the right hand starts low near the waist and rises quickly straight up in front of the chest to face height with a bent elbow, the body twisting slightly to the left, then the arm drops back down to a relaxed standing pose."
+        "prompt": "A fighter crouches slightly, then jumps a little while thrusting the right arm upward in a powerful rising punch, lands, and returns to a neutral standing pose."
       },
       {
         "label": "text_c",
@@ -55,9 +55,9 @@
             "pose": "idle"
           }
         ],
-        "prompt": "A person takes one step forward with the left foot while scooping the right arm from below the waist upward in a fast arc in front of the body, as if hitting something above, freezes briefly, then steps back and relaxes."
+        "prompt": "A person steps forward with the left foot and swings the right arm upward hard from low to high, like hitting a ball upward, stops the arm sharply at head height, then lowers it and relaxes."
       }
     ]
   },
-  "note": "第 2 次：第 1 次的 prompt 写 fist / chin，Kimodo 多出双手抱头；改成描述手臂从腰侧往上划的轨迹"
+  "note": "第 3 次：前两次多出抱头 / 挥手；改成 punch upward / rising punch / 往上击球这种 Kimodo 熟悉的说法"
 }

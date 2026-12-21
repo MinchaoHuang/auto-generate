@@ -1,0 +1,45 @@
+{
+  "candidate": "auto2_fire_uppercut_r2_c2",
+  "note": "animgen vfx-auto 草稿（动作类型 strike）。windup@11 → windup：开始下沉蓄力（第 11 帧）；swing@21 → swing：出手前 8 帧挂拖尾；release@29 → impact：RightHand 速度峰后伸到最远（第 29 帧），全片最重（agent 审过：FK 核对蓄力下沉第 10–16 帧、手打到顶第 29–30 帧，草稿直接采用）",
+  "markers": [
+    {
+      "name": "windup",
+      "frame": 11
+    },
+    {
+      "name": "swing",
+      "frame": 21
+    },
+    {
+      "name": "release",
+      "frame": 29
+    }
+  ],
+  "effects": [
+    {
+      "marker": "windup",
+      "recipe": "windup",
+      "intensity": 0.7
+    },
+    {
+      "marker": "swing",
+      "recipe": "swing",
+      "attach": "RightHand",
+      "params": {
+        "trail_layers": {
+          "duration": 0.4
+        }
+      }
+    },
+    {
+      "marker": "release",
+      "recipe": "impact",
+      "attach": "RightHand"
+    }
+  ],
+  "procedural": [
+    {
+      "layer": "foot_plant"
+    }
+  ]
+}
