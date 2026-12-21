@@ -1,0 +1,208 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "repaired_from": {
+  "run": "/mnt/e/GitHub/auto-generate/library/kimodo_runs/auto2_fire_uppercut/r0/repair_sample_05_11_60/repair_sample_00_19_68",
+  "sample": "sample_00",
+  "npz": "/mnt/e/GitHub/auto-generate/library/kimodo_runs/auto2_fire_uppercut/r0/repair_sample_05_11_60/repair_sample_00_19_68/kimodo/kimodo_00_spliced.npz"
+ },
+ "frames": [
+  4,
+  53
+ ],
+ "n": 3,
+ "seed": 2011019004,
+ "prompt": "A person lunges one step forward and swings the right fist upward hard as if launching an enemy into the air, the arm snapping to a stop, then steps back to a neutral stance. The motion is smooth and continuous with no sudden twists. The arms and hands stay clear of the body and head. The key pose is reached clearly and fully, and held for a moment.",
+ "duration": 2.5,
+ "cfg_weight": null,
+ "spliced": true,
+ "stride": 3,
+ "margin": 8,
+ "constraint_frames": 17,
+ "constraint_frame_list": [
+  0,
+  1,
+  2,
+  3,
+  54,
+  55,
+  56,
+  57,
+  58,
+  59,
+  60,
+  61,
+  62,
+  65,
+  68,
+  71,
+  74
+ ],
+ "gen_seconds": 27.4,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "npz": "kimodo/kimodo_00_spliced.npz",
+   "raw_npz": "kimodo/kimodo_00.npz",
+   "seed": 2011019004,
+   "prompt": "A person lunges one step forward and swings the right fist upward hard as if launching an enemy into the air, the arm snapping to a stop, then steps back to a neutral stance. The motion is smooth and continuous with no sudden twists. The arms and hands stay clear of the body and head. The key pose is reached clearly and fully, and held for a moment.",
+   "variant": "repair",
+   "metrics": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.0
+    },
+    "inside_diff_cm": {
+     "mean": 3.79,
+     "max": 21.12
+    },
+    "seam_jerk_deg": {
+     "4": {
+      "new": 3.6,
+      "orig": 2.13
+     },
+     "54": {
+      "new": 1.95,
+      "orig": 1.31
+     }
+    },
+    "max_ang_vel_deg": {
+     "new": 19.3,
+     "orig": 14.9
+    },
+    "jerk_p95_deg": 4.89
+   },
+   "metrics_raw": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.05
+    },
+    "seam_jerk_deg": {
+     "4": {
+      "new": 3.6,
+      "orig": 2.13
+     },
+     "54": {
+      "new": 1.95,
+      "orig": 1.31
+     }
+    }
+   }
+  },
+  {
+   "sample": "sample_01.json",
+   "npz": "kimodo/kimodo_01_spliced.npz",
+   "raw_npz": "kimodo/kimodo_01.npz",
+   "seed": 2011019004,
+   "prompt": "A person lunges one step forward and swings the right fist upward hard as if launching an enemy into the air, the arm snapping to a stop, then steps back to a neutral stance. The motion is smooth and continuous with no sudden twists. The arms and hands stay clear of the body and head. The key pose is reached clearly and fully, and held for a moment.",
+   "variant": "repair",
+   "metrics": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.0
+    },
+    "inside_diff_cm": {
+     "mean": 5.06,
+     "max": 44.76
+    },
+    "seam_jerk_deg": {
+     "4": {
+      "new": 2.51,
+      "orig": 2.13
+     },
+     "54": {
+      "new": 2.21,
+      "orig": 1.31
+     }
+    },
+    "max_ang_vel_deg": {
+     "new": 25.1,
+     "orig": 14.9
+    },
+    "jerk_p95_deg": 5.5
+   },
+   "metrics_raw": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.05
+    },
+    "seam_jerk_deg": {
+     "4": {
+      "new": 2.51,
+      "orig": 2.13
+     },
+     "54": {
+      "new": 2.21,
+      "orig": 1.31
+     }
+    }
+   }
+  },
+  {
+   "sample": "sample_02.json",
+   "npz": "kimodo/kimodo_02_spliced.npz",
+   "raw_npz": "kimodo/kimodo_02.npz",
+   "seed": 2011019004,
+   "prompt": "A person lunges one step forward and swings the right fist upward hard as if launching an enemy into the air, the arm snapping to a stop, then steps back to a neutral stance. The motion is smooth and continuous with no sudden twists. The arms and hands stay clear of the body and head. The key pose is reached clearly and fully, and held for a moment.",
+   "variant": "repair",
+   "metrics": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.0
+    },
+    "inside_diff_cm": {
+     "mean": 2.65,
+     "max": 17.21
+    },
+    "seam_jerk_deg": {
+     "4": {
+      "new": 5.45,
+      "orig": 2.13
+     },
+     "54": {
+      "new": 2.8,
+      "orig": 1.31
+     }
+    },
+    "max_ang_vel_deg": {
+     "new": 17.9,
+     "orig": 14.9
+    },
+    "jerk_p95_deg": 5.48
+   },
+   "metrics_raw": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.05
+    },
+    "seam_jerk_deg": {
+     "4": {
+      "new": 5.45,
+      "orig": 2.13
+     },
+     "54": {
+      "new": 2.8,
+      "orig": 1.31
+     }
+    }
+   }
+  }
+ ]
+}
