@@ -1,0 +1,69 @@
+{
+  "kind": "gen",
+  "created": "2026-12-21T04:38:20+00:00",
+  "payload": {
+    "spec": {
+      "clip": "loop_idle",
+      "category": "idle",
+      "request": "循环待机：放松站立呼吸",
+      "text": "待机循环：放松站着，轻微呼吸起伏和重心微移，双手自然下垂",
+      "router_hint": "kimodo",
+      "fps": 30,
+      "frames": 120,
+      "loop": true,
+      "priority": "Idle",
+      "start_pose": null,
+      "end_pose": null,
+      "n_candidates": 6,
+      "test_bodies": [
+        "Masculine",
+        "Feminine",
+        "Block"
+      ],
+      "kimodo": {
+        "prompt": "A person stands still in a relaxed pose, breathing calmly, arms resting at the sides.",
+        "duration": 8.0,
+        "keyposes": [],
+        "variants": [
+          {
+            "label": "breathe",
+            "prompt": "A person stands still in a relaxed pose, breathing calmly, arms resting at the sides.",
+            "keyposes": [
+              {
+                "frame": 0,
+                "pose": "idle"
+              }
+            ],
+            "n": 2
+          },
+          {
+            "label": "shift",
+            "prompt": "A person stands idle, gently shifting weight from one foot to the other while breathing, arms relaxed.",
+            "keyposes": [
+              {
+                "frame": 0,
+                "pose": "idle"
+              }
+            ],
+            "n": 2
+          },
+          {
+            "label": "text",
+            "prompt": "Someone waits in place standing upright, with subtle breathing motion and slight sway of the shoulders.",
+            "keyposes": [],
+            "n": 2
+          }
+        ]
+      },
+      "conform": {
+        "loop": {
+          "min_s": 1.5,
+          "max_s": 4.0,
+          "in_place": true
+        }
+      }
+    },
+    "seed": 0,
+    "n": 6
+  }
+}
