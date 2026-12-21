@@ -1,0 +1,15 @@
+{
+  "kind": "repair",
+  "created": "2026-12-21T03:03:08+00:00",
+  "payload": {
+    "clip": "auto2_fire_uppercut",
+    "run": "library/kimodo_runs/auto2_fire_uppercut/r0/repair_sample_03_15_74/repair_sample_00_12_61",
+    "sample": "sample_02",
+    "frames": [
+      15,
+      74
+    ],
+    "prompt": "A boxer dips the body low and explodes upward with a fast right uppercut punch, the fist rising from the waist to above the head in one sharp motion, then lowers the arm and stands up straight. The key pose is reached clearly and fully, and held for a moment. The arms and hands stay clear of the body and head. The key pose is reached clearly and fully, and held for a moment. The arms and hands stay clear of the body and head. The key pose is reached clearly and fully, and held for a moment. The arms and hands stay clear of the body and head.",
+    "force": false
+  }
+}
