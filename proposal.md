@@ -243,7 +243,8 @@ Dec 16, 2026 · @Max Huang · 最后更新 Dec 21, 2026
   - `animgen vfx` 导出时多写一份 `<clip>.bundle.json`；老的导出没有它时，publish 按 `vfx.json` 重建。
 - **验证（不上传）**：在测试 place 的 playtest 服务器上装好 game kit，把 `animationId` 换成临时 ID，用 `AnimgenPlayer` 在 Masculine 体型上播放火焰上勾拳：三个 marker 在第 11 / 21.5 / 29.5 帧触发（计划 11 / 21 / 29），播放中 2 个锁脚 IKControl 生效，播完 IK 和特效实例都清理干净。假数据测试覆盖了只列计划、内容不变跳过、改 marker 发新版本、不能换所有者、game kit 内容和授权请求。
 - **还没做的**：
-  - 第一次真上传：要 Max 定资产发到哪个账号或群组（应该和游戏所有者一致），以及先传哪些动作；还要确认 Assistant 权限里 `asset:write` 已开（权限按游戏分，测试 place 没发布，可能要用默认权限或先发布一个空的测试 place，上传时才能确认）。
+  - 第一次真上传（2026-12-21 尝试）：Max 定了发到个人账号、先只传火焰上勾拳。在未发布的测试 place 里调用被拒：`NotAllowed / Declined`，提示要在这个 experience 的 Assistant 权限里开 `asset:write`（Publish & manage assets）。等 Max 在 Studio 的 Assistant 设置里打开后重试。
+  - 原计划：要 Max 定资产发到哪个账号或群组（应该和游戏所有者一致），以及先传哪些动作；还要确认 Assistant 权限里 `asset:write` 已开（权限按游戏分，测试 place 没发布，可能要用默认权限或先发布一个空的测试 place，上传时才能确认）。
   - 上传后在真实游戏里播放：资产 ID 在线上加载、marker 触发、多人下的表现。
   - 新上传的动画要过 Roblox 审核，审核期间能否立即在游戏里播放没测。
 
