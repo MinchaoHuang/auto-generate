@@ -1,7 +1,12 @@
 {
-  "state": "running",
+  "state": "done",
   "error": "",
-  "elapsed_s": 0.0,
-  "files": [],
-  "started": "2026-12-21T03:02:11+00:00"
+  "files": [
+    "library/kimodo_runs/auto2_fire_uppercut/r0/repair_sample_01_25_74/repair_sample_02_15_74/repair_sample_00_15_74/constraints.json",
+    "library/kimodo_runs/auto2_fire_uppercut/r0/repair_sample_01_25_74/repair_sample_02_15_74/repair_sample_00_15_74/meta.json",
+    "library/kimodo_runs/auto2_fire_uppercut/r0/repair_sample_01_25_74/repair_sample_02_15_74/repair_sample_00_15_74/sample_00.json",
+    "library/kimodo_runs/auto2_fire_uppercut/r0/repair_sample_01_25_74/repair_sample_02_15_74/repair_sample_00_15_74/sample_01.json",
+    "library/kimodo_runs/auto2_fire_uppercut/r0/repair_sample_01_25_74/repair_sample_02_15_74/repair_sample_00_15_74/sample_02.json"
+  ],
+  "elapsed_s": 27.9
 }
