@@ -59,6 +59,18 @@ class StepsTest(unittest.TestCase):
             frames=30, templates=["element_burst"])
         self.assertEqual(len(errs), 4)
 
+    def test_procedural_validation(self):
+        ok = [{"layer": "foot_plant", "params": {"step": 0.3}},
+              {"layer": "look_at", "params": {"target": "enemy", "offset": [0, 1.8, -6]}},
+              {"layer": "hand_reach", "params": {"side": "Left", "target": "enemy",
+                                                 "window": {"start": "a", "peak": 12, "finish": 20}}}]
+        self.assertEqual(steps.validate_procedural(ok, {"a"}, 30), [])
+        bad = [{"layer": "foot_plant", "params": {"stride": 1}},          # 不认识的参数
+               {"layer": "look_at", "params": {}},                        # 没目标
+               {"layer": "hand_reach", "params": {"side": "Up", "offset": [0, 1], "window": {"start": "zz", "peak": 99}}}]
+        errs = steps.validate_procedural(bad, {"a"}, 30)
+        self.assertEqual(len(errs), 7, errs)
+
 
 if __name__ == "__main__":
     unittest.main()

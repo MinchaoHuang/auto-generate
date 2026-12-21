@@ -1,90 +1,567 @@
 --!strict
--- 程序化修饰：叠在动画上的 IKControl。适用于 AnimationConstraint 关节的 R15（2027-02-18 起所有 R15 都是）。
--- 2026-12-17 实测：IKControl 在编辑模式的 StepAnimations 里不生效，playtest 里生效（LookAt 能把头转向目标）。
--- 所以程序化修饰的检查要在 playtest 里跑；特效截帧在编辑模式就行。
+-- 程序化修饰：在运行时叠在生成的 R15 动作上，只用引擎自带的 IKControl 和关节 Transform（不引第三方库）。
+--
+-- 三层，写在 out/<clip>/vfx.json 的 "procedural" 里，导出后由游戏用 bind() 挂到 AnimationTrack 上：
+--   foot_plant  脚贴地：站着的脚不滑（淡入淡出也不滑），偏得太远就补一小步，脚不穿地，地面高低不平时骨盆下沉
+--   look_at     看向目标：上身到头转向目标，目标转到身后时自动淡出
+--   hand_reach  手部到位：在 marker 定的时间窗里把手拉到目标（打中敌人、碰到物体）
+--
+-- 关键事实（2026-12-21 在 Studio 0.751 playtest 实测）：
+--   - 任何时候读部件的 CFrame，拿到的都是上一帧 IK 之后的结果，不能拿来判断“动画本来想让脚在哪”。
+--   - PreSimulation 里关节的 Transform 是这一帧动画（IK 之前）的姿势，从 HumanoidRootPart 顺着关节正向算出来
+--     就是动画本来的脚位置（误差 < 0.002 stud）。锁脚靠这个判断落地、抬脚和被拖。
+--   - Position 类型的 IKControl 会按引擎自己的“腿/手臂”模型重解整条链，即使 Weight 为 0 也会把脚尖往下压约 15°、
+--     脚底穿地 0.2 stud。所以脚和手都用 Transform 类型，目标旋转取动画本来的旋转；权重为 0 时把 Enabled 关掉。
+--   - IKControl 遵守关节上的 BallSocketConstraint 限制，生成的动作常超限，所以手脚 IK 生效时临时放开（见 relaxWhileActive）。
+--   - IKControl 在编辑模式的 StepAnimations 里不生效，只能在 playtest / 游戏里检查。
+-- 玩家角色在拥有它的客户端上调 bind（纯表现，不影响物理和判定）；NPC 可以在服务器或每个客户端上调。
 local RunService = game:GetService("RunService")
 local ProceduralLayers = {}
 
--- 看向目标：上半身到头的 LookAt。weight 0–1，smooth 秒。
-function ProceduralLayers.lookAt(character: Model, target: Instance, params)
-	local p = params or {}
-	local humanoid = character:FindFirstChildOfClass("Humanoid") :: Humanoid
-	local ik = Instance.new("IKControl")
-	ik.Name = "Animgen_lookAt"
-	ik.Type = Enum.IKControlType.LookAt
-	ik.ChainRoot = character:FindFirstChild(p.chainRoot or "UpperTorso") :: Instance
-	ik.EndEffector = character:FindFirstChild("Head") :: Instance
-	ik.Target = target
-	ik.Weight = p.weight or 0.7
-	ik.SmoothTime = p.smooth or 0.1
-	ik.Parent = humanoid
-	return { ik }
+type Opts = {
+	targets: { [string]: any }?, -- 目标名 → BasePart / Attachment / Vector3（游戏传入，如 enemy）
+	fps: number?,
+	markers: { { name: string, frame: number } }?,
+	fadeOut: number?, -- 动作的淡出时间（track:Stop 的参数），默认 0.3 秒；锁脚会多保持 0.15 秒
+}
+
+-- ------------------------------------------------------------------ 工具
+
+local function jointToPart(character: Model, part: BasePart): (Instance?, BasePart?)
+	for _, j in character:GetDescendants() do
+		if j:IsA("AnimationConstraint") then
+			local a1 = j.Attachment1
+			if a1 and a1.Parent == part and j.Attachment0 then
+				return j, j.Attachment0.Parent :: BasePart
+			end
+		elseif j:IsA("Motor6D") and j.Part1 == part then
+			return j, j.Part0
+		end
+	end
+	return nil, nil
 end
 
--- 脚贴地（锁脚）：每只脚一个 Position 类型的 IKControl（大腿 → 脚）。
--- 脚底落到离地 snap 以内时，记下落脚点并把 IK 目标钉在那里，权重渐入；
--- 脚抬高超过 release，或动画把脚拉离落脚点超过 maxStretch 时松开（权重渐出），下次落地重新钉。
--- 这样站着的脚在淡入淡出和原地动作里不会被拖着滑，抬脚、踢腿、跳跃不受影响。
-function ProceduralLayers.footPlant(character: Model, params)
-	local p = params or {}
-	local snap, release = p.snap or 0.12, p.release or 0.3
-	local maxStretch = p.maxStretch or 0.8
-	local blend = p.blend or 0.08 -- 权重渐入渐出的秒数
-	local humanoid = character:FindFirstChildOfClass("Humanoid") :: Humanoid
+-- 从 HumanoidRootPart 到 part 的关节链（根在前）
+local function chainTo(character: Model, part: BasePart): { Instance }
+	local root = character:FindFirstChild("HumanoidRootPart")
+	local chain = {}
+	local p: BasePart? = part
+	while p and p ~= root do
+		local j, parent = jointToPart(character, p)
+		if not j then
+			break
+		end
+		table.insert(chain, 1, j)
+		p = parent
+	end
+	return chain
+end
+
+-- 动画本来的部件 CFrame：只在 PreSimulation 里调用才是 IK 之前的姿势
+local function animatedCFrame(root: BasePart, chain: { Instance }): CFrame
+	local cf = root.CFrame
+	for _, j in chain do
+		if j:IsA("AnimationConstraint") then
+			cf = cf * (j.Attachment0 :: Attachment).CFrame * j.Transform * (j.Attachment1 :: Attachment).CFrame:Inverse()
+		elseif j:IsA("Motor6D") then
+			cf = cf * j.C0 * j.Transform * j.C1:Inverse()
+		end
+	end
+	return cf
+end
+
+-- 同上，但返回链上每一节的 CFrame（最后一个是 part 本身）
+local function animatedChain(root: BasePart, chain: { Instance }): { CFrame }
+	local out = {}
+	local cf = root.CFrame
+	for _, j in chain do
+		if j:IsA("AnimationConstraint") then
+			cf = cf * (j.Attachment0 :: Attachment).CFrame * j.Transform * (j.Attachment1 :: Attachment).CFrame:Inverse()
+		elseif j:IsA("Motor6D") then
+			cf = cf * j.C0 * j.Transform * j.C1:Inverse()
+		end
+		table.insert(out, cf)
+	end
+	return out
+end
+
+-- 极向量：放在动画本来的膝盖（肘）弯曲方向上，让求解器按动画的弯法解，而不是按它自己的默认弯法
+-- （不给极向量时，深蹲这类膝盖大弯的姿势 Transform 类型会差 0.2 stud 以上，脚被压进地里）
+local function poleFrom(upper: CFrame, mid: CFrame, tip: CFrame): Vector3
+	local a, b, m = upper.Position, tip.Position, mid.Position
+	local ab = b - a
+	local t = ab.Magnitude > 1e-4 and math.clamp((m - a):Dot(ab) / ab:Dot(ab), 0, 1) or 0
+	local off = m - (a + ab * t)
+	local dir = off.Magnitude > 0.02 and off.Unit or mid.LookVector
+	return m + dir * 2
+end
+
+-- 旋转后的包围盒最低点（不用 Position - Size.Y/2，那样脚尖点地或脚倾斜时会算错）
+local function lowestY(cf: CFrame, size: Vector3): number
+	return cf.Y - (math.abs(cf.RightVector.Y) * size.X + math.abs(cf.UpVector.Y) * size.Y
+		+ math.abs(cf.LookVector.Y) * size.Z) / 2
+end
+
+-- 向下找地面：打到别的角色（有 Humanoid 的模型）就把它加进排除表再打一次，不把旁边的人当成地
+local function groundCast(origin: Vector3, dir: Vector3, params: RaycastParams): RaycastResult?
+	for _ = 1, 4 do
+		local hit = workspace:Raycast(origin, dir, params)
+		if not hit then
+			return nil
+		end
+		local m = hit.Instance:FindFirstAncestorOfClass("Model")
+		while m and not m:FindFirstChildOfClass("Humanoid") do
+			m = m:FindFirstAncestorOfClass("Model")
+		end
+		if not m then
+			return hit
+		end
+		local list = params.FilterDescendantsInstances
+		table.insert(list, m)
+		params.FilterDescendantsInstances = list
+	end
+	return nil
+end
+
+local function smoothstep(x: number): number
+	x = math.clamp(x, 0, 1)
+	return x * x * (3 - 2 * x)
+end
+
+local function approach(cur: number, goal: number, rate: number): number
+	return cur + math.clamp(goal - cur, -rate, rate)
+end
+
+-- marker 名或帧号 → 秒
+local function toTime(v: any, opts: Opts): number?
+	local fps = opts.fps or 30
+	if type(v) == "number" then
+		return v / fps
+	end
+	for _, m in opts.markers or {} do
+		if m.name == v then
+			return m.frame / fps
+		end
+	end
+	return nil
+end
+
+-- 时间窗 {start, peak, release?, finish}（marker 名或帧号）→ 权重 0–1 的包络；没有时间窗就恒为 1
+local function makeEnvelope(win: any, opts: Opts): (number) -> number
+	if not win then
+		return function()
+			return 1
+		end
+	end
+	local s, pk = toTime(win.start, opts), toTime(win.peak, opts)
+	local rl = toTime(win.release or win.peak, opts)
+	local f = toTime(win.finish, opts)
+	if not (s and pk and rl and f) then
+		warn("程序化修饰的时间窗里有找不到的 marker：", win)
+		return function()
+			return 0
+		end
+	end
+	return function(t: number)
+		if t <= s or t >= f then
+			return 0
+		elseif t < pk then
+			return smoothstep((t - s) / math.max(pk - s, 1e-3))
+		elseif t <= rl then
+			return 1
+		end
+		return 1 - smoothstep((t - rl) / math.max(f - rl, 1e-3))
+	end
+end
+
+-- 目标：层里写了 target 名（如 "enemy"）就只用游戏传进来的同名目标，没传就跳过这一层（这次没有敌人就不拉手、不转头）；
+-- 没写 target 名才用 offset（以角色根为原点，-Z 是前方）放一个固定点。检查脚本会把 offset 处的点当同名目标传进来。
+local function resolveTarget(character: Model, p: any, opts: Opts, made: { any }): Instance?
+	local root = character:FindFirstChild("HumanoidRootPart") :: BasePart
+	local t = p.target and opts.targets and opts.targets[p.target]
+	if typeof(t) == "Instance" then
+		return t
+	end
+	if p.target and t == nil then
+		return nil
+	end
+	local pos: Vector3? = nil
+	if typeof(t) == "Vector3" then
+		pos = t
+	elseif p.offset then
+		local o = p.offset
+		pos = root.CFrame:PointToWorldSpace(Vector3.new(o[1], o[2], o[3]))
+	end
+	if not pos then
+		warn("程序化修饰找不到目标：", p.target)
+		return nil
+	end
+	local a = Instance.new("Attachment")
+	a.Name = "Animgen_target"
+	a.WorldPosition = pos
+	a.Parent = workspace.Terrain
+	table.insert(made, a)
+	return a
+end
+
+-- IKControl 会遵守 Avatar Joint Upgrade 加在关节上的 BallSocketConstraint 角度限制（脚踝只有 10°，髋 40°），
+-- 而生成的动作经常超出这些限制。限制开着时，只要 IK 目标和动画姿势差一点，求解器就会把关节夹回限制内，
+-- 脚整体掉下去 0.2–0.35 stud（2026-12-21 实测；关掉限制后误差 < 0.001 stud）。
+-- 所以手脚 IK 生效期间临时关掉这条链上的限制，权重回到 0 或清理时恢复原值。看向不关（转头转腰本来就该有限度）。
+-- 这些限制平时只在布娃娃（死亡）时起作用，bind 会在 Humanoid.Died 时立即清理恢复。
+local relaxSets: { [IKControl]: { any } } = setmetatable({}, { __mode = "k" }) :: any
+local relaxed: { [IKControl]: boolean } = setmetatable({}, { __mode = "k" }) :: any
+
+local function setRelaxed(ik: IKControl, on: boolean)
+	local set = relaxSets[ik]
+	if not set or (relaxed[ik] or false) == on then
+		return
+	end
+	relaxed[ik] = on
+	for _, e in set do
+		e.s.LimitsEnabled = if on then false else e.l
+		e.s.TwistLimitsEnabled = if on then false else e.t
+	end
+end
+
+local function setWeight(ik: IKControl, w: number)
+	local on = w > 1e-3
+	setRelaxed(ik, on)
+	ik.Weight = w
+	ik.Enabled = on
+end
+
+local function relaxWhileActive(ik: IKControl, parts: { Instance? }, made: { any })
+	local set = {}
+	for _, part in parts do
+		if part then
+			for _, c in part:GetChildren() do
+				if c:IsA("BallSocketConstraint") then
+					table.insert(set, { s = c, l = c.LimitsEnabled, t = c.TwistLimitsEnabled })
+				end
+			end
+		end
+	end
+	relaxSets[ik] = set
+	table.insert(made, { Destroy = function()
+		setRelaxed(ik, false)
+	end })
+end
+
+local function newIK(humanoid: Humanoid, name: string, kind: Enum.IKControlType, chainRoot: Instance,
+	effector: Instance, target: Instance, smooth: number, made: { any }): IKControl
+	local ik = Instance.new("IKControl")
+	ik.Name = name
+	ik.Type = kind
+	ik.ChainRoot = chainRoot
+	ik.EndEffector = effector
+	ik.Target = target
+	ik.Weight = 0
+	ik.Enabled = false
+	ik.SmoothTime = smooth
+	ik.Parent = humanoid
+	table.insert(made, ik)
+	return ik
+end
+
+-- ------------------------------------------------------------------ 各层
+-- 每层返回 update(dt, ctx)；ctx = { t = 动作时间, w = 动作当前权重, alive = 动作还在播或在淡出尾巴里 }
+
+-- 脚贴地。参数（都可省）：
+--   snap 0.1       动画里脚底离地多近算落地（Rthro 默认 idle 左脚就离地 0.05）
+--   release 0.15   动画里脚底抬到多高算抬脚（松开）；蓄力时踮脚、小抬脚这类动作本身要保留
+--   step 0.35      锁住的脚被动画拖开多远就补一步（淡入淡出时宽窄站姿不同，原来是直接滑过去）
+--   step_time 0.14 / step_height 0.18  补步的时长和抬脚高度
+--   fast 8         动画里脚贴地横扫超过这个速度（stud/s，比如扫堂腿）就不锁
+--   blend 0.08     权重渐变秒数
+--   hip true       地面低于动画的落脚高度时骨盆下沉（最多 hip_max 0.6 stud），让脚够得着地
+local function footPlant(character: Model, humanoid: Humanoid, p: any, made: { any }, stats: any)
+	local snap, release = p.snap or 0.1, p.release or 0.15
+	local stepDist, stepTime, stepHeight = p.step or 0.35, p.step_time or 0.14, p.step_height or 0.18
+	local fast, blend = p.fast or 8, p.blend or 0.08
+	local hipOn, hipMax = p.hip ~= false, p.hip_max or 0.6
+	local root = character:FindFirstChild("HumanoidRootPart") :: BasePart
+	local rootJoint = jointToPart(character, character:FindFirstChild("LowerTorso") :: BasePart)
+	local animator = humanoid:FindFirstChildOfClass("Animator")
 	local rayParams = RaycastParams.new()
 	rayParams.FilterDescendantsInstances = { character }
 	rayParams.FilterType = Enum.RaycastFilterType.Exclude
-	local made = {}
+	rayParams.RespectCanCollide = true
 	local legs = {}
 	for _, side in { "Left", "Right" } do
 		local foot = character:FindFirstChild(side .. "Foot") :: BasePart
-		local upper = character:FindFirstChild(side .. "UpperLeg") :: BasePart
 		local target = Instance.new("Attachment")
 		target.Name = "Animgen_footTarget_" .. side
 		target.Parent = workspace.Terrain
-		local ik = Instance.new("IKControl")
-		ik.Name = "Animgen_footPlant_" .. side
-		ik.Type = Enum.IKControlType.Transform
-		ik.ChainRoot = upper
-		ik.EndEffector = foot
-		ik.Target = target
-		ik.Weight = 0
-		ik.SmoothTime = 0
-		ik.Parent = humanoid
-		table.insert(legs, { foot = foot, target = target, ik = ik, locked = false, w = 0 })
-		table.insert(made, ik)
 		table.insert(made, target)
+		local ik = newIK(humanoid, "Animgen_footPlant_" .. side, Enum.IKControlType.Transform,
+			character:FindFirstChild(side .. "UpperLeg") :: Instance, foot, target, 0, made)
+		local pole = Instance.new("Attachment")
+		pole.Name = "Animgen_footPole_" .. side
+		pole.Parent = workspace.Terrain
+		table.insert(made, pole)
+		ik.Pole = pole
+		relaxWhileActive(ik, { character:FindFirstChild(side .. "UpperLeg"), character:FindFirstChild(side .. "LowerLeg"), foot }, made)
+		table.insert(legs, { side = side, foot = foot, chain = chainTo(character, foot), target = target, ik = ik, pole = pole,
+			mode = "free", lock = Vector3.zero, groundY = 0, w = 0, prev = nil :: Vector3?,
+			from = Vector3.zero, s = 0 })
 	end
-	local conn = RunService.PreSimulation:Connect(function(dt)
+	local drop = 0
+	stats.steps = 0
+	return function(dt: number, ctx)
+		local wantDrop = 0
+		local refHit = groundCast(root.Position, Vector3.new(0, -(humanoid.HipHeight + root.Size.Y) * 1.5 - 1, 0), rayParams)
+		local refY = refHit and refHit.Position.Y or -math.huge
 		for _, leg in legs do
-			local foot = leg.foot
-			-- IK 生效前的动画姿势：用 IK 目标没拉之前的脚位置判断（权重为 0 时就是动画本身）
-			local sole = foot.Position - Vector3.new(0, foot.Size.Y / 2, 0)
-			local hit = workspace:Raycast(sole + Vector3.new(0, 1, 0), Vector3.new(0, -1 - release * 2, 0), rayParams)
-			local height = hit and (sole.Y - hit.Position.Y) or math.huge
-			if not leg.locked and hit and height < snap then
-				leg.locked = true
-				-- 落脚点：把当前脚整体往下挪到脚底贴地（保持脚的朝向和脚心到脚底的偏移）
-				leg.target.WorldCFrame = foot.CFrame - Vector3.new(0, height, 0)
-			elseif leg.locked then
-				local d = Vector3.new(foot.Position.X - leg.target.WorldPosition.X, 0, foot.Position.Z - leg.target.WorldPosition.Z)
-				if height > release or d.Magnitude > maxStretch then
-					leg.locked = false
+			local cfs = animatedChain(root, leg.chain)
+			local A = cfs[#cfs]
+			local pos = A.Position
+			leg.pole.WorldPosition = poleFrom(cfs[#cfs - 2], cfs[#cfs - 1], A)
+			local pivotAboveSole = pos.Y - lowestY(A, leg.foot.Size)
+			local hit = groundCast(pos + Vector3.new(0, 1.5, 0), Vector3.new(0, -4, 0), rayParams)
+			local h = hit and (pos.Y - pivotAboveSole - hit.Position.Y) or math.huge
+			local v = leg.prev and Vector3.new(pos.X - leg.prev.X, 0, pos.Z - leg.prev.Z).Magnitude / math.max(dt, 1e-3) or 0
+			leg.prev = pos
+			if not ctx.alive and leg.mode ~= "stepping" then
+				leg.mode = "free" -- 正在补的那一步走完再松开
+			elseif leg.mode == "free" then
+				if hit and h < snap and v < fast * 0.5 then
+					leg.mode = "locked"
+					leg.groundY = hit.Position.Y
+					leg.lock = Vector3.new(pos.X, leg.groundY + pivotAboveSole, pos.Z)
+				end
+			elseif h > release or v > fast then
+				leg.mode = "free"
+			else
+				if hit then
+					leg.groundY = hit.Position.Y
+				end
+				local planted = Vector3.new(pos.X, leg.groundY + pivotAboveSole, pos.Z)
+				if leg.mode == "locked" then
+					leg.lock = Vector3.new(leg.lock.X, planted.Y, leg.lock.Z)
+					local drift = Vector3.new(planted.X - leg.lock.X, 0, planted.Z - leg.lock.Z).Magnitude
+					if drift > stepDist then
+						leg.mode, leg.from, leg.s = "stepping", leg.lock, 0
+						stats.steps += 1
+					end
+				end
+				if leg.mode == "stepping" then
+					-- 补步：落点跟着动画当前的落脚点走，抬脚走一个正弦弧
+					leg.s = math.min(leg.s + dt / stepTime, 1)
+					local e = smoothstep(leg.s)
+					leg.lock = leg.from:Lerp(planted, e) + Vector3.new(0, stepHeight * math.sin(math.pi * leg.s), 0)
+					if leg.s >= 1 then
+						leg.mode, leg.lock = "locked", planted
+					end
 				end
 			end
-			local goal = leg.locked and 1 or 0
-			leg.w = leg.w + math.clamp(goal - leg.w, -dt / blend, dt / blend)
-			leg.ik.Weight = leg.w
+			local goal = 0
+			local tgt = pos
+			if leg.mode ~= "free" then
+				goal, tgt = 1, leg.lock
+				-- 只有脚下的地比角色站的地低（台阶、坡）才下沉骨盆；平地上永远是 0
+				wantDrop = math.max(wantDrop, refY - leg.groundY - 0.02)
+			elseif hit and h < 0 then
+				-- 没锁也不让动画把脚踩进地里
+				goal, tgt = 1, pos + Vector3.new(0, -h, 0)
+			end
+			stats[leg.side] = leg.mode
+			leg.target.WorldCFrame = CFrame.new(tgt) * A.Rotation
+			leg.w = approach(leg.w, goal, dt / blend)
+			setWeight(leg.ik, leg.w)
 		end
+		-- 骨盆下沉：关节 Transform 每帧被动画重写，所以每帧在 PreSimulation 里乘一次偏移
+		if hipOn and rootJoint and rootJoint:IsA("AnimationConstraint") then
+			local throttled = false
+			if animator then
+				local ok, val = pcall(function()
+					return (animator :: any).EvaluationThrottled
+				end)
+				throttled = ok and val == true
+			end
+			drop = approach(drop, math.clamp(wantDrop, 0, hipMax), dt / 0.15 * hipMax)
+			stats.drop = drop
+			if drop > 1e-3 and not throttled then
+				rootJoint.Transform = CFrame.new(0, -drop, 0) * rootJoint.Transform
+			end
+		end
+	end
+end
+
+-- 看向目标。参数：target / offset、weight 0.6、smooth 0.12、chain_root "UpperTorso"、
+--   max_angle 110（目标偏离身体正前方超过这个角度就淡出，避免扭头扭到身后）、window（可选时间窗）
+local function lookAt(character: Model, humanoid: Humanoid, p: any, opts: Opts, made: { any })
+	local target = resolveTarget(character, p, opts, made)
+	if not target then
+		return nil
+	end
+	local root = character:FindFirstChild("HumanoidRootPart") :: BasePart
+	local head = character:FindFirstChild("Head") :: BasePart
+	local ik = newIK(humanoid, "Animgen_lookAt", Enum.IKControlType.LookAt,
+		character:FindFirstChild(p.chain_root or "UpperTorso") :: Instance, head, target, p.smooth or 0.12, made)
+	local env = makeEnvelope(p.window, opts)
+	local base, maxAngle = p.weight or 0.6, math.rad(p.max_angle or 110)
+	local w = 0
+	return function(dt: number, ctx)
+		local tpos = target:IsA("Attachment") and target.WorldPosition or (target :: BasePart).Position
+		local d = tpos - head.Position
+		local flat = Vector3.new(d.X, 0, d.Z)
+		local fwd = Vector3.new(root.CFrame.LookVector.X, 0, root.CFrame.LookVector.Z)
+		local ang = (flat.Magnitude > 1e-3 and fwd.Magnitude > 1e-3) and math.acos(math.clamp(flat.Unit:Dot(fwd.Unit), -1, 1)) or 0
+		local cone = 1 - smoothstep((ang - (maxAngle - math.rad(25))) / math.rad(25))
+		local goal = ctx.alive and base * cone * env(ctx.t) * ctx.w or 0
+		w = approach(w, goal, dt / 0.15)
+		setWeight(ik, w)
+	end
+end
+
+-- 手部到位。参数：side "Right"、target / offset、window {start, peak, release?, finish}（必填，marker 名或帧号）、
+--   weight 1、smooth 0.04、pole（可选，肘部朝向，以角色根为原点的 offset）
+local function handReach(character: Model, humanoid: Humanoid, p: any, opts: Opts, made: { any })
+	local target = resolveTarget(character, p, opts, made)
+	if not target then
+		return nil
+	end
+	local side = p.side or "Right"
+	local root = character:FindFirstChild("HumanoidRootPart") :: BasePart
+	local hand = character:FindFirstChild(side .. "Hand") :: BasePart
+	local chain = chainTo(character, hand)
+	-- IK 的目标是一个跟着走的点：位置取游戏给的目标，旋转取动画本来的手部旋转（Position 类型会把手腕掰歪）
+	local goalAtt = Instance.new("Attachment")
+	goalAtt.Name = "Animgen_handGoal_" .. side
+	goalAtt.Parent = workspace.Terrain
+	table.insert(made, goalAtt)
+	local ik = newIK(humanoid, "Animgen_handReach_" .. side, Enum.IKControlType.Transform,
+		character:FindFirstChild(side .. "UpperArm") :: Instance, hand, goalAtt, p.smooth or 0.04, made)
+	relaxWhileActive(ik, { character:FindFirstChild(side .. "UpperArm"), character:FindFirstChild(side .. "LowerArm"), hand }, made)
+	if p.pole then
+		ik.Pole = resolveTarget(character, { offset = p.pole }, opts, made)
+	end
+	local env = makeEnvelope(p.window, opts)
+	local base = p.weight or 1
+	return function(_dt: number, ctx)
+		local tpos = target:IsA("Attachment") and (target :: Attachment).WorldPosition or (target :: BasePart).Position
+		goalAtt.WorldCFrame = CFrame.new(tpos) * animatedCFrame(root, chain).Rotation
+		setWeight(ik, ctx.alive and base * env(ctx.t) * ctx.w or 0)
+	end
+end
+
+-- ------------------------------------------------------------------ 对外接口
+
+-- 按 layers 搭好各层，返回 { update(dt, ctx), destroy(), stats }。一般用 bind，不直接调这个。
+function ProceduralLayers.create(character: Model, layers: { any }, opts: Opts?)
+	local o: Opts = opts or {}
+	local humanoid = character:FindFirstChildOfClass("Humanoid") :: Humanoid
+	local made: { any } = {}
+	local updates = {}
+	local stats = {}
+	for _, L in layers do
+		local p = L.params or {}
+		local u
+		if L.layer == "foot_plant" then
+			u = footPlant(character, humanoid, p, made, stats)
+		elseif L.layer == "look_at" then
+			u = lookAt(character, humanoid, p, o, made)
+		elseif L.layer == "hand_reach" then
+			u = handReach(character, humanoid, p, o, made)
+		else
+			warn("不认识的程序化修饰：", L.layer)
+		end
+		if u then
+			-- 锁脚要先读关节（动画原始姿势），再由它改骨盆；看向和手部只设权重，放后面
+			table.insert(updates, L.layer == "foot_plant" and 1 or #updates + 1, u)
+		end
+	end
+	local self = { stats = stats }
+	function self.update(dt: number, ctx)
+		for _, u in updates do
+			u(dt, ctx)
+		end
+	end
+	function self.destroy()
+		for _, x in made do
+			x:Destroy()
+		end
+		table.clear(made)
+	end
+	return self
+end
+
+-- 把程序化修饰挂到一个 AnimationTrack 上：动作开始就生效（包括淡入），停止后锁脚再保持 fadeOut 秒覆盖淡出，
+-- 然后各层权重渐出并清理。look_at / hand_reach 的权重乘以动作当前权重，跟着淡入淡出走。
+-- 用法（导出的 <clip>.vfx.luau 就是 bundle）：
+--   local h = ProceduralLayers.bind(track, character, bundle.procedural,
+--       { targets = { enemy = enemyHRP }, fps = bundle.fps, markers = bundle.markers })
+--   track:Play(bundle.fade["in"])     -- 先 bind 再 Play，淡入段也能锁脚
+-- 返回的 handle 有 destroy()（提前取消）和 stats（比如 stats.steps 补了几步）。
+function ProceduralLayers.bind(track: AnimationTrack, character: Model, layers: { any }, opts: Opts?)
+	local o: Opts = opts or {}
+	local inst = ProceduralLayers.create(character, layers, o)
+	local fadeOut = (o.fadeOut or 0.3) + 0.15 -- 多留一点，让淡出段最后补的那一步走完
+	local stoppedAt: number? = nil
+	local done = false
+	local conns: { RBXScriptConnection } = {}
+	local handle = { stats = inst.stats }
+	function handle.destroy()
+		if done then
+			return
+		end
+		done = true
+		for _, c in conns do
+			c:Disconnect()
+		end
+		inst.destroy()
+	end
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	if humanoid then
+		table.insert(conns, humanoid.Died:Connect(function()
+			handle.destroy() -- 恢复关节限制，布娃娃照常
+		end))
+	end
+	table.insert(conns, track.Stopped:Connect(function()
+		stoppedAt = os.clock()
+	end))
+	table.insert(conns, RunService.PreSimulation:Connect(function(dt)
+		if not character.Parent then
+			handle.destroy()
+			return
+		end
+		local tail = stoppedAt and (os.clock() - stoppedAt) or 0
+		local alive = tail < fadeOut
+		inst.update(dt, { t = track.TimePosition, w = track.WeightCurrent, alive = alive })
+		if tail > fadeOut + 0.3 then
+			handle.destroy()
+		end
+	end))
+	return handle
+end
+
+-- 旧接口（兼容）：不跟动作轨道，一直生效，用 remove 清理
+function ProceduralLayers.lookAt(character: Model, target: Instance, params)
+	local pp = table.clone(params or {})
+	pp.target = "target"
+	local inst = ProceduralLayers.create(character, { { layer = "look_at", params = pp } },
+		{ targets = { target = target } })
+	return ProceduralLayers._loop(inst)
+end
+
+function ProceduralLayers.footPlant(character: Model, params)
+	return ProceduralLayers._loop(ProceduralLayers.create(character, { { layer = "foot_plant", params = params } }))
+end
+
+function ProceduralLayers._loop(inst)
+	local conn = RunService.PreSimulation:Connect(function(dt)
+		inst.update(dt, { t = 0, w = 1, alive = true })
 	end)
-	table.insert(made, conn)
-	return made
+	return { conn, inst }
 end
 
 function ProceduralLayers.remove(made)
 	for _, x in made do
 		if typeof(x) == "RBXScriptConnection" then
 			x:Disconnect()
+		elseif type(x) == "table" and x.destroy then
+			x.destroy()
 		else
 			x:Destroy()
 		end
