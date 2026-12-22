@@ -1,7 +1,17 @@
 {
-  "state": "running",
+  "state": "done",
   "error": "",
-  "elapsed_s": 0.0,
-  "files": [],
-  "started": "2026-12-22T04:48:28+00:00"
+  "files": [
+    "library/kimodo_runs/ms_punch_straight_seg8/r0/constraints_v0.json",
+    "library/kimodo_runs/ms_punch_straight_seg8/r0/constraints_v1.json",
+    "library/kimodo_runs/ms_punch_straight_seg8/r0/constraints_v2.json",
+    "library/kimodo_runs/ms_punch_straight_seg8/r0/meta.json",
+    "library/kimodo_runs/ms_punch_straight_seg8/r0/sample_00.json",
+    "library/kimodo_runs/ms_punch_straight_seg8/r0/sample_01.json",
+    "library/kimodo_runs/ms_punch_straight_seg8/r0/sample_02.json",
+    "library/kimodo_runs/ms_punch_straight_seg8/r0/sample_03.json",
+    "library/kimodo_runs/ms_punch_straight_seg8/r0/sample_04.json",
+    "library/kimodo_runs/ms_punch_straight_seg8/r0/sample_05.json"
+  ],
+  "elapsed_s": 51.5
 }
