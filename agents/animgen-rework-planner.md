@@ -8,6 +8,7 @@ description: 自动返工流程里的策划：把一句自然语言写成 motion
 
 - 首版：主代理给 clip 名、原句、类别、是否循环。原句放进 `request`，写到 `library/specs/<clip>.json`。
 - 改写：读 `rewrite_task.md`，打开分最高的两个候选的图看问题，直接改 spec 文件，clip 名和 `request` 不变。
+- `category`：单次的闪避、翻滚、跳跃写 `movement`（按通用 rubric 评），`locomotion` 只给走跑循环。
 - 有循环要求的写 `loop`；攻击类要有清楚的准备、出手、收势分段；`test_bodies` 用 Masculine、Feminine、Block；候选数 6。
 - 先看清楚动作的真实样子再写：重心在哪、哪只脚撑地、手走什么路线、每段多长。
 - 只用自然语言和自己算的关键姿势，**不要参考、复制 `library/specs/` 里别的动作的 spec 内容**，不用动作库里的片段。

@@ -1,0 +1,238 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "seed": 0,
+ "n": 6,
+ "duration": 2.5,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "variant": "full",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_00.npz",
+   "prompt": "A person steps the left foot forward and raises the right hand above and behind the right shoulder as if holding a spear, the left arm reaching forward, weight on the back leg. | A person hurls a spear forward with the right arm, whipping it overhead in one explosive motion to full extension while the weight drives onto the front left leg. | A person lets the right arm swing down across the body, brings the feet back together, and returns to standing upright with the arms relaxed at the sides.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A person steps the left foot forward and raises the right hand above and behind the right shoulder as if holding a spear, the left arm reaching forward, weight on the back leg.",
+     "duration": 0.8,
+     "start": 0,
+     "end": 24
+    },
+    {
+     "label": "throw",
+     "prompt": "A person hurls a spear forward with the right arm, whipping it overhead in one explosive motion to full extension while the weight drives onto the front left leg.",
+     "duration": 0.8,
+     "start": 24,
+     "end": 48
+    },
+    {
+     "label": "recover",
+     "prompt": "A person lets the right arm swing down across the body, brings the feet back together, and returns to standing upright with the arms relaxed at the sides.",
+     "duration": 0.9,
+     "start": 48,
+     "end": 75
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@8+yaw",
+    "fullbody:custom@18+yaw",
+    "fullbody:custom@30+yaw",
+    "fullbody:custom@37+yaw",
+    "fullbody:custom@38+yaw",
+    "fullbody:custom@42+yaw",
+    "fullbody:idle@67",
+    "fullbody:idle@74"
+   ]
+  },
+  {
+   "sample": "sample_01.json",
+   "variant": "full",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_01.npz",
+   "prompt": "A person steps the left foot forward and raises the right hand above and behind the right shoulder as if holding a spear, the left arm reaching forward, weight on the back leg. | A person hurls a spear forward with the right arm, whipping it overhead in one explosive motion to full extension while the weight drives onto the front left leg. | A person lets the right arm swing down across the body, brings the feet back together, and returns to standing upright with the arms relaxed at the sides.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A person steps the left foot forward and raises the right hand above and behind the right shoulder as if holding a spear, the left arm reaching forward, weight on the back leg.",
+     "duration": 0.8,
+     "start": 0,
+     "end": 24
+    },
+    {
+     "label": "throw",
+     "prompt": "A person hurls a spear forward with the right arm, whipping it overhead in one explosive motion to full extension while the weight drives onto the front left leg.",
+     "duration": 0.8,
+     "start": 24,
+     "end": 48
+    },
+    {
+     "label": "recover",
+     "prompt": "A person lets the right arm swing down across the body, brings the feet back together, and returns to standing upright with the arms relaxed at the sides.",
+     "duration": 0.9,
+     "start": 48,
+     "end": 75
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@8+yaw",
+    "fullbody:custom@18+yaw",
+    "fullbody:custom@30+yaw",
+    "fullbody:custom@37+yaw",
+    "fullbody:custom@38+yaw",
+    "fullbody:custom@42+yaw",
+    "fullbody:idle@67",
+    "fullbody:idle@74"
+   ]
+  },
+  {
+   "sample": "sample_02.json",
+   "variant": "key_beats",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_00.npz",
+   "prompt": "A person draws the right arm back high over the shoulder like a javelin thrower, chest open and leaning back, the left hand pointing at the target ahead. | A person throws a javelin forward very hard, the right arm snapping over the shoulder and stretching out far in front, the torso driving forward over the left foot. | A person follows through with the right arm lowering past the left hip, steps back, and calmly stands upright with both arms down.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A person draws the right arm back high over the shoulder like a javelin thrower, chest open and leaning back, the left hand pointing at the target ahead.",
+     "duration": 0.8,
+     "start": 0,
+     "end": 24
+    },
+    {
+     "label": "throw",
+     "prompt": "A person throws a javelin forward very hard, the right arm snapping over the shoulder and stretching out far in front, the torso driving forward over the left foot.",
+     "duration": 0.8,
+     "start": 24,
+     "end": 48
+    },
+    {
+     "label": "recover",
+     "prompt": "A person follows through with the right arm lowering past the left hip, steps back, and calmly stands upright with both arms down.",
+     "duration": 0.9,
+     "start": 48,
+     "end": 75
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@18+yaw",
+    "fullbody:custom@37+yaw",
+    "fullbody:custom@38+yaw",
+    "fullbody:idle@74"
+   ]
+  },
+  {
+   "sample": "sample_03.json",
+   "variant": "key_beats",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_01.npz",
+   "prompt": "A person draws the right arm back high over the shoulder like a javelin thrower, chest open and leaning back, the left hand pointing at the target ahead. | A person throws a javelin forward very hard, the right arm snapping over the shoulder and stretching out far in front, the torso driving forward over the left foot. | A person follows through with the right arm lowering past the left hip, steps back, and calmly stands upright with both arms down.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A person draws the right arm back high over the shoulder like a javelin thrower, chest open and leaning back, the left hand pointing at the target ahead.",
+     "duration": 0.8,
+     "start": 0,
+     "end": 24
+    },
+    {
+     "label": "throw",
+     "prompt": "A person throws a javelin forward very hard, the right arm snapping over the shoulder and stretching out far in front, the torso driving forward over the left foot.",
+     "duration": 0.8,
+     "start": 24,
+     "end": 48
+    },
+    {
+     "label": "recover",
+     "prompt": "A person follows through with the right arm lowering past the left hip, steps back, and calmly stands upright with both arms down.",
+     "duration": 0.9,
+     "start": 48,
+     "end": 75
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@18+yaw",
+    "fullbody:custom@37+yaw",
+    "fullbody:custom@38+yaw",
+    "fullbody:idle@74"
+   ]
+  },
+  {
+   "sample": "sample_04.json",
+   "variant": "loose_hands",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_00.npz",
+   "prompt": "A person draws the right arm back high over the shoulder like a javelin thrower, chest open and leaning back, the left hand pointing at the target ahead. | A person hurls a spear forward with the right arm, whipping it overhead in one explosive motion to full extension while the weight drives onto the front left leg. | A person follows through with the right arm lowering past the left hip, steps back, and calmly stands upright with both arms down.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A person draws the right arm back high over the shoulder like a javelin thrower, chest open and leaning back, the left hand pointing at the target ahead.",
+     "duration": 0.8,
+     "start": 0,
+     "end": 24
+    },
+    {
+     "label": "throw",
+     "prompt": "A person hurls a spear forward with the right arm, whipping it overhead in one explosive motion to full extension while the weight drives onto the front left leg.",
+     "duration": 0.8,
+     "start": 24,
+     "end": 48
+    },
+    {
+     "label": "recover",
+     "prompt": "A person follows through with the right arm lowering past the left hip, steps back, and calmly stands upright with both arms down.",
+     "duration": 0.9,
+     "start": 48,
+     "end": 75
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "hands:custom@18+yaw",
+    "hands:custom@37+yaw",
+    "hands:custom@38+yaw",
+    "fullbody:idle@74"
+   ]
+  },
+  {
+   "sample": "sample_05.json",
+   "variant": "loose_hands",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_01.npz",
+   "prompt": "A person draws the right arm back high over the shoulder like a javelin thrower, chest open and leaning back, the left hand pointing at the target ahead. | A person hurls a spear forward with the right arm, whipping it overhead in one explosive motion to full extension while the weight drives onto the front left leg. | A person follows through with the right arm lowering past the left hip, steps back, and calmly stands upright with both arms down.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A person draws the right arm back high over the shoulder like a javelin thrower, chest open and leaning back, the left hand pointing at the target ahead.",
+     "duration": 0.8,
+     "start": 0,
+     "end": 24
+    },
+    {
+     "label": "throw",
+     "prompt": "A person hurls a spear forward with the right arm, whipping it overhead in one explosive motion to full extension while the weight drives onto the front left leg.",
+     "duration": 0.8,
+     "start": 24,
+     "end": 48
+    },
+    {
+     "label": "recover",
+     "prompt": "A person follows through with the right arm lowering past the left hip, steps back, and calmly stands upright with both arms down.",
+     "duration": 0.9,
+     "start": 48,
+     "end": 75
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "hands:custom@18+yaw",
+    "hands:custom@37+yaw",
+    "hands:custom@38+yaw",
+    "fullbody:idle@74"
+   ]
+  }
+ ]
+}

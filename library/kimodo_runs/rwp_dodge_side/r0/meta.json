@@ -1,0 +1,240 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "seed": 0,
+ "n": 6,
+ "duration": 2.2,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "variant": "full",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_00.npz",
+   "prompt": "A person standing upright quickly bends the knees and loads their weight onto the left leg, both hands coming up in front of the body. | A person springs sideways to the right with one long fast step, turning the body side-on and leaning the torso away to the right to evade a horizontal swing. | A person brings the left foot back under the body, stops firmly, and holds a steady low fighting stance facing forward with both hands raised in front of the chest.",
+   "segments": [
+    {
+     "label": "brace",
+     "prompt": "A person standing upright quickly bends the knees and loads their weight onto the left leg, both hands coming up in front of the body.",
+     "duration": 0.5,
+     "start": 0,
+     "end": 15
+    },
+    {
+     "label": "dodge",
+     "prompt": "A person springs sideways to the right with one long fast step, turning the body side-on and leaning the torso away to the right to evade a horizontal swing.",
+     "duration": 0.8,
+     "start": 15,
+     "end": 39
+    },
+    {
+     "label": "settle",
+     "prompt": "A person brings the left foot back under the body, stops firmly, and holds a steady low fighting stance facing forward with both hands raised in front of the chest.",
+     "duration": 0.9,
+     "start": 39,
+     "end": 66
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@9+yaw",
+    "fullbody:custom@24+yaw",
+    "fullbody:custom@29+yaw",
+    "fullbody:custom@46+yaw",
+    "fullbody:custom@51+yaw",
+    "fullbody:custom@56+yaw",
+    "fullbody:custom@61+yaw",
+    "fullbody:custom@65+yaw"
+   ]
+  },
+  {
+   "sample": "sample_01.json",
+   "variant": "full",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_01.npz",
+   "prompt": "A person standing upright quickly bends the knees and loads their weight onto the left leg, both hands coming up in front of the body. | A person springs sideways to the right with one long fast step, turning the body side-on and leaning the torso away to the right to evade a horizontal swing. | A person brings the left foot back under the body, stops firmly, and holds a steady low fighting stance facing forward with both hands raised in front of the chest.",
+   "segments": [
+    {
+     "label": "brace",
+     "prompt": "A person standing upright quickly bends the knees and loads their weight onto the left leg, both hands coming up in front of the body.",
+     "duration": 0.5,
+     "start": 0,
+     "end": 15
+    },
+    {
+     "label": "dodge",
+     "prompt": "A person springs sideways to the right with one long fast step, turning the body side-on and leaning the torso away to the right to evade a horizontal swing.",
+     "duration": 0.8,
+     "start": 15,
+     "end": 39
+    },
+    {
+     "label": "settle",
+     "prompt": "A person brings the left foot back under the body, stops firmly, and holds a steady low fighting stance facing forward with both hands raised in front of the chest.",
+     "duration": 0.9,
+     "start": 39,
+     "end": 66
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@9+yaw",
+    "fullbody:custom@24+yaw",
+    "fullbody:custom@29+yaw",
+    "fullbody:custom@46+yaw",
+    "fullbody:custom@51+yaw",
+    "fullbody:custom@56+yaw",
+    "fullbody:custom@61+yaw",
+    "fullbody:custom@65+yaw"
+   ]
+  },
+  {
+   "sample": "sample_02.json",
+   "variant": "peak_only",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_00.npz",
+   "prompt": "A person facing forward dips down slightly and shifts onto the left foot, ready to push off. | A person pushes hard off the left foot and darts to their right side, the body turned sideways and tilted away, the right foot landing wide. | A person plants both feet, recovers their balance at once, and stays still in a ready combat stance with the knees bent and the hands held in front of the chest.",
+   "segments": [
+    {
+     "label": "brace",
+     "prompt": "A person facing forward dips down slightly and shifts onto the left foot, ready to push off.",
+     "duration": 0.5,
+     "start": 0,
+     "end": 15
+    },
+    {
+     "label": "dodge",
+     "prompt": "A person pushes hard off the left foot and darts to their right side, the body turned sideways and tilted away, the right foot landing wide.",
+     "duration": 0.8,
+     "start": 15,
+     "end": 39
+    },
+    {
+     "label": "settle",
+     "prompt": "A person plants both feet, recovers their balance at once, and stays still in a ready combat stance with the knees bent and the hands held in front of the chest.",
+     "duration": 0.9,
+     "start": 39,
+     "end": 66
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@26+yaw",
+    "fullbody:custom@47+yaw",
+    "fullbody:custom@52+yaw",
+    "fullbody:custom@57+yaw",
+    "fullbody:custom@62+yaw"
+   ]
+  },
+  {
+   "sample": "sample_03.json",
+   "variant": "peak_only",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_01.npz",
+   "prompt": "A person facing forward dips down slightly and shifts onto the left foot, ready to push off. | A person pushes hard off the left foot and darts to their right side, the body turned sideways and tilted away, the right foot landing wide. | A person plants both feet, recovers their balance at once, and stays still in a ready combat stance with the knees bent and the hands held in front of the chest.",
+   "segments": [
+    {
+     "label": "brace",
+     "prompt": "A person facing forward dips down slightly and shifts onto the left foot, ready to push off.",
+     "duration": 0.5,
+     "start": 0,
+     "end": 15
+    },
+    {
+     "label": "dodge",
+     "prompt": "A person pushes hard off the left foot and darts to their right side, the body turned sideways and tilted away, the right foot landing wide.",
+     "duration": 0.8,
+     "start": 15,
+     "end": 39
+    },
+    {
+     "label": "settle",
+     "prompt": "A person plants both feet, recovers their balance at once, and stays still in a ready combat stance with the knees bent and the hands held in front of the chest.",
+     "duration": 0.9,
+     "start": 39,
+     "end": 66
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@26+yaw",
+    "fullbody:custom@47+yaw",
+    "fullbody:custom@52+yaw",
+    "fullbody:custom@57+yaw",
+    "fullbody:custom@62+yaw"
+   ]
+  },
+  {
+   "sample": "sample_04.json",
+   "variant": "loose_hands",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_00.npz",
+   "prompt": "A person facing forward dips down slightly and shifts onto the left foot, ready to push off. | A person springs sideways to the right with one long fast step, turning the body side-on and leaning the torso away to the right to evade a horizontal swing. | A person plants both feet, recovers their balance at once, and stays still in a ready combat stance with the knees bent and the hands held in front of the chest.",
+   "segments": [
+    {
+     "label": "brace",
+     "prompt": "A person facing forward dips down slightly and shifts onto the left foot, ready to push off.",
+     "duration": 0.5,
+     "start": 0,
+     "end": 15
+    },
+    {
+     "label": "dodge",
+     "prompt": "A person springs sideways to the right with one long fast step, turning the body side-on and leaning the torso away to the right to evade a horizontal swing.",
+     "duration": 0.8,
+     "start": 15,
+     "end": 39
+    },
+    {
+     "label": "settle",
+     "prompt": "A person plants both feet, recovers their balance at once, and stays still in a ready combat stance with the knees bent and the hands held in front of the chest.",
+     "duration": 0.9,
+     "start": 39,
+     "end": 66
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@9+yaw",
+    "fullbody:custom@26+yaw",
+    "hands:custom@50+yaw",
+    "hands:custom@60+yaw"
+   ]
+  },
+  {
+   "sample": "sample_05.json",
+   "variant": "loose_hands",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_01.npz",
+   "prompt": "A person facing forward dips down slightly and shifts onto the left foot, ready to push off. | A person springs sideways to the right with one long fast step, turning the body side-on and leaning the torso away to the right to evade a horizontal swing. | A person plants both feet, recovers their balance at once, and stays still in a ready combat stance with the knees bent and the hands held in front of the chest.",
+   "segments": [
+    {
+     "label": "brace",
+     "prompt": "A person facing forward dips down slightly and shifts onto the left foot, ready to push off.",
+     "duration": 0.5,
+     "start": 0,
+     "end": 15
+    },
+    {
+     "label": "dodge",
+     "prompt": "A person springs sideways to the right with one long fast step, turning the body side-on and leaning the torso away to the right to evade a horizontal swing.",
+     "duration": 0.8,
+     "start": 15,
+     "end": 39
+    },
+    {
+     "label": "settle",
+     "prompt": "A person plants both feet, recovers their balance at once, and stays still in a ready combat stance with the knees bent and the hands held in front of the chest.",
+     "duration": 0.9,
+     "start": 39,
+     "end": 66
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@9+yaw",
+    "fullbody:custom@26+yaw",
+    "hands:custom@50+yaw",
+    "hands:custom@60+yaw"
+   ]
+  }
+ ]
+}
