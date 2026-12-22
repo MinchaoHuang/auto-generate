@@ -143,9 +143,10 @@ def write_round(cfg: Config, st: dict[str, Any], ids: list[str]) -> list[Path]:
     blind = {}
     for letter, cid in key.items():
         c = dict(state["candidates"][cid])
-        for f in ("sheet",):
-            if c.get(f):
-                c[f] = shutil.copy(c[f], d / f"{letter}_sheet.png")
+        if c.get("sheet"):
+            c["sheet"] = shutil.copy(c["sheet"], d / f"{letter}_sheet.png")
+        (d / "frames").mkdir(exist_ok=True)  # 单帧原图，看不清时放大看
+        c["frames"] = {b: [shutil.copy(p, d / "frames" / f"{letter}_{Path(p).name}") for p in ps] for b, ps in c["frames"].items()}
         c["strike_sheets"] = {n: shutil.copy(p, d / f"{letter}_{n}.png") for n, p in (c.get("strike_sheets") or {}).items()}
         c.update(source="generated", source_file=None)
         blind[letter] = c
@@ -159,7 +160,8 @@ def write_round(cfg: Config, st: dict[str, Any], ids: list[str]) -> list[Path]:
         t = d / f"task_{j}.md"
         t.write_text(text + f"""## 输出
 
-只看上面列出的图，独立打分；不要看别的评审、`key.json` 和 `out` 里的其他文件，不要猜哪个是修改版。
+只看上面列出的图，独立打分；联系表看不清时可以打开 `{d / 'frames'}` 里的单帧原图（<字母>_<体型>_<第几格>.png）。
+不要看别的评审、`key.json` 和 `out` 里的其他文件，不要猜哪个是修改版。
 这一轮的分数会互相比较，请用同一把尺子：0.7 = 可以直接放进游戏，0.5 = 看得懂但有明显毛病。
 没到 0.7 的候选必须给出至少一个标签（最妨碍它过线的毛病放最前），帧段尽量准：系统会按标签自动挑修法。
 有好几个毛病都写上，说不进标签的写在 notes。
