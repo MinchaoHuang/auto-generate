@@ -1,0 +1,15 @@
+{
+  "kind": "repair",
+  "created": "2026-12-22T16:16:58+00:00",
+  "payload": {
+    "clip": "e2e_rare_shock_cheer_v4",
+    "run": "library/kimodo_runs/e2e_rare_shock_cheer_v4/r0",
+    "sample": "sample_01",
+    "frames": [
+      55,
+      111
+    ],
+    "prompt": "A person flinches in surprise, half raises both open hands in front of the waist, and freezes, staring down in disbelief. | A person bends the knees and jumps high straight up on the spot, throwing the right arm overhead, and lands on both feet. | A person stands with knees springing and punches the right fist up toward the sky twice in triumph. | A person lowers the arms to the sides and stands relaxed. The key pose is reached clearly and fully, and held for a moment. The whole body moves naturally with follow-through.",
+    "force": false
+  }
+}
