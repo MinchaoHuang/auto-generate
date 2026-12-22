@@ -1,0 +1,402 @@
+{
+  "kind": "gen",
+  "created": "2026-12-22T01:40:25+00:00",
+  "payload": {
+    "spec": {
+      "clip": "ms_punch_straight_seg4",
+      "category": "combat",
+      "text": "右手直拳：抬手准备、重心后移，右手沿直线快速打出到手臂伸直、急停，然后收回放下站好",
+      "router_hint": "kimodo",
+      "rig": "R15",
+      "fps": 30,
+      "frames": 60,
+      "loop": false,
+      "priority": "Action",
+      "start_pose": "idle_default",
+      "end_pose": "idle_default",
+      "keyframes": [],
+      "contacts": {},
+      "test_bodies": [
+        "Masculine",
+        "Feminine",
+        "Block"
+      ],
+      "n_candidates": 6,
+      "vfx": [],
+      "procedural": [],
+      "kimodo": {
+        "keyposes": [
+          {
+            "frame": 0,
+            "pose": "idle"
+          },
+          {
+            "frame": 33,
+            "pose": {
+              "Chest": [
+                -0.08,
+                1.0,
+                0.12
+              ],
+              "Head": [
+                0.0,
+                1.0,
+                0.05
+              ],
+              "RightArm": [
+                -0.08,
+                0.05,
+                1.0
+              ],
+              "RightForeArm": [
+                -0.03,
+                0.05,
+                1.0
+              ],
+              "LeftArm": [
+                0.3,
+                -0.75,
+                0.55
+              ],
+              "LeftForeArm": [
+                -0.25,
+                0.85,
+                0.45
+              ]
+            }
+          },
+          {
+            "frame": 46,
+            "pose": {
+              "Chest": [
+                0.0,
+                1.0,
+                0.05
+              ],
+              "RightArm": [
+                -0.3,
+                -0.8,
+                0.5
+              ],
+              "RightForeArm": [
+                0.25,
+                0.45,
+                0.85
+              ],
+              "LeftArm": [
+                0.3,
+                -0.8,
+                0.5
+              ],
+              "LeftForeArm": [
+                -0.25,
+                0.45,
+                0.85
+              ]
+            }
+          }
+        ],
+        "variants": [
+          {
+            "label": "seg4_hip_fullbody",
+            "n": 2,
+            "segments": [
+              {
+                "label": "windup",
+                "duration": 0.5,
+                "prompt": "A fighter steps the left foot slightly forward, turns the hips away and cocks the right hand beside the hip."
+              },
+              {
+                "label": "strike",
+                "duration": 0.8,
+                "prompt": "A fighter twists the hips and shoulders forward hard and drives the right arm straight out at shoulder height, fully extending the elbow, then stops sharply."
+              },
+              {
+                "label": "recover",
+                "duration": 0.7,
+                "prompt": "A fighter pulls the right arm back into a guard with both hands in front of the chest, then lowers the hands and stands."
+              }
+            ],
+            "keyposes": [
+              {
+                "frame": 0,
+                "pose": "idle"
+              },
+              {
+                "frame": 33,
+                "pose": {
+                  "Chest": [
+                    -0.08,
+                    1.0,
+                    0.12
+                  ],
+                  "Head": [
+                    0.0,
+                    1.0,
+                    0.05
+                  ],
+                  "RightArm": [
+                    -0.08,
+                    0.05,
+                    1.0
+                  ],
+                  "RightForeArm": [
+                    -0.03,
+                    0.05,
+                    1.0
+                  ],
+                  "LeftArm": [
+                    0.3,
+                    -0.75,
+                    0.55
+                  ],
+                  "LeftForeArm": [
+                    -0.25,
+                    0.85,
+                    0.45
+                  ]
+                }
+              },
+              {
+                "frame": 46,
+                "pose": {
+                  "Chest": [
+                    0.0,
+                    1.0,
+                    0.05
+                  ],
+                  "RightArm": [
+                    -0.3,
+                    -0.8,
+                    0.5
+                  ],
+                  "RightForeArm": [
+                    0.25,
+                    0.45,
+                    0.85
+                  ],
+                  "LeftArm": [
+                    0.3,
+                    -0.8,
+                    0.5
+                  ],
+                  "LeftForeArm": [
+                    -0.25,
+                    0.45,
+                    0.85
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "label": "seg4_hip_hands",
+            "n": 2,
+            "segments": [
+              {
+                "label": "windup",
+                "duration": 0.5,
+                "prompt": "A fighter steps the left foot slightly forward, turns the hips away and cocks the right hand beside the hip."
+              },
+              {
+                "label": "strike",
+                "duration": 0.8,
+                "prompt": "A fighter twists the hips and shoulders forward hard and drives the right arm straight out at shoulder height, fully extending the elbow, then stops sharply."
+              },
+              {
+                "label": "recover",
+                "duration": 0.7,
+                "prompt": "A fighter pulls the right arm back into a guard with both hands in front of the chest, then lowers the hands and stands."
+              }
+            ],
+            "keyposes": [
+              {
+                "frame": 0,
+                "pose": "idle"
+              },
+              {
+                "frame": 33,
+                "pose": {
+                  "Chest": [
+                    -0.08,
+                    1.0,
+                    0.12
+                  ],
+                  "Head": [
+                    0.0,
+                    1.0,
+                    0.05
+                  ],
+                  "RightArm": [
+                    -0.08,
+                    0.05,
+                    1.0
+                  ],
+                  "RightForeArm": [
+                    -0.03,
+                    0.05,
+                    1.0
+                  ],
+                  "LeftArm": [
+                    0.3,
+                    -0.75,
+                    0.55
+                  ],
+                  "LeftForeArm": [
+                    -0.25,
+                    0.85,
+                    0.45
+                  ]
+                },
+                "mode": "hands"
+              },
+              {
+                "frame": 46,
+                "pose": {
+                  "Chest": [
+                    0.0,
+                    1.0,
+                    0.05
+                  ],
+                  "RightArm": [
+                    -0.3,
+                    -0.8,
+                    0.5
+                  ],
+                  "RightForeArm": [
+                    0.25,
+                    0.45,
+                    0.85
+                  ],
+                  "LeftArm": [
+                    0.3,
+                    -0.8,
+                    0.5
+                  ],
+                  "LeftForeArm": [
+                    -0.25,
+                    0.45,
+                    0.85
+                  ]
+                },
+                "mode": "hands"
+              }
+            ]
+          },
+          {
+            "label": "seg4_body_fullbody",
+            "n": 2,
+            "segments": [
+              {
+                "label": "windup",
+                "duration": 0.5,
+                "prompt": "A fighter steps the left foot slightly forward and cocks the right hand beside the hip."
+              },
+              {
+                "label": "strike",
+                "duration": 0.8,
+                "prompt": "A fighter punches straight ahead with the right hand, rotating the hips and shoulders into the punch."
+              },
+              {
+                "label": "recover",
+                "duration": 0.7,
+                "prompt": "A fighter pulls the right hand back into a guard with both hands in front of the chest, then lowers the hands and stands."
+              }
+            ],
+            "keyposes": [
+              {
+                "frame": 0,
+                "pose": "idle"
+              },
+              {
+                "frame": 33,
+                "pose": {
+                  "Chest": [
+                    -0.08,
+                    1.0,
+                    0.12
+                  ],
+                  "Head": [
+                    0.0,
+                    1.0,
+                    0.05
+                  ],
+                  "RightArm": [
+                    -0.08,
+                    0.05,
+                    1.0
+                  ],
+                  "RightForeArm": [
+                    -0.03,
+                    0.05,
+                    1.0
+                  ],
+                  "LeftArm": [
+                    0.3,
+                    -0.75,
+                    0.55
+                  ],
+                  "LeftForeArm": [
+                    -0.25,
+                    0.85,
+                    0.45
+                  ]
+                }
+              },
+              {
+                "frame": 46,
+                "pose": {
+                  "Chest": [
+                    0.0,
+                    1.0,
+                    0.05
+                  ],
+                  "RightArm": [
+                    -0.3,
+                    -0.8,
+                    0.5
+                  ],
+                  "RightForeArm": [
+                    0.25,
+                    0.45,
+                    0.85
+                  ],
+                  "LeftArm": [
+                    0.3,
+                    -0.8,
+                    0.5
+                  ],
+                  "LeftForeArm": [
+                    -0.25,
+                    0.45,
+                    0.85
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "segments": [
+          {
+            "label": "windup",
+            "duration": 0.5,
+            "prompt": "A fighter steps the left foot slightly forward, turns the hips away and cocks the right hand beside the hip."
+          },
+          {
+            "label": "strike",
+            "duration": 0.8,
+            "prompt": "A fighter twists the hips and shoulders forward hard and drives the right arm straight out at shoulder height, fully extending the elbow, then stops sharply."
+          },
+          {
+            "label": "recover",
+            "duration": 0.7,
+            "prompt": "A fighter pulls the right arm back into a guard with both hands in front of the chest, then lowers the hands and stands."
+          }
+        ]
+      },
+      "conform": {}
+    },
+    "seed": 1,
+    "n": 6
+  }
+}
