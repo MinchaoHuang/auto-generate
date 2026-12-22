@@ -1,0 +1,329 @@
+"""自动返工：评审说出毛病 → 按标签挑修法重做 → 和原版放在同一轮里匿名复评 → 记下哪种修法管用。
+
+配置 [pipeline] rework = true 时，auto.py 的评审阶段走这里，不走 Kimodo 局部修复（那会丢掉目标姿势，常常越修越差）。
+全程不需要人，也不需要 agent 为某个动作改代码。agent 只扮演两种角色：两个互相独立的评审，和（必要时）改写 spec 的策划。
+
+一个 clip 的流程：
+  1. 第 1 轮：全部候选换成字母匿名，写 out/<clip>/rounds/r1/task_a.md、task_b.md，两个评审各写 reviews_a.json / reviews_b.json。
+  2. 两份平均。最高分 ≥ MIN_SCORE 就选定。
+  3. 没过：取最高的两个候选，按标签挑修法（library/rubric/error_tags.json 的 fixes，按账本里的实际成效排序），
+     每个做一到两个修改版，截帧，和原版一起进下一轮（同一轮里比较，评审之间、轮次之间的漂移就抵消了）。最多 MAX_FIX_ROUNDS 轮。
+  4. 还没过：状态 needs_rewrite，写 rewrite_task.md（哪里不行、试过什么），策划子代理改 spec，换 seed 重新生成。最多 MAX_REWRITES 次。
+  5. 每个修改版相对原版的分数变化、标签消没消，记进账本 library/rework/ledger.jsonl，以后同样的毛病先试成效好的。
+"""
+
+from __future__ import annotations
+
+import json
+import random
+import shutil
+import time
+from pathlib import Path
+from typing import Any
+
+from animgen import steps
+from animgen.config import Config
+from animgen.datatypes import Candidate, MotionSpec
+
+MAX_FIX_ROUNDS = 2
+MAX_REWRITES = 2
+PARENTS = 2  # 每轮修几个候选
+JUDGES = ("a", "b")
+UNTAGGED = "no_tag"  # 没过线但评审没给标签
+
+
+def enabled(cfg: Config) -> bool:
+    return bool(cfg.pipeline.get("rework", False))
+
+
+# ------------------------------------------------------------------ 账本
+def _ledger_paths(cfg: Config) -> tuple[Path, Path]:
+    """(读, 写)。考试时读固定的账本、写到别处，考题之间不互相影响，下次重考条件也一样。"""
+    read = cfg.resolve("library_dir") / "rework" / "ledger.jsonl"
+    w = cfg.pipeline.get("rework_ledger_out")
+    return read, Path(w) if w else read
+
+
+def read_ledger(p: Path) -> list[dict[str, Any]]:
+    return [json.loads(x) for x in p.read_text(encoding="utf-8").splitlines() if x.strip()] if p.exists() else []
+
+
+def order_fixes(tag: str, fixes: list[str], ledger: list[dict[str, Any]]) -> list[str]:
+    """同一个毛病的几种修法按成效排：平均分数变化向 0 收缩（当成另有两次没变化），表里靠前的略占先。
+    试过 3 次以上、收缩后平均还是变差 0.02 以上的不再用。"""
+    val = {}
+    for i, op in enumerate(fixes):
+        d = [float(r["delta"]) for r in ledger if r["tag"] == tag and r["op"] == op]
+        mean = sum(d) / (len(d) + 2)
+        if len(d) >= 3 and mean < -0.02:
+            continue
+        val[op] = mean - 0.01 * i
+    return sorted(val, key=lambda o: -val[o])
+
+
+# ------------------------------------------------------------------ 评审合并
+def merge_judges(reviews: list[dict[str, dict[str, Any]]], ids: list[str]) -> dict[str, dict[str, Any]]:
+    """几位评审按候选平均。标签取并集：同名标签合并帧段，votes 记几个人提到。"""
+    out = {}
+    for cid in ids:
+        rs = [r[cid] for r in reviews]
+        tags: dict[str, dict[str, Any]] = {}
+        for r in rs:
+            for name in {t["tag"] for t in r.get("tags", [])}:
+                own = [t for t in r["tags"] if t["tag"] == name]
+                a, b = min(t["frames"][0] for t in own), max(t["frames"][1] for t in own)
+                note = "；".join(t.get("note", "") for t in own if t.get("note"))
+                if name in tags:
+                    old = tags[name]
+                    if max(a, old["frames"][0]) <= min(b, old["frames"][1]):  # 两人指的地方有交集就用交集，免得动到没问题的帧
+                        old["frames"] = [max(a, old["frames"][0]), min(b, old["frames"][1])]
+                    else:
+                        old["frames"] = [min(a, old["frames"][0]), max(b, old["frames"][1])]
+                    old["votes"] += 1
+                    old["note"] += " | " + note
+                else:
+                    tags[name] = {"tag": name, "frames": [a, b], "votes": 1, "note": note}
+        scores = [float(r["score"]) for r in rs]
+        out[cid] = {"candidate_id": cid, "score": round(sum(scores) / len(scores), 4), "scores": scores,
+                    "tags": sorted(tags.values(), key=lambda t: -t["votes"]), "notes": [n for r in rs for n in r.get("notes", [])]}
+    return out
+
+
+# ------------------------------------------------------------------ 选修法
+def plans(review: dict[str, Any], table: dict[str, Any], ledger: list[dict[str, Any]], tried: set[tuple[str, str]],
+          frames: int) -> list[list[tuple[str, str, list[int]]]]:
+    """一个候选的修改方案，每个方案是 [(标签, 修法, 帧段)]。第一个方案把每个毛病的首选修法一起用上；
+    第二个只修最主要的毛病（一起改有时互相拖累），只有一个毛病时换第二选择。"""
+    todo = []
+    for t in review.get("tags", []) or [{"tag": UNTAGGED, "frames": [0, frames - 1]}]:
+        ops = [o for o in order_fixes(t["tag"], table["tags"].get(t["tag"], {}).get("fixes", []), ledger) if (t["tag"], o) not in tried]
+        if ops:
+            todo.append((t, ops))
+    if not todo:
+        return []
+    used: dict[str, tuple[str, str, list[int]]] = {}
+    clash = {"speed_up": "slow_down", "slow_down": "speed_up", "snap": "drive", "drive": "snap"}
+    for t, ops in todo:
+        op = ops[0]
+        if clash.get(op) in used:
+            continue
+        if op in used:
+            sp = used[op][2]
+            sp[:] = [min(sp[0], t["frames"][0]), max(sp[1], t["frames"][1])]
+        else:
+            used[op] = (t["tag"], op, list(t["frames"]))
+    res = [list(used.values())]
+    t, ops = todo[0]
+    second = (t["tag"], ops[0] if len(used) > 1 else ops[1] if len(ops) > 1 else None, list(t["frames"]))
+    if second[1]:
+        res.append([second])
+    return res
+
+
+# ------------------------------------------------------------------ 状态机
+def _round_dir(out: Path, k: int) -> Path:
+    return out / "rounds" / f"r{k}"
+
+
+def write_round(cfg: Config, st: dict[str, Any], ids: list[str]) -> list[Path]:
+    """把这一轮的候选打乱、换成字母，图片也复制成字母名，评审看不出谁是原版、谁是修改版。"""
+    from animgen.tools.library import Library
+
+    clip = st["clip"]
+    out = cfg.resolve("out_dir") / clip
+    k = st["round"]
+    d = _round_dir(out, k)
+    if d.exists():
+        shutil.rmtree(d)
+    d.mkdir(parents=True)
+    state = json.loads((out / "preview.json").read_text(encoding="utf-8"))
+    order = list(ids)
+    random.Random(f"{clip}-{st['attempt']}-{k}").shuffle(order)
+    key = {chr(65 + i): cid for i, cid in enumerate(order)}
+    blind = {}
+    for letter, cid in key.items():
+        c = dict(state["candidates"][cid])
+        for f in ("sheet",):
+            if c.get(f):
+                c[f] = shutil.copy(c[f], d / f"{letter}_sheet.png")
+        c["strike_sheets"] = {n: shutil.copy(p, d / f"{letter}_{n}.png") for n, p in (c.get("strike_sheets") or {}).items()}
+        c.update(source="generated", source_file=None)
+        blind[letter] = c
+    steps._dump(d / "key.json", key)
+    spec = MotionSpec.from_dict(state["spec"])
+    p = steps._write_critic_task(d, spec, {**state, "candidates": blind}, Library(cfg.resolve("library_dir")))
+    text = p.read_text(encoding="utf-8").split("## 输出")[0]
+    p.unlink()
+    tasks = []
+    for j in JUDGES:
+        t = d / f"task_{j}.md"
+        t.write_text(text + f"""## 输出
+
+只看上面列出的图，独立打分；不要看别的评审、`key.json` 和 `out` 里的其他文件，不要猜哪个是修改版。
+这一轮的分数会互相比较，请用同一把尺子：0.7 = 可以直接放进游戏，0.5 = 看得懂但有明显毛病。
+没到 0.7 的候选必须给出至少一个标签（最妨碍它过线的毛病放最前），帧段尽量准：系统会按标签自动挑修法。
+有好几个毛病都写上，说不进标签的写在 notes。
+把下面格式的 JSON 写进 `{d / f'reviews_{j}.json'}`（candidate_id 写字母），不用跑任何命令：
+
+{steps.REVIEW_FORMAT}
+""", encoding="utf-8")
+        tasks.append(t)
+    st["review_tasks"] = [str(t) for t in tasks]
+    return tasks
+
+
+def _read_round(cfg: Config, st: dict[str, Any]) -> tuple[dict[str, dict[str, Any]] | None, str]:
+    from animgen.tools.autofix import load_tag_table, validate_tags
+
+    d = _round_dir(cfg.resolve("out_dir") / st["clip"], st["round"])
+    key = json.loads((d / "key.json").read_text(encoding="utf-8"))
+    table = load_tag_table(cfg.resolve("library_dir"))
+    res = []
+    for j in JUDGES:
+        p = d / f"reviews_{j}.json"
+        if not p.exists():
+            return None, f"还差评审 {j}：{d / f'task_{j}.md'}"
+        try:
+            data = json.loads(p.read_text(encoding="utf-8"))
+            rs = {r["candidate_id"]: r for r in (data["reviews"] if isinstance(data, dict) else data)}
+            miss = [x for x in key if x not in rs]
+            bad = [e for x in key if x in rs for e in validate_tags(rs[x].get("tags", []), table)]
+            bad += [f"{x} 的分数不在 0–1" for x in key if x in rs and not 0 <= float(rs[x]["score"]) <= 1]
+        except (ValueError, KeyError, TypeError) as e:
+            return None, f"{p} 格式不对：{e!r}"
+        if miss or bad:
+            return None, f"{p} 有问题：" + "；".join([*(f"漏了 {x}" for x in miss), *bad])
+        res.append({key[x]: {**rs[x], "candidate_id": key[x]} for x in key})
+    return merge_judges(res, list(key.values())), ""
+
+
+def begin(cfg: Config, st: dict[str, Any], ids: list[str]) -> None:
+    """候选截完帧之后（auto.start 调）：开第 1 轮评审。"""
+    st.update(round=1, fix_rounds=0, seen={}, tried={}, children={})
+    write_round(cfg, st, ids)
+
+
+def score_of(st: dict[str, Any], cid: str) -> float:
+    """一个候选参加过几轮就取几轮的平均，免得挑中某一轮打高了的。"""
+    xs = [r["score"] for r in st["seen"][cid]]
+    return round(sum(xs) / len(xs), 4)
+
+
+def advance(cfg: Config, st: dict[str, Any], min_score: float) -> tuple[str, dict[str, Any]]:
+    """评审写好后推进一步。返回 (动作, 信息)：wait / review（新一轮）/ select / rewrite。st 原地更新，由 auto.py 存盘。"""
+    from animgen.tools.autofix import load_tag_table
+
+    merged, why = _read_round(cfg, st)
+    if merged is None:
+        return "wait", {"reason": why}
+    ledger_read, ledger_write = _ledger_paths(cfg)
+    _record(st, merged, ledger_write)
+    for cid, r in merged.items():
+        st["seen"].setdefault(cid, []).append({"round": st["round"], **r})
+    ranked = sorted(st["seen"], key=lambda c: -score_of(st, c))
+    best = ranked[0]
+    st["history"].append({"t": time.strftime("%Y-%m-%d %H:%M:%S"), "event": "round", "round": st["round"],
+                          "scores": {c: merged[c]["scores"] for c in merged}, "best": [best, score_of(st, best)]})
+    # 过线还要求没有哪位评审说“动作不对”：平均分高但有人看不懂的不算数
+    ok = [c for c in ranked if score_of(st, c) >= min_score and not any(t["tag"] == "wrong_action" for t in st["seen"][c][-1]["tags"])]
+    if ok:
+        return "select", {"candidate": ok[0], "score": score_of(st, ok[0])}
+    if st["fix_rounds"] < MAX_FIX_ROUNDS:
+        new = _make_children(cfg, st, ranked, load_tag_table(cfg.resolve("library_dir")), read_ledger(ledger_read))
+        if new:
+            st["fix_rounds"] += 1
+            st["round"] += 1
+            parents = list(dict.fromkeys(st["children"][c]["parent"] for c in new))
+            write_round(cfg, st, parents + new)
+            return "review", {"candidates": parents + new}
+    return "rewrite", {"best": best, "score": score_of(st, best)}
+
+
+def _record(st: dict[str, Any], merged: dict[str, dict[str, Any]], path: Path) -> None:
+    rows = []
+    for cid, r in merged.items():
+        ch = st["children"].get(cid)
+        if not ch or ch["parent"] not in merged or ch.get("recorded"):
+            continue
+        ch["recorded"] = True
+        par = merged[ch["parent"]]
+        now = {t["tag"] for t in r["tags"]}
+        done = [p for p in ch["plan"] if p[1] in ch["worked"]]
+        for tag, op, span in done:
+            rows.append({"t": time.strftime("%Y-%m-%d"), "clip": st["clip"], "category": st.get("category"), "tag": tag, "op": op,
+                         "frames": span, "delta": round(r["score"] - par["score"], 4), "resolved": tag not in now,
+                         "with": [o for _, o, _ in done if o != op], "parent_score": par["score"], "child_score": r["score"]})
+    if rows:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("a", encoding="utf-8") as f:
+            f.writelines(json.dumps(x, ensure_ascii=False) + "\n" for x in rows)
+
+
+def _make_children(cfg: Config, st: dict[str, Any], ranked: list[str], table: dict[str, Any], ledger: list[dict[str, Any]]) -> list[str]:
+    from animgen.tools import fixes
+    from animgen.tools.hard_check import hard_check
+    from animgen.tools.studio import make_studio
+
+    out = cfg.resolve("out_dir") / st["clip"]
+    state = json.loads((out / "preview.json").read_text(encoding="utf-8"))
+    spec = MotionSpec.from_dict(state["spec"])
+    lib = cfg.resolve("library_dir")
+    studio = None
+    new: list[str] = []
+    n_par = 0
+    for cid in ranked:
+        rev = st["seen"][cid][-1]
+        # 两位评审都说动作不对的，修细节没用
+        if any(t["tag"] == "wrong_action" and t["votes"] >= 2 for t in rev["tags"]):
+            continue
+        cand = Candidate(**json.loads((out / "candidates" / f"{cid}.json").read_text(encoding="utf-8")))
+        tried = {tuple(x) for x in st["tried"].get(cid, [])}
+        made = 0
+        seen_ops: set[tuple[str, ...]] = set()
+        for plan in plans(rev, table, ledger, tried, cand.frames):
+            nid = f"{cid}_w{st['round']}{made + 1}"
+            child, log = fixes.apply(cand, [(op, span) for _, op, span in plan], spec, nid)
+            worked = tuple(x["op"] for x in log if x.get("note") and x["op"] in fixes.FIXES)
+            for tag, op, _ in plan:
+                st["tried"].setdefault(cid, []).append([tag, op])
+            chk = hard_check(child, spec, cfg.hard_check, lib)
+            st["history"].append({"event": "fix", "parent": cid, "child": nid, "plan": plan, "log": log, "ok": chk.ok})
+            if not worked or worked in seen_ops or not chk.ok:
+                continue
+            seen_ops.add(worked)
+            steps._dump(out / "candidates" / f"{nid}.json", child.to_dict())
+            studio = studio or make_studio(cfg.studio)
+            state["candidates"][nid] = steps._capture_one(studio, child, spec, out, int(cfg.pipeline.get("frames_per_body", 6)), chk)
+            st["children"][nid] = {"parent": cid, "plan": [list(p) for p in plan], "worked": list(worked)}
+            # 修过的版本再修时，不重复同样的修法
+            st["tried"][nid] = [list(x) for x in tried] + [[t, o] for t, o, _ in plan]
+            new.append(nid)
+            made += 1
+        n_par += made > 0
+        if n_par >= PARENTS:
+            break
+    steps._dump(out / "preview.json", state)
+    return new
+
+
+def write_rewrite_task(cfg: Config, st: dict[str, Any]) -> Path:
+    """给策划子代理的改写任务：原句、现在的 spec、每个候选哪里不行、试过哪些修法。"""
+    out = cfg.resolve("out_dir") / st["clip"]
+    raw = json.loads(Path(st["spec_path"]).read_text(encoding="utf-8"))
+    lines = [f"# 改写任务：{st['clip']}（第 {st['attempt'] + 1} 次改写，最多 {MAX_REWRITES} 次）", "",
+             f"原句（不能改）：{raw.get('request') or raw.get('text')}", f"现在的 spec：`{st['spec_path']}`", "",
+             "自动修法已经试过、没到 0.7，问题多半在生成的说法或关键姿势上。看下面的评审意见，**直接改这个 spec 文件**"
+             "（写法照 `.agents/skills/animgen-produce-clip/SKILL.md` 第 1 步）：针对反复出现的毛病改 prompt、分段、关键姿势或时长，"
+             "没问题的部分保留；clip 名不变。改完跑 `animgen pose check <spec>` 到没有问题为止。不要改代码，不要看别的动作的 spec。", ""]
+    for cid in sorted(st["seen"], key=lambda c: -score_of(st, c)):
+        r = st["seen"][cid][-1]
+        ch = st["children"].get(cid)
+        lines += [f"## {cid}：{score_of(st, cid):.2f}" + (f"（由 {ch['parent']} 修来：{'、'.join(ch['worked'])}）" if ch else ""),
+                  *[f"- [{t['tag']}] 第 {t['frames'][0]}–{t['frames'][1]} 帧（{t['votes']} 人提到）{t['note']}" for t in r["tags"]],
+                  *[f"- {n}" for n in r["notes"]], f"- 图：{out / 'captures' / cid / 'sheet.png'}", ""]
+    old = [h for h in st["history"] if h.get("event") == "rewrite"]
+    if old:
+        lines += ["## 之前几版的最好成绩", *[f"- 第 {h['attempt'] + 1} 版：{h['score']:.2f}；毛病：{'、'.join(h['tags']) or '无标签'}" for h in old], ""]
+    p = out / "rewrite_task.md"
+    p.write_text("\n".join(lines), encoding="utf-8")
+    return p

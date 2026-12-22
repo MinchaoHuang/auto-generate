@@ -76,6 +76,17 @@ animgen auto next <clip> [<clip> ...]
 （旧评审自动存档，`auto.json` 的 `attempt` 加 1）。**最多重来 2 次**；还失败就停下，把原因和最好的几个候选交给人。
 `reason` 是“出候选出错”时先查环境（PC worker、Studio 连接），不要改 spec。
 
+## 6b. 自动返工模式（配置 `[pipeline] rework = true`，推荐）
+代码在 `src/animgen/rework.py`，修法在 `src/animgen/tools/fixes.py`，毛病对应哪些修法写在 `library/rubric/error_tags.json` 的 `fixes`。
+这个模式下第 3、4、6 步换成下面这样，你不用判断怎么修，也**不许为某个动作改代码**：
+1. 每句话派一个 `animgen-rework-planner` 写首版 spec，然后 `animgen auto start <spec>...`。
+2. `needs_review`：派**两个互相独立的** `animgen-rework-judge`，分别做 `out/<clip>/rounds/rN/task_a.md`、`task_b.md`。
+   几个 clip 可以合给同一个评审（一次 4–5 份），但同一个 clip 的 a、b 不能是同一个代理。候选是匿名的，不要告诉它们哪个是修改版。
+3. `animgen auto next <clip>...`：两份平均 ≥ 0.7 就选定；没过就自动挑修法做修改版，和原版放进同一轮再评，最多 2 轮。
+4. `needs_rewrite`：派 `animgen-rework-planner` 按 `rewrite_task.md` 改 spec，再 `animgen auto next`（自动换 seed 重新生成），最多 2 次；还不过就是 `failed`。
+5. 每个修法的分数变化记在 `library/rework/ledger.jsonl`，下次同样的毛病先试成效好的，连续变差的不再用。
+   考试或对比实验要条件一致时，在配置里写 `rework_ledger_out = "<别的文件>"`：只读固定的账本，新记录写到别处。
+
 ## 7. 汇报
 `animgen auto status` 列出所有 clip。全部结束后用中文给人一张表：clip、状态、选定候选和分数、导出文件
 （`out/<clip>/export/<clip>.vfx.luau`）、特效联系表、失败原因。人想看动作时用 `animgen viewer <clip>`。

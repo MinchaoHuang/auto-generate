@@ -246,7 +246,7 @@ class MCPStudio(StudioClient):
     def _setup_rig(self, temp_id: str, body: str, bi: int) -> tuple[float, float, float, float, float]:
         """把第 bi 个体型的 rig 摆到台上并加载动画（_G.AnimgenP / _G.AnimgenPlayState）。返回 长度、HRP 高度、高、宽、x。"""
         bt, prop = self.BODIES.get(body, (0.0, 0.0))
-        x = 200.0 + 40.0 * bi  # 离开原点，避免 place 里原有的东西挡镜头
+        x = float(self.settings.get("stage_x", 200.0)) + 40.0 * bi  # 离开原点，避免 place 里原有的东西挡镜头
         setup = f"""
 local stage = workspace:FindFirstChild('AnimgenStage') or Instance.new('Folder', workspace)
 stage.Name = 'AnimgenStage'
@@ -281,6 +281,7 @@ rig:PivotTo(CFrame.new({x}, rig:GetAttribute('AnimgenY'), 0))
 local P = {self._module("PlayAndCapture")}
 local animator = rig.Humanoid:FindFirstChildOfClass('Animator') or Instance.new('Animator', rig.Humanoid)
 for _, t in animator:GetPlayingAnimationTracks() do t:Stop(0) end
+animator:StepAnimations(0.5) -- 播到头的轨道会自己淡出约 0.1 秒，不推进过去，第 0 帧截到的就是新旧两条的混合（2026-12-22 击倒动作踩过）
 local clr = (_G.AnimgenClear or {{}})['{temp_id}'] or {{}}
 local PL = {self._module("ProceduralLayers")}
 local fit = PL.rootFit(rig, clr.clear, clr.fps)
@@ -294,6 +295,7 @@ if clr.contact and st.track.Length > 0 then
 	-- 编辑模式改 Transform 不带动部件，所以把按体型修好的姿势逐帧烘成这个体型专用的临时动画再播
 	local id2 = P.bake(rig, clr.name, '{body}', fit, PL.contactFit(rig, clr.contact))
 	st.track:Stop(0)
+	animator:StepAnimations(0.5)
 	P.setup(id2, rig, nil)
 	t0 = os.clock()
 	while st.track.Length == 0 and os.clock() - t0 < 10 do task.wait() end

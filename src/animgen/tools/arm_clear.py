@@ -46,9 +46,10 @@ def shoulder(parts: dict[str, Any], side: str) -> V3:
     return [p[i] + v[i] for i in range(3)]
 
 
-def arm_depth(parts: dict[str, Any], side: str, turn: V3 | None = None) -> dict[str, float]:
-    """这只手和前臂压进头、胸口、地面多深（stud，盒子表面取样）。turn：先把手臂绕肩转这么多（旋转向量，度）再量。"""
-    out = {k: 0.0 for k in ALLOW}
+def arm_depth(parts: dict[str, Any], side: str, turn: V3 | None = None, floor: float = 0.0) -> dict[str, float]:
+    """这只手和前臂压进头、胸口、地面多深（stud，盒子表面取样）。turn：先把手臂绕肩转这么多（旋转向量，度）再量。
+    floor 给负数时，没碰上的也返回（负的）间隙，用来要求留空。"""
+    out = {k: floor for k in ALLOW}
     g_y = mo.ground_y()
     T, sh = (_turn(turn), shoulder(parts, side)) if turn else (None, None)
     for part in (f"{side}LowerArm", f"{side}Hand"):
@@ -72,19 +73,19 @@ def arm_depth(parts: dict[str, Any], side: str, turn: V3 | None = None) -> dict[
     return out
 
 
-def excess(parts: dict[str, Any], side: str, turn: V3 | None = None) -> float:
+def excess(parts: dict[str, Any], side: str, turn: V3 | None = None, allow: dict[str, float] = ALLOW) -> float:
     """三处超出允许值的总和（stud），0 就是没有压进去。"""
-    return sum(max(0.0, v - ALLOW[k]) for k, v in arm_depth(parts, side, turn).items())
+    return sum(max(0.0, v - allow[k]) for k, v in arm_depth(parts, side, turn, -9.0 if min(allow.values()) < 0 else 0.0).items())
 
 
-def _solve(parts: dict[str, Any], side: str, near: V3) -> V3:
+def _solve(parts: dict[str, Any], side: str, near: V3, allow: dict[str, float] = ALLOW) -> V3:
     """一帧的最小转动。near：上一帧的结果，既是起点也是希望接近的值。"""
     arm = mx.sub(parts[f"{side}Hand"][1], shoulder(parts, side))
     raised = arm[1] > 0.1  # 手举过肩才怕压低；抱臂、抚胸这类往下让反而不挡脸
 
     def cost(r: V3) -> float:
         drop = max(0.0, arm[1] - mx.mv(_turn(r), arm)[1]) if raised else 0.0
-        return 400 * excess(parts, side, r) + math.sqrt(mx.dot(r, r)) + 0.6 * math.dist(r, near) + 15 * drop
+        return 400 * excess(parts, side, r, allow) + math.sqrt(mx.dot(r, r)) + 0.6 * math.dist(r, near) + 15 * drop
 
     best = min(([0.0, 0.0, 0.0], list(near)), key=cost)
     low = cost(best)
@@ -100,7 +101,8 @@ def _solve(parts: dict[str, Any], side: str, near: V3) -> V3:
     return best
 
 
-def clear_arms(cand: Candidate, cyclic: bool = False, ease: int = 5) -> dict[str, dict[str, Any]]:
+def clear_arms(cand: Candidate, cyclic: bool = False, ease: int = 5,
+               allow: dict[str, float] = ALLOW) -> dict[str, dict[str, Any]]:
     """原地修改。返回 {手: {frames: 压进去的帧数, max_turn: 最多转多少度, left: 还剩多深}}。"""
     n = cand.frames - 1 if cyclic else cand.frames  # 循环的最后一帧就是第 0 帧
     fk = [mo.fk_frame(cand, f) for f in range(n)]
@@ -116,7 +118,7 @@ def clear_arms(cand: Candidate, cyclic: bool = False, ease: int = 5) -> dict[str
         return res
 
     for s in SIDES:
-        bad = [f for f in range(n) if excess(fk[f], s) > 0]
+        bad = [f for f in range(n) if excess(fk[f], s, None, allow) > 0]
         if not bad:
             continue
         turn: list[V3] = [list(zero) for _ in range(n)]
@@ -124,7 +126,7 @@ def clear_arms(cand: Candidate, cyclic: bool = False, ease: int = 5) -> dict[str
             prev = zero
             for f in reversed(bad) if back else bad:
                 near = prev if not back else [(prev[i] + turn[f][i]) / 2 for i in range(3)]
-                turn[f] = prev = _solve(fk[f], s, near)
+                turn[f] = prev = _solve(fk[f], s, near, allow)
         # 压进去的区间之外 ease 帧内放回 0；区间里的空档用两头插值
         isbad = set(bad)
         for f0, f1 in zip(bad, bad[1:]):
@@ -134,16 +136,16 @@ def clear_arms(cand: Candidate, cyclic: bool = False, ease: int = 5) -> dict[str
                     turn[f] = [turn[f0][i] * (1 - t) + turn[f1][i] * t for i in range(3)]
         for _ in range(3):
             soft = smooth(turn, ease)
-            again = [f for f in range(n) if excess(fk[f], s, soft[f]) > 0.02]
+            again = [f for f in range(n) if excess(fk[f], s, soft[f], allow) > 0.02]
             turn = soft
             if not again:
                 break
             for f in again:
-                turn[f] = _solve(fk[f], s, soft[f])
+                turn[f] = _solve(fk[f], s, soft[f], allow)
         # 逐帧补解会让手一抽一抽的（待机里单帧 5 stud/s）：在不明显压进去的前提下取最宽的平滑
-        worst = max(excess(fk[f], s, turn[f]) for f in range(n))
+        worst = max(excess(fk[f], s, turn[f], allow) for f in range(n))
         turn = next((t for w in (6, 4, 3, 2) for t in [smooth(turn, w)]
-                     if max(excess(fk[f], s, t[f]) for f in range(n)) <= max(0.06, worst + 0.02)), None) or smooth(turn, 1)
+                     if max(excess(fk[f], s, t[f], allow) for f in range(n)) <= max(0.06, worst + 0.02)), None) or smooth(turn, 1)
         for f in range(n):
             if mx.dot(turn[f], turn[f]) < 0.01:
                 continue
@@ -152,5 +154,5 @@ def clear_arms(cand: Candidate, cyclic: bool = False, ease: int = 5) -> dict[str
         if cyclic:
             cand.rotations[f"{s}UpperArm"][n] = list(cand.rotations[f"{s}UpperArm"][0])
         out[s] = {"frames": len(isbad), "max_turn": round(max(math.sqrt(mx.dot(r, r)) for r in turn)),
-                  "left": round(max(excess(fk[f], s, turn[f]) for f in range(n)), 2)}
+                  "left": round(max(excess(fk[f], s, turn[f], allow) for f in range(n)), 2)}
     return out

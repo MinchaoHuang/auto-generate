@@ -196,7 +196,63 @@ def contact_track(cand: Candidate) -> dict[str, Any] | None:
             if on:
                 a, b = max(0, on[0] - 1), min(cand.frames - 1, on[-1] + 1)
                 out.setdefault(kind, {})[side] = {"start": a, "rows": rs[a:b + 1]}
+    for key, tr in (("back", _back_track(cand)), ("strike", _strike_track(cand))):
+        if tr:
+            out[key] = tr
     return out if len(out) > 1 else None
+
+
+def _back_track(cand: Candidate) -> dict[str, Any] | None:
+    """躺着（仰面、趴着、侧躺）的帧：躯干最低点离地高度和权重。贴地默认看全身最低的部件，躺下时脚跟、脚尖比背低，
+    脚大的体型就会整个人架在脚上悬空（击倒动作 2026-12-22 盲评 0.57 的主因之一），所以躺着改按躯干贴地。"""
+    g, rows = ground_y(), []
+    for f in range(cand.frames):
+        parts = fk_frame(cand, f)
+        low = min(part_lowest_y(*parts[p], r15.PART_SIZES[p]) for p in ("UpperTorso", "LowerTorso")) - g
+        flat = _ramp(abs(parts["UpperTorso"][0][1][1]), 0.35, 0.65)  # 躯干竖直轴和世界竖直轴的夹角余弦
+        rows.append([round(low, 3), round(flat * _ramp(low, 0.35, 0.8), 3)])
+    on = [f for f, r in enumerate(rows) if r[1] > 0]
+    if not on:
+        return None
+    a, b = max(0, on[0] - 1), min(cand.frames - 1, on[-1] + 1)
+    return {"start": a, "rows": rows[a:b + 1]}
+
+
+def _strike_track(cand: Candidate) -> dict[str, Any] | None:
+    """向前出手的那几帧，出手的手在角色正前方伸到多远（stud，参考体型）和权重。手臂短的体型同样角度够不到同样远
+    （Feminine 直拳、上勾拳差 0.4–0.5 stud），运行时把骨盆往前送、上身前倾补上。"""
+    if cand.meta.get("loop"):
+        return None
+    try:
+        from animgen.tools.strike_sheet import find_strike, kick_foot
+
+        from animgen.tools.fixes import strike_window
+
+        s = find_strike(cand) if strike_window(cand) and not kick_foot(cand) else None
+    except Exception:  # noqa: BLE001  找不到出手就不补
+        s = None
+    if not s or not str(s.get("hand", "")).endswith("Hand"):
+        return None
+    c0, hand, n = int(s["contact"]), s["hand"], cand.frames
+    p0, p1 = (fk_frame(cand, f)[hand][1] for f in (max(0, int(s["peak"]) - 3), c0))
+    fwd, up = p0[2] - p1[2], p1[1] - p0[1]
+    if fwd <= 0 or fwd + max(up, 0.0) < abs(p1[0] - p0[0]) + max(-up, 0.0):  # 横扫、下砸不是往前够
+        return None
+    z = [-(fk_frame(cand, f)[hand][1][2]) for f in range(n)]
+    top = max(z[max(0, c0 - 1):min(n, c0 + 5)])
+    if top < 1.0:
+        return None
+    a, b = c0, c0
+    while a > 0 and z[a - 1] > 0.85 * top and c0 - a < 6:
+        a -= 1
+    while b < n - 1 and z[b + 1] > 0.85 * top and b - c0 < 14:
+        b += 1
+    ramp_in, ramp_out = 4, 7
+    rows, start = [], max(0, a - ramp_in)
+    for f in range(start, min(n, b + ramp_out + 1)):
+        w = min(1.0, 1 - (a - f) / (ramp_in + 1) if f < a else 1.0, 1 - (f - b) / (ramp_out + 1) if f > b else 1.0)
+        rows.append([round(z[f], 3), round(w * w * (3 - 2 * w), 3)])
+    return {"side": hand[:-4], "start": start, "rows": rows}
 
 
 def _resample(cand: Candidate, start: float, length: float, n: int) -> tuple[dict[str, list[V3]], list[V3]]:
