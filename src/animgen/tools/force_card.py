@@ -53,6 +53,8 @@ def card(cand: Candidate) -> dict[str, Any] | None:
     fwd, up = max(0.0, -v[peak][2]), max(0.0, v[peak][1])
     n = math.hypot(fwd, up) or 1.0
     along = [(-r[2] * fwd + r[1] * up) / n for r in rel]
+    if st.get("dir"):  # 按命中帧找到的出手，方向不限
+        along = [sum(r[i] * st["dir"][i] for i in range(3)) for r in rel]
     first = max(0, peak - round(WINDUP_S * fps))
     start = min(range(first, peak + 1), key=along.__getitem__)  # 拉得最靠后的一帧：出手从这里开始
     travel = max(1e-6, along[contact] - along[start])

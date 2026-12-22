@@ -38,6 +38,8 @@ def find_strike(cand: Candidate) -> dict[str, Any] | None:
       从站立姿势抬起来的，往上的分量；
       往前送却离整段最远的前伸还差很多的（护架在胸前，出拳才伸到头），往前的分量；
       送完就停在片尾姿势的（收招）。"""
+    if cand.meta.get("strike_at") is not None:
+        return _strike_near(cand, int(cand.meta["strike_at"]))
     parts = [mo.fk_frame(cand, f) for f in range(cand.frames)]
     fps, best = float(cand.fps or 30), None
     win = round(EXTEND_WINDOW_S * fps)
@@ -72,6 +74,26 @@ def find_strike(cand: Candidate) -> dict[str, Any] | None:
         best = {"hand": h, "peak": f, "contact": contact, "speed": round(speed, 1), "score": score[f]}
     if best:
         best.pop("score")
+    return best
+
+
+def _strike_near(cand: Candidate, at: int) -> dict[str, Any] | None:
+    """spec 标了命中帧（keypose 的 "hit": true）：在它前后找手相对上身最快的一帧，方向不限（往下劈、往下砸也算）。"""
+    fps = float(cand.fps or 30)
+    a, b = max(1, at - round(0.27 * fps)), min(cand.frames - 1, at + round(0.1 * fps))
+    best = None
+    for h in HANDS:
+        rel = _smooth_v([[p[h][1][i] - p["UpperTorso"][1][i] for i in range(3)] for p in (mo.fk_frame(cand, f) for f in range(cand.frames))])
+        v = _vel(rel, fps)
+        f = max(range(a, b + 1), key=lambda x: _norm(v[x]))
+        speed = _norm(v[f])
+        if speed >= MIN_OUT_SPEED and (best is None or speed > best["speed"]):
+            d = [x / speed for x in v[f]]
+            along = [sum(r[i] * d[i] for i in range(3)) for r in rel]
+            end = min(len(along) - 1, f + round(EXTEND_WINDOW_S * fps))
+            top = max(along[f:end + 1])
+            contact = next(i for i in range(f, end + 1) if along[i] >= top - 0.1 * (top - along[max(0, f - 5)]))
+            best = {"hand": h, "peak": f, "contact": contact, "speed": round(speed, 1), "dir": d}
     return best
 
 

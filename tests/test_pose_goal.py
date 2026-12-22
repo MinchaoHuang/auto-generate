@@ -5,6 +5,7 @@ import unittest
 
 from animgen import r15
 from animgen.datatypes import Candidate
+from animgen.tools import mixamo as mx
 from animgen.tools import motion_ops as mo
 from animgen.tools import pose_check as pc
 from animgen.tools import pose_goal as pg
@@ -73,6 +74,44 @@ class PoseGoalTest(unittest.TestCase):
         frames = [pc.keypose_candidate(kps[0 if f < 10 else 1]["pose"]) for f in range(21)]
         c = Candidate("t", "t", "R15", 30, 21, {j: [x.rotations[j][0] for x in frames] for j in r15.JOINTS}, [[0.0, 0.0, 0.0] for _ in range(21)])
         self.assertGreater(pg.lock_feet(c, kps).get("Right", 0), 15)
+
+    def test_back_leg_drives_straight_in_a_lunge(self):
+        """出拳命中：后脚抬跟时不能多压骨盆、把后膝跪下去。"""
+        r = pg.solve_goal({"feet": {"Left": [0.5, 0.85], "Right": [-0.55, -0.45]}, "heel": {"Right": 35}, "weight": 0.75, "drop": 0.15, "yaw": {"Hips": 35}})
+        self.assertLess(r["drop"], 0.2)
+        self.assertGreater(mx.dot(mx.norm(r["pose"]["RightLeg"]), mx.norm(r["pose"]["RightShin"])), math.cos(math.radians(25)))
+
+    def _clip(self, poses, n):
+        fr = [pc.keypose_candidate(poses(f)) for f in range(n)]
+        return Candidate("t", "t", "R15", 30, n, {j: [x.rotations[j][0] for x in fr] for j in r15.JOINTS}, [[0.0, 0.0, 0.0] for _ in range(n)])
+
+    def test_a_hold_keeps_moving_and_ends_where_it_was(self):
+        """定格要有冲过头和回落，不能逐帧一样；定格结束 8 帧后回到原来的姿势。"""
+        up = {**pc.IDLE, "RightArm": [-0.3, 0.2, 1.0], "RightForeArm": [0.0, 0.2, 1.0]}
+        c = self._clip(lambda f: pc.IDLE if f < 8 else up, 40)
+        before = [list(x) for x in c.rotations["UpperTorso"]]
+        g = {"drop": 0.2}
+        self.assertEqual(pg.settle_holds(c, [{"frame": 0, "pose": "idle"}, {"frame": 9, "goal": g}, {"frame": 14, "goal": g}, {"frame": 19, "goal": g}]), [[9, 19]])
+        self.assertNotEqual(c.rotations["RightUpperArm"][12], c.rotations["RightUpperArm"][18])
+        self.assertAlmostEqual(c.root[35][1], 0.0, places=3)
+        self.assertEqual(before[35], c.rotations["UpperTorso"][35])
+
+    def test_arm_is_turned_out_of_the_head(self):
+        face = {**pc.IDLE, "RightArm": [0.0, 0.2, 1.0], "RightForeArm": [0.5, 0.4, 0.8]}
+        c = self._clip(lambda f: face if 8 <= f < 16 else pc.IDLE, 24)
+        self.assertGreater(pg.head_depth(mo.fk_frame(c, 10), "Right"), 0.1)
+        self.assertIn("Right", pg.clear_head(c))
+        self.assertLess(pg.head_depth(mo.fk_frame(c, 10), "Right"), 0.05)
+
+    def test_marked_hit_frame_finds_a_downward_strike(self):
+        """往下劈的出手原来找不到（只认往前往上）；标了命中帧就按它找。"""
+        from animgen.tools.strike_sheet import find_strike
+        hi, lo = {**pc.IDLE, "RightArm": [-0.2, 0.9, 0.4], "RightForeArm": [0.0, 1.0, 0.2]}, dict(pc.IDLE)
+        c = self._clip(lambda f: hi if f < 15 else lo, 30)
+        c.meta["strike_at"] = 16
+        st = find_strike(c)
+        self.assertEqual(st["hand"], "RightHand")
+        self.assertLess(abs(st["peak"] - 15), 3)
 
 
 if __name__ == "__main__":
