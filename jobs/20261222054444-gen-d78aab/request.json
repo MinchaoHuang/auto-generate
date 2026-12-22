@@ -1,0 +1,729 @@
+{
+  "kind": "gen",
+  "created": "2026-12-22T05:44:44+00:00",
+  "payload": {
+    "spec": {
+      "clip": "ms_punch_straight_seg10",
+      "category": "combat",
+      "text": "右手直拳：抬手准备、重心后移，右手沿直线快速打出到手臂伸直、急停，然后收回放下站好",
+      "router_hint": "kimodo",
+      "rig": "R15",
+      "fps": 30,
+      "frames": 60,
+      "loop": false,
+      "priority": "Action",
+      "start_pose": "idle_default",
+      "end_pose": "idle_default",
+      "keyframes": [],
+      "contacts": {},
+      "test_bodies": [
+        "Masculine",
+        "Feminine",
+        "Block"
+      ],
+      "n_candidates": 6,
+      "vfx": [],
+      "procedural": [],
+      "kimodo": {
+        "keyposes": [
+          {
+            "frame": 0,
+            "pose": "idle"
+          },
+          {
+            "frame": 12,
+            "pose": {
+              "Chest": [
+                0,
+                1,
+                0.02
+              ],
+              "LeftArm": [
+                -0.06,
+                -0.67,
+                0.74
+              ],
+              "RightArm": [
+                0.15,
+                -0.74,
+                0.65
+              ],
+              "LeftForeArm": [
+                -0.75,
+                0.48,
+                0.46
+              ],
+              "RightForeArm": [
+                0.71,
+                0.54,
+                0.45
+              ]
+            }
+          },
+          {
+            "frame": 24,
+            "pose": {
+              "Chest": [
+                0,
+                1,
+                -0.05
+              ],
+              "LeftArm": [
+                0.25,
+                -0.73,
+                0.64
+              ],
+              "RightArm": [
+                0.37,
+                -0.63,
+                0.68
+              ],
+              "LeftForeArm": [
+                -0.84,
+                0.48,
+                0.24
+              ],
+              "RightForeArm": [
+                0.46,
+                0.56,
+                0.69
+              ]
+            },
+            "yaw": {
+              "Hips": -10,
+              "Chest": -15,
+              "Head": 25,
+              "LeftLeg": 10,
+              "RightLeg": 10
+            }
+          },
+          {
+            "frame": 30,
+            "pose": {
+              "Chest": [
+                0,
+                1,
+                0.12
+              ],
+              "LeftArm": [
+                -0.21,
+                -0.63,
+                0.75
+              ],
+              "RightArm": [
+                0.0,
+                0.0,
+                1.0
+              ],
+              "LeftForeArm": [
+                -0.43,
+                0.47,
+                0.77
+              ],
+              "RightForeArm": [
+                0.0,
+                0.0,
+                1.0
+              ]
+            },
+            "yaw": {
+              "Hips": 15,
+              "Chest": 20,
+              "Head": -35,
+              "LeftLeg": -15,
+              "RightLeg": -15
+            }
+          },
+          {
+            "frame": 44,
+            "pose": {
+              "Chest": [
+                0,
+                1,
+                0.03
+              ],
+              "LeftArm": [
+                -0.04,
+                -0.82,
+                0.57
+              ],
+              "RightArm": [
+                0.04,
+                -0.82,
+                0.57
+              ],
+              "LeftForeArm": [
+                -0.79,
+                0.38,
+                0.49
+              ],
+              "RightForeArm": [
+                0.79,
+                0.38,
+                0.49
+              ]
+            }
+          },
+          {
+            "frame": 59,
+            "pose": "idle"
+          }
+        ],
+        "variants": [
+          {
+            "label": "seg10_6f",
+            "n": 2,
+            "segments": [
+              {
+                "label": "windup",
+                "duration": 0.5,
+                "prompt": "A fighter raises both fists into a guard and shifts the weight onto the back foot."
+              },
+              {
+                "label": "strike",
+                "duration": 0.8,
+                "prompt": "A fighter punches straight ahead with the right hand, rotating the hips and shoulders into the punch."
+              },
+              {
+                "label": "recover",
+                "duration": 0.7,
+                "prompt": "A fighter pulls the right hand back into a guard with both hands in front of the chest, then lowers the hands and stands."
+              }
+            ],
+            "keyposes": [
+              {
+                "frame": 0,
+                "pose": "idle"
+              },
+              {
+                "frame": 12,
+                "pose": {
+                  "Chest": [
+                    0,
+                    1,
+                    0.02
+                  ],
+                  "LeftArm": [
+                    -0.06,
+                    -0.67,
+                    0.74
+                  ],
+                  "RightArm": [
+                    0.15,
+                    -0.74,
+                    0.65
+                  ],
+                  "LeftForeArm": [
+                    -0.75,
+                    0.48,
+                    0.46
+                  ],
+                  "RightForeArm": [
+                    0.71,
+                    0.54,
+                    0.45
+                  ]
+                }
+              },
+              {
+                "frame": 24,
+                "pose": {
+                  "Chest": [
+                    0,
+                    1,
+                    -0.05
+                  ],
+                  "LeftArm": [
+                    0.25,
+                    -0.73,
+                    0.64
+                  ],
+                  "RightArm": [
+                    0.37,
+                    -0.63,
+                    0.68
+                  ],
+                  "LeftForeArm": [
+                    -0.84,
+                    0.48,
+                    0.24
+                  ],
+                  "RightForeArm": [
+                    0.46,
+                    0.56,
+                    0.69
+                  ]
+                },
+                "yaw": {
+                  "Hips": -10,
+                  "Chest": -15,
+                  "Head": 25,
+                  "LeftLeg": 10,
+                  "RightLeg": 10
+                }
+              },
+              {
+                "frame": 30,
+                "pose": {
+                  "Chest": [
+                    0,
+                    1,
+                    0.12
+                  ],
+                  "LeftArm": [
+                    -0.21,
+                    -0.63,
+                    0.75
+                  ],
+                  "RightArm": [
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "LeftForeArm": [
+                    -0.43,
+                    0.47,
+                    0.77
+                  ],
+                  "RightForeArm": [
+                    0.0,
+                    0.0,
+                    1.0
+                  ]
+                },
+                "yaw": {
+                  "Hips": 15,
+                  "Chest": 20,
+                  "Head": -35,
+                  "LeftLeg": -15,
+                  "RightLeg": -15
+                }
+              },
+              {
+                "frame": 44,
+                "pose": {
+                  "Chest": [
+                    0,
+                    1,
+                    0.03
+                  ],
+                  "LeftArm": [
+                    -0.04,
+                    -0.82,
+                    0.57
+                  ],
+                  "RightArm": [
+                    0.04,
+                    -0.82,
+                    0.57
+                  ],
+                  "LeftForeArm": [
+                    -0.79,
+                    0.38,
+                    0.49
+                  ],
+                  "RightForeArm": [
+                    0.79,
+                    0.38,
+                    0.49
+                  ]
+                }
+              },
+              {
+                "frame": 59,
+                "pose": "idle"
+              }
+            ]
+          },
+          {
+            "label": "seg10_4f",
+            "n": 2,
+            "segments": [
+              {
+                "label": "windup",
+                "duration": 0.5,
+                "prompt": "A fighter raises both fists into a guard and shifts the weight onto the back foot."
+              },
+              {
+                "label": "strike",
+                "duration": 0.8,
+                "prompt": "A fighter punches straight ahead with the right hand, rotating the hips and shoulders into the punch."
+              },
+              {
+                "label": "recover",
+                "duration": 0.7,
+                "prompt": "A fighter pulls the right hand back into a guard with both hands in front of the chest, then lowers the hands and stands."
+              }
+            ],
+            "keyposes": [
+              {
+                "frame": 0,
+                "pose": "idle"
+              },
+              {
+                "frame": 12,
+                "pose": {
+                  "Chest": [
+                    0,
+                    1,
+                    0.02
+                  ],
+                  "LeftArm": [
+                    -0.06,
+                    -0.67,
+                    0.74
+                  ],
+                  "RightArm": [
+                    0.15,
+                    -0.74,
+                    0.65
+                  ],
+                  "LeftForeArm": [
+                    -0.75,
+                    0.48,
+                    0.46
+                  ],
+                  "RightForeArm": [
+                    0.71,
+                    0.54,
+                    0.45
+                  ]
+                }
+              },
+              {
+                "frame": 24,
+                "pose": {
+                  "Chest": [
+                    0,
+                    1,
+                    -0.05
+                  ],
+                  "LeftArm": [
+                    0.25,
+                    -0.73,
+                    0.64
+                  ],
+                  "RightArm": [
+                    0.37,
+                    -0.63,
+                    0.68
+                  ],
+                  "LeftForeArm": [
+                    -0.84,
+                    0.48,
+                    0.24
+                  ],
+                  "RightForeArm": [
+                    0.46,
+                    0.56,
+                    0.69
+                  ]
+                },
+                "yaw": {
+                  "Hips": -10,
+                  "Chest": -15,
+                  "Head": 25,
+                  "LeftLeg": 10,
+                  "RightLeg": 10
+                }
+              },
+              {
+                "frame": 28,
+                "pose": {
+                  "Chest": [
+                    0,
+                    1,
+                    0.12
+                  ],
+                  "LeftArm": [
+                    -0.21,
+                    -0.63,
+                    0.75
+                  ],
+                  "RightArm": [
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "LeftForeArm": [
+                    -0.43,
+                    0.47,
+                    0.77
+                  ],
+                  "RightForeArm": [
+                    0.0,
+                    0.0,
+                    1.0
+                  ]
+                },
+                "yaw": {
+                  "Hips": 15,
+                  "Chest": 20,
+                  "Head": -35,
+                  "LeftLeg": -15,
+                  "RightLeg": -15
+                }
+              },
+              {
+                "frame": 44,
+                "pose": {
+                  "Chest": [
+                    0,
+                    1,
+                    0.03
+                  ],
+                  "LeftArm": [
+                    -0.04,
+                    -0.82,
+                    0.57
+                  ],
+                  "RightArm": [
+                    0.04,
+                    -0.82,
+                    0.57
+                  ],
+                  "LeftForeArm": [
+                    -0.79,
+                    0.38,
+                    0.49
+                  ],
+                  "RightForeArm": [
+                    0.79,
+                    0.38,
+                    0.49
+                  ]
+                }
+              },
+              {
+                "frame": 59,
+                "pose": "idle"
+              }
+            ]
+          },
+          {
+            "label": "seg10_6f_hold",
+            "n": 2,
+            "segments": [
+              {
+                "label": "windup",
+                "duration": 0.5,
+                "prompt": "A fighter raises both fists into a guard and shifts the weight onto the back foot."
+              },
+              {
+                "label": "strike",
+                "duration": 0.8,
+                "prompt": "A fighter punches straight ahead with the right hand, rotating the hips and shoulders into the punch."
+              },
+              {
+                "label": "recover",
+                "duration": 0.7,
+                "prompt": "A fighter pulls the right hand back into a guard with both hands in front of the chest, then lowers the hands and stands."
+              }
+            ],
+            "keyposes": [
+              {
+                "frame": 0,
+                "pose": "idle"
+              },
+              {
+                "frame": 12,
+                "pose": {
+                  "Chest": [
+                    0,
+                    1,
+                    0.02
+                  ],
+                  "LeftArm": [
+                    -0.06,
+                    -0.67,
+                    0.74
+                  ],
+                  "RightArm": [
+                    0.15,
+                    -0.74,
+                    0.65
+                  ],
+                  "LeftForeArm": [
+                    -0.75,
+                    0.48,
+                    0.46
+                  ],
+                  "RightForeArm": [
+                    0.71,
+                    0.54,
+                    0.45
+                  ]
+                }
+              },
+              {
+                "frame": 24,
+                "pose": {
+                  "Chest": [
+                    0,
+                    1,
+                    -0.05
+                  ],
+                  "LeftArm": [
+                    0.25,
+                    -0.73,
+                    0.64
+                  ],
+                  "RightArm": [
+                    0.37,
+                    -0.63,
+                    0.68
+                  ],
+                  "LeftForeArm": [
+                    -0.84,
+                    0.48,
+                    0.24
+                  ],
+                  "RightForeArm": [
+                    0.46,
+                    0.56,
+                    0.69
+                  ]
+                },
+                "yaw": {
+                  "Hips": -10,
+                  "Chest": -15,
+                  "Head": 25,
+                  "LeftLeg": 10,
+                  "RightLeg": 10
+                }
+              },
+              {
+                "frame": 30,
+                "pose": {
+                  "Chest": [
+                    0,
+                    1,
+                    0.12
+                  ],
+                  "LeftArm": [
+                    -0.21,
+                    -0.63,
+                    0.75
+                  ],
+                  "RightArm": [
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "LeftForeArm": [
+                    -0.43,
+                    0.47,
+                    0.77
+                  ],
+                  "RightForeArm": [
+                    0.0,
+                    0.0,
+                    1.0
+                  ]
+                },
+                "yaw": {
+                  "Hips": 15,
+                  "Chest": 20,
+                  "Head": -35,
+                  "LeftLeg": -15,
+                  "RightLeg": -15
+                }
+              },
+              {
+                "frame": 32,
+                "pose": {
+                  "Chest": [
+                    0,
+                    1,
+                    0.12
+                  ],
+                  "LeftArm": [
+                    -0.21,
+                    -0.63,
+                    0.75
+                  ],
+                  "RightArm": [
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "LeftForeArm": [
+                    -0.43,
+                    0.47,
+                    0.77
+                  ],
+                  "RightForeArm": [
+                    0.0,
+                    0.0,
+                    1.0
+                  ]
+                },
+                "yaw": {
+                  "Hips": 15,
+                  "Chest": 20,
+                  "Head": -35,
+                  "LeftLeg": -15,
+                  "RightLeg": -15
+                }
+              },
+              {
+                "frame": 44,
+                "pose": {
+                  "Chest": [
+                    0,
+                    1,
+                    0.03
+                  ],
+                  "LeftArm": [
+                    -0.04,
+                    -0.82,
+                    0.57
+                  ],
+                  "RightArm": [
+                    0.04,
+                    -0.82,
+                    0.57
+                  ],
+                  "LeftForeArm": [
+                    -0.79,
+                    0.38,
+                    0.49
+                  ],
+                  "RightForeArm": [
+                    0.79,
+                    0.38,
+                    0.49
+                  ]
+                }
+              },
+              {
+                "frame": 59,
+                "pose": "idle"
+              }
+            ]
+          }
+        ],
+        "segments": [
+          {
+            "label": "windup",
+            "duration": 0.5,
+            "prompt": "A fighter raises both fists into a guard and shifts the weight onto the back foot."
+          },
+          {
+            "label": "strike",
+            "duration": 0.8,
+            "prompt": "A fighter punches straight ahead with the right hand, rotating the hips and shoulders into the punch."
+          },
+          {
+            "label": "recover",
+            "duration": 0.7,
+            "prompt": "A fighter pulls the right hand back into a guard with both hands in front of the chest, then lowers the hands and stands."
+          }
+        ]
+      },
+      "conform": {}
+    },
+    "seed": 0,
+    "n": 6
+  }
+}
