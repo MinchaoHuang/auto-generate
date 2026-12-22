@@ -23,7 +23,9 @@ from .box_sheet import sample_frames
 from .mixamo import REPO, find_blender
 
 MIN_OUT_SPEED = 3.0  # stud/s，双手往外送的速度都低于这个就当没有出手
-REST_WEIGHT = 0.6
+REST_WEIGHT = 0.5
+SETTLE_DIST = 0.6  # stud
+FAR_RATIO = 0.8
 EXTEND_WINDOW_S = 0.35
 BEFORE, AFTER = 3, 4  # 出手窗口：送得最快那帧之前 3 帧、之后 4 帧（30 fps 下刚好盖住拉满、送出、到头）
 
@@ -32,14 +34,29 @@ def find_strike(cand: Candidate) -> dict[str, Any] | None:
     """出手瞬间：{"hand", "peak"（往外送最快的帧）, "contact"（送到头的帧）, "speed"}。
 
     只算手相对上身往前、往上的速度。不能直接用手速峰：收拳常常比出拳还快，会把窗口带到收招上。
-    从站立姿势抬手（抬手护架）也是往上，所以这时往上的分量打六折；往前的不打折，从腰间出拳不受影响。"""
+    抬手护架和收回护架也有往前、往上的分量，下面几种打对折（REST_WEIGHT）：
+      从站立姿势抬起来的，往上的分量；
+      往前送却离整段最远的前伸还差很多的（护架在胸前，出拳才伸到头），往前的分量；
+      送完就停在片尾姿势的（收招）。"""
     parts = [mo.fk_frame(cand, f) for f in range(cand.frames)]
     fps, best = float(cand.fps or 30), None
-    for h in HANDS:
-        rel = _smooth_v([[p[h][1][i] - p["UpperTorso"][1][i] for i in range(3)] for p in parts])
+    win = round(EXTEND_WINDOW_S * fps)
+    rels = {h: _smooth_v([[p[h][1][i] - p["UpperTorso"][1][i] for i in range(3)] for p in parts]) for h in HANDS}
+    far = max(-r[2] for rel in rels.values() for r in rel)
+    for h, rel in rels.items():
         # (往前, 往上) 两个分量，往后、往下的不算
         out = [(max(0.0, -v[2]), max(0.0, v[1])) for v in _vel(rel, fps)]
-        score = [_norm([o[0], o[1] * (REST_WEIGHT if _left_rest(rel, f, fps) else 1.0)]) for f, o in enumerate(out)]
+
+        def weigh(f: int) -> float:
+            fwd, up = out[f]
+            if max(-r[2] for r in rel[f:f + win + 1]) < FAR_RATIO * far:
+                fwd *= REST_WEIGHT
+            if _left_rest(rel, f, fps):
+                up *= REST_WEIGHT
+            settled = math.dist(rel[min(f + win, len(rel) - 1)], rel[-1]) < SETTLE_DIST
+            return math.hypot(fwd, up) * (REST_WEIGHT if settled else 1.0)
+
+        score = [weigh(f) for f in range(len(out))]
         f = max(range(len(score)), key=score.__getitem__)
         if best is not None and score[f] <= best["score"]:
             continue
@@ -48,7 +65,7 @@ def find_strike(cand: Candidate) -> dict[str, Any] | None:
             continue
         fwd, up = out[f][0] / speed, out[f][1] / speed
         along = [-r[2] * fwd + r[1] * up for r in rel]  # 沿出手方向走了多远
-        end = min(len(along) - 1, f + round(EXTEND_WINDOW_S * fps))
+        end = min(len(along) - 1, f + win)
         top = max(along[f:end + 1])
         # 走完九成就算到头：之后常常还会慢慢往前蹭几帧
         contact = next(i for i in range(f, end + 1) if along[i] >= top - 0.1 * (top - along[max(0, f - 5)]))
