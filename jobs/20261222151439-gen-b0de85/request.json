@@ -1,0 +1,2738 @@
+{
+  "kind": "gen",
+  "created": "2026-12-22T15:14:39+00:00",
+  "payload": {
+    "spec": {
+      "clip": "e2e_wind_kick_v4",
+      "category": "combat",
+      "text": "转身回旋踢：双手抬到胸前准备，以左脚为轴整个人转一圈，右腿伸直在腰高横扫出去，右脚落地后面朝前站稳",
+      "router_hint": "kimodo",
+      "rig": "R15",
+      "fps": 30,
+      "frames": 84,
+      "loop": false,
+      "priority": "Action",
+      "start_pose": "idle_default",
+      "end_pose": "idle_default",
+      "keyframes": [],
+      "contacts": {},
+      "test_bodies": [
+        "Masculine",
+        "Feminine",
+        "Block"
+      ],
+      "n_candidates": 6,
+      "vfx": [],
+      "procedural": [],
+      "kimodo": {
+        "variants": [
+          {
+            "label": "kick_full",
+            "n": 3,
+            "segments": [
+              {
+                "label": "ready",
+                "duration": 0.5,
+                "prompt": "A person stands facing forward and lifts both hands in front of the chest, getting ready to kick."
+              },
+              {
+                "label": "spin_kick",
+                "duration": 1.2,
+                "prompt": "A person spins quickly all the way around on the left foot and whips the straight right leg around at waist height in a fast spinning kick."
+              },
+              {
+                "label": "settle",
+                "duration": 1.1,
+                "prompt": "A person sets the right foot down on the floor, regains balance facing forward, and stands still with the arms lowering to the sides."
+              }
+            ],
+            "keyposes": [
+              {
+                "frame": 0,
+                "pose": "idle"
+              },
+              {
+                "frame": 11,
+                "goal": {
+                  "hands": {
+                    "Right": [
+                      -0.6,
+                      0.3,
+                      1.25
+                    ],
+                    "Left": [
+                      0.6,
+                      0.3,
+                      1.3
+                    ]
+                  },
+                  "space": "torso",
+                  "feet": {
+                    "Left": [
+                      0.45,
+                      0.0
+                    ],
+                    "Right": [
+                      -0.6,
+                      -0.3
+                    ]
+                  },
+                  "foot_yaw": {
+                    "Left": -20,
+                    "Right": -35
+                  },
+                  "drop": 0.22,
+                  "pose": {
+                    "Chest": [
+                      0,
+                      1,
+                      0.05
+                    ],
+                    "Head": [
+                      0,
+                      1,
+                      0.03
+                    ]
+                  },
+                  "yaw": {
+                    "Hips": -20
+                  }
+                },
+                "pose": {
+                  "Chest": [
+                    0,
+                    1,
+                    0.05
+                  ],
+                  "LeftArm": [
+                    -0.25,
+                    -0.81,
+                    0.53
+                  ],
+                  "RightArm": [
+                    -0.21,
+                    -0.81,
+                    0.54
+                  ],
+                  "LeftForeArm": [
+                    -0.94,
+                    0.12,
+                    0.31
+                  ],
+                  "RightForeArm": [
+                    0.58,
+                    0.09,
+                    0.81
+                  ],
+                  "Head": [
+                    0,
+                    1,
+                    0.03
+                  ],
+                  "LeftLeg": [
+                    -0.141,
+                    -0.879,
+                    0.455
+                  ],
+                  "LeftShin": [
+                    0.183,
+                    -0.881,
+                    -0.436
+                  ],
+                  "RightLeg": [
+                    -0.317,
+                    -0.847,
+                    0.426
+                  ],
+                  "RightShin": [
+                    0.236,
+                    -0.9,
+                    -0.366
+                  ],
+                  "Hips": [
+                    0.0,
+                    1.0,
+                    0.0
+                  ],
+                  "LeftFoot": [
+                    -0.325,
+                    -0.31,
+                    0.893
+                  ],
+                  "RightFoot": [
+                    -0.545,
+                    -0.31,
+                    0.779
+                  ]
+                },
+                "yaw": {
+                  "Hips": -20.0
+                },
+                "solved": {
+                  "shift": [
+                    -0.075,
+                    -0.15
+                  ],
+                  "plant": {
+                    "Left": [
+                      0.45,
+                      0.0
+                    ],
+                    "Right": [
+                      -0.6,
+                      -0.3
+                    ]
+                  },
+                  "drop": 0.22,
+                  "elbow_deg": {
+                    "Left": 108,
+                    "Right": 104
+                  },
+                  "notes": [],
+                  "problems": []
+                }
+              },
+              {
+                "frame": 19,
+                "goal": {
+                  "hands": {
+                    "Right": [
+                      -0.6,
+                      0.3,
+                      1.25
+                    ],
+                    "Left": [
+                      0.6,
+                      0.3,
+                      1.3
+                    ]
+                  },
+                  "space": "torso",
+                  "feet": {
+                    "Left": [
+                      0.45,
+                      0.0
+                    ]
+                  },
+                  "foot_yaw": {
+                    "Left": -110
+                  },
+                  "pelvis": [
+                    0.35,
+                    0.1
+                  ],
+                  "drop": 0.12,
+                  "pose": {
+                    "Chest": [
+                      -0.047,
+                      1,
+                      -0.017
+                    ],
+                    "Head": [
+                      -0.028,
+                      1,
+                      -0.01
+                    ],
+                    "RightLeg": [
+                      0.135,
+                      -1.0,
+                      -0.079
+                    ],
+                    "RightShin": [
+                      0.282,
+                      -0.95,
+                      0.103
+                    ],
+                    "RightFoot": [
+                      -0.893,
+                      -0.31,
+                      -0.325
+                    ]
+                  },
+                  "yaw": {
+                    "Hips": -110
+                  }
+                },
+                "pose": {
+                  "Chest": [
+                    -0.047,
+                    1,
+                    -0.017
+                  ],
+                  "LeftArm": [
+                    -0.12,
+                    -0.8,
+                    -0.58
+                  ],
+                  "RightArm": [
+                    -0.52,
+                    -0.85,
+                    -0.11
+                  ],
+                  "LeftForeArm": [
+                    -0.63,
+                    0.42,
+                    -0.65
+                  ],
+                  "RightForeArm": [
+                    -0.83,
+                    0.19,
+                    0.52
+                  ],
+                  "Head": [
+                    -0.028,
+                    1,
+                    -0.01
+                  ],
+                  "RightFoot": [
+                    -0.893,
+                    -0.31,
+                    -0.325
+                  ],
+                  "RightLeg": [
+                    0.135,
+                    -1.0,
+                    -0.079
+                  ],
+                  "RightShin": [
+                    0.282,
+                    -0.95,
+                    0.103
+                  ],
+                  "LeftLeg": [
+                    -0.251,
+                    -0.871,
+                    -0.422
+                  ],
+                  "LeftShin": [
+                    0.488,
+                    -0.86,
+                    -0.149
+                  ],
+                  "Hips": [
+                    0.0,
+                    1.0,
+                    0.0
+                  ],
+                  "LeftFoot": [
+                    -0.893,
+                    -0.31,
+                    -0.325
+                  ]
+                },
+                "yaw": {
+                  "Hips": -110.0
+                },
+                "solved": {
+                  "shift": [
+                    0.35,
+                    0.1
+                  ],
+                  "plant": {
+                    "Left": [
+                      0.45,
+                      0.0
+                    ]
+                  },
+                  "drop": 0.12,
+                  "elbow_deg": {
+                    "Left": 97,
+                    "Right": 102
+                  },
+                  "notes": [],
+                  "problems": [
+                    "LeftLowerArm 插进躯干（表面间距 0.27，应 ≥ 0.3）"
+                  ]
+                }
+              },
+              {
+                "frame": 28,
+                "goal": {
+                  "feet": {
+                    "Left": [
+                      0.45,
+                      0.0
+                    ]
+                  },
+                  "foot_yaw": {
+                    "Left": -245
+                  },
+                  "pelvis": [
+                    0.4,
+                    0.0
+                  ],
+                  "drop": 0.05,
+                  "hands": {
+                    "Right": [
+                      -0.6,
+                      0.3,
+                      1.25
+                    ],
+                    "Left": [
+                      0.6,
+                      0.3,
+                      1.3
+                    ]
+                  },
+                  "space": "torso",
+                  "pose": {
+                    "Hips": [
+                      0.0,
+                      0.95,
+                      -0.3
+                    ],
+                    "Chest": [
+                      0.0,
+                      0.85,
+                      -0.55
+                    ],
+                    "Head": [
+                      0.0,
+                      0.95,
+                      -0.25
+                    ],
+                    "RightLeg": [
+                      -0.05,
+                      0.05,
+                      1.0
+                    ],
+                    "RightShin": [
+                      -0.05,
+                      0.08,
+                      1.0
+                    ],
+                    "RightFoot": [
+                      -0.6,
+                      0.35,
+                      0.7
+                    ]
+                  },
+                  "yaw": {
+                    "Hips": -260
+                  }
+                },
+                "pose": {
+                  "Chest": [
+                    0.0,
+                    0.85,
+                    -0.55
+                  ],
+                  "LeftArm": [
+                    0.72,
+                    -0.66,
+                    0.23
+                  ],
+                  "RightArm": [
+                    0.14,
+                    -0.93,
+                    -0.33
+                  ],
+                  "LeftForeArm": [
+                    0.61,
+                    0.37,
+                    0.7
+                  ],
+                  "RightForeArm": [
+                    0.86,
+                    0.33,
+                    -0.39
+                  ],
+                  "Head": [
+                    0.0,
+                    0.95,
+                    -0.25
+                  ],
+                  "Hips": [
+                    0.0,
+                    0.95,
+                    -0.3
+                  ],
+                  "RightFoot": [
+                    -0.6,
+                    0.35,
+                    0.7
+                  ],
+                  "RightLeg": [
+                    -0.05,
+                    0.05,
+                    1.0
+                  ],
+                  "RightShin": [
+                    -0.05,
+                    0.08,
+                    1.0
+                  ],
+                  "LeftLeg": [
+                    0.263,
+                    -0.953,
+                    0.15
+                  ],
+                  "LeftShin": [
+                    -0.171,
+                    -0.923,
+                    0.344
+                  ],
+                  "LeftFoot": [
+                    0.862,
+                    -0.31,
+                    -0.402
+                  ]
+                },
+                "yaw": {
+                  "Hips": -260.0
+                },
+                "solved": {
+                  "shift": [
+                    0.4,
+                    0.0
+                  ],
+                  "plant": {
+                    "Left": [
+                      0.45,
+                      0.0
+                    ]
+                  },
+                  "drop": 0.05,
+                  "elbow_deg": {
+                    "Left": 111,
+                    "Right": 87
+                  },
+                  "notes": [],
+                  "problems": [
+                    "RightLowerArm 插进躯干（表面间距 0.17，应 ≥ 0.3）"
+                  ]
+                }
+              },
+              {
+                "frame": 31,
+                "goal": {
+                  "feet": {
+                    "Left": [
+                      0.45,
+                      0.0
+                    ]
+                  },
+                  "foot_yaw": {
+                    "Left": -245
+                  },
+                  "pelvis": [
+                    0.4,
+                    0.0
+                  ],
+                  "drop": 0.05,
+                  "hands": {
+                    "Right": [
+                      -0.6,
+                      0.3,
+                      1.25
+                    ],
+                    "Left": [
+                      0.6,
+                      0.3,
+                      1.3
+                    ]
+                  },
+                  "space": "torso",
+                  "pose": {
+                    "Hips": [
+                      0.0,
+                      0.95,
+                      -0.3
+                    ],
+                    "Chest": [
+                      0.0,
+                      0.85,
+                      -0.55
+                    ],
+                    "Head": [
+                      0.0,
+                      0.95,
+                      -0.25
+                    ],
+                    "RightLeg": [
+                      -0.05,
+                      0.05,
+                      1.0
+                    ],
+                    "RightShin": [
+                      -0.05,
+                      0.08,
+                      1.0
+                    ],
+                    "RightFoot": [
+                      -0.6,
+                      0.35,
+                      0.7
+                    ]
+                  },
+                  "yaw": {
+                    "Hips": -260
+                  }
+                },
+                "pose": {
+                  "Chest": [
+                    0.0,
+                    0.85,
+                    -0.55
+                  ],
+                  "LeftArm": [
+                    0.72,
+                    -0.66,
+                    0.23
+                  ],
+                  "RightArm": [
+                    0.14,
+                    -0.93,
+                    -0.33
+                  ],
+                  "LeftForeArm": [
+                    0.61,
+                    0.37,
+                    0.7
+                  ],
+                  "RightForeArm": [
+                    0.86,
+                    0.33,
+                    -0.39
+                  ],
+                  "Head": [
+                    0.0,
+                    0.95,
+                    -0.25
+                  ],
+                  "Hips": [
+                    0.0,
+                    0.95,
+                    -0.3
+                  ],
+                  "RightFoot": [
+                    -0.6,
+                    0.35,
+                    0.7
+                  ],
+                  "RightLeg": [
+                    -0.05,
+                    0.05,
+                    1.0
+                  ],
+                  "RightShin": [
+                    -0.05,
+                    0.08,
+                    1.0
+                  ],
+                  "LeftLeg": [
+                    0.263,
+                    -0.953,
+                    0.15
+                  ],
+                  "LeftShin": [
+                    -0.171,
+                    -0.923,
+                    0.344
+                  ],
+                  "LeftFoot": [
+                    0.862,
+                    -0.31,
+                    -0.402
+                  ]
+                },
+                "yaw": {
+                  "Hips": -260.0
+                },
+                "solved": {
+                  "shift": [
+                    0.4,
+                    0.0
+                  ],
+                  "plant": {
+                    "Left": [
+                      0.45,
+                      0.0
+                    ]
+                  },
+                  "drop": 0.05,
+                  "elbow_deg": {
+                    "Left": 111,
+                    "Right": 87
+                  },
+                  "notes": [],
+                  "problems": [
+                    "RightLowerArm 插进躯干（表面间距 0.17，应 ≥ 0.3）"
+                  ]
+                }
+              },
+              {
+                "frame": 42,
+                "goal": {
+                  "feet": {
+                    "Left": [
+                      0.45,
+                      0.0
+                    ],
+                    "Right": [
+                      -0.6,
+                      -0.45
+                    ]
+                  },
+                  "foot_yaw": {
+                    "Left": -345,
+                    "Right": -385
+                  },
+                  "weight": 0.5,
+                  "hands": {
+                    "Right": [
+                      -0.6,
+                      0.3,
+                      1.25
+                    ],
+                    "Left": [
+                      0.6,
+                      0.3,
+                      1.3
+                    ]
+                  },
+                  "space": "torso",
+                  "drop": 0.32,
+                  "pose": {
+                    "Chest": [
+                      0,
+                      1,
+                      0.12
+                    ],
+                    "Head": [
+                      0,
+                      1,
+                      0.04
+                    ]
+                  },
+                  "yaw": {
+                    "Hips": -345
+                  }
+                },
+                "pose": {
+                  "Chest": [
+                    0,
+                    1,
+                    0.12
+                  ],
+                  "LeftArm": [
+                    0.19,
+                    -0.82,
+                    0.54
+                  ],
+                  "RightArm": [
+                    0.24,
+                    -0.89,
+                    0.39
+                  ],
+                  "LeftForeArm": [
+                    -0.63,
+                    -0.03,
+                    0.77
+                  ],
+                  "RightForeArm": [
+                    0.88,
+                    0.2,
+                    0.42
+                  ],
+                  "Head": [
+                    0,
+                    1,
+                    0.04
+                  ],
+                  "LeftLeg": [
+                    0.167,
+                    -0.693,
+                    0.701
+                  ],
+                  "LeftShin": [
+                    -0.106,
+                    -0.951,
+                    -0.29
+                  ],
+                  "RightLeg": [
+                    -0.268,
+                    -0.906,
+                    0.327
+                  ],
+                  "RightShin": [
+                    0.207,
+                    -0.735,
+                    -0.645
+                  ],
+                  "Hips": [
+                    0.0,
+                    1.0,
+                    0.0
+                  ],
+                  "LeftFoot": [
+                    0.246,
+                    -0.31,
+                    0.918
+                  ],
+                  "RightFoot": [
+                    -0.402,
+                    -0.31,
+                    0.862
+                  ]
+                },
+                "yaw": {
+                  "Hips": -345.0
+                },
+                "solved": {
+                  "shift": [
+                    -0.075,
+                    -0.225
+                  ],
+                  "plant": {
+                    "Left": [
+                      0.45,
+                      0.0
+                    ],
+                    "Right": [
+                      -0.6,
+                      -0.45
+                    ]
+                  },
+                  "drop": 0.32,
+                  "elbow_deg": {
+                    "Left": 109,
+                    "Right": 101
+                  },
+                  "notes": [],
+                  "problems": []
+                }
+              },
+              {
+                "frame": 47,
+                "goal": {
+                  "feet": {
+                    "Left": [
+                      0.45,
+                      0.0
+                    ],
+                    "Right": [
+                      -0.6,
+                      -0.45
+                    ]
+                  },
+                  "foot_yaw": {
+                    "Left": -345,
+                    "Right": -385
+                  },
+                  "weight": 0.5,
+                  "hands": {
+                    "Right": [
+                      -0.6,
+                      0.3,
+                      1.25
+                    ],
+                    "Left": [
+                      0.6,
+                      0.3,
+                      1.3
+                    ]
+                  },
+                  "space": "torso",
+                  "drop": 0.26,
+                  "pose": {
+                    "Chest": [
+                      0,
+                      1,
+                      0.12
+                    ],
+                    "Head": [
+                      0,
+                      1,
+                      0.04
+                    ]
+                  },
+                  "yaw": {
+                    "Hips": -345
+                  }
+                },
+                "pose": {
+                  "Chest": [
+                    0,
+                    1,
+                    0.12
+                  ],
+                  "LeftArm": [
+                    0.19,
+                    -0.82,
+                    0.54
+                  ],
+                  "RightArm": [
+                    0.24,
+                    -0.89,
+                    0.39
+                  ],
+                  "LeftForeArm": [
+                    -0.63,
+                    -0.03,
+                    0.77
+                  ],
+                  "RightForeArm": [
+                    0.88,
+                    0.2,
+                    0.42
+                  ],
+                  "Head": [
+                    0,
+                    1,
+                    0.04
+                  ],
+                  "LeftLeg": [
+                    0.153,
+                    -0.743,
+                    0.651
+                  ],
+                  "LeftShin": [
+                    -0.093,
+                    -0.965,
+                    -0.244
+                  ],
+                  "RightLeg": [
+                    -0.245,
+                    -0.928,
+                    0.281
+                  ],
+                  "RightShin": [
+                    0.186,
+                    -0.775,
+                    -0.604
+                  ],
+                  "Hips": [
+                    0.0,
+                    1.0,
+                    0.0
+                  ],
+                  "LeftFoot": [
+                    0.246,
+                    -0.31,
+                    0.918
+                  ],
+                  "RightFoot": [
+                    -0.402,
+                    -0.31,
+                    0.862
+                  ]
+                },
+                "yaw": {
+                  "Hips": -345.0
+                },
+                "solved": {
+                  "shift": [
+                    -0.075,
+                    -0.225
+                  ],
+                  "plant": {
+                    "Left": [
+                      0.45,
+                      0.0
+                    ],
+                    "Right": [
+                      -0.6,
+                      -0.45
+                    ]
+                  },
+                  "drop": 0.26,
+                  "elbow_deg": {
+                    "Left": 109,
+                    "Right": 101
+                  },
+                  "notes": [],
+                  "problems": []
+                }
+              },
+              {
+                "frame": 52,
+                "goal": {
+                  "feet": {
+                    "Left": [
+                      0.45,
+                      0.0
+                    ],
+                    "Right": [
+                      -0.6,
+                      -0.45
+                    ]
+                  },
+                  "foot_yaw": {
+                    "Left": -345,
+                    "Right": -385
+                  },
+                  "weight": 0.5,
+                  "drop": 0.14,
+                  "hands": {
+                    "Right": [
+                      -1.0,
+                      0.0,
+                      1.05
+                    ],
+                    "Left": [
+                      0.75,
+                      0.2,
+                      1.3
+                    ]
+                  },
+                  "space": "torso",
+                  "pose": {
+                    "Chest": [
+                      0,
+                      1,
+                      0.03
+                    ],
+                    "Head": [
+                      0,
+                      1,
+                      0.02
+                    ]
+                  },
+                  "yaw": {
+                    "Hips": -350
+                  }
+                },
+                "pose": {
+                  "Chest": [
+                    0,
+                    1,
+                    0.03
+                  ],
+                  "LeftArm": [
+                    0.21,
+                    -0.81,
+                    0.54
+                  ],
+                  "RightArm": [
+                    -0.18,
+                    -0.93,
+                    0.31
+                  ],
+                  "LeftForeArm": [
+                    -0.62,
+                    -0.02,
+                    0.78
+                  ],
+                  "RightForeArm": [
+                    0.78,
+                    -0.06,
+                    0.62
+                  ],
+                  "Head": [
+                    0,
+                    1,
+                    0.02
+                  ],
+                  "LeftLeg": [
+                    0.109,
+                    -0.862,
+                    0.495
+                  ],
+                  "LeftShin": [
+                    -0.065,
+                    -0.988,
+                    -0.143
+                  ],
+                  "RightLeg": [
+                    -0.192,
+                    -0.958,
+                    0.213
+                  ],
+                  "RightShin": [
+                    0.15,
+                    -0.854,
+                    -0.498
+                  ],
+                  "Hips": [
+                    0.0,
+                    1.0,
+                    0.0
+                  ],
+                  "LeftFoot": [
+                    0.246,
+                    -0.31,
+                    0.918
+                  ],
+                  "RightFoot": [
+                    -0.402,
+                    -0.31,
+                    0.862
+                  ]
+                },
+                "yaw": {
+                  "Hips": -350.0
+                },
+                "solved": {
+                  "shift": [
+                    -0.075,
+                    -0.225
+                  ],
+                  "plant": {
+                    "Left": [
+                      0.45,
+                      0.0
+                    ],
+                    "Right": [
+                      -0.6,
+                      -0.45
+                    ]
+                  },
+                  "drop": 0.14,
+                  "elbow_deg": {
+                    "Left": 108,
+                    "Right": 96
+                  },
+                  "notes": [],
+                  "problems": []
+                }
+              },
+              {
+                "frame": 58,
+                "goal": {
+                  "feet": {
+                    "Left": [
+                      0.45,
+                      0.0
+                    ],
+                    "Right": [
+                      -0.6,
+                      -0.45
+                    ]
+                  },
+                  "foot_yaw": {
+                    "Left": -345,
+                    "Right": -385
+                  },
+                  "weight": 0.5,
+                  "drop": 0.14,
+                  "hands": {
+                    "Right": [
+                      -1.0,
+                      0.0,
+                      1.05
+                    ],
+                    "Left": [
+                      0.75,
+                      0.2,
+                      1.3
+                    ]
+                  },
+                  "space": "torso",
+                  "pose": {
+                    "Chest": [
+                      0,
+                      1,
+                      0.03
+                    ],
+                    "Head": [
+                      0,
+                      1,
+                      0.02
+                    ]
+                  },
+                  "yaw": {
+                    "Hips": -350
+                  }
+                },
+                "pose": {
+                  "Chest": [
+                    0,
+                    1,
+                    0.03
+                  ],
+                  "LeftArm": [
+                    0.21,
+                    -0.81,
+                    0.54
+                  ],
+                  "RightArm": [
+                    -0.18,
+                    -0.93,
+                    0.31
+                  ],
+                  "LeftForeArm": [
+                    -0.62,
+                    -0.02,
+                    0.78
+                  ],
+                  "RightForeArm": [
+                    0.78,
+                    -0.06,
+                    0.62
+                  ],
+                  "Head": [
+                    0,
+                    1,
+                    0.02
+                  ],
+                  "LeftLeg": [
+                    0.109,
+                    -0.862,
+                    0.495
+                  ],
+                  "LeftShin": [
+                    -0.065,
+                    -0.988,
+                    -0.143
+                  ],
+                  "RightLeg": [
+                    -0.192,
+                    -0.958,
+                    0.213
+                  ],
+                  "RightShin": [
+                    0.15,
+                    -0.854,
+                    -0.498
+                  ],
+                  "Hips": [
+                    0.0,
+                    1.0,
+                    0.0
+                  ],
+                  "LeftFoot": [
+                    0.246,
+                    -0.31,
+                    0.918
+                  ],
+                  "RightFoot": [
+                    -0.402,
+                    -0.31,
+                    0.862
+                  ]
+                },
+                "yaw": {
+                  "Hips": -350.0
+                },
+                "solved": {
+                  "shift": [
+                    -0.075,
+                    -0.225
+                  ],
+                  "plant": {
+                    "Left": [
+                      0.45,
+                      0.0
+                    ],
+                    "Right": [
+                      -0.6,
+                      -0.45
+                    ]
+                  },
+                  "drop": 0.14,
+                  "elbow_deg": {
+                    "Left": 108,
+                    "Right": 96
+                  },
+                  "notes": [],
+                  "problems": []
+                }
+              },
+              {
+                "frame": 64,
+                "goal": {
+                  "feet": {
+                    "Left": [
+                      0.45,
+                      0.0
+                    ],
+                    "Right": [
+                      -0.6,
+                      -0.45
+                    ]
+                  },
+                  "foot_yaw": {
+                    "Left": -345,
+                    "Right": -385
+                  },
+                  "weight": 0.5,
+                  "drop": 0.14,
+                  "hands": {
+                    "Right": [
+                      -1.0,
+                      0.0,
+                      1.05
+                    ],
+                    "Left": [
+                      0.75,
+                      0.2,
+                      1.3
+                    ]
+                  },
+                  "space": "torso",
+                  "pose": {
+                    "Chest": [
+                      0,
+                      1,
+                      0.03
+                    ],
+                    "Head": [
+                      0,
+                      1,
+                      0.02
+                    ]
+                  },
+                  "yaw": {
+                    "Hips": -350
+                  }
+                },
+                "pose": {
+                  "Chest": [
+                    0,
+                    1,
+                    0.03
+                  ],
+                  "LeftArm": [
+                    0.21,
+                    -0.81,
+                    0.54
+                  ],
+                  "RightArm": [
+                    -0.18,
+                    -0.93,
+                    0.31
+                  ],
+                  "LeftForeArm": [
+                    -0.62,
+                    -0.02,
+                    0.78
+                  ],
+                  "RightForeArm": [
+                    0.78,
+                    -0.06,
+                    0.62
+                  ],
+                  "Head": [
+                    0,
+                    1,
+                    0.02
+                  ],
+                  "LeftLeg": [
+                    0.109,
+                    -0.862,
+                    0.495
+                  ],
+                  "LeftShin": [
+                    -0.065,
+                    -0.988,
+                    -0.143
+                  ],
+                  "RightLeg": [
+                    -0.192,
+                    -0.958,
+                    0.213
+                  ],
+                  "RightShin": [
+                    0.15,
+                    -0.854,
+                    -0.498
+                  ],
+                  "Hips": [
+                    0.0,
+                    1.0,
+                    0.0
+                  ],
+                  "LeftFoot": [
+                    0.246,
+                    -0.31,
+                    0.918
+                  ],
+                  "RightFoot": [
+                    -0.402,
+                    -0.31,
+                    0.862
+                  ]
+                },
+                "yaw": {
+                  "Hips": -350.0
+                },
+                "solved": {
+                  "shift": [
+                    -0.075,
+                    -0.225
+                  ],
+                  "plant": {
+                    "Left": [
+                      0.45,
+                      0.0
+                    ],
+                    "Right": [
+                      -0.6,
+                      -0.45
+                    ]
+                  },
+                  "drop": 0.14,
+                  "elbow_deg": {
+                    "Left": 108,
+                    "Right": 96
+                  },
+                  "notes": [],
+                  "problems": []
+                }
+              },
+              {
+                "frame": 83,
+                "pose": "idle"
+              }
+            ]
+          },
+          {
+            "label": "kick_slow",
+            "n": 3,
+            "segments": [
+              {
+                "label": "ready",
+                "duration": 0.6,
+                "prompt": "A martial artist stands upright and brings both hands up to chest height, eyes on the target ahead."
+              },
+              {
+                "label": "spin_kick",
+                "duration": 1.2,
+                "prompt": "A martial artist performs a powerful turning roundhouse kick, the body whirling in a full circle while the right leg sweeps a wide horizontal arc through the air."
+              },
+              {
+                "label": "settle",
+                "duration": 1.0,
+                "prompt": "A martial artist lands the kicking foot, plants both feet apart, and holds a steady upright stance."
+              }
+            ],
+            "keyposes": [
+              {
+                "frame": 0,
+                "pose": "idle"
+              },
+              {
+                "frame": 11,
+                "goal": {
+                  "hands": {
+                    "Right": [
+                      -0.6,
+                      0.3,
+                      1.25
+                    ],
+                    "Left": [
+                      0.6,
+                      0.3,
+                      1.3
+                    ]
+                  },
+                  "space": "torso",
+                  "feet": {
+                    "Left": [
+                      0.45,
+                      0.0
+                    ],
+                    "Right": [
+                      -0.6,
+                      -0.3
+                    ]
+                  },
+                  "foot_yaw": {
+                    "Left": -20,
+                    "Right": -35
+                  },
+                  "drop": 0.22,
+                  "pose": {
+                    "Chest": [
+                      0,
+                      1,
+                      0.05
+                    ],
+                    "Head": [
+                      0,
+                      1,
+                      0.03
+                    ]
+                  },
+                  "yaw": {
+                    "Hips": -20
+                  }
+                },
+                "pose": {
+                  "Chest": [
+                    0,
+                    1,
+                    0.05
+                  ],
+                  "LeftArm": [
+                    -0.25,
+                    -0.81,
+                    0.53
+                  ],
+                  "RightArm": [
+                    -0.21,
+                    -0.81,
+                    0.54
+                  ],
+                  "LeftForeArm": [
+                    -0.94,
+                    0.12,
+                    0.31
+                  ],
+                  "RightForeArm": [
+                    0.58,
+                    0.09,
+                    0.81
+                  ],
+                  "Head": [
+                    0,
+                    1,
+                    0.03
+                  ],
+                  "LeftLeg": [
+                    -0.141,
+                    -0.879,
+                    0.455
+                  ],
+                  "LeftShin": [
+                    0.183,
+                    -0.881,
+                    -0.436
+                  ],
+                  "RightLeg": [
+                    -0.317,
+                    -0.847,
+                    0.426
+                  ],
+                  "RightShin": [
+                    0.236,
+                    -0.9,
+                    -0.366
+                  ],
+                  "Hips": [
+                    0.0,
+                    1.0,
+                    0.0
+                  ],
+                  "LeftFoot": [
+                    -0.325,
+                    -0.31,
+                    0.893
+                  ],
+                  "RightFoot": [
+                    -0.545,
+                    -0.31,
+                    0.779
+                  ]
+                },
+                "yaw": {
+                  "Hips": -20.0
+                },
+                "solved": {
+                  "shift": [
+                    -0.075,
+                    -0.15
+                  ],
+                  "plant": {
+                    "Left": [
+                      0.45,
+                      0.0
+                    ],
+                    "Right": [
+                      -0.6,
+                      -0.3
+                    ]
+                  },
+                  "drop": 0.22,
+                  "elbow_deg": {
+                    "Left": 108,
+                    "Right": 104
+                  },
+                  "notes": [],
+                  "problems": []
+                }
+              },
+              {
+                "frame": 21,
+                "goal": {
+                  "hands": {
+                    "Right": [
+                      -0.6,
+                      0.3,
+                      1.25
+                    ],
+                    "Left": [
+                      0.6,
+                      0.3,
+                      1.3
+                    ]
+                  },
+                  "space": "torso",
+                  "feet": {
+                    "Left": [
+                      0.45,
+                      0.0
+                    ]
+                  },
+                  "foot_yaw": {
+                    "Left": -110
+                  },
+                  "pelvis": [
+                    0.35,
+                    0.1
+                  ],
+                  "drop": 0.12,
+                  "pose": {
+                    "Chest": [
+                      -0.047,
+                      1,
+                      -0.017
+                    ],
+                    "Head": [
+                      -0.028,
+                      1,
+                      -0.01
+                    ],
+                    "RightLeg": [
+                      0.135,
+                      -1.0,
+                      -0.079
+                    ],
+                    "RightShin": [
+                      0.282,
+                      -0.95,
+                      0.103
+                    ],
+                    "RightFoot": [
+                      -0.893,
+                      -0.31,
+                      -0.325
+                    ]
+                  },
+                  "yaw": {
+                    "Hips": -110
+                  }
+                },
+                "pose": {
+                  "Chest": [
+                    -0.047,
+                    1,
+                    -0.017
+                  ],
+                  "LeftArm": [
+                    -0.12,
+                    -0.8,
+                    -0.58
+                  ],
+                  "RightArm": [
+                    -0.52,
+                    -0.85,
+                    -0.11
+                  ],
+                  "LeftForeArm": [
+                    -0.63,
+                    0.42,
+                    -0.65
+                  ],
+                  "RightForeArm": [
+                    -0.83,
+                    0.19,
+                    0.52
+                  ],
+                  "Head": [
+                    -0.028,
+                    1,
+                    -0.01
+                  ],
+                  "RightFoot": [
+                    -0.893,
+                    -0.31,
+                    -0.325
+                  ],
+                  "RightLeg": [
+                    0.135,
+                    -1.0,
+                    -0.079
+                  ],
+                  "RightShin": [
+                    0.282,
+                    -0.95,
+                    0.103
+                  ],
+                  "LeftLeg": [
+                    -0.251,
+                    -0.871,
+                    -0.422
+                  ],
+                  "LeftShin": [
+                    0.488,
+                    -0.86,
+                    -0.149
+                  ],
+                  "Hips": [
+                    0.0,
+                    1.0,
+                    0.0
+                  ],
+                  "LeftFoot": [
+                    -0.893,
+                    -0.31,
+                    -0.325
+                  ]
+                },
+                "yaw": {
+                  "Hips": -110.0
+                },
+                "solved": {
+                  "shift": [
+                    0.35,
+                    0.1
+                  ],
+                  "plant": {
+                    "Left": [
+                      0.45,
+                      0.0
+                    ]
+                  },
+                  "drop": 0.12,
+                  "elbow_deg": {
+                    "Left": 97,
+                    "Right": 102
+                  },
+                  "notes": [],
+                  "problems": [
+                    "LeftLowerArm 插进躯干（表面间距 0.27，应 ≥ 0.3）"
+                  ]
+                }
+              },
+              {
+                "frame": 30,
+                "goal": {
+                  "feet": {
+                    "Left": [
+                      0.45,
+                      0.0
+                    ]
+                  },
+                  "foot_yaw": {
+                    "Left": -245
+                  },
+                  "pelvis": [
+                    0.4,
+                    0.0
+                  ],
+                  "drop": 0.05,
+                  "hands": {
+                    "Right": [
+                      -0.6,
+                      0.3,
+                      1.25
+                    ],
+                    "Left": [
+                      0.6,
+                      0.3,
+                      1.3
+                    ]
+                  },
+                  "space": "torso",
+                  "pose": {
+                    "Hips": [
+                      0.0,
+                      0.95,
+                      -0.3
+                    ],
+                    "Chest": [
+                      0.0,
+                      0.85,
+                      -0.55
+                    ],
+                    "Head": [
+                      0.0,
+                      0.95,
+                      -0.25
+                    ],
+                    "RightLeg": [
+                      -0.05,
+                      0.05,
+                      1.0
+                    ],
+                    "RightShin": [
+                      -0.05,
+                      0.08,
+                      1.0
+                    ],
+                    "RightFoot": [
+                      -0.6,
+                      0.35,
+                      0.7
+                    ]
+                  },
+                  "yaw": {
+                    "Hips": -260
+                  }
+                },
+                "pose": {
+                  "Chest": [
+                    0.0,
+                    0.85,
+                    -0.55
+                  ],
+                  "LeftArm": [
+                    0.72,
+                    -0.66,
+                    0.23
+                  ],
+                  "RightArm": [
+                    0.14,
+                    -0.93,
+                    -0.33
+                  ],
+                  "LeftForeArm": [
+                    0.61,
+                    0.37,
+                    0.7
+                  ],
+                  "RightForeArm": [
+                    0.86,
+                    0.33,
+                    -0.39
+                  ],
+                  "Head": [
+                    0.0,
+                    0.95,
+                    -0.25
+                  ],
+                  "Hips": [
+                    0.0,
+                    0.95,
+                    -0.3
+                  ],
+                  "RightFoot": [
+                    -0.6,
+                    0.35,
+                    0.7
+                  ],
+                  "RightLeg": [
+                    -0.05,
+                    0.05,
+                    1.0
+                  ],
+                  "RightShin": [
+                    -0.05,
+                    0.08,
+                    1.0
+                  ],
+                  "LeftLeg": [
+                    0.263,
+                    -0.953,
+                    0.15
+                  ],
+                  "LeftShin": [
+                    -0.171,
+                    -0.923,
+                    0.344
+                  ],
+                  "LeftFoot": [
+                    0.862,
+                    -0.31,
+                    -0.402
+                  ]
+                },
+                "yaw": {
+                  "Hips": -260.0
+                },
+                "solved": {
+                  "shift": [
+                    0.4,
+                    0.0
+                  ],
+                  "plant": {
+                    "Left": [
+                      0.45,
+                      0.0
+                    ]
+                  },
+                  "drop": 0.05,
+                  "elbow_deg": {
+                    "Left": 111,
+                    "Right": 87
+                  },
+                  "notes": [],
+                  "problems": [
+                    "RightLowerArm 插进躯干（表面间距 0.17，应 ≥ 0.3）"
+                  ]
+                }
+              },
+              {
+                "frame": 33,
+                "goal": {
+                  "feet": {
+                    "Left": [
+                      0.45,
+                      0.0
+                    ]
+                  },
+                  "foot_yaw": {
+                    "Left": -245
+                  },
+                  "pelvis": [
+                    0.4,
+                    0.0
+                  ],
+                  "drop": 0.05,
+                  "hands": {
+                    "Right": [
+                      -0.6,
+                      0.3,
+                      1.25
+                    ],
+                    "Left": [
+                      0.6,
+                      0.3,
+                      1.3
+                    ]
+                  },
+                  "space": "torso",
+                  "pose": {
+                    "Hips": [
+                      0.0,
+                      0.95,
+                      -0.3
+                    ],
+                    "Chest": [
+                      0.0,
+                      0.85,
+                      -0.55
+                    ],
+                    "Head": [
+                      0.0,
+                      0.95,
+                      -0.25
+                    ],
+                    "RightLeg": [
+                      -0.05,
+                      0.05,
+                      1.0
+                    ],
+                    "RightShin": [
+                      -0.05,
+                      0.08,
+                      1.0
+                    ],
+                    "RightFoot": [
+                      -0.6,
+                      0.35,
+                      0.7
+                    ]
+                  },
+                  "yaw": {
+                    "Hips": -260
+                  }
+                },
+                "pose": {
+                  "Chest": [
+                    0.0,
+                    0.85,
+                    -0.55
+                  ],
+                  "LeftArm": [
+                    0.72,
+                    -0.66,
+                    0.23
+                  ],
+                  "RightArm": [
+                    0.14,
+                    -0.93,
+                    -0.33
+                  ],
+                  "LeftForeArm": [
+                    0.61,
+                    0.37,
+                    0.7
+                  ],
+                  "RightForeArm": [
+                    0.86,
+                    0.33,
+                    -0.39
+                  ],
+                  "Head": [
+                    0.0,
+                    0.95,
+                    -0.25
+                  ],
+                  "Hips": [
+                    0.0,
+                    0.95,
+                    -0.3
+                  ],
+                  "RightFoot": [
+                    -0.6,
+                    0.35,
+                    0.7
+                  ],
+                  "RightLeg": [
+                    -0.05,
+                    0.05,
+                    1.0
+                  ],
+                  "RightShin": [
+                    -0.05,
+                    0.08,
+                    1.0
+                  ],
+                  "LeftLeg": [
+                    0.263,
+                    -0.953,
+                    0.15
+                  ],
+                  "LeftShin": [
+                    -0.171,
+                    -0.923,
+                    0.344
+                  ],
+                  "LeftFoot": [
+                    0.862,
+                    -0.31,
+                    -0.402
+                  ]
+                },
+                "yaw": {
+                  "Hips": -260.0
+                },
+                "solved": {
+                  "shift": [
+                    0.4,
+                    0.0
+                  ],
+                  "plant": {
+                    "Left": [
+                      0.45,
+                      0.0
+                    ]
+                  },
+                  "drop": 0.05,
+                  "elbow_deg": {
+                    "Left": 111,
+                    "Right": 87
+                  },
+                  "notes": [],
+                  "problems": [
+                    "RightLowerArm 插进躯干（表面间距 0.17，应 ≥ 0.3）"
+                  ]
+                }
+              },
+              {
+                "frame": 44,
+                "goal": {
+                  "feet": {
+                    "Left": [
+                      0.45,
+                      0.0
+                    ],
+                    "Right": [
+                      -0.6,
+                      -0.45
+                    ]
+                  },
+                  "foot_yaw": {
+                    "Left": -345,
+                    "Right": -385
+                  },
+                  "weight": 0.5,
+                  "hands": {
+                    "Right": [
+                      -0.6,
+                      0.3,
+                      1.25
+                    ],
+                    "Left": [
+                      0.6,
+                      0.3,
+                      1.3
+                    ]
+                  },
+                  "space": "torso",
+                  "drop": 0.32,
+                  "pose": {
+                    "Chest": [
+                      0,
+                      1,
+                      0.12
+                    ],
+                    "Head": [
+                      0,
+                      1,
+                      0.04
+                    ]
+                  },
+                  "yaw": {
+                    "Hips": -345
+                  }
+                },
+                "pose": {
+                  "Chest": [
+                    0,
+                    1,
+                    0.12
+                  ],
+                  "LeftArm": [
+                    0.19,
+                    -0.82,
+                    0.54
+                  ],
+                  "RightArm": [
+                    0.24,
+                    -0.89,
+                    0.39
+                  ],
+                  "LeftForeArm": [
+                    -0.63,
+                    -0.03,
+                    0.77
+                  ],
+                  "RightForeArm": [
+                    0.88,
+                    0.2,
+                    0.42
+                  ],
+                  "Head": [
+                    0,
+                    1,
+                    0.04
+                  ],
+                  "LeftLeg": [
+                    0.167,
+                    -0.693,
+                    0.701
+                  ],
+                  "LeftShin": [
+                    -0.106,
+                    -0.951,
+                    -0.29
+                  ],
+                  "RightLeg": [
+                    -0.268,
+                    -0.906,
+                    0.327
+                  ],
+                  "RightShin": [
+                    0.207,
+                    -0.735,
+                    -0.645
+                  ],
+                  "Hips": [
+                    0.0,
+                    1.0,
+                    0.0
+                  ],
+                  "LeftFoot": [
+                    0.246,
+                    -0.31,
+                    0.918
+                  ],
+                  "RightFoot": [
+                    -0.402,
+                    -0.31,
+                    0.862
+                  ]
+                },
+                "yaw": {
+                  "Hips": -345.0
+                },
+                "solved": {
+                  "shift": [
+                    -0.075,
+                    -0.225
+                  ],
+                  "plant": {
+                    "Left": [
+                      0.45,
+                      0.0
+                    ],
+                    "Right": [
+                      -0.6,
+                      -0.45
+                    ]
+                  },
+                  "drop": 0.32,
+                  "elbow_deg": {
+                    "Left": 109,
+                    "Right": 101
+                  },
+                  "notes": [],
+                  "problems": []
+                }
+              },
+              {
+                "frame": 48,
+                "goal": {
+                  "feet": {
+                    "Left": [
+                      0.45,
+                      0.0
+                    ],
+                    "Right": [
+                      -0.6,
+                      -0.45
+                    ]
+                  },
+                  "foot_yaw": {
+                    "Left": -345,
+                    "Right": -385
+                  },
+                  "weight": 0.5,
+                  "hands": {
+                    "Right": [
+                      -0.6,
+                      0.3,
+                      1.25
+                    ],
+                    "Left": [
+                      0.6,
+                      0.3,
+                      1.3
+                    ]
+                  },
+                  "space": "torso",
+                  "drop": 0.26,
+                  "pose": {
+                    "Chest": [
+                      0,
+                      1,
+                      0.12
+                    ],
+                    "Head": [
+                      0,
+                      1,
+                      0.04
+                    ]
+                  },
+                  "yaw": {
+                    "Hips": -345
+                  }
+                },
+                "pose": {
+                  "Chest": [
+                    0,
+                    1,
+                    0.12
+                  ],
+                  "LeftArm": [
+                    0.19,
+                    -0.82,
+                    0.54
+                  ],
+                  "RightArm": [
+                    0.24,
+                    -0.89,
+                    0.39
+                  ],
+                  "LeftForeArm": [
+                    -0.63,
+                    -0.03,
+                    0.77
+                  ],
+                  "RightForeArm": [
+                    0.88,
+                    0.2,
+                    0.42
+                  ],
+                  "Head": [
+                    0,
+                    1,
+                    0.04
+                  ],
+                  "LeftLeg": [
+                    0.153,
+                    -0.743,
+                    0.651
+                  ],
+                  "LeftShin": [
+                    -0.093,
+                    -0.965,
+                    -0.244
+                  ],
+                  "RightLeg": [
+                    -0.245,
+                    -0.928,
+                    0.281
+                  ],
+                  "RightShin": [
+                    0.186,
+                    -0.775,
+                    -0.604
+                  ],
+                  "Hips": [
+                    0.0,
+                    1.0,
+                    0.0
+                  ],
+                  "LeftFoot": [
+                    0.246,
+                    -0.31,
+                    0.918
+                  ],
+                  "RightFoot": [
+                    -0.402,
+                    -0.31,
+                    0.862
+                  ]
+                },
+                "yaw": {
+                  "Hips": -345.0
+                },
+                "solved": {
+                  "shift": [
+                    -0.075,
+                    -0.225
+                  ],
+                  "plant": {
+                    "Left": [
+                      0.45,
+                      0.0
+                    ],
+                    "Right": [
+                      -0.6,
+                      -0.45
+                    ]
+                  },
+                  "drop": 0.26,
+                  "elbow_deg": {
+                    "Left": 109,
+                    "Right": 101
+                  },
+                  "notes": [],
+                  "problems": []
+                }
+              },
+              {
+                "frame": 52,
+                "goal": {
+                  "feet": {
+                    "Left": [
+                      0.45,
+                      0.0
+                    ],
+                    "Right": [
+                      -0.6,
+                      -0.45
+                    ]
+                  },
+                  "foot_yaw": {
+                    "Left": -345,
+                    "Right": -385
+                  },
+                  "weight": 0.5,
+                  "drop": 0.14,
+                  "hands": {
+                    "Right": [
+                      -1.0,
+                      0.0,
+                      1.05
+                    ],
+                    "Left": [
+                      0.75,
+                      0.2,
+                      1.3
+                    ]
+                  },
+                  "space": "torso",
+                  "pose": {
+                    "Chest": [
+                      0,
+                      1,
+                      0.03
+                    ],
+                    "Head": [
+                      0,
+                      1,
+                      0.02
+                    ]
+                  },
+                  "yaw": {
+                    "Hips": -350
+                  }
+                },
+                "pose": {
+                  "Chest": [
+                    0,
+                    1,
+                    0.03
+                  ],
+                  "LeftArm": [
+                    0.21,
+                    -0.81,
+                    0.54
+                  ],
+                  "RightArm": [
+                    -0.18,
+                    -0.93,
+                    0.31
+                  ],
+                  "LeftForeArm": [
+                    -0.62,
+                    -0.02,
+                    0.78
+                  ],
+                  "RightForeArm": [
+                    0.78,
+                    -0.06,
+                    0.62
+                  ],
+                  "Head": [
+                    0,
+                    1,
+                    0.02
+                  ],
+                  "LeftLeg": [
+                    0.109,
+                    -0.862,
+                    0.495
+                  ],
+                  "LeftShin": [
+                    -0.065,
+                    -0.988,
+                    -0.143
+                  ],
+                  "RightLeg": [
+                    -0.192,
+                    -0.958,
+                    0.213
+                  ],
+                  "RightShin": [
+                    0.15,
+                    -0.854,
+                    -0.498
+                  ],
+                  "Hips": [
+                    0.0,
+                    1.0,
+                    0.0
+                  ],
+                  "LeftFoot": [
+                    0.246,
+                    -0.31,
+                    0.918
+                  ],
+                  "RightFoot": [
+                    -0.402,
+                    -0.31,
+                    0.862
+                  ]
+                },
+                "yaw": {
+                  "Hips": -350.0
+                },
+                "solved": {
+                  "shift": [
+                    -0.075,
+                    -0.225
+                  ],
+                  "plant": {
+                    "Left": [
+                      0.45,
+                      0.0
+                    ],
+                    "Right": [
+                      -0.6,
+                      -0.45
+                    ]
+                  },
+                  "drop": 0.14,
+                  "elbow_deg": {
+                    "Left": 108,
+                    "Right": 96
+                  },
+                  "notes": [],
+                  "problems": []
+                }
+              },
+              {
+                "frame": 58,
+                "goal": {
+                  "feet": {
+                    "Left": [
+                      0.45,
+                      0.0
+                    ],
+                    "Right": [
+                      -0.6,
+                      -0.45
+                    ]
+                  },
+                  "foot_yaw": {
+                    "Left": -345,
+                    "Right": -385
+                  },
+                  "weight": 0.5,
+                  "drop": 0.14,
+                  "hands": {
+                    "Right": [
+                      -1.0,
+                      0.0,
+                      1.05
+                    ],
+                    "Left": [
+                      0.75,
+                      0.2,
+                      1.3
+                    ]
+                  },
+                  "space": "torso",
+                  "pose": {
+                    "Chest": [
+                      0,
+                      1,
+                      0.03
+                    ],
+                    "Head": [
+                      0,
+                      1,
+                      0.02
+                    ]
+                  },
+                  "yaw": {
+                    "Hips": -350
+                  }
+                },
+                "pose": {
+                  "Chest": [
+                    0,
+                    1,
+                    0.03
+                  ],
+                  "LeftArm": [
+                    0.21,
+                    -0.81,
+                    0.54
+                  ],
+                  "RightArm": [
+                    -0.18,
+                    -0.93,
+                    0.31
+                  ],
+                  "LeftForeArm": [
+                    -0.62,
+                    -0.02,
+                    0.78
+                  ],
+                  "RightForeArm": [
+                    0.78,
+                    -0.06,
+                    0.62
+                  ],
+                  "Head": [
+                    0,
+                    1,
+                    0.02
+                  ],
+                  "LeftLeg": [
+                    0.109,
+                    -0.862,
+                    0.495
+                  ],
+                  "LeftShin": [
+                    -0.065,
+                    -0.988,
+                    -0.143
+                  ],
+                  "RightLeg": [
+                    -0.192,
+                    -0.958,
+                    0.213
+                  ],
+                  "RightShin": [
+                    0.15,
+                    -0.854,
+                    -0.498
+                  ],
+                  "Hips": [
+                    0.0,
+                    1.0,
+                    0.0
+                  ],
+                  "LeftFoot": [
+                    0.246,
+                    -0.31,
+                    0.918
+                  ],
+                  "RightFoot": [
+                    -0.402,
+                    -0.31,
+                    0.862
+                  ]
+                },
+                "yaw": {
+                  "Hips": -350.0
+                },
+                "solved": {
+                  "shift": [
+                    -0.075,
+                    -0.225
+                  ],
+                  "plant": {
+                    "Left": [
+                      0.45,
+                      0.0
+                    ],
+                    "Right": [
+                      -0.6,
+                      -0.45
+                    ]
+                  },
+                  "drop": 0.14,
+                  "elbow_deg": {
+                    "Left": 108,
+                    "Right": 96
+                  },
+                  "notes": [],
+                  "problems": []
+                }
+              },
+              {
+                "frame": 64,
+                "goal": {
+                  "feet": {
+                    "Left": [
+                      0.45,
+                      0.0
+                    ],
+                    "Right": [
+                      -0.6,
+                      -0.45
+                    ]
+                  },
+                  "foot_yaw": {
+                    "Left": -345,
+                    "Right": -385
+                  },
+                  "weight": 0.5,
+                  "drop": 0.14,
+                  "hands": {
+                    "Right": [
+                      -1.0,
+                      0.0,
+                      1.05
+                    ],
+                    "Left": [
+                      0.75,
+                      0.2,
+                      1.3
+                    ]
+                  },
+                  "space": "torso",
+                  "pose": {
+                    "Chest": [
+                      0,
+                      1,
+                      0.03
+                    ],
+                    "Head": [
+                      0,
+                      1,
+                      0.02
+                    ]
+                  },
+                  "yaw": {
+                    "Hips": -350
+                  }
+                },
+                "pose": {
+                  "Chest": [
+                    0,
+                    1,
+                    0.03
+                  ],
+                  "LeftArm": [
+                    0.21,
+                    -0.81,
+                    0.54
+                  ],
+                  "RightArm": [
+                    -0.18,
+                    -0.93,
+                    0.31
+                  ],
+                  "LeftForeArm": [
+                    -0.62,
+                    -0.02,
+                    0.78
+                  ],
+                  "RightForeArm": [
+                    0.78,
+                    -0.06,
+                    0.62
+                  ],
+                  "Head": [
+                    0,
+                    1,
+                    0.02
+                  ],
+                  "LeftLeg": [
+                    0.109,
+                    -0.862,
+                    0.495
+                  ],
+                  "LeftShin": [
+                    -0.065,
+                    -0.988,
+                    -0.143
+                  ],
+                  "RightLeg": [
+                    -0.192,
+                    -0.958,
+                    0.213
+                  ],
+                  "RightShin": [
+                    0.15,
+                    -0.854,
+                    -0.498
+                  ],
+                  "Hips": [
+                    0.0,
+                    1.0,
+                    0.0
+                  ],
+                  "LeftFoot": [
+                    0.246,
+                    -0.31,
+                    0.918
+                  ],
+                  "RightFoot": [
+                    -0.402,
+                    -0.31,
+                    0.862
+                  ]
+                },
+                "yaw": {
+                  "Hips": -350.0
+                },
+                "solved": {
+                  "shift": [
+                    -0.075,
+                    -0.225
+                  ],
+                  "plant": {
+                    "Left": [
+                      0.45,
+                      0.0
+                    ],
+                    "Right": [
+                      -0.6,
+                      -0.45
+                    ]
+                  },
+                  "drop": 0.14,
+                  "elbow_deg": {
+                    "Left": 108,
+                    "Right": 96
+                  },
+                  "notes": [],
+                  "problems": []
+                }
+              },
+              {
+                "frame": 83,
+                "pose": "idle"
+              }
+            ]
+          }
+        ]
+      },
+      "conform": {}
+    },
+    "seed": 0,
+    "n": 6
+  }
+}
