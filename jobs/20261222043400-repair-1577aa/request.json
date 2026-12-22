@@ -1,0 +1,15 @@
+{
+  "kind": "repair",
+  "created": "2026-12-22T04:34:00+00:00",
+  "payload": {
+    "clip": "e2e_npc_bow",
+    "run": "library/kimodo_runs/e2e_npc_bow/r0",
+    "sample": "sample_01",
+    "frames": [
+      17,
+      70
+    ],
+    "prompt": "A person stands upright and brings the right hand up to rest flat on the chest, while the left arm hangs at the side. | A person keeps the right hand on the chest and bows deeply, bending forward from the hips with a straight back and lowered head until the upper body is nearly level. | A person slowly straightens the back up to a tall standing position, then lowers the right hand from the chest down to the side. The key pose is reached clearly and fully, and held for a moment. The arms and hands stay clear of the body and head.",
+    "force": false
+  }
+}
