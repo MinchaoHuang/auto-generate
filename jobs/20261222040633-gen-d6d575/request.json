@@ -1,0 +1,300 @@
+{
+  "kind": "gen",
+  "created": "2026-12-22T04:06:35+00:00",
+  "payload": {
+    "spec": {
+      "clip": "e2e_rare_shock_cheer",
+      "category": "emote",
+      "text": "开出超稀有晶石：双手半抬在身前愣住、低头盯着看，不敢相信；然后屈膝原地高高跳起、右臂冲向头顶，落地后右臂连续上下挥动庆祝，最后放下手站好",
+      "router_hint": "kimodo",
+      "rig": "R15",
+      "fps": 30,
+      "frames": 120,
+      "loop": false,
+      "priority": "Action",
+      "start_pose": "idle_default",
+      "end_pose": "idle_default",
+      "keyframes": [],
+      "contacts": {},
+      "test_bodies": [
+        "Masculine",
+        "Feminine",
+        "Block"
+      ],
+      "n_candidates": 6,
+      "vfx": [],
+      "procedural": [],
+      "kimodo": {
+        "keyposes": [
+          {
+            "frame": 0,
+            "pose": "idle"
+          }
+        ],
+        "segments": [
+          {
+            "label": "shock",
+            "duration": 1.2,
+            "prompt": "A person flinches in surprise, half raises both open hands in front of the waist, and freezes, staring down in disbelief."
+          },
+          {
+            "label": "jump",
+            "duration": 1.2,
+            "prompt": "A person bends the knees and jumps high straight up on the spot, throwing the right arm overhead, and lands on both feet."
+          },
+          {
+            "label": "cheer",
+            "duration": 1.0,
+            "prompt": "A person stands tall and pumps the right arm up and down above the head in triumph, with a closed hand."
+          },
+          {
+            "label": "relax",
+            "duration": 0.6,
+            "prompt": "A person lowers the arms to the sides and stands relaxed."
+          }
+        ],
+        "variants": [
+          {
+            "label": "a_full_beats",
+            "n": 2,
+            "keyposes": [
+              {
+                "frame": 0,
+                "pose": "idle"
+              },
+              {
+                "frame": 18,
+                "pose": {
+                  "Chest": [
+                    0,
+                    1,
+                    -0.08
+                  ],
+                  "Head": [
+                    0,
+                    1,
+                    0.1
+                  ],
+                  "LeftArm": [
+                    0.4,
+                    -0.85,
+                    0.25
+                  ],
+                  "LeftForeArm": [
+                    0.25,
+                    0.3,
+                    0.9
+                  ],
+                  "RightArm": [
+                    -0.4,
+                    -0.85,
+                    0.25
+                  ],
+                  "RightForeArm": [
+                    -0.25,
+                    0.3,
+                    0.9
+                  ]
+                }
+              },
+              {
+                "frame": 29,
+                "pose": {
+                  "Chest": [
+                    0,
+                    1,
+                    -0.08
+                  ],
+                  "Head": [
+                    0,
+                    1,
+                    0.1
+                  ],
+                  "LeftArm": [
+                    0.4,
+                    -0.85,
+                    0.25
+                  ],
+                  "LeftForeArm": [
+                    0.25,
+                    0.3,
+                    0.9
+                  ],
+                  "RightArm": [
+                    -0.4,
+                    -0.85,
+                    0.25
+                  ],
+                  "RightForeArm": [
+                    -0.25,
+                    0.3,
+                    0.9
+                  ]
+                }
+              },
+              {
+                "frame": 88,
+                "pose": {
+                  "Chest": [
+                    0,
+                    1,
+                    -0.08
+                  ],
+                  "Head": [
+                    0,
+                    1,
+                    -0.1
+                  ],
+                  "RightArm": [
+                    -0.4,
+                    0.9,
+                    0.1
+                  ],
+                  "RightForeArm": [
+                    -0.15,
+                    1,
+                    0.1
+                  ],
+                  "LeftArm": [
+                    0.4,
+                    -0.85,
+                    -0.15
+                  ],
+                  "LeftForeArm": [
+                    0.15,
+                    0.3,
+                    0.9
+                  ]
+                }
+              },
+              {
+                "frame": 118,
+                "pose": "idle"
+              }
+            ],
+            "segments": [
+              {
+                "label": "shock",
+                "duration": 1.2,
+                "prompt": "A person flinches in surprise, half raises both open hands in front of the waist, and freezes, staring down in disbelief."
+              },
+              {
+                "label": "jump",
+                "duration": 1.2,
+                "prompt": "A person bends the knees and jumps high straight up on the spot, throwing the right arm overhead, and lands on both feet."
+              },
+              {
+                "label": "cheer",
+                "duration": 1.0,
+                "prompt": "A person stands tall and pumps the right arm up and down above the head in triumph, with a closed hand."
+              },
+              {
+                "label": "relax",
+                "duration": 0.6,
+                "prompt": "A person lowers the arms to the sides and stands relaxed."
+              }
+            ]
+          },
+          {
+            "label": "b_shock_hands",
+            "n": 2,
+            "keyposes": [
+              {
+                "frame": 0,
+                "pose": "idle"
+              },
+              {
+                "frame": 24,
+                "pose": {
+                  "Chest": [
+                    0,
+                    1,
+                    -0.08
+                  ],
+                  "Head": [
+                    0,
+                    1,
+                    0.1
+                  ],
+                  "LeftArm": [
+                    0.4,
+                    -0.85,
+                    0.25
+                  ],
+                  "LeftForeArm": [
+                    0.25,
+                    0.3,
+                    0.9
+                  ],
+                  "RightArm": [
+                    -0.4,
+                    -0.85,
+                    0.25
+                  ],
+                  "RightForeArm": [
+                    -0.25,
+                    0.3,
+                    0.9
+                  ]
+                },
+                "mode": "hands"
+              }
+            ],
+            "segments": [
+              {
+                "label": "shock",
+                "duration": 1.2,
+                "prompt": "A person stands stunned and motionless, hands held out in front of the body, unable to believe what they see."
+              },
+              {
+                "label": "jump",
+                "duration": 1.1,
+                "prompt": "An overjoyed person leaps into the air with a burst of energy, swinging one arm up toward the sky, and comes down on both feet."
+              },
+              {
+                "label": "cheer",
+                "duration": 1.0,
+                "prompt": "An overjoyed person bounces on the feet and punches the air above the head again and again."
+              },
+              {
+                "label": "relax",
+                "duration": 0.7,
+                "prompt": "A person calms down, drops the arms, and stands still."
+              }
+            ]
+          },
+          {
+            "label": "c_loose",
+            "n": 2,
+            "keyposes": [
+              {
+                "frame": 0,
+                "pose": "idle"
+              }
+            ],
+            "segments": [
+              {
+                "label": "shock",
+                "duration": 1.0,
+                "prompt": "A person jerks back slightly and stands frozen in shock, the arms stiff and slightly away from the body."
+              },
+              {
+                "label": "jump_cheer",
+                "duration": 2.2,
+                "prompt": "A person explodes with joy, jumps up high with both arms thrown overhead, lands, and swings the right arm upward several times to celebrate a big win."
+              },
+              {
+                "label": "relax",
+                "duration": 0.8,
+                "prompt": "A person lets the arms fall and returns to a calm standing pose."
+              }
+            ]
+          }
+        ]
+      },
+      "conform": {}
+    },
+    "seed": 0,
+    "n": 6
+  }
+}
