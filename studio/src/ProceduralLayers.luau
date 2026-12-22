@@ -361,7 +361,7 @@ end
 --   fast 8         动画里脚贴地横扫超过这个速度（stud/s，比如扫堂腿）就不锁
 --   blend 0.08     权重渐变秒数
 --   contacts       { fps, Left = {{起, 止}, ...}, Right = ... }：参考体型上脚踩着地的帧段（导出时自动加）。
---                  在这些帧里脚离地 0.35 以内都拉回地面；腿够不着就让骨盆下沉（和 hip 共用上限）
+--                  在这些帧里脚离地 0.35 以内都拉回地面，拖开不到 0.8 不补步；腿够不着就让骨盆下沉（和 hip 共用上限）
 --   hip true       地面低于动画的落脚高度时骨盆下沉（最多 hip_max 0.6 stud），让脚够得着地
 local function footPlant(character: Model, humanoid: Humanoid, p: any, made: { any }, stats: any)
 	local snap, release = p.snap or 0.1, p.release or 0.15
@@ -457,7 +457,8 @@ local function footPlant(character: Model, humanoid: Humanoid, p: any, made: { a
 				if leg.mode == "locked" then
 					leg.lock = Vector3.new(leg.lock.X, planted.Y, leg.lock.Z)
 					local drift = Vector3.new(planted.X - leg.lock.X, 0, planted.Z - leg.lock.Z).Magnitude
-					if drift > stepDist then
+					-- 该踩着的帧里不补步，不然发力那一下脚会跳起来；拖开太远才补
+					if drift > (held and math.max(stepDist, 0.8) or stepDist) then
 						leg.mode, leg.from, leg.s = "stepping", leg.lock, 0
 						stats.steps += 1
 					end
