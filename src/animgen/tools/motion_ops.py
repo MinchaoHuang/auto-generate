@@ -165,6 +165,40 @@ def blend_to_pose(cand: Candidate, pose: dict[str, V3] | None, at_start: bool, n
         cand.root[f] = [round(v * (1 - w) + t * w, 4) for v, t in zip(cand.root[f], tgt)]
 
 
+def smooth_flips(cand: Candidate, flip_deg: float = 45, hinge_deg: float = 75, step_deg: float = 32,
+                 max_pad: int = 5) -> dict[str, list[list[int]]]:
+    """单帧跳变（hard_check 的 joint_flip）就地抹平：跳变前后各让出几帧，用 slerp 匀速转过去。原地改 cand。
+    只动出问题的那个关节，其他关节和姿势约束都不变；整段重新生成会把约束好的动作一起丢掉。
+    前后各 max_pad 帧还匀不到每帧 step_deg 以内的不动，留给硬指标报。返回 {关节: [[起, 止], ...]}。"""
+    from animgen.tools.hard_check import HINGE_JOINTS, _twist_share
+
+    done: dict[str, list[list[int]]] = {}
+    for j, track in cand.rotations.items():
+        ms = [euler_m(e) for e in track]
+        bad = []
+        for f in range(1, len(ms)):
+            d = math.degrees(angle_between(ms[f - 1], ms[f]))
+            if d > flip_deg and not (j in HINGE_JOINTS and d <= hinge_deg and _twist_share(ms[f - 1], ms[f]) < 0.3):
+                bad.append(f)
+        groups: list[list[int]] = []
+        for f in bad:
+            if groups and f - groups[-1][1] <= 3:
+                groups[-1][1] = f
+            else:
+                groups.append([f, f])
+        for g0, g1 in groups:
+            for pad in range(1, max_pad + 1):
+                a, b = max(0, g0 - 1 - pad), min(len(ms) - 1, g1 + pad)
+                if math.degrees(angle_between(ms[a], ms[b])) / (b - a) <= step_deg:
+                    qa, qb = m_to_q(ms[a]), m_to_q(ms[b])
+                    for f in range(a + 1, b):
+                        ms[f] = q_to_m(slerp(qa, qb, (f - a) / (b - a)))
+                        track[f] = [round(x, 5) for x in euler_xyz(ms[f])]
+                    done.setdefault(j, []).append([a, b])
+                    break
+    return done
+
+
 def conform(cand: Candidate, spec: MotionSpec, poses: dict[str, Any]) -> Candidate:
     """裁剪或变速到 spec.frames；起止和 spec.start_pose / end_pose 的衔接默认交给播放时淡入淡出。
 
@@ -199,6 +233,10 @@ def conform(cand: Candidate, spec: MotionSpec, poses: dict[str, Any]) -> Candida
     out = Candidate(id=cand.id, source=cand.source, rig=cand.rig, fps=spec.fps, frames=n, rotations=rots,
                     root=root, meta={**cand.meta, "conform": how, "src_frames": src,
                                      "src_window": [round(start, 3), round(start + length, 3)]})
+    flips = smooth_flips(out)
+    if flips:
+        out.meta["smoothed_flips"] = flips
+        out.meta["conform"] += f"，抹平单帧跳变 {sum(len(v) for v in flips.values())} 处（{'、'.join(flips)}）"
     # 裁剪后根位移的水平分量从 0 开始
     x0, z0 = out.root[0][0], out.root[0][2]
     out.root = [[r[0] - x0, r[1], r[2] - z0] for r in out.root]

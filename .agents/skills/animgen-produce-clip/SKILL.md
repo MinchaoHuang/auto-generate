@@ -46,7 +46,18 @@ description: 为 Infinity Elements 做一个 R15 人形动作：输入只是一�
      一个高潮帧只约束手（`"mode": "hands"`），一个不加约束只靠文字。每个 variant 自己一个 seed。
      `animgen preview` 会打印“候选差异”：手轨迹平均差低于约 0.3 stud 说明太像，再加说法或放松约束
      （本身手动得少的动作，比如垂头叹气，0.3 左右是正常的）。
-   - 约束只放在角色原地站立的帧：约束会把髋钉在原点、腿按直立算，所以腾空、后退、下蹲的帧不要约束，交给文字。
+   - **关键姿势都要写约束，不只是站立帧**（2026-12-22 全流程验证的结论，见 `proposal.md`）。Kimodo 会把全身约束做到只差 1–3°，
+     所以“姿势没做到”基本是 spec 的问题：要么朝向写错，要么跪地、踢腿、腾空、躺倒这类姿势只写在文字里，模型经常不做。
+     - 先按“准备 → 发力 → 命中 → 定格 → 收回”列出 4–7 个关键姿势，每个写一帧全身约束。腿也能写（`LeftLeg`、`LeftShin`、`LeftFoot`……），
+       所以下蹲、单膝跪地都能约束；写了 `Hips` 就必须写两条腿，写了 `Shin` 就必须写 `Foot`（平放是 `[0, -0.31, 0.95]`）。
+       腾空用 `root_dy`（米，跳高 0.5–0.6）；转身用 `"yaw": {"Hips": 度}`（正数向左转）；躺倒把 `Hips`、`Chest` 写成 `[0, 0, -1]`、腿写成朝前，`root_dy` 约 0.17。
+       例子：`library/specs/e2e_ground_slam_v3.json`（下蹲、腾空、跪地砸拳）、`e2e_wind_kick_v2.json`（转身踢）、`e2e_knockdown_v2.json`（倒地）。
+     - **手臂朝向不要凭感觉写**：用 `animgen pose solve '<姿势 JSON>' --right 左 上 前` 给手的目标位置，它算出上臂和前臂朝向。坐标相对躯干中心，单位 stud：
+       按胸口约 `0.05 0.3 1.05`，胸前护架约 `∓0.7 0.2 1.2`，举过头顶约 `∓1.0 2.1 0.1`；手碰地用 `--space ground --right -0.4 0 1.7`。够不到会报，就让躯干前倾或转向。
+     - 写完跑 `animgen pose check <spec>`，手臂插进头或躯干的先改掉，再去生成。
+     - **定格段每 5 帧重复一次同一个约束**：只约束首尾，中间身体会继续往下沉（砸地 v2 的手穿进地面 0.6–1.3 stud，v3 重复约束后没有了）。
+     - 约束不要正好落在两段的分界帧上（下一段前 5 帧是过渡），错开至少 6 帧，否则会出现单帧跳变。
+     - 约束把髋的水平位置钉在原点，所以走跑和真的要位移的动作不要约束。
    - 只靠文字的 variant 也建议在第 0 帧放 `idle`：完全不约束时开头常常已经摆好架势，淡入要 0.6 秒（batch1 的施法 c4/c5）。
    - 起止默认接 `idle_default`，但 clip 里不烘焙过渡（Max 2026-12-17 决定），游戏播放时用 `fadeTime` 淡入淡出；`animgen preview` 会按离 idle 的远近给出建议 fadeTime（写在候选的 `meta.fade`）。需要烘焙时在 spec 里写 `"conform": {"bake_transitions": true}`。
    - `contacts` 写每只脚着地的帧段，硬指标据此查脚滑；特效不写在 spec 里，动作选定后另写 `out/<clip>/vfx.json`（见 `animgen-vfx`）。
@@ -69,6 +80,9 @@ description: 为 Infinity Elements 做一个 R15 人形动作：输入只是一�
 - 游戏里：`track.Looped = true`，移动时 `track:AdjustSpeed(当前速度 / 自然速度)`，脚才不滑；导出的 `<clip>.vfx.luau` 开头有说明。
 
 ## 2. 出候选并截帧
+截帧前先筛：`animgen boxes <clip>` 不开 Studio，约 2 秒把全部候选画成方块人联系表（左蓝右橙，上排 3/4 正面、下排侧面），
+动作明显不对的不用截；`animgen auto start <spec> --only 0,2,3` 只截挑出来的几个（Studio 截一个候选约 30 秒）。
+
 `animgen preview library/specs/<clip>.json`。约 20 到 30 秒；输出里有 `critic_task`（评审任务文件）和每个候选的联系表。
 
 `kimodo` 的 spec 分两台机器做：

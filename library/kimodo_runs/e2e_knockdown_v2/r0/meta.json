@@ -1,0 +1,220 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "seed": 0,
+ "n": 6,
+ "duration": 3.0,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "variant": "fall_full",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_00.npz",
+   "prompt": "A person is struck hard in the chest, flies backward off their feet with the arms and legs trailing in front, and crashes down flat on the back. | A person lying on the back lets the arms and legs drop loosely to the floor and comes to rest. | A person lies flat on the back on the floor, face up, completely motionless.",
+   "segments": [
+    {
+     "label": "knocked_back",
+     "prompt": "A person is struck hard in the chest, flies backward off their feet with the arms and legs trailing in front, and crashes down flat on the back.",
+     "duration": 1.2,
+     "start": 0,
+     "end": 36
+    },
+    {
+     "label": "settle",
+     "prompt": "A person lying on the back lets the arms and legs drop loosely to the floor and comes to rest.",
+     "duration": 0.8,
+     "start": 36,
+     "end": 60
+    },
+    {
+     "label": "lie_still",
+     "prompt": "A person lies flat on the back on the floor, face up, completely motionless.",
+     "duration": 1.0,
+     "start": 60,
+     "end": 90
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@5",
+    "fullbody:custom@15",
+    "fullbody:custom@26",
+    "fullbody:custom@40",
+    "fullbody:custom@60",
+    "fullbody:custom@89"
+   ]
+  },
+  {
+   "sample": "sample_01.json",
+   "variant": "fall_full",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_01.npz",
+   "prompt": "A person is struck hard in the chest, flies backward off their feet with the arms and legs trailing in front, and crashes down flat on the back. | A person lying on the back lets the arms and legs drop loosely to the floor and comes to rest. | A person lies flat on the back on the floor, face up, completely motionless.",
+   "segments": [
+    {
+     "label": "knocked_back",
+     "prompt": "A person is struck hard in the chest, flies backward off their feet with the arms and legs trailing in front, and crashes down flat on the back.",
+     "duration": 1.2,
+     "start": 0,
+     "end": 36
+    },
+    {
+     "label": "settle",
+     "prompt": "A person lying on the back lets the arms and legs drop loosely to the floor and comes to rest.",
+     "duration": 0.8,
+     "start": 36,
+     "end": 60
+    },
+    {
+     "label": "lie_still",
+     "prompt": "A person lies flat on the back on the floor, face up, completely motionless.",
+     "duration": 1.0,
+     "start": 60,
+     "end": 90
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@5",
+    "fullbody:custom@15",
+    "fullbody:custom@26",
+    "fullbody:custom@40",
+    "fullbody:custom@60",
+    "fullbody:custom@89"
+   ]
+  },
+  {
+   "sample": "sample_02.json",
+   "variant": "fall_slow",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_00.npz",
+   "prompt": "A person gets violently knocked down by a huge blow from the front, falls backward through the air, and lands on the back on the ground. | A person lies unconscious on the ground on the back with the arms spread out, not moving at all.",
+   "segments": [
+    {
+     "label": "knocked_back",
+     "prompt": "A person gets violently knocked down by a huge blow from the front, falls backward through the air, and lands on the back on the ground.",
+     "duration": 1.5,
+     "start": 0,
+     "end": 45
+    },
+    {
+     "label": "lie_still",
+     "prompt": "A person lies unconscious on the ground on the back with the arms spread out, not moving at all.",
+     "duration": 1.5,
+     "start": 45,
+     "end": 90
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@8",
+    "fullbody:custom@18",
+    "fullbody:custom@29",
+    "fullbody:custom@60",
+    "fullbody:custom@89"
+   ]
+  },
+  {
+   "sample": "sample_03.json",
+   "variant": "fall_slow",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_01.npz",
+   "prompt": "A person gets violently knocked down by a huge blow from the front, falls backward through the air, and lands on the back on the ground. | A person lies unconscious on the ground on the back with the arms spread out, not moving at all.",
+   "segments": [
+    {
+     "label": "knocked_back",
+     "prompt": "A person gets violently knocked down by a huge blow from the front, falls backward through the air, and lands on the back on the ground.",
+     "duration": 1.5,
+     "start": 0,
+     "end": 45
+    },
+    {
+     "label": "lie_still",
+     "prompt": "A person lies unconscious on the ground on the back with the arms spread out, not moving at all.",
+     "duration": 1.5,
+     "start": 45,
+     "end": 90
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@8",
+    "fullbody:custom@18",
+    "fullbody:custom@29",
+    "fullbody:custom@60",
+    "fullbody:custom@89"
+   ]
+  },
+  {
+   "sample": "sample_04.json",
+   "variant": "fall_end_only",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_00.npz",
+   "prompt": "A standing person is thrown backward by an explosion in front of them, the feet leave the ground, and the body slams onto the floor back first. | A person sprawled on the back goes limp, the head and limbs sinking onto the floor. | A person stays lying face up on the floor, limp and still.",
+   "segments": [
+    {
+     "label": "knocked_back",
+     "prompt": "A standing person is thrown backward by an explosion in front of them, the feet leave the ground, and the body slams onto the floor back first.",
+     "duration": 1.3,
+     "start": 0,
+     "end": 39
+    },
+    {
+     "label": "settle",
+     "prompt": "A person sprawled on the back goes limp, the head and limbs sinking onto the floor.",
+     "duration": 0.7,
+     "start": 39,
+     "end": 60
+    },
+    {
+     "label": "lie_still",
+     "prompt": "A person stays lying face up on the floor, limp and still.",
+     "duration": 1.0,
+     "start": 60,
+     "end": 90
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@28",
+    "fullbody:custom@45",
+    "fullbody:custom@89"
+   ]
+  },
+  {
+   "sample": "sample_05.json",
+   "variant": "fall_end_only",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_01.npz",
+   "prompt": "A standing person is thrown backward by an explosion in front of them, the feet leave the ground, and the body slams onto the floor back first. | A person sprawled on the back goes limp, the head and limbs sinking onto the floor. | A person stays lying face up on the floor, limp and still.",
+   "segments": [
+    {
+     "label": "knocked_back",
+     "prompt": "A standing person is thrown backward by an explosion in front of them, the feet leave the ground, and the body slams onto the floor back first.",
+     "duration": 1.3,
+     "start": 0,
+     "end": 39
+    },
+    {
+     "label": "settle",
+     "prompt": "A person sprawled on the back goes limp, the head and limbs sinking onto the floor.",
+     "duration": 0.7,
+     "start": 39,
+     "end": 60
+    },
+    {
+     "label": "lie_still",
+     "prompt": "A person stays lying face up on the floor, limp and still.",
+     "duration": 1.0,
+     "start": 60,
+     "end": 90
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@28",
+    "fullbody:custom@45",
+    "fullbody:custom@89"
+   ]
+  }
+ ]
+}

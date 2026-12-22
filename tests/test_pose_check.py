@@ -2,6 +2,7 @@
 
 import math
 import unittest
+from pathlib import Path
 
 from animgen.tools import pose_check as pc
 
@@ -45,6 +46,18 @@ class PoseCheckTest(unittest.TestCase):
         rows = pc.check_spec(spec)
         self.assertEqual(len(rows), 1)
         self.assertTrue(rows[0]["problems"])
+
+    def test_hand_below_ground_is_a_warning(self):
+        from animgen.datatypes import MotionSpec
+        from animgen.tools.hard_check import hard_check
+
+        bent = {**pc.IDLE, "Hips": [0, 0.1, 1], "Chest": [0, -0.6, 0.8], "LeftLeg": [0, -1, 0], "RightLeg": [0, -1, 0],
+                "RightArm": [0, -1, 0], "RightForeArm": [0, -1, 0]}
+        spec = MotionSpec(clip="t", category="emote", text="t", router_hint="kimodo", fps=30, frames=1)
+        got = {i.check: i.severity for i in hard_check(pc.keypose_candidate(bent), spec, {}, Path("library")).issues}
+        self.assertEqual(got.get("limb_penetration"), "warn")
+        idle = {i.check for i in hard_check(pc.keypose_candidate(pc.IDLE), spec, {}, Path("library")).issues}
+        self.assertNotIn("limb_penetration", idle)
 
 
 if __name__ == "__main__":
