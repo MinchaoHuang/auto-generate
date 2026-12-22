@@ -1,0 +1,212 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "seed": 0,
+ "n": 6,
+ "duration": 2.3,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "variant": "two_pose_fullbody",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_00.npz",
+   "prompt": "A person stands upright and raises the right hand across the body to a point above the left shoulder. | A person slashes the right arm down diagonally from above the left shoulder to outside the right hip in one very fast stroke, and stops sharply with the arm straight. | A person relaxes the right arm to the side and stands still.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A person stands upright and raises the right hand across the body to a point above the left shoulder.",
+     "duration": 0.6,
+     "start": 0,
+     "end": 18
+    },
+    {
+     "label": "slash",
+     "prompt": "A person slashes the right arm down diagonally from above the left shoulder to outside the right hip in one very fast stroke, and stops sharply with the arm straight.",
+     "duration": 0.8,
+     "start": 18,
+     "end": 42
+    },
+    {
+     "label": "recover",
+     "prompt": "A person relaxes the right arm to the side and stands still.",
+     "duration": 0.9,
+     "start": 42,
+     "end": 69
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@17",
+    "fullbody:custom@31"
+   ]
+  },
+  {
+   "sample": "sample_01.json",
+   "variant": "two_pose_fullbody",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_01.npz",
+   "prompt": "A person stands upright and raises the right hand across the body to a point above the left shoulder. | A person slashes the right arm down diagonally from above the left shoulder to outside the right hip in one very fast stroke, and stops sharply with the arm straight. | A person relaxes the right arm to the side and stands still.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A person stands upright and raises the right hand across the body to a point above the left shoulder.",
+     "duration": 0.6,
+     "start": 0,
+     "end": 18
+    },
+    {
+     "label": "slash",
+     "prompt": "A person slashes the right arm down diagonally from above the left shoulder to outside the right hip in one very fast stroke, and stops sharply with the arm straight.",
+     "duration": 0.8,
+     "start": 18,
+     "end": 42
+    },
+    {
+     "label": "recover",
+     "prompt": "A person relaxes the right arm to the side and stands still.",
+     "duration": 0.9,
+     "start": 42,
+     "end": 69
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@17",
+    "fullbody:custom@31"
+   ]
+  },
+  {
+   "sample": "sample_02.json",
+   "variant": "end_pose_hands",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_00.npz",
+   "prompt": "A swordsman lifts the right arm over to the left side, with the right hand high above the left shoulder. | A swordsman cuts hard from the upper left to the lower right with the right arm, the hand sweeping past the front of the chest and finishing low on the right side. | A swordsman holds the finish briefly, then lowers the arm and stands at ease.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A swordsman lifts the right arm over to the left side, with the right hand high above the left shoulder.",
+     "duration": 0.6,
+     "start": 0,
+     "end": 18
+    },
+    {
+     "label": "slash",
+     "prompt": "A swordsman cuts hard from the upper left to the lower right with the right arm, the hand sweeping past the front of the chest and finishing low on the right side.",
+     "duration": 0.8,
+     "start": 18,
+     "end": 42
+    },
+    {
+     "label": "recover",
+     "prompt": "A swordsman holds the finish briefly, then lowers the arm and stands at ease.",
+     "duration": 0.9,
+     "start": 42,
+     "end": 69
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "hands:custom@32"
+   ]
+  },
+  {
+   "sample": "sample_03.json",
+   "variant": "end_pose_hands",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_01.npz",
+   "prompt": "A swordsman lifts the right arm over to the left side, with the right hand high above the left shoulder. | A swordsman cuts hard from the upper left to the lower right with the right arm, the hand sweeping past the front of the chest and finishing low on the right side. | A swordsman holds the finish briefly, then lowers the arm and stands at ease.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A swordsman lifts the right arm over to the left side, with the right hand high above the left shoulder.",
+     "duration": 0.6,
+     "start": 0,
+     "end": 18
+    },
+    {
+     "label": "slash",
+     "prompt": "A swordsman cuts hard from the upper left to the lower right with the right arm, the hand sweeping past the front of the chest and finishing low on the right side.",
+     "duration": 0.8,
+     "start": 18,
+     "end": 42
+    },
+    {
+     "label": "recover",
+     "prompt": "A swordsman holds the finish briefly, then lowers the arm and stands at ease.",
+     "duration": 0.9,
+     "start": 42,
+     "end": 69
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "hands:custom@32"
+   ]
+  },
+  {
+   "sample": "sample_04.json",
+   "variant": "whip_text",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_00.npz",
+   "prompt": "A person reaches the right hand up and over the left shoulder, with the elbow bent in front of the chest. | A person whips the right arm down and outward to the lower right, like flinging water off the hand, bending the knees slightly with the force. | A person straightens up, lets the right arm hang and returns to a neutral standing pose.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A person reaches the right hand up and over the left shoulder, with the elbow bent in front of the chest.",
+     "duration": 0.5,
+     "start": 0,
+     "end": 15
+    },
+    {
+     "label": "slash",
+     "prompt": "A person whips the right arm down and outward to the lower right, like flinging water off the hand, bending the knees slightly with the force.",
+     "duration": 0.9,
+     "start": 15,
+     "end": 42
+    },
+    {
+     "label": "recover",
+     "prompt": "A person straightens up, lets the right arm hang and returns to a neutral standing pose.",
+     "duration": 0.9,
+     "start": 42,
+     "end": 69
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0"
+   ]
+  },
+  {
+   "sample": "sample_05.json",
+   "variant": "whip_text",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_01.npz",
+   "prompt": "A person reaches the right hand up and over the left shoulder, with the elbow bent in front of the chest. | A person whips the right arm down and outward to the lower right, like flinging water off the hand, bending the knees slightly with the force. | A person straightens up, lets the right arm hang and returns to a neutral standing pose.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A person reaches the right hand up and over the left shoulder, with the elbow bent in front of the chest.",
+     "duration": 0.5,
+     "start": 0,
+     "end": 15
+    },
+    {
+     "label": "slash",
+     "prompt": "A person whips the right arm down and outward to the lower right, like flinging water off the hand, bending the knees slightly with the force.",
+     "duration": 0.9,
+     "start": 15,
+     "end": 42
+    },
+    {
+     "label": "recover",
+     "prompt": "A person straightens up, lets the right arm hang and returns to a neutral standing pose.",
+     "duration": 0.9,
+     "start": 42,
+     "end": 69
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0"
+   ]
+  }
+ ]
+}
