@@ -170,13 +170,24 @@ def _capture_one(studio, c, spec: MotionSpec, out: Path, n_frames: int, chk) -> 
     # 图宽控制在约 2560 像素以内：再宽，看图时会被缩小
     sheet = contact_sheet(list(frames.values()), out / "captures" / c.id / "sheet.png",
                           cell_w=min(320, 2560 // max(1, n_frames) - 4), crop=sheet_crop(c, looped))
-    return {"temp_anim_id": tid, "frames": frames, "sheet": str(sheet) if sheet else None,
+    strike = {} if looped else _strike_sheets(c, out / "captures" / c.id)
+    return {"temp_anim_id": tid, "frames": frames, "sheet": str(sheet) if sheet else None, "strike_sheets": strike,
             "duration_s": round(c.frames / c.fps, 2), "source": c.source,
             "source_file": c.meta.get("mixamo_file") or c.meta.get("source_file"), "conform": c.meta.get("conform"),
             "hard_check": [i.__dict__ for i in chk.issues], "metrics": chk.metrics,
             "repaired_from": c.meta.get("repaired_from"),
             **({"loop": {k: lp.get(k) for k in ("period_s", "speed", "heading_deg", "match_pose_rad", "seam_extra_deg",
                                                  "footsteps", "window")}} if looped else {"power": _power(c), **_timeline_ref(c)})}
+
+
+def _strike_sheets(c, out: Path) -> dict[str, str]:
+    """方块人总览和出手逐帧图（离线渲染）。没有 Blender 或渲染失败时给空字典，评审照旧看联系表。"""
+    from animgen.tools import strike_sheet
+
+    try:
+        return {k: str(p) for k, p in strike_sheet.render([c], out)[c.id].items()}
+    except (RuntimeError, OSError):
+        return {}
 
 
 def _timeline_ref(c) -> dict[str, Any]:
@@ -191,6 +202,11 @@ def _timeline_ref(c) -> dict[str, Any]:
             out["timing"] = timeline.timing(c, segs)
         out["hands_head"] = timeline.hands_near_head(c)
         out["reach"] = timeline.reach(c)
+        from animgen.tools import strike_sheet
+
+        st = strike_sheet.find_strike(c)
+        if st:
+            out["strike"] = {**st, "elbow_bend": strike_sheet.elbow_bend(c, st["hand"], st["contact"])}
     except Exception:  # noqa: BLE001  参考信息，算不出来就不给
         pass
     return out
@@ -206,6 +222,11 @@ def _timeline_lines(c: dict[str, Any]) -> list[str]:
             per = "，".join(f"{x['label']} {x['mean_hand_speed']}" for x in t["segments"])
             lines.append(f"- 节奏（FK 参考）：手速峰在第 {t['peak_frame']} 帧，落在 {t['peak_segment']} 段；"
                          f"各段平均手速 {per} stud/s")
+    st = c.get("strike")
+    if st:
+        lines.append(f"- 出手瞬间（FK 参考，先看图下判断再来对）：{'右手' if st['hand'] == 'RightHand' else '左手'}"
+                     f"第 {st['peak']} 帧送得最快，第 {st['contact']} 帧到头，到头时肘弯 {st['elbow_bend']}°"
+                     "（0° 伸直，超过 70° 算没打出去；上勾拳本来就弯）")
     rc = c.get("reach")
     if rc:
         lines.append("- 手的极限位置（FK 参考，联系表可能漏掉出拳那一瞬）：" + "；".join(
@@ -257,8 +278,11 @@ def _write_critic_task(out: Path, spec: MotionSpec, state: dict[str, Any], lib: 
               f"每行 {n_per_row} 帧均匀取自整段动作（首帧到末帧）。"), ""]
     for cid, c in state["candidates"].items():
         img = c["sheet"] or ", ".join(p for ps in c["frames"].values() for p in ps)
+        extra = c.get("strike_sheets") or {}
+        shots = ([f"- 出手逐帧图（先看这张）：{extra['strike']}"] if "strike" in extra else []) + \
+                ([f"- 方块人总览（带帧号）：{extra['overview']}"] if "overview" in extra else [])
         lines += [f"## {cid}", f"- 时长 {c['duration_s']} 秒；来源 {c['source']} {c['source_file'] or ''}",
-                  f"- 硬指标：{c['hard_check'] or '无问题'}", *_power_line(c), *_timeline_lines(c), f"- 图：{img}", ""]
+                  f"- 硬指标：{c['hard_check'] or '无问题'}", *_power_line(c), *_timeline_lines(c), f"- 图：{img}", *shots, ""]
     from animgen.tools.autofix import load_tag_table
 
     act = {"repair": "自动局部修复", "reject": "淘汰", "ignore": "只记录"}
