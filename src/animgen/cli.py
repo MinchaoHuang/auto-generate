@@ -10,6 +10,9 @@
   animgen pose goal '<goal JSON>'           给脚、重心、手的目标点，用 IK 解出全身朝向（写法见 tools/pose_goal.py）
   animgen pose solve '<姿势 JSON>' [--right L U F] [--left L U F] [--space torso|ground]
                                              给手的目标位置，算上臂和前臂朝向，写进 keypose（不要凭感觉猜方向）
+  animgen strike-sheet <候选.json>... [--at 帧] [--out DIR]
+                                             离线画出手评审图：均匀总览 + 出手前后连续 8 帧（斜前方和侧面，带轨迹线）；
+                                             --at 指定窗口中心帧（连击看另一拳、或自动找错时）
   animgen boxes <clip>...                    不开 Studio 的方块人联系表（Blender，每个 clip 约 2 秒），截帧前先筛一遍
   animgen preview <spec.json>... [--seed N]  出候选 → 硬指标 → Studio 截帧 → 联系表 → 评审任务
   animgen rank <clip> [--reviews FILE]       读 agent 写的 reviews.json，出 ranking.json 和 review.md
@@ -67,6 +70,10 @@ def main(argv: list[str] | None = None) -> int:
     wk.add_argument("--poll", type=float, default=10)
     c = sub.add_parser("context", help="写 spec 用的参考")
     c.add_argument("request")
+    ss = sub.add_parser("strike-sheet", help="离线画出手评审图")
+    ss.add_argument("items", nargs="+", help="候选 JSON 文件")
+    ss.add_argument("--at", type=int, default=None)
+    ss.add_argument("--out", default=None, help="默认放在候选文件旁边的 strike_sheets/")
     ps = sub.add_parser("pose", help="离线查 / 求解 keypose")
     ps.add_argument("action", choices=["check", "solve", "goal"])
     ps.add_argument("items", nargs="*", help="check：spec 文件；solve：姿势 JSON（可省，默认站姿）")
@@ -150,6 +157,13 @@ def main(argv: list[str] | None = None) -> int:
     elif a.cmd == "preview":
         res = [steps.preview(cfg, Path(sp), seed=a.seed, verbose=not a.quiet, autofix=a.autofix) for sp in a.spec]
         _print(res[0] if len(res) == 1 else res)
+    elif a.cmd == "strike-sheet":
+        from animgen.datatypes import Candidate
+        from animgen.tools import strike_sheet
+
+        cands = [Candidate(**json.loads(Path(p).read_text(encoding="utf-8"))) for p in a.items]
+        out = Path(a.out) if a.out else Path(a.items[0]).resolve().parent / "strike_sheets"
+        _print({c: {k: str(p) for k, p in r.items()} for c, r in strike_sheet.render(cands, out, at=a.at).items()})
     elif a.cmd == "boxes":
         from animgen.datatypes import Candidate
         from animgen.tools import box_sheet
