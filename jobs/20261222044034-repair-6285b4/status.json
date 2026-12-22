@@ -1,7 +1,6 @@
 {
-  "state": "running",
-  "error": "",
-  "elapsed_s": 0.0,
+  "state": "error",
+  "error": "RuntimeError: Kimodo 局部修复失败：\n\nTraceback (most recent call last):\n  File \"/mnt/e/GitHub/auto-generate/scripts/kimodo_repair.py\", line 366, in <module>\n    sys.exit(main())\n  File \"/mnt/e/GitHub/auto-generate/scripts/kimodo_repair.py\", line 361, in main\n    repair(Path(a.run_dir), a.sample, a.frames[0], a.frames[1], a.n, a.prompt, a.seed, a.stride, a.margin,\n  File \"/mnt/e/GitHub/auto-generate/scripts/kimodo_repair.py\", line 281, in repair\n    frames = select_constraint_frames(T, a, b, stride, margin)\n  File \"/mnt/e/GitHub/auto-generate/scripts/kimodo_repair.py\", line 55, in select_constraint_frames\n    raise ValueError(\"修复段覆盖了整个动作，没有可以约束的帧；这种情况直接重新生成\")\nValueError: 修复段覆盖了整个动作，没有可以约束的帧；这种情况直接重新生成\n",
   "files": [],
-  "started": "2026-12-22T04:43:29+00:00"
+  "elapsed_s": 4.5
 }
