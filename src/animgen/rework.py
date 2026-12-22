@@ -151,6 +151,8 @@ def write_round(cfg: Config, st: dict[str, Any], ids: list[str], caps: dict[str,
         c["strike_sheets"] = {n: shutil.copy(p, d / f"{letter}_{n}.png") for n, p in (c.get("strike_sheets") or {}).items()
                               if n == "strike" and state["spec"].get("category") == "combat"}  # 其他类别看联系表就够，少一半图
         c.update(source="generated", source_file=None)
+        if state["spec"].get("category") != "combat":  # 出手力度的数字对非攻击动作是噪音，会带偏打分
+            c.update(power=None, force=None, reach=None)
         blind[letter] = c
     steps._dump(d / "key.json", key)
     spec = MotionSpec.from_dict(state["spec"])

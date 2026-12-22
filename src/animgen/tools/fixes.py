@@ -207,6 +207,8 @@ def exaggerate(c: Candidate, span: list[int], spec: MotionSpec, gain: float = 1.
     """幅度太小、姿势不到位：标签帧段里上身和手臂离开站姿的角度放大三成，关节总角度有上限。"""
     from animgen.tools import pose_check as pc
 
+    if _lying(c, min(c.frames - 1, (span[0] + span[1]) // 2)):  # 躺着时离开站姿再放大只会把手脚抬离地面
+        return None
     ref = pc.keypose_candidate(pc.IDLE, {})
     cyc = _looped(c)
     base = {}

@@ -2,6 +2,7 @@
 
   animgen auto start <spec.json>... [--seed N] 全自动主入口：出候选（Mac 上经 PC 队列）→ 自动修复 → 截帧 → 等评审
   animgen auto next <clip>...                评审写好后推进：排序 → 按评审标签修复 → 自动选定 → 写 selected.json → 等特效 → done
+  animgen exam brief|control|final|report <考题.json> --sha <hash>  新动作考试（完整流程对裸模型）
   animgen auto confirm|report [<clip>...]     自动返工模式：全部结束后出确认评审任务 / 成绩单
   animgen auto status [<clip>...]            各 clip 的状态和下一步
   animgen worker [--once]                    PC 上跑：处理 Mac 经 git 队列发来的 Kimodo 生成和修复任务
@@ -70,6 +71,10 @@ def main(argv: list[str] | None = None) -> int:
     au.add_argument("items", nargs="*", help="start：spec 文件；next/status：clip 名")
     au.add_argument("--seed", type=int, default=0)
     au.add_argument("--only", help="start：只截这几个候选，比如 0,1,4（先用 animgen boxes 筛过）")
+    ex = sub.add_parser("exam", help="新动作考试：完整流程和裸模型对照，见 src/animgen/exam.py")
+    ex.add_argument("action", choices=["brief", "control", "final", "report"])
+    ex.add_argument("items", help="封存的考题 JSON")
+    ex.add_argument("--sha", required=True, help="封存时记下的 sha256，对不上就不开")
     wk = sub.add_parser("worker", help="PC 端队列 worker")
     wk.add_argument("--once", action="store_true")
     wk.add_argument("--poll", type=float, default=10)
@@ -238,6 +243,10 @@ def main(argv: list[str] | None = None) -> int:
             _print(auto.advance(cfg, a.items))
         else:
             _print(auto.status(cfg, a.items or None))
+    elif a.cmd == "exam":
+        from animgen import auto, exam
+        items = exam.load_items(Path(a.items), a.sha)
+        _print(exam.report(cfg, items, auto.MIN_SCORE) if a.action == "report" else getattr(exam, a.action)(cfg, items))
     elif a.cmd == "worker":
         from animgen import jobqueue
         jobqueue.worker(cfg, poll_s=a.poll, once=a.once)

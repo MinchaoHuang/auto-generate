@@ -357,6 +357,7 @@ def conform(cand: Candidate, spec: MotionSpec, poses: dict[str, Any]) -> Candida
       blend_max_deg_per_frame: 过渡段每帧允许的最大关节转角，默认 5°（也用来算建议 fadeTime）
       ground_fix: 脚穿地时抬高根节点，默认 true
       soften_arms: [[起, 止], ...]，这些帧里两条手臂的关节做宽窗口平滑（收势时手突然挪一下），两端渐入渐出
+      smooth_flips: 抹平单帧跳变，默认 true（考试的对照组关掉）
       clear_arms: 手臂压进头、胸口、地面时转开，生成的动作默认 true
       loop: spec.loop 为真时的周期查找参数（min_s、max_s、skip_s、in_place……），见 tools/loop.py
     """
@@ -379,7 +380,7 @@ def conform(cand: Candidate, spec: MotionSpec, poses: dict[str, Any]) -> Candida
     out = Candidate(id=cand.id, source=cand.source, rig=cand.rig, fps=spec.fps, frames=n, rotations=rots,
                     root=root, meta={**cand.meta, "conform": how, "src_frames": src,
                                      "src_window": [round(start, 3), round(start + length, 3)]})
-    flips = smooth_flips(out)
+    flips = smooth_flips(out) if opt.get("smooth_flips", True) else {}
     if flips:
         out.meta["smoothed_flips"] = flips
         out.meta["conform"] += f"，抹平单帧跳变 {sum(len(v) for v in flips.values())} 处（{'、'.join(flips)}）"
