@@ -173,7 +173,7 @@ class MCPStudio(StudioClient):
     """通过 Studio 自带的 StudioMCP（stdio）执行 studio/src/*.luau，再用 screen_capture 拿图。
 
     安全：只在未发布的空 place（PlaceId 0）或配置 [studio].allowed_place_ids 里的测试 place 上操作，
-    其他 place 直接拒绝，避免误改游戏正式 place。所有东西放在 workspace.AnimgenStage 和
+    其他 place 直接拒绝，避免误改游戏正式 place。所有东西放在 workspace.AnimgenStage（设置 stage 可改名）和
     ServerStorage.AnimgenKS 里，不保存、不发布。
     """
 
@@ -193,6 +193,10 @@ class MCPStudio(StudioClient):
 
             self._mcp = StudioMCPClient(self.settings.get("mcp_binary", STUDIO_MCP), self.settings.get("studio_name"))
             self._guard_place()
+            stage = self.settings.get("stage", "AnimgenStage")
+            if stage != "AnimgenStage":  # 几个会话共用一个 Studio 时各用各的台子，互不动对方的 rig
+                run = self._mcp.luau
+                self._mcp.luau = lambda code, *a, **k: run(code.replace("AnimgenStage", stage), *a, **k)
         return self._mcp
 
     def _guard_place(self) -> None:

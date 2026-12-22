@@ -13,6 +13,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import json
 import math
 import subprocess
@@ -105,6 +106,12 @@ def preview(cfg: Config, spec_path: Path, seed: int = 0, verbose: bool = True, a
     for k, name in (("start", spec.start_pose), ("end", spec.end_pose)):
         if name:
             poses[k], poses[k + "_root"] = load_pose(lib.root, name, with_root=True)
+    from animgen.tools.force_layer import auto_plan
+
+    raw = {}
+    if auto_plan(spec):  # 力度层接在没转过手臂的版本上：它自己定出手路线，先转手臂会改掉评审验证过的结果
+        bare = dataclasses.replace(spec, conform={**spec.conform, "clear_arms": False})
+        raw = {c.id: conform(c, bare, poses) for c in cands}
     cands = [conform(c, spec, poses) for c in cands]
     checks = {c.id: hard_check(c, spec, cfg.hard_check, lib.root) for c in cands}
     for c in cands:
@@ -143,7 +150,7 @@ def preview(cfg: Config, spec_path: Path, seed: int = 0, verbose: bool = True, a
             else:
                 new.append(c)
         cands = new
-    cands = _add_force(cands, spec, checks, lambda x: hard_check(x, spec, cfg.hard_check, lib.root), out, say)
+    cands = _add_force(cands, spec, checks, lambda x: hard_check(x, spec, cfg.hard_check, lib.root), out, say, raw)
     rejected = {c.id: [i.__dict__ for i in checks[c.id].issues] for c in cands if not checks[c.id].ok}
     t0 = time.time()
     caps: dict[str, dict[str, Any]] = {}
@@ -166,7 +173,8 @@ def preview(cfg: Config, spec_path: Path, seed: int = 0, verbose: bool = True, a
             "diversity": div["summary"]}
 
 
-def _add_force(cands: list, spec: MotionSpec, checks: dict[str, Any], check, out: Path, say) -> list:
+def _add_force(cands: list, spec: MotionSpec, checks: dict[str, Any], check, out: Path, say,
+               raw: dict[str, Any] | None = None) -> list:
     """直拳、上勾拳套力度层后顶替原候选，斩击两版都留（见 force_layer.auto_plan）。套完硬指标不过、或找不到出手帧，就用原候选。
     分数线不变：套了力度层的候选照样要评审过 MIN_SCORE 才会选定。"""
     from animgen.tools import force_layer as fl
@@ -181,7 +189,14 @@ def _add_force(cands: list, spec: MotionSpec, checks: dict[str, Any], check, out
             res.append(c)
             continue
         try:
-            new, _, chk, n = fl.apply_checked(c, plan, check)
+            new, _, chk, n = fl.apply_checked((raw or {}).get(c.id, c), plan, check)
+            if mode == "both":  # 斩击横过头和胸，套完再把手臂转开
+                from animgen.tools.arm_clear import clear_arms
+
+                cleared = clear_arms(new)
+                if cleared:
+                    new.meta["cleared_arms"] = cleared
+                    chk = check(new)
         except (ValueError, ZeroDivisionError, IndexError) as e:
             say(c.id, f"没套力度层：{e}")
             res.append(c)

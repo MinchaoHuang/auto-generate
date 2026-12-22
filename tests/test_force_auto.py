@@ -31,7 +31,8 @@ class ForceAutoTest(unittest.TestCase):
         new = SimpleNamespace(id="a_force", to_dict=lambda: {})
         chk = SimpleNamespace(ok=ok, issues=[])
         checks = {"a": SimpleNamespace(ok=True)}
-        with tempfile.TemporaryDirectory() as d, mock.patch.object(fl, "apply_checked", return_value=(new, None, chk, 4)):
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(fl, "apply_checked", return_value=(new, None, chk, 4)), \
+                mock.patch("animgen.tools.arm_clear.clear_arms", return_value={}):
             return [x.id for x in steps._add_force([c], spec("x", text), checks, None, Path(d), lambda *a: None)]
 
     def test_layered_version_replaces_or_joins_the_plain_one(self):

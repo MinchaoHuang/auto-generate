@@ -1,7 +1,7 @@
 """手和前臂压进头、胸口、地面时，把上臂绕肩转开到刚好不碰。
 
 生成模型的骨架比 R15 方块身体细，照搬过来手臂常常穿进头或胸口（盲评里最常见的扣分点）。每帧单独找最小的转动：
-优先不转、不把手往下压（蓄力时手本来就要举高）、和上一帧接近；全部帧解完再平滑，平滑后又碰到的帧重解。
+优先不转、举过肩的手不往下压（蓄力时本来就要举高）、和上一帧接近；全部帧解完再平滑，平滑后又碰到的帧重解。
 只改上臂一个关节，手肘和手腕的弯法不变。实在躲不开的帧停在压得最浅的位置，留给评审。
 """
 
@@ -80,9 +80,10 @@ def excess(parts: dict[str, Any], side: str, turn: V3 | None = None) -> float:
 def _solve(parts: dict[str, Any], side: str, near: V3) -> V3:
     """一帧的最小转动。near：上一帧的结果，既是起点也是希望接近的值。"""
     arm = mx.sub(parts[f"{side}Hand"][1], shoulder(parts, side))
+    raised = arm[1] > 0.1  # 手举过肩才怕压低；抱臂、抚胸这类往下让反而不挡脸
 
     def cost(r: V3) -> float:
-        drop = max(0.0, arm[1] - mx.mv(_turn(r), arm)[1])
+        drop = max(0.0, arm[1] - mx.mv(_turn(r), arm)[1]) if raised else 0.0
         return 400 * excess(parts, side, r) + math.sqrt(mx.dot(r, r)) + 0.6 * math.dist(r, near) + 15 * drop
 
     best = min(([0.0, 0.0, 0.0], list(near)), key=cost)
