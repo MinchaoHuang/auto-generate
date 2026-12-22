@@ -1,7 +1,12 @@
 {
-  "state": "running",
+  "state": "done",
   "error": "",
-  "elapsed_s": 0.0,
-  "files": [],
-  "started": "2026-12-22T05:09:40+00:00"
+  "files": [
+    "library/kimodo_runs/e2e_ground_slam_v2/r0/repair_sample_02_14_63/constraints.json",
+    "library/kimodo_runs/e2e_ground_slam_v2/r0/repair_sample_02_14_63/meta.json",
+    "library/kimodo_runs/e2e_ground_slam_v2/r0/repair_sample_02_14_63/sample_00.json",
+    "library/kimodo_runs/e2e_ground_slam_v2/r0/repair_sample_02_14_63/sample_01.json",
+    "library/kimodo_runs/e2e_ground_slam_v2/r0/repair_sample_02_14_63/sample_02.json"
+  ],
+  "elapsed_s": 29.9
 }
