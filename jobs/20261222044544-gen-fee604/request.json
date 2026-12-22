@@ -1,0 +1,404 @@
+{
+  "kind": "gen",
+  "created": "2026-12-22T04:45:45+00:00",
+  "payload": {
+    "spec": {
+      "clip": "e2e_lightning_slash_v2",
+      "category": "combat",
+      "text": "右手斜劈：右手横过身前举到左肩上方蓄力，随后右臂沿斜线从左上猛地劈到右下、在右胯外侧急停，再放松站好",
+      "router_hint": "kimodo",
+      "rig": "R15",
+      "fps": 30,
+      "frames": 69,
+      "loop": false,
+      "priority": "Action",
+      "start_pose": "idle_default",
+      "end_pose": "idle_default",
+      "keyframes": [],
+      "contacts": {},
+      "test_bodies": [
+        "Masculine",
+        "Feminine",
+        "Block"
+      ],
+      "n_candidates": 6,
+      "vfx": [],
+      "procedural": [],
+      "kimodo": {
+        "variants": [
+          {
+            "label": "slash_full",
+            "n": 2,
+            "segments": [
+              {
+                "label": "windup",
+                "duration": 0.6,
+                "prompt": "A person stands upright and raises the right hand across the body to a point above the left shoulder."
+              },
+              {
+                "label": "slash",
+                "duration": 0.8,
+                "prompt": "A person slashes the right arm down diagonally from above the left shoulder to outside the right hip in one very fast stroke, and stops sharply with the arm straight."
+              },
+              {
+                "label": "recover",
+                "duration": 0.9,
+                "prompt": "A person relaxes the right arm to the side and stands still."
+              }
+            ],
+            "keyposes": [
+              {
+                "frame": 0,
+                "pose": "idle"
+              },
+              {
+                "frame": 17,
+                "pose": {
+                  "Chest": [
+                    0.05,
+                    1.0,
+                    0.0
+                  ],
+                  "LeftArm": [
+                    0.35,
+                    -0.9,
+                    -0.2
+                  ],
+                  "RightArm": [
+                    0.96,
+                    -0.25,
+                    0.11
+                  ],
+                  "LeftForeArm": [
+                    0.2,
+                    -0.85,
+                    0.45
+                  ],
+                  "RightForeArm": [
+                    0.98,
+                    0.11,
+                    0.19
+                  ],
+                  "Head": [
+                    0.0,
+                    1.0,
+                    0.03
+                  ]
+                },
+                "yaw": {
+                  "Chest": 40,
+                  "Head": -28
+                }
+              },
+              {
+                "frame": 27,
+                "pose": {
+                  "Chest": [
+                    -0.1,
+                    1.0,
+                    0.22
+                  ],
+                  "LeftArm": [
+                    0.5,
+                    -0.8,
+                    -0.3
+                  ],
+                  "RightArm": [
+                    -0.14,
+                    -0.97,
+                    0.2
+                  ],
+                  "LeftForeArm": [
+                    0.35,
+                    -0.85,
+                    0.3
+                  ],
+                  "RightForeArm": [
+                    -0.17,
+                    -0.96,
+                    0.23
+                  ],
+                  "Head": [
+                    0.0,
+                    1.0,
+                    0.1
+                  ]
+                },
+                "yaw": {
+                  "Chest": -20,
+                  "Head": 15
+                }
+              },
+              {
+                "frame": 38,
+                "pose": {
+                  "Chest": [
+                    -0.1,
+                    1.0,
+                    0.22
+                  ],
+                  "LeftArm": [
+                    0.5,
+                    -0.8,
+                    -0.3
+                  ],
+                  "RightArm": [
+                    -0.14,
+                    -0.97,
+                    0.2
+                  ],
+                  "LeftForeArm": [
+                    0.35,
+                    -0.85,
+                    0.3
+                  ],
+                  "RightForeArm": [
+                    -0.17,
+                    -0.96,
+                    0.23
+                  ],
+                  "Head": [
+                    0.0,
+                    1.0,
+                    0.1
+                  ]
+                },
+                "yaw": {
+                  "Chest": -20,
+                  "Head": 15
+                }
+              },
+              {
+                "frame": 68,
+                "pose": "idle"
+              }
+            ]
+          },
+          {
+            "label": "slash_late",
+            "n": 2,
+            "segments": [
+              {
+                "label": "windup",
+                "duration": 0.6,
+                "prompt": "A swordsman lifts the right arm over to the left side, with the right hand high above the left shoulder."
+              },
+              {
+                "label": "slash",
+                "duration": 0.8,
+                "prompt": "A swordsman cuts hard from the upper left to the lower right with the right arm, the hand sweeping past the front of the chest and finishing low on the right side."
+              },
+              {
+                "label": "recover",
+                "duration": 0.9,
+                "prompt": "A swordsman holds the finish briefly, then lowers the arm and stands at ease."
+              }
+            ],
+            "keyposes": [
+              {
+                "frame": 0,
+                "pose": "idle"
+              },
+              {
+                "frame": 19,
+                "pose": {
+                  "Chest": [
+                    0.05,
+                    1.0,
+                    0.0
+                  ],
+                  "LeftArm": [
+                    0.35,
+                    -0.9,
+                    -0.2
+                  ],
+                  "RightArm": [
+                    0.96,
+                    -0.25,
+                    0.11
+                  ],
+                  "LeftForeArm": [
+                    0.2,
+                    -0.85,
+                    0.45
+                  ],
+                  "RightForeArm": [
+                    0.98,
+                    0.11,
+                    0.19
+                  ],
+                  "Head": [
+                    0.0,
+                    1.0,
+                    0.03
+                  ]
+                },
+                "yaw": {
+                  "Chest": 40,
+                  "Head": -28
+                }
+              },
+              {
+                "frame": 30,
+                "pose": {
+                  "Chest": [
+                    -0.1,
+                    1.0,
+                    0.22
+                  ],
+                  "LeftArm": [
+                    0.5,
+                    -0.8,
+                    -0.3
+                  ],
+                  "RightArm": [
+                    -0.14,
+                    -0.97,
+                    0.2
+                  ],
+                  "LeftForeArm": [
+                    0.35,
+                    -0.85,
+                    0.3
+                  ],
+                  "RightForeArm": [
+                    -0.17,
+                    -0.96,
+                    0.23
+                  ],
+                  "Head": [
+                    0.0,
+                    1.0,
+                    0.1
+                  ]
+                },
+                "yaw": {
+                  "Chest": -20,
+                  "Head": 15
+                }
+              },
+              {
+                "frame": 68,
+                "pose": "idle"
+              }
+            ]
+          },
+          {
+            "label": "slash_hands",
+            "n": 2,
+            "segments": [
+              {
+                "label": "windup",
+                "duration": 0.6,
+                "prompt": "A person stands upright and raises the right hand across the body to a point above the left shoulder."
+              },
+              {
+                "label": "slash",
+                "duration": 0.8,
+                "prompt": "A person slashes the right arm down diagonally from above the left shoulder to outside the right hip in one very fast stroke, and stops sharply with the arm straight."
+              },
+              {
+                "label": "recover",
+                "duration": 0.9,
+                "prompt": "A person relaxes the right arm to the side and stands still."
+              }
+            ],
+            "keyposes": [
+              {
+                "frame": 0,
+                "pose": "idle"
+              },
+              {
+                "frame": 18,
+                "pose": {
+                  "Chest": [
+                    0.05,
+                    1.0,
+                    0.0
+                  ],
+                  "LeftArm": [
+                    0.35,
+                    -0.9,
+                    -0.2
+                  ],
+                  "RightArm": [
+                    0.96,
+                    -0.25,
+                    0.11
+                  ],
+                  "LeftForeArm": [
+                    0.2,
+                    -0.85,
+                    0.45
+                  ],
+                  "RightForeArm": [
+                    0.98,
+                    0.11,
+                    0.19
+                  ],
+                  "Head": [
+                    0.0,
+                    1.0,
+                    0.03
+                  ]
+                },
+                "mode": "hands",
+                "yaw": {
+                  "Chest": 40,
+                  "Head": -28
+                }
+              },
+              {
+                "frame": 28,
+                "pose": {
+                  "Chest": [
+                    -0.1,
+                    1.0,
+                    0.22
+                  ],
+                  "LeftArm": [
+                    0.5,
+                    -0.8,
+                    -0.3
+                  ],
+                  "RightArm": [
+                    -0.14,
+                    -0.97,
+                    0.2
+                  ],
+                  "LeftForeArm": [
+                    0.35,
+                    -0.85,
+                    0.3
+                  ],
+                  "RightForeArm": [
+                    -0.17,
+                    -0.96,
+                    0.23
+                  ],
+                  "Head": [
+                    0.0,
+                    1.0,
+                    0.1
+                  ]
+                },
+                "mode": "hands",
+                "yaw": {
+                  "Chest": -20,
+                  "Head": 15
+                }
+              },
+              {
+                "frame": 68,
+                "pose": "idle"
+              }
+            ]
+          }
+        ]
+      },
+      "conform": {}
+    },
+    "seed": 0,
+    "n": 6
+  }
+}
