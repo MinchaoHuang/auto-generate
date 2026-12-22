@@ -1,0 +1,15 @@
+{
+  "kind": "repair",
+  "created": "2026-12-22T05:10:26+00:00",
+  "payload": {
+    "clip": "e2e_ground_slam_v2",
+    "run": "library/kimodo_runs/e2e_ground_slam_v2/r0",
+    "sample": "sample_03",
+    "frames": [
+      14,
+      63
+    ],
+    "prompt": "A person crouches low, loading the legs for a big jump. | A person springs off the ground into a high vertical jump, lifting the right arm above the head. | A person drops down hard into a kneeling landing on the right knee, driving the right arm straight down until the hand hits the floor. | A person stays low on one knee for a moment, then pushes up with the legs and returns to standing. The motion is smooth and continuous with no sudden twists.",
+    "force": false
+  }
+}
