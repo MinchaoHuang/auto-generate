@@ -1,0 +1,266 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "seed": 0,
+ "n": 6,
+ "duration": 3.0,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "variant": "kick_full",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_00.npz",
+   "prompt": "A person stands facing forward and lifts both hands in front of the chest, getting ready to kick. | A person spins quickly all the way around on the left foot and whips the straight right leg around at waist height in a fast spinning kick. | A person sets the right foot down on the floor, regains balance facing forward, and stands still with the arms lowering to the sides.",
+   "segments": [
+    {
+     "label": "ready",
+     "prompt": "A person stands facing forward and lifts both hands in front of the chest, getting ready to kick.",
+     "duration": 0.5,
+     "start": 0,
+     "end": 15
+    },
+    {
+     "label": "spin_kick",
+     "prompt": "A person spins quickly all the way around on the left foot and whips the straight right leg around at waist height in a fast spinning kick.",
+     "duration": 1.2,
+     "start": 15,
+     "end": 51
+    },
+    {
+     "label": "settle",
+     "prompt": "A person sets the right foot down on the floor, regains balance facing forward, and stands still with the arms lowering to the sides.",
+     "duration": 1.1,
+     "start": 51,
+     "end": 84
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@11+yaw",
+    "fullbody:custom@19+yaw",
+    "fullbody:custom@28+yaw",
+    "fullbody:custom@31+yaw",
+    "fullbody:custom@42+yaw",
+    "fullbody:custom@47+yaw",
+    "fullbody:custom@52+yaw",
+    "fullbody:custom@58+yaw",
+    "fullbody:custom@64+yaw",
+    "fullbody:idle@83"
+   ]
+  },
+  {
+   "sample": "sample_01.json",
+   "variant": "kick_full",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_01.npz",
+   "prompt": "A person stands facing forward and lifts both hands in front of the chest, getting ready to kick. | A person spins quickly all the way around on the left foot and whips the straight right leg around at waist height in a fast spinning kick. | A person sets the right foot down on the floor, regains balance facing forward, and stands still with the arms lowering to the sides.",
+   "segments": [
+    {
+     "label": "ready",
+     "prompt": "A person stands facing forward and lifts both hands in front of the chest, getting ready to kick.",
+     "duration": 0.5,
+     "start": 0,
+     "end": 15
+    },
+    {
+     "label": "spin_kick",
+     "prompt": "A person spins quickly all the way around on the left foot and whips the straight right leg around at waist height in a fast spinning kick.",
+     "duration": 1.2,
+     "start": 15,
+     "end": 51
+    },
+    {
+     "label": "settle",
+     "prompt": "A person sets the right foot down on the floor, regains balance facing forward, and stands still with the arms lowering to the sides.",
+     "duration": 1.1,
+     "start": 51,
+     "end": 84
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@11+yaw",
+    "fullbody:custom@19+yaw",
+    "fullbody:custom@28+yaw",
+    "fullbody:custom@31+yaw",
+    "fullbody:custom@42+yaw",
+    "fullbody:custom@47+yaw",
+    "fullbody:custom@52+yaw",
+    "fullbody:custom@58+yaw",
+    "fullbody:custom@64+yaw",
+    "fullbody:idle@83"
+   ]
+  },
+  {
+   "sample": "sample_02.json",
+   "variant": "kick_full",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_02.npz",
+   "prompt": "A person stands facing forward and lifts both hands in front of the chest, getting ready to kick. | A person spins quickly all the way around on the left foot and whips the straight right leg around at waist height in a fast spinning kick. | A person sets the right foot down on the floor, regains balance facing forward, and stands still with the arms lowering to the sides.",
+   "segments": [
+    {
+     "label": "ready",
+     "prompt": "A person stands facing forward and lifts both hands in front of the chest, getting ready to kick.",
+     "duration": 0.5,
+     "start": 0,
+     "end": 15
+    },
+    {
+     "label": "spin_kick",
+     "prompt": "A person spins quickly all the way around on the left foot and whips the straight right leg around at waist height in a fast spinning kick.",
+     "duration": 1.2,
+     "start": 15,
+     "end": 51
+    },
+    {
+     "label": "settle",
+     "prompt": "A person sets the right foot down on the floor, regains balance facing forward, and stands still with the arms lowering to the sides.",
+     "duration": 1.1,
+     "start": 51,
+     "end": 84
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@11+yaw",
+    "fullbody:custom@19+yaw",
+    "fullbody:custom@28+yaw",
+    "fullbody:custom@31+yaw",
+    "fullbody:custom@42+yaw",
+    "fullbody:custom@47+yaw",
+    "fullbody:custom@52+yaw",
+    "fullbody:custom@58+yaw",
+    "fullbody:custom@64+yaw",
+    "fullbody:idle@83"
+   ]
+  },
+  {
+   "sample": "sample_03.json",
+   "variant": "kick_slow",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_00.npz",
+   "prompt": "A martial artist stands upright and brings both hands up to chest height, eyes on the target ahead. | A martial artist performs a powerful turning roundhouse kick, the body whirling in a full circle while the right leg sweeps a wide horizontal arc through the air. | A martial artist lands the kicking foot, plants both feet apart, and holds a steady upright stance.",
+   "segments": [
+    {
+     "label": "ready",
+     "prompt": "A martial artist stands upright and brings both hands up to chest height, eyes on the target ahead.",
+     "duration": 0.6,
+     "start": 0,
+     "end": 18
+    },
+    {
+     "label": "spin_kick",
+     "prompt": "A martial artist performs a powerful turning roundhouse kick, the body whirling in a full circle while the right leg sweeps a wide horizontal arc through the air.",
+     "duration": 1.2,
+     "start": 18,
+     "end": 54
+    },
+    {
+     "label": "settle",
+     "prompt": "A martial artist lands the kicking foot, plants both feet apart, and holds a steady upright stance.",
+     "duration": 1.0,
+     "start": 54,
+     "end": 84
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@11+yaw",
+    "fullbody:custom@21+yaw",
+    "fullbody:custom@30+yaw",
+    "fullbody:custom@33+yaw",
+    "fullbody:custom@44+yaw",
+    "fullbody:custom@48+yaw",
+    "fullbody:custom@52+yaw",
+    "fullbody:custom@58+yaw",
+    "fullbody:custom@64+yaw",
+    "fullbody:idle@83"
+   ]
+  },
+  {
+   "sample": "sample_04.json",
+   "variant": "kick_slow",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_01.npz",
+   "prompt": "A martial artist stands upright and brings both hands up to chest height, eyes on the target ahead. | A martial artist performs a powerful turning roundhouse kick, the body whirling in a full circle while the right leg sweeps a wide horizontal arc through the air. | A martial artist lands the kicking foot, plants both feet apart, and holds a steady upright stance.",
+   "segments": [
+    {
+     "label": "ready",
+     "prompt": "A martial artist stands upright and brings both hands up to chest height, eyes on the target ahead.",
+     "duration": 0.6,
+     "start": 0,
+     "end": 18
+    },
+    {
+     "label": "spin_kick",
+     "prompt": "A martial artist performs a powerful turning roundhouse kick, the body whirling in a full circle while the right leg sweeps a wide horizontal arc through the air.",
+     "duration": 1.2,
+     "start": 18,
+     "end": 54
+    },
+    {
+     "label": "settle",
+     "prompt": "A martial artist lands the kicking foot, plants both feet apart, and holds a steady upright stance.",
+     "duration": 1.0,
+     "start": 54,
+     "end": 84
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@11+yaw",
+    "fullbody:custom@21+yaw",
+    "fullbody:custom@30+yaw",
+    "fullbody:custom@33+yaw",
+    "fullbody:custom@44+yaw",
+    "fullbody:custom@48+yaw",
+    "fullbody:custom@52+yaw",
+    "fullbody:custom@58+yaw",
+    "fullbody:custom@64+yaw",
+    "fullbody:idle@83"
+   ]
+  },
+  {
+   "sample": "sample_05.json",
+   "variant": "kick_slow",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_02.npz",
+   "prompt": "A martial artist stands upright and brings both hands up to chest height, eyes on the target ahead. | A martial artist performs a powerful turning roundhouse kick, the body whirling in a full circle while the right leg sweeps a wide horizontal arc through the air. | A martial artist lands the kicking foot, plants both feet apart, and holds a steady upright stance.",
+   "segments": [
+    {
+     "label": "ready",
+     "prompt": "A martial artist stands upright and brings both hands up to chest height, eyes on the target ahead.",
+     "duration": 0.6,
+     "start": 0,
+     "end": 18
+    },
+    {
+     "label": "spin_kick",
+     "prompt": "A martial artist performs a powerful turning roundhouse kick, the body whirling in a full circle while the right leg sweeps a wide horizontal arc through the air.",
+     "duration": 1.2,
+     "start": 18,
+     "end": 54
+    },
+    {
+     "label": "settle",
+     "prompt": "A martial artist lands the kicking foot, plants both feet apart, and holds a steady upright stance.",
+     "duration": 1.0,
+     "start": 54,
+     "end": 84
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@11+yaw",
+    "fullbody:custom@21+yaw",
+    "fullbody:custom@30+yaw",
+    "fullbody:custom@33+yaw",
+    "fullbody:custom@44+yaw",
+    "fullbody:custom@48+yaw",
+    "fullbody:custom@52+yaw",
+    "fullbody:custom@58+yaw",
+    "fullbody:custom@64+yaw",
+    "fullbody:idle@83"
+   ]
+  }
+ ]
+}
