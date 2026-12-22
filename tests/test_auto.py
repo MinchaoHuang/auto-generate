@@ -84,6 +84,28 @@ class AutoTest(unittest.TestCase):
         st = auto.status(self.cfg)
         self.assertEqual([(x["clip"], x["state"]) for x in st], [("t_auto", "done")])
 
+    def test_combat_passers_are_ordered_by_pairs(self):
+        self.spec.write_text(json.dumps({**json.loads(self.spec.read_text()), "category": "combat"}))
+        ids = self.start()
+        pv = json.loads((self.out / "preview.json").read_text(encoding="utf-8"))
+        for c in ids:  # 假候选不一定有出手，直接放一张图
+            (self.out / f"{c}.png").write_bytes(b"x")
+            pv["candidates"][c]["strike_sheets"] = {"strike": str(self.out / f"{c}.png")}
+        (self.out / "preview.json").write_text(json.dumps(pv), encoding="utf-8")
+        self.review({ids[0]: 0.9, ids[1]: 0.85, ids[2]: 0.6})
+        r = self.next()
+        self.assertEqual(r["state"], "needs_pairs")
+        self.assertEqual(self.auto_state()["pairs"]["candidates"], ids[:2])  # 差得远的不参加
+        self.assertEqual(self.next()["state"], "needs_pairs")  # 还没投票：原地等
+        key = json.loads((self.out / "pairs" / "key.json").read_text())
+        for j, pairs in key.items():
+            (self.out / "pairs" / f"judge{j}" / "votes.json").write_text(json.dumps(
+                {n: {"winner": "X" if p[0] == ids[1] else "Y"} for n, p in pairs.items()}))
+        r = self.next()
+        self.assertEqual((r["state"], r["selected"]), ("needs_vfx", ids[1]))
+        rk = json.loads((self.out / "ranking.json").read_text(encoding="utf-8"))["ranking"]
+        self.assertEqual([(x["candidate_id"], x["score"]) for x in rk], [(ids[1], 0.85), (ids[0], 0.9), (ids[2], 0.6)])
+
     def test_repair_round_reviews_only_new(self):
         ids = self.start()
         stiff = [{"tag": "stiff", "frames": [5, 20], "note": "僵"}]

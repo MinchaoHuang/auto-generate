@@ -16,6 +16,7 @@
   animgen boxes <clip>...                    不开 Studio 的方块人联系表（Blender，每个 clip 约 2 秒），截帧前先筛一遍
   animgen preview <spec.json>... [--seed N]  出候选 → 硬指标 → Studio 截帧 → 联系表 → 评审任务
   animgen rank <clip> [--reviews FILE]       读 agent 写的 reviews.json，出 ranking.json 和 review.md
+  animgen pairs <clip> [--tally]             过线候选匿名两两比较：出两份任务（X/Y 互换）；--tally 汇总投票、重排
   animgen pick <clip> <candidate_id>         记录人挑的结果
   animgen repair <clip> <candidate> --frames A B [--prompt ...]
                                              局部修复：只重生成 A–B 帧，其余帧不变（Kimodo 在 PC 上生成）
@@ -95,6 +96,9 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("clip")
     r.add_argument("--reviews")
     r.add_argument("--reviewer", default="", help="谁排的，比如 claude-code / codex / antigravity")
+    pr = sub.add_parser("pairs", help="过线候选匿名两两比较")
+    pr.add_argument("clip")
+    pr.add_argument("--tally", action="store_true", help="两份投票都写完后汇总")
     k = sub.add_parser("pick", help="记录人挑的结果")
     k.add_argument("clip")
     k.add_argument("candidate")
@@ -185,6 +189,15 @@ def main(argv: list[str] | None = None) -> int:
         res = steps.rank(cfg, a.clip, Path(a.reviews) if a.reviews else None, a.reviewer)
         _print({"clip": res["clip"], "review_page": str(cfg.resolve("out_dir") / a.clip / "review.md"),
                 "ranking": [(x["candidate_id"], x["score"]) for x in res["ranking"]]})
+    elif a.cmd == "pairs":
+        from animgen.auto import MIN_SCORE
+
+        if a.tally:
+            res = steps.rank_pairs(cfg, a.clip)
+            _print({"pairwise": res["pairwise"], "ranking": [(x["candidate_id"], x["score"]) for x in res["ranking"]]})
+        else:
+            ids = steps.pair_candidates(cfg, a.clip, MIN_SCORE)
+            _print({"candidates": ids, "tasks": [str(t) for t in steps.make_pairs(cfg, a.clip, ids)] if ids else []})
     elif a.cmd == "pick":
         _print(steps.pick(cfg, a.clip, a.candidate, a.note))
     elif a.cmd == "repair":
