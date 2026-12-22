@@ -9,7 +9,7 @@
 local Template = {}
 
 local MAX_SEG = 12
-local MIN_STEP = 0.12 -- stud，走得比这还近就只挪最后一个点
+local MIN_STEP = 0.3 -- stud，走得比这还近就只挪最后一个点
 
 function Template.play(ctx, params)
 	local p = params or {}
@@ -54,7 +54,9 @@ function Template.play(ctx, params)
 			local b = Instance.new("Beam")
 			b.Name = "AnimgenFx_ribbon"
 			b.Attachment0, b.Attachment1 = knots[k], knots[k + 1]
-			b.FaceCamera = true
+			-- 不用 FaceCamera：它让每段各自朝镜头，接头处宽度方向对不上，会露出楔形的缝（2026-12-22 截图看到）。
+			-- 改成每帧把接头转向镜头，相邻两段共用同一个接头，边就连上了
+			b.FaceCamera = false
 			b.Segments = 8
 			b.LightInfluence = 0
 			b.LightEmission = pal.emission or 1
@@ -103,17 +105,39 @@ function Template.play(ctx, params)
 		while #pts > 0 and t - pts[1].t > life do
 			table.remove(pts, 1)
 		end
-		-- 点太多就均匀抽，头尾保留
-		local n = math.min(#pts, maxSeg + 1)
+		-- 走过的点先连成平滑曲线，再按弧长等距取接头：手慢下来时点会挤在一起，直接连会出现扇形的褶子
+		local fine: { Vector3 } = {}
+		for k = 1, #pts - 1 do
+			local p0, p1 = pts[math.max(1, k - 1)].pos, pts[k].pos
+			local p2, p3 = pts[k + 1].pos, pts[math.min(#pts, k + 2)].pos
+			for j = 0, 3 do
+				local u = j / 4
+				table.insert(fine, 0.5 * (2 * p1 + (p2 - p0) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u * u
+					+ (3 * p1 - p0 - 3 * p2 + p3) * u * u * u))
+			end
+		end
+		if #pts > 1 then
+			table.insert(fine, pts[#pts].pos)
+		end
+		local total = 0
+		local at = { 0 }
+		for k = 2, #fine do
+			total += (fine[k] - fine[k - 1]).Magnitude
+			at[k] = total
+		end
+		local n = total < 0.2 and 0 or math.clamp(math.ceil(total / math.max(0.5, w * 0.8)), 1, maxSeg) + 1
 		local sel: { Vector3 } = {}
+		local len: { number } = {}
+		local j = 1
 		for k = 1, n do
-			sel[k] = pts[n > 1 and math.floor((k - 1) * (#pts - 1) / (n - 1) + 0.5) + 1 or 1].pos
+			local d = total * (k - 1) / (n - 1)
+			while j < #fine - 1 and at[j + 1] < d do
+				j += 1
+			end
+			local seg = at[j + 1] - at[j]
+			sel[k] = fine[j]:Lerp(fine[j + 1], seg > 1e-6 and math.clamp((d - at[j]) / seg, 0, 1) or 0)
+			len[k] = d
 		end
-		local len = { 0 }
-		for k = 2, n do
-			len[k] = len[k - 1] + (sel[k] - sel[k - 1]).Magnitude
-		end
-		local total = len[n] or 0
 		if n < 2 or total < 0.2 then
 			for _, row in beams do
 				for _, b in row do
@@ -122,12 +146,24 @@ function Template.play(ctx, params)
 			end
 			return
 		end
+		local cam = workspace.CurrentCamera
+		local eye = cam and cam.CFrame.Position or root.Position + Vector3.new(0, 2, -8)
+		local lastSide: Vector3? = nil
 		for k = 1, n do
 			local a, b = sel[math.max(1, k - 1)], sel[math.min(n, k + 1)]
 			local dir = b - a
 			dir = dir.Magnitude > 1e-3 and dir.Unit or Vector3.xAxis
-			local up = math.abs(dir.Y) > 0.95 and Vector3.zAxis or Vector3.yAxis
-			knots[k].WorldCFrame = CFrame.fromMatrix(sel[k], dir, dir:Cross(up).Unit)
+			-- X = 走向（Beam 的切线），Y = 带子的宽，Z = 朝镜头的法线（2026-12-22 实测：宽度沿 Y）
+			local side = dir:Cross(eye - sel[k])
+			if side.Magnitude < 1e-3 then
+				side = dir:Cross(math.abs(dir.Y) > 0.95 and Vector3.zAxis or Vector3.yAxis)
+			end
+			side = side.Unit
+			if lastSide and side:Dot(lastSide) < 0 then
+				side = -side -- 路线正对镜头拐过去时不要翻面
+			end
+			lastSide = side
+			knots[k].WorldCFrame = CFrame.fromMatrix(sel[k], dir, side, dir:Cross(side).Unit)
 		end
 		local grow = math.min(1, total / (w * 2.5)) -- 刚起步时很短，按长度收窄，不要一出来就是个方块
 		-- 末端停下后整条一起淡掉
