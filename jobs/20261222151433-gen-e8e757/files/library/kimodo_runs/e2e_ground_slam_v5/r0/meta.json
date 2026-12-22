@@ -1,0 +1,269 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "seed": 0,
+ "n": 6,
+ "duration": 3.0,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "variant": "slam_a",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_00.npz",
+   "prompt": "A person bends the knees deeply and swings both arms back. | A person jumps high straight up with the right arm raised overhead, then lands on the same spot on one knee and strikes the ground in front with the closed right hand. | A person kneels still on one knee with the right hand on the ground, then rises and stands relaxed.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A person bends the knees deeply and swings both arms back.",
+     "duration": 0.6,
+     "start": 0,
+     "end": 18
+    },
+    {
+     "label": "leap_slam",
+     "prompt": "A person jumps high straight up with the right arm raised overhead, then lands on the same spot on one knee and strikes the ground in front with the closed right hand.",
+     "duration": 1.6,
+     "start": 18,
+     "end": 66
+    },
+    {
+     "label": "recover",
+     "prompt": "A person kneels still on one knee with the right hand on the ground, then rises and stands relaxed.",
+     "duration": 1.0,
+     "start": 66,
+     "end": 96
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@14",
+    "fullbody:custom@28",
+    "fullbody:custom@39+yaw",
+    "fullbody:custom@44+yaw",
+    "fullbody:custom@49+yaw",
+    "fullbody:custom@53+yaw",
+    "fullbody:idle@95"
+   ]
+  },
+  {
+   "sample": "sample_01.json",
+   "variant": "slam_a",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_01.npz",
+   "prompt": "A person bends the knees deeply and swings both arms back. | A person jumps high straight up with the right arm raised overhead, then lands on the same spot on one knee and strikes the ground in front with the closed right hand. | A person kneels still on one knee with the right hand on the ground, then rises and stands relaxed.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A person bends the knees deeply and swings both arms back.",
+     "duration": 0.6,
+     "start": 0,
+     "end": 18
+    },
+    {
+     "label": "leap_slam",
+     "prompt": "A person jumps high straight up with the right arm raised overhead, then lands on the same spot on one knee and strikes the ground in front with the closed right hand.",
+     "duration": 1.6,
+     "start": 18,
+     "end": 66
+    },
+    {
+     "label": "recover",
+     "prompt": "A person kneels still on one knee with the right hand on the ground, then rises and stands relaxed.",
+     "duration": 1.0,
+     "start": 66,
+     "end": 96
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@14",
+    "fullbody:custom@28",
+    "fullbody:custom@39+yaw",
+    "fullbody:custom@44+yaw",
+    "fullbody:custom@49+yaw",
+    "fullbody:custom@53+yaw",
+    "fullbody:idle@95"
+   ]
+  },
+  {
+   "sample": "sample_02.json",
+   "variant": "slam_a",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_02.npz",
+   "prompt": "A person bends the knees deeply and swings both arms back. | A person jumps high straight up with the right arm raised overhead, then lands on the same spot on one knee and strikes the ground in front with the closed right hand. | A person kneels still on one knee with the right hand on the ground, then rises and stands relaxed.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A person bends the knees deeply and swings both arms back.",
+     "duration": 0.6,
+     "start": 0,
+     "end": 18
+    },
+    {
+     "label": "leap_slam",
+     "prompt": "A person jumps high straight up with the right arm raised overhead, then lands on the same spot on one knee and strikes the ground in front with the closed right hand.",
+     "duration": 1.6,
+     "start": 18,
+     "end": 66
+    },
+    {
+     "label": "recover",
+     "prompt": "A person kneels still on one knee with the right hand on the ground, then rises and stands relaxed.",
+     "duration": 1.0,
+     "start": 66,
+     "end": 96
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@14",
+    "fullbody:custom@28",
+    "fullbody:custom@39+yaw",
+    "fullbody:custom@44+yaw",
+    "fullbody:custom@49+yaw",
+    "fullbody:custom@53+yaw",
+    "fullbody:idle@95"
+   ]
+  },
+  {
+   "sample": "sample_03.json",
+   "variant": "slam_b",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_00.npz",
+   "prompt": "A person crouches low, loading the legs for a big jump. | A person springs off the ground into a high vertical jump, lifting the right arm above the head. | A person drops down hard into a kneeling landing on the right knee, driving the right arm straight down until the hand hits the floor. | A person stays low on one knee for a moment, then pushes up with the legs and returns to standing.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A person crouches low, loading the legs for a big jump.",
+     "duration": 0.6,
+     "start": 0,
+     "end": 18
+    },
+    {
+     "label": "leap",
+     "prompt": "A person springs off the ground into a high vertical jump, lifting the right arm above the head.",
+     "duration": 0.7,
+     "start": 18,
+     "end": 39
+    },
+    {
+     "label": "slam",
+     "prompt": "A person drops down hard into a kneeling landing on the right knee, driving the right arm straight down until the hand hits the floor.",
+     "duration": 0.9,
+     "start": 39,
+     "end": 66
+    },
+    {
+     "label": "recover",
+     "prompt": "A person stays low on one knee for a moment, then pushes up with the legs and returns to standing.",
+     "duration": 1.0,
+     "start": 66,
+     "end": 96
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@14",
+    "fullbody:custom@28",
+    "fullbody:custom@41+yaw",
+    "fullbody:custom@46+yaw",
+    "fullbody:custom@51+yaw",
+    "fullbody:custom@55+yaw",
+    "fullbody:idle@95"
+   ]
+  },
+  {
+   "sample": "sample_04.json",
+   "variant": "slam_b",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_01.npz",
+   "prompt": "A person crouches low, loading the legs for a big jump. | A person springs off the ground into a high vertical jump, lifting the right arm above the head. | A person drops down hard into a kneeling landing on the right knee, driving the right arm straight down until the hand hits the floor. | A person stays low on one knee for a moment, then pushes up with the legs and returns to standing.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A person crouches low, loading the legs for a big jump.",
+     "duration": 0.6,
+     "start": 0,
+     "end": 18
+    },
+    {
+     "label": "leap",
+     "prompt": "A person springs off the ground into a high vertical jump, lifting the right arm above the head.",
+     "duration": 0.7,
+     "start": 18,
+     "end": 39
+    },
+    {
+     "label": "slam",
+     "prompt": "A person drops down hard into a kneeling landing on the right knee, driving the right arm straight down until the hand hits the floor.",
+     "duration": 0.9,
+     "start": 39,
+     "end": 66
+    },
+    {
+     "label": "recover",
+     "prompt": "A person stays low on one knee for a moment, then pushes up with the legs and returns to standing.",
+     "duration": 1.0,
+     "start": 66,
+     "end": 96
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@14",
+    "fullbody:custom@28",
+    "fullbody:custom@41+yaw",
+    "fullbody:custom@46+yaw",
+    "fullbody:custom@51+yaw",
+    "fullbody:custom@55+yaw",
+    "fullbody:idle@95"
+   ]
+  },
+  {
+   "sample": "sample_05.json",
+   "variant": "slam_b",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_02.npz",
+   "prompt": "A person crouches low, loading the legs for a big jump. | A person springs off the ground into a high vertical jump, lifting the right arm above the head. | A person drops down hard into a kneeling landing on the right knee, driving the right arm straight down until the hand hits the floor. | A person stays low on one knee for a moment, then pushes up with the legs and returns to standing.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A person crouches low, loading the legs for a big jump.",
+     "duration": 0.6,
+     "start": 0,
+     "end": 18
+    },
+    {
+     "label": "leap",
+     "prompt": "A person springs off the ground into a high vertical jump, lifting the right arm above the head.",
+     "duration": 0.7,
+     "start": 18,
+     "end": 39
+    },
+    {
+     "label": "slam",
+     "prompt": "A person drops down hard into a kneeling landing on the right knee, driving the right arm straight down until the hand hits the floor.",
+     "duration": 0.9,
+     "start": 39,
+     "end": 66
+    },
+    {
+     "label": "recover",
+     "prompt": "A person stays low on one knee for a moment, then pushes up with the legs and returns to standing.",
+     "duration": 1.0,
+     "start": 66,
+     "end": 96
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@14",
+    "fullbody:custom@28",
+    "fullbody:custom@41+yaw",
+    "fullbody:custom@46+yaw",
+    "fullbody:custom@51+yaw",
+    "fullbody:custom@55+yaw",
+    "fullbody:idle@95"
+   ]
+  }
+ ]
+}
