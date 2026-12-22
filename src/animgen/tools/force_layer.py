@@ -29,6 +29,7 @@ DEFAULTS: dict[str, Any] = {
     # ---- 变速
     "strike_frames": 4,      # 出手（蓄力最低点 → 命中）压到几帧；0 = 不变速
     "hold": 4,               # 命中后几乎停住几帧
+    "hand_back": 0.65,       # 手在身体收招的前百分之几里收回来；越小收手越快
     # ---- 身体。每项是 [蓄力, 命中]，None = 保持原动作
     "hip_yaw": None,         # 骨盆朝向，绝对值（相对角色正前方）
     "chest_yaw": None,       # 胸朝向，绝对值
@@ -54,10 +55,10 @@ PRESETS: dict[str, dict[str, Any]] = {
     # 右手直拳：左脚在前。后手拳靠后脚蹬、胯先转、重心压到前脚。
     # 幅度再大（胯 38°、前倾 10°、骨盆前移 0.5）评审会说前倾过头、后膝太低
     "straight_right": {
-        "hip_yaw": [-18, 26], "chest_yaw": [-32, 44], "head_yaw": [0, 0], "chest_pitch": [-2, 5],
+        "hold": 3, "hand_back": 0.45, "hip_yaw": [-18, 26], "chest_yaw": [-32, 40], "head_yaw": [0, 0], "chest_pitch": [-2, 5],
         "shift": [[0.06, -0.15, -0.22], [-0.06, -0.13, 0.42]],
         "step": {"LeftFoot": [0.0, 0.65], "RightFoot": [0.1, -0.4]}, "pivot": {"RightFoot": [26, 20]}, "own_feet": True,
-        "hands": {"RightHand": {"windup": [0.85, 4.0, 0.55], "strike": [-0.05, 4.1, 99]},
+        "hands": {"RightHand": {"windup": [0.85, 3.85, 0.55], "strike": [0.0, 3.85, 99]},
                   "LeftHand": {"windup": [-0.55, 4.0, 1.45], "strike": [-0.75, 3.95, 0.85], "elbow_down": True}},
     },
     # 右手从左肩斜劈到右胯：先向左拧、重心压左脚，再带着胯向右转、往前下方压。手的轨迹用原动作的
@@ -414,7 +415,7 @@ def layer(cand: Candidate, k: Keys, opts: dict[str, Any]) -> Candidate:
     plan = _foot_plan(cand, src, k, o) if o["plant"] or o["step"] or o["pivot"] else {}
     hip = Env(k, lead=o["hip_lead"], overshoot=o["overshoot"])
     chest = Env(k, lead=o["hip_lead"] / 2, overshoot=o["overshoot"])
-    hand = Env(replace(k, end=_hand_end(k)), delay=0.1 * (k.impact - k.launch), power=1.25)
+    hand = Env(replace(k, end=_hand_end(k, o["hand_back"])), delay=0.1 * (k.impact - k.launch), power=1.25)
     flat = Env(k, lead=1)
 
     def turn(R, env: Env, pair, f):
@@ -478,7 +479,7 @@ def layer(cand: Candidate, k: Keys, opts: dict[str, Any]) -> Candidate:
     for hname, goal in o["hands"].items():
         side = hname[:-4]
         if "strike" in goal:
-            _carry_arm(worlds, side, k)
+            _carry_arm(worlds, side, k, o["hand_back"])
         for f in range(n):
             w, st = hand(f)
             if w + st <= 0:
@@ -508,7 +509,7 @@ def layer(cand: Candidate, k: Keys, opts: dict[str, Any]) -> Candidate:
                 W[side + part] = (R, _pos_of(side + part, *W[par], R))
                 par = side + part
         if "strike" in goal:
-            r, e = int(round(k.release)), min(n - 1, int(math.ceil(_hand_end(k))))
+            r, e = int(round(k.release)), min(n - 1, int(math.ceil(_hand_end(k, o["hand_back"]))))
             _spread(worlds, side, int(math.floor(k.launch)), int(round(k.impact)), lambda f: hand(f)[1])
             _on_line(worlds, side, int(math.floor(k.launch)), int(round(k.impact)))
             _spread(worlds, side, r, e, lambda f: _smooth((f - r) / max(1, e - r)))
@@ -555,10 +556,10 @@ def layer(cand: Candidate, k: Keys, opts: dict[str, Any]) -> Candidate:
     return out
 
 
-def _carry_arm(worlds: list[dict], side: str, k: Keys) -> None:
+def _carry_arm(worlds: list[dict], side: str, k: Keys, back: float) -> None:
     """给了目标点的手：从出手到停住，手臂都从出手那一帧的姿势（相对胸）出发再用 IK 伸到目标，
     去掉原动作出手时的绕路和扭转；收招时再平滑还给原动作。"""
-    a, r, e = int(math.floor(k.launch)), k.release, _hand_end(k)
+    a, r, e = int(math.floor(k.launch)), k.release, _hand_end(k, back)
     parts = [side + x for x in ("UpperArm", "LowerArm", "Hand")]
     base = [mul(tr(worlds[a]["UpperTorso"][0]), worlds[a][p][0]) for p in parts]
     for f in range(a + 1, min(len(worlds), int(math.ceil(e)) + 1)):
@@ -606,9 +607,9 @@ def _on_line(worlds: list[dict], side: str, a: int, b: int) -> None:
             par = p
 
 
-def _hand_end(k: Keys) -> float:
+def _hand_end(k: Keys, back: float) -> float:
     """手比身体先收回来。"""
-    return k.release + 0.65 * (k.end - k.release)
+    return k.release + back * (k.end - k.release)
 
 
 def _root_for(hip) -> V3:
