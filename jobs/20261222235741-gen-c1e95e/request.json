@@ -1,0 +1,43 @@
+{
+  "kind": "gen",
+  "created": "2026-12-22T23:57:42+00:00",
+  "payload": {
+    "spec": {
+      "clip": "examc_x18",
+      "category": "reaction",
+      "text": "肚子挨了一记重击，弯腰捂住，缓一下再站直",
+      "router_hint": "kimodo",
+      "rig": "R15",
+      "fps": 30,
+      "frames": 120,
+      "loop": false,
+      "priority": "Action",
+      "start_pose": null,
+      "end_pose": null,
+      "keyframes": [],
+      "contacts": {},
+      "test_bodies": [
+        "Masculine",
+        "Feminine",
+        "Block"
+      ],
+      "n_candidates": 6,
+      "vfx": [],
+      "procedural": [],
+      "kimodo": {
+        "prompt": "A person is hit hard in the stomach, doubles over and stumbles back slightly, clutching the belly with both hands, stays bent over in pain for a moment, then slowly straightens back up.",
+        "duration": 4.0
+      },
+      "force": {
+        "mode": "off"
+      },
+      "conform": {
+        "clear_arms": false,
+        "ground_fix": false,
+        "smooth_flips": false
+      }
+    },
+    "seed": 0,
+    "n": 6
+  }
+}
