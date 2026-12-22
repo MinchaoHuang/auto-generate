@@ -1,0 +1,64 @@
+{
+  "kind": "gen",
+  "created": "2026-12-22T04:06:29+00:00",
+  "payload": {
+    "spec": {
+      "clip": "e2e_sneak_walk",
+      "category": "locomotion",
+      "text": "潜行走路循环：弯腰、屈膝压低重心，脚尖先着地，左右脚轮流轻轻迈步，手臂屈肘收在身前、小幅摆动；慢速匀速直线向前，原地循环（游戏里由 Humanoid 推着走）",
+      "router_hint": "kimodo",
+      "rig": "R15",
+      "fps": 30,
+      "frames": 48,
+      "loop": true,
+      "priority": "Movement",
+      "start_pose": null,
+      "end_pose": null,
+      "keyframes": [],
+      "contacts": {},
+      "test_bodies": [
+        "Masculine",
+        "Feminine",
+        "Block"
+      ],
+      "n_candidates": 6,
+      "vfx": [],
+      "procedural": [],
+      "kimodo": {
+        "prompt": "A person sneaks forward in a straight line at a slow steady pace, hunched over with bent knees, placing each foot down softly on the toes.",
+        "duration": 8.0,
+        "keyposes": [],
+        "variants": [
+          {
+            "label": "hunched_toes",
+            "prompt": "A person sneaks forward in a straight line at a slow steady pace, hunched over with bent knees, placing each foot down softly on the toes.",
+            "keyposes": [],
+            "n": 2
+          },
+          {
+            "label": "tiptoe_quiet",
+            "prompt": "Someone tiptoes straight ahead with the back bent low and the arms tucked in close, taking careful, quiet, evenly timed steps without stopping.",
+            "keyposes": [],
+            "n": 2
+          },
+          {
+            "label": "thief_creep",
+            "prompt": "A thief creeps forward stealthily in a crouched walk, upper body leaning far forward, lifting each knee and setting the foot down gently, moving in a straight line at a constant slow speed.",
+            "keyposes": [],
+            "n": 2
+          }
+        ]
+      },
+      "conform": {
+        "loop": {
+          "min_s": 1.0,
+          "max_s": 3.2,
+          "skip_s": 1.0,
+          "in_place": true
+        }
+      }
+    },
+    "seed": 0,
+    "n": 6
+  }
+}
