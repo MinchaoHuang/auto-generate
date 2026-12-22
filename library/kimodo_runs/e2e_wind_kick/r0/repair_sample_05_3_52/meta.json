@@ -1,0 +1,211 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "repaired_from": {
+  "run": "/mnt/e/GitHub/auto-generate-worker-out/library/kimodo_runs/e2e_wind_kick/r0",
+  "sample": "sample_05",
+  "npz": "/mnt/e/GitHub/auto-generate-worker-out/library/kimodo_runs/e2e_wind_kick/r0/kimodo_v2/kimodo_v2_01.npz"
+ },
+ "frames": [
+  3,
+  52
+ ],
+ "n": 3,
+ "seed": 2003,
+ "prompt": "A person turns their back, keeps rotating over the right shoulder, and slashes the extended right leg around in a high spinning back kick, arms swinging out for balance. | A person brings the right leg down, stops turning, and stands firmly on both feet facing forward. The motion is smooth and continuous with no sudden twists.",
+ "duration": 2.8,
+ "cfg_weight": null,
+ "spliced": true,
+ "stride": 3,
+ "margin": 8,
+ "constraint_frames": 20,
+ "constraint_frame_list": [
+  0,
+  1,
+  2,
+  53,
+  54,
+  55,
+  56,
+  57,
+  58,
+  59,
+  60,
+  61,
+  64,
+  67,
+  70,
+  73,
+  76,
+  79,
+  82,
+  83
+ ],
+ "gen_seconds": 26.8,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "npz": "kimodo/kimodo_00_spliced.npz",
+   "raw_npz": "kimodo/kimodo_00.npz",
+   "seed": 2003,
+   "prompt": "A person turns their back, keeps rotating over the right shoulder, and slashes the extended right leg around in a high spinning back kick, arms swinging out for balance. | A person brings the right leg down, stops turning, and stands firmly on both feet facing forward. The motion is smooth and continuous with no sudden twists.",
+   "variant": "repair",
+   "metrics": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.0
+    },
+    "inside_diff_cm": {
+     "mean": 16.05,
+     "max": 99.7
+    },
+    "seam_jerk_deg": {
+     "3": {
+      "new": 2.48,
+      "orig": 0.64
+     },
+     "53": {
+      "new": 1.48,
+      "orig": 2.11
+     }
+    },
+    "max_ang_vel_deg": {
+     "new": 62.3,
+     "orig": 85.3
+    },
+    "jerk_p95_deg": 13.97
+   },
+   "metrics_raw": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.07
+    },
+    "seam_jerk_deg": {
+     "3": {
+      "new": 2.48,
+      "orig": 0.64
+     },
+     "53": {
+      "new": 1.48,
+      "orig": 2.11
+     }
+    }
+   }
+  },
+  {
+   "sample": "sample_01.json",
+   "npz": "kimodo/kimodo_01_spliced.npz",
+   "raw_npz": "kimodo/kimodo_01.npz",
+   "seed": 2003,
+   "prompt": "A person turns their back, keeps rotating over the right shoulder, and slashes the extended right leg around in a high spinning back kick, arms swinging out for balance. | A person brings the right leg down, stops turning, and stands firmly on both feet facing forward. The motion is smooth and continuous with no sudden twists.",
+   "variant": "repair",
+   "metrics": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.0
+    },
+    "inside_diff_cm": {
+     "mean": 16.76,
+     "max": 193.66
+    },
+    "seam_jerk_deg": {
+     "3": {
+      "new": 0.77,
+      "orig": 0.64
+     },
+     "53": {
+      "new": 2.13,
+      "orig": 2.11
+     }
+    },
+    "max_ang_vel_deg": {
+     "new": 127.8,
+     "orig": 85.3
+    },
+    "jerk_p95_deg": 21.06
+   },
+   "metrics_raw": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.07
+    },
+    "seam_jerk_deg": {
+     "3": {
+      "new": 0.77,
+      "orig": 0.64
+     },
+     "53": {
+      "new": 2.13,
+      "orig": 2.11
+     }
+    }
+   }
+  },
+  {
+   "sample": "sample_02.json",
+   "npz": "kimodo/kimodo_02_spliced.npz",
+   "raw_npz": "kimodo/kimodo_02.npz",
+   "seed": 2003,
+   "prompt": "A person turns their back, keeps rotating over the right shoulder, and slashes the extended right leg around in a high spinning back kick, arms swinging out for balance. | A person brings the right leg down, stops turning, and stands firmly on both feet facing forward. The motion is smooth and continuous with no sudden twists.",
+   "variant": "repair",
+   "metrics": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.0
+    },
+    "inside_diff_cm": {
+     "mean": 15.29,
+     "max": 92.7
+    },
+    "seam_jerk_deg": {
+     "3": {
+      "new": 2.05,
+      "orig": 0.64
+     },
+     "53": {
+      "new": 1.48,
+      "orig": 2.11
+     }
+    },
+    "max_ang_vel_deg": {
+     "new": 61.5,
+     "orig": 85.3
+    },
+    "jerk_p95_deg": 10.94
+   },
+   "metrics_raw": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.06
+    },
+    "seam_jerk_deg": {
+     "3": {
+      "new": 2.05,
+      "orig": 0.64
+     },
+     "53": {
+      "new": 1.48,
+      "orig": 2.11
+     }
+    }
+   }
+  }
+ ]
+}

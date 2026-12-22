@@ -1,0 +1,263 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "repaired_from": {
+  "run": "/mnt/e/GitHub/auto-generate-worker-out/library/kimodo_runs/e2e_sneak_walk/r0",
+  "sample": "sample_01",
+  "npz": "/mnt/e/GitHub/auto-generate-worker-out/library/kimodo_runs/e2e_sneak_walk/r0/kimodo_v0/kimodo_v0_01.npz"
+ },
+ "frames": [
+  170,
+  230
+ ],
+ "n": 3,
+ "seed": 170,
+ "prompt": "A person sneaks forward in a straight line at a slow steady pace, hunched over with bent knees, placing each foot down softly on the toes. The motion ends in the same pose it started in.",
+ "duration": 8.0,
+ "cfg_weight": null,
+ "spliced": true,
+ "stride": 3,
+ "margin": 8,
+ "constraint_frames": 72,
+ "constraint_frame_list": [
+  0,
+  2,
+  5,
+  8,
+  11,
+  14,
+  17,
+  20,
+  23,
+  26,
+  29,
+  32,
+  35,
+  38,
+  41,
+  44,
+  47,
+  50,
+  53,
+  56,
+  59,
+  62,
+  65,
+  68,
+  71,
+  74,
+  77,
+  80,
+  83,
+  86,
+  89,
+  92,
+  95,
+  98,
+  101,
+  104,
+  107,
+  110,
+  113,
+  116,
+  119,
+  122,
+  125,
+  128,
+  131,
+  134,
+  137,
+  140,
+  143,
+  146,
+  149,
+  152,
+  155,
+  158,
+  161,
+  162,
+  163,
+  164,
+  165,
+  166,
+  167,
+  168,
+  169,
+  231,
+  232,
+  233,
+  234,
+  235,
+  236,
+  237,
+  238,
+  239
+ ],
+ "gen_seconds": 40.5,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "npz": "kimodo/kimodo_00_spliced.npz",
+   "raw_npz": "kimodo/kimodo_00.npz",
+   "seed": 170,
+   "prompt": "A person sneaks forward in a straight line at a slow steady pace, hunched over with bent knees, placing each foot down softly on the toes. The motion ends in the same pose it started in.",
+   "variant": "repair",
+   "metrics": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.0
+    },
+    "inside_diff_cm": {
+     "mean": 7.61,
+     "max": 22.83
+    },
+    "seam_jerk_deg": {
+     "170": {
+      "new": 1.43,
+      "orig": 0.33
+     },
+     "231": {
+      "new": 2.12,
+      "orig": 0.71
+     }
+    },
+    "max_ang_vel_deg": {
+     "new": 14.7,
+     "orig": 14.7
+    },
+    "jerk_p95_deg": 3.15
+   },
+   "metrics_raw": {
+    "constraint_err_cm": {
+     "mean": 3.69,
+     "max": 3.69
+    },
+    "outside_err_cm": {
+     "mean": 3.7
+    },
+    "seam_jerk_deg": {
+     "170": {
+      "new": 1.43,
+      "orig": 0.33
+     },
+     "231": {
+      "new": 2.12,
+      "orig": 0.71
+     }
+    }
+   }
+  },
+  {
+   "sample": "sample_01.json",
+   "npz": "kimodo/kimodo_01_spliced.npz",
+   "raw_npz": "kimodo/kimodo_01.npz",
+   "seed": 170,
+   "prompt": "A person sneaks forward in a straight line at a slow steady pace, hunched over with bent knees, placing each foot down softly on the toes. The motion ends in the same pose it started in.",
+   "variant": "repair",
+   "metrics": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.0
+    },
+    "inside_diff_cm": {
+     "mean": 8.88,
+     "max": 27.74
+    },
+    "seam_jerk_deg": {
+     "170": {
+      "new": 1.06,
+      "orig": 0.33
+     },
+     "231": {
+      "new": 2.81,
+      "orig": 0.71
+     }
+    },
+    "max_ang_vel_deg": {
+     "new": 14.7,
+     "orig": 14.7
+    },
+    "jerk_p95_deg": 3.31
+   },
+   "metrics_raw": {
+    "constraint_err_cm": {
+     "mean": 3.69,
+     "max": 3.69
+    },
+    "outside_err_cm": {
+     "mean": 3.7
+    },
+    "seam_jerk_deg": {
+     "170": {
+      "new": 1.06,
+      "orig": 0.33
+     },
+     "231": {
+      "new": 2.81,
+      "orig": 0.71
+     }
+    }
+   }
+  },
+  {
+   "sample": "sample_02.json",
+   "npz": "kimodo/kimodo_02_spliced.npz",
+   "raw_npz": "kimodo/kimodo_02.npz",
+   "seed": 170,
+   "prompt": "A person sneaks forward in a straight line at a slow steady pace, hunched over with bent knees, placing each foot down softly on the toes. The motion ends in the same pose it started in.",
+   "variant": "repair",
+   "metrics": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.0
+    },
+    "inside_diff_cm": {
+     "mean": 9.14,
+     "max": 34.98
+    },
+    "seam_jerk_deg": {
+     "170": {
+      "new": 1.6,
+      "orig": 0.33
+     },
+     "231": {
+      "new": 3.35,
+      "orig": 0.71
+     }
+    },
+    "max_ang_vel_deg": {
+     "new": 14.7,
+     "orig": 14.7
+    },
+    "jerk_p95_deg": 2.88
+   },
+   "metrics_raw": {
+    "constraint_err_cm": {
+     "mean": 3.69,
+     "max": 3.69
+    },
+    "outside_err_cm": {
+     "mean": 3.7
+    },
+    "seam_jerk_deg": {
+     "170": {
+      "new": 1.6,
+      "orig": 0.33
+     },
+     "231": {
+      "new": 3.34,
+      "orig": 0.71
+     }
+    }
+   }
+  }
+ ]
+}

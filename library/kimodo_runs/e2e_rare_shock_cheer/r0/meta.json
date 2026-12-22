@@ -1,0 +1,244 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "seed": 0,
+ "n": 6,
+ "duration": 4.0,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "variant": "a_full_beats",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_00.npz",
+   "prompt": "A person flinches in surprise, half raises both open hands in front of the waist, and freezes, staring down in disbelief. | A person bends the knees and jumps high straight up on the spot, throwing the right arm overhead, and lands on both feet. | A person stands tall and pumps the right arm up and down above the head in triumph, with a closed hand. | A person lowers the arms to the sides and stands relaxed.",
+   "segments": [
+    {
+     "label": "shock",
+     "prompt": "A person flinches in surprise, half raises both open hands in front of the waist, and freezes, staring down in disbelief.",
+     "duration": 1.2,
+     "start": 0,
+     "end": 36
+    },
+    {
+     "label": "jump",
+     "prompt": "A person bends the knees and jumps high straight up on the spot, throwing the right arm overhead, and lands on both feet.",
+     "duration": 1.2,
+     "start": 36,
+     "end": 72
+    },
+    {
+     "label": "cheer",
+     "prompt": "A person stands tall and pumps the right arm up and down above the head in triumph, with a closed hand.",
+     "duration": 1.0,
+     "start": 72,
+     "end": 102
+    },
+    {
+     "label": "relax",
+     "prompt": "A person lowers the arms to the sides and stands relaxed.",
+     "duration": 0.6,
+     "start": 102,
+     "end": 120
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@18",
+    "fullbody:custom@29",
+    "fullbody:custom@88",
+    "fullbody:idle@118"
+   ]
+  },
+  {
+   "sample": "sample_01.json",
+   "variant": "a_full_beats",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_01.npz",
+   "prompt": "A person flinches in surprise, half raises both open hands in front of the waist, and freezes, staring down in disbelief. | A person bends the knees and jumps high straight up on the spot, throwing the right arm overhead, and lands on both feet. | A person stands tall and pumps the right arm up and down above the head in triumph, with a closed hand. | A person lowers the arms to the sides and stands relaxed.",
+   "segments": [
+    {
+     "label": "shock",
+     "prompt": "A person flinches in surprise, half raises both open hands in front of the waist, and freezes, staring down in disbelief.",
+     "duration": 1.2,
+     "start": 0,
+     "end": 36
+    },
+    {
+     "label": "jump",
+     "prompt": "A person bends the knees and jumps high straight up on the spot, throwing the right arm overhead, and lands on both feet.",
+     "duration": 1.2,
+     "start": 36,
+     "end": 72
+    },
+    {
+     "label": "cheer",
+     "prompt": "A person stands tall and pumps the right arm up and down above the head in triumph, with a closed hand.",
+     "duration": 1.0,
+     "start": 72,
+     "end": 102
+    },
+    {
+     "label": "relax",
+     "prompt": "A person lowers the arms to the sides and stands relaxed.",
+     "duration": 0.6,
+     "start": 102,
+     "end": 120
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@18",
+    "fullbody:custom@29",
+    "fullbody:custom@88",
+    "fullbody:idle@118"
+   ]
+  },
+  {
+   "sample": "sample_02.json",
+   "variant": "b_shock_hands",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_00.npz",
+   "prompt": "A person stands stunned and motionless, hands held out in front of the body, unable to believe what they see. | An overjoyed person leaps into the air with a burst of energy, swinging one arm up toward the sky, and comes down on both feet. | An overjoyed person bounces on the feet and punches the air above the head again and again. | A person calms down, drops the arms, and stands still.",
+   "segments": [
+    {
+     "label": "shock",
+     "prompt": "A person stands stunned and motionless, hands held out in front of the body, unable to believe what they see.",
+     "duration": 1.2,
+     "start": 0,
+     "end": 36
+    },
+    {
+     "label": "jump",
+     "prompt": "An overjoyed person leaps into the air with a burst of energy, swinging one arm up toward the sky, and comes down on both feet.",
+     "duration": 1.1,
+     "start": 36,
+     "end": 69
+    },
+    {
+     "label": "cheer",
+     "prompt": "An overjoyed person bounces on the feet and punches the air above the head again and again.",
+     "duration": 1.0,
+     "start": 69,
+     "end": 99
+    },
+    {
+     "label": "relax",
+     "prompt": "A person calms down, drops the arms, and stands still.",
+     "duration": 0.7,
+     "start": 99,
+     "end": 120
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "hands:custom@24"
+   ]
+  },
+  {
+   "sample": "sample_03.json",
+   "variant": "b_shock_hands",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_01.npz",
+   "prompt": "A person stands stunned and motionless, hands held out in front of the body, unable to believe what they see. | An overjoyed person leaps into the air with a burst of energy, swinging one arm up toward the sky, and comes down on both feet. | An overjoyed person bounces on the feet and punches the air above the head again and again. | A person calms down, drops the arms, and stands still.",
+   "segments": [
+    {
+     "label": "shock",
+     "prompt": "A person stands stunned and motionless, hands held out in front of the body, unable to believe what they see.",
+     "duration": 1.2,
+     "start": 0,
+     "end": 36
+    },
+    {
+     "label": "jump",
+     "prompt": "An overjoyed person leaps into the air with a burst of energy, swinging one arm up toward the sky, and comes down on both feet.",
+     "duration": 1.1,
+     "start": 36,
+     "end": 69
+    },
+    {
+     "label": "cheer",
+     "prompt": "An overjoyed person bounces on the feet and punches the air above the head again and again.",
+     "duration": 1.0,
+     "start": 69,
+     "end": 99
+    },
+    {
+     "label": "relax",
+     "prompt": "A person calms down, drops the arms, and stands still.",
+     "duration": 0.7,
+     "start": 99,
+     "end": 120
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "hands:custom@24"
+   ]
+  },
+  {
+   "sample": "sample_04.json",
+   "variant": "c_loose",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_00.npz",
+   "prompt": "A person jerks back slightly and stands frozen in shock, the arms stiff and slightly away from the body. | A person explodes with joy, jumps up high with both arms thrown overhead, lands, and swings the right arm upward several times to celebrate a big win. | A person lets the arms fall and returns to a calm standing pose.",
+   "segments": [
+    {
+     "label": "shock",
+     "prompt": "A person jerks back slightly and stands frozen in shock, the arms stiff and slightly away from the body.",
+     "duration": 1.0,
+     "start": 0,
+     "end": 30
+    },
+    {
+     "label": "jump_cheer",
+     "prompt": "A person explodes with joy, jumps up high with both arms thrown overhead, lands, and swings the right arm upward several times to celebrate a big win.",
+     "duration": 2.2,
+     "start": 30,
+     "end": 96
+    },
+    {
+     "label": "relax",
+     "prompt": "A person lets the arms fall and returns to a calm standing pose.",
+     "duration": 0.8,
+     "start": 96,
+     "end": 120
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0"
+   ]
+  },
+  {
+   "sample": "sample_05.json",
+   "variant": "c_loose",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_01.npz",
+   "prompt": "A person jerks back slightly and stands frozen in shock, the arms stiff and slightly away from the body. | A person explodes with joy, jumps up high with both arms thrown overhead, lands, and swings the right arm upward several times to celebrate a big win. | A person lets the arms fall and returns to a calm standing pose.",
+   "segments": [
+    {
+     "label": "shock",
+     "prompt": "A person jerks back slightly and stands frozen in shock, the arms stiff and slightly away from the body.",
+     "duration": 1.0,
+     "start": 0,
+     "end": 30
+    },
+    {
+     "label": "jump_cheer",
+     "prompt": "A person explodes with joy, jumps up high with both arms thrown overhead, lands, and swings the right arm upward several times to celebrate a big win.",
+     "duration": 2.2,
+     "start": 30,
+     "end": 96
+    },
+    {
+     "label": "relax",
+     "prompt": "A person lets the arms fall and returns to a calm standing pose.",
+     "duration": 0.8,
+     "start": 96,
+     "end": 120
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0"
+   ]
+  }
+ ]
+}
