@@ -1,0 +1,43 @@
+{
+  "kind": "gen",
+  "created": "2026-12-22T23:52:12+00:00",
+  "payload": {
+    "spec": {
+      "clip": "examc_x07",
+      "category": "emote",
+      "text": "单膝跪地，右手放在胸口，向国王宣誓效忠",
+      "router_hint": "kimodo",
+      "rig": "R15",
+      "fps": 30,
+      "frames": 135,
+      "loop": false,
+      "priority": "Action",
+      "start_pose": null,
+      "end_pose": null,
+      "keyframes": [],
+      "contacts": {},
+      "test_bodies": [
+        "Masculine",
+        "Feminine",
+        "Block"
+      ],
+      "n_candidates": 6,
+      "vfx": [],
+      "procedural": [],
+      "kimodo": {
+        "prompt": "A person steps forward and kneels down on one knee, places the right hand over the heart, and bows the head solemnly, holding the pose like a knight swearing loyalty to a king.",
+        "duration": 4.5
+      },
+      "force": {
+        "mode": "off"
+      },
+      "conform": {
+        "clear_arms": false,
+        "ground_fix": false,
+        "smooth_flips": false
+      }
+    },
+    "seed": 0,
+    "n": 6
+  }
+}
