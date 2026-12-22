@@ -1,0 +1,217 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "repaired_from": {
+  "run": "/mnt/e/GitHub/auto-generate-worker-out/library/kimodo_runs/e2e_npc_bow/r0",
+  "sample": "sample_04",
+  "npz": "/mnt/e/GitHub/auto-generate-worker-out/library/kimodo_runs/e2e_npc_bow/r0/kimodo_v2/kimodo_v2_00.npz"
+ },
+ "frames": [
+  15,
+  80
+ ],
+ "n": 3,
+ "seed": 2015,
+ "prompt": "A courteous host places the right hand on the chest, takes a slow deep bow toward a guest by folding forward at the waist, pauses at the lowest point, then rises back to an upright stance and relaxes the arm. The key pose is reached clearly and fully, and held for a moment. The arms and hands stay clear of the body and head.",
+ "duration": 3.6,
+ "cfg_weight": null,
+ "spliced": true,
+ "stride": 3,
+ "margin": 8,
+ "constraint_frames": 26,
+ "constraint_frame_list": [
+  0,
+  3,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  81,
+  82,
+  83,
+  84,
+  85,
+  86,
+  87,
+  88,
+  89,
+  92,
+  95,
+  98,
+  101,
+  104,
+  107
+ ],
+ "gen_seconds": 26.2,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "npz": "kimodo/kimodo_00_spliced.npz",
+   "raw_npz": "kimodo/kimodo_00.npz",
+   "seed": 2015,
+   "prompt": "A courteous host places the right hand on the chest, takes a slow deep bow toward a guest by folding forward at the waist, pauses at the lowest point, then rises back to an upright stance and relaxes the arm. The key pose is reached clearly and fully, and held for a moment. The arms and hands stay clear of the body and head.",
+   "variant": "repair",
+   "metrics": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.0
+    },
+    "inside_diff_cm": {
+     "mean": 3.85,
+     "max": 17.78
+    },
+    "seam_jerk_deg": {
+     "15": {
+      "new": 3.85,
+      "orig": 0.29
+     },
+     "81": {
+      "new": 0.9,
+      "orig": 0.56
+     }
+    },
+    "max_ang_vel_deg": {
+     "new": 14.0,
+     "orig": 14.0
+    },
+    "jerk_p95_deg": 1.96
+   },
+   "metrics_raw": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.03
+    },
+    "seam_jerk_deg": {
+     "15": {
+      "new": 3.85,
+      "orig": 0.29
+     },
+     "81": {
+      "new": 0.9,
+      "orig": 0.56
+     }
+    }
+   }
+  },
+  {
+   "sample": "sample_01.json",
+   "npz": "kimodo/kimodo_01_spliced.npz",
+   "raw_npz": "kimodo/kimodo_01.npz",
+   "seed": 2015,
+   "prompt": "A courteous host places the right hand on the chest, takes a slow deep bow toward a guest by folding forward at the waist, pauses at the lowest point, then rises back to an upright stance and relaxes the arm. The key pose is reached clearly and fully, and held for a moment. The arms and hands stay clear of the body and head.",
+   "variant": "repair",
+   "metrics": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.0
+    },
+    "inside_diff_cm": {
+     "mean": 2.74,
+     "max": 16.45
+    },
+    "seam_jerk_deg": {
+     "15": {
+      "new": 1.31,
+      "orig": 0.29
+     },
+     "81": {
+      "new": 0.92,
+      "orig": 0.56
+     }
+    },
+    "max_ang_vel_deg": {
+     "new": 14.0,
+     "orig": 14.0
+    },
+    "jerk_p95_deg": 1.81
+   },
+   "metrics_raw": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.03
+    },
+    "seam_jerk_deg": {
+     "15": {
+      "new": 1.31,
+      "orig": 0.29
+     },
+     "81": {
+      "new": 0.92,
+      "orig": 0.56
+     }
+    }
+   }
+  },
+  {
+   "sample": "sample_02.json",
+   "npz": "kimodo/kimodo_02_spliced.npz",
+   "raw_npz": "kimodo/kimodo_02.npz",
+   "seed": 2015,
+   "prompt": "A courteous host places the right hand on the chest, takes a slow deep bow toward a guest by folding forward at the waist, pauses at the lowest point, then rises back to an upright stance and relaxes the arm. The key pose is reached clearly and fully, and held for a moment. The arms and hands stay clear of the body and head.",
+   "variant": "repair",
+   "metrics": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.0
+    },
+    "inside_diff_cm": {
+     "mean": 3.5,
+     "max": 16.25
+    },
+    "seam_jerk_deg": {
+     "15": {
+      "new": 1.02,
+      "orig": 0.29
+     },
+     "81": {
+      "new": 0.56,
+      "orig": 0.56
+     }
+    },
+    "max_ang_vel_deg": {
+     "new": 14.0,
+     "orig": 14.0
+    },
+    "jerk_p95_deg": 1.81
+   },
+   "metrics_raw": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.03
+    },
+    "seam_jerk_deg": {
+     "15": {
+      "new": 1.02,
+      "orig": 0.29
+     },
+     "81": {
+      "new": 0.56,
+      "orig": 0.56
+     }
+    }
+   }
+  }
+ ]
+}
