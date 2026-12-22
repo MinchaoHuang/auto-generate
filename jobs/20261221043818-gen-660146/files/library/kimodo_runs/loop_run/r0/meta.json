@@ -1,0 +1,56 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "seed": 0,
+ "n": 6,
+ "duration": 6.0,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "variant": "plain",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_00.npz",
+   "prompt": "A person runs forward in a straight line at a steady pace, arms pumping back and forth.",
+   "constraints": []
+  },
+  {
+   "sample": "sample_01.json",
+   "variant": "plain",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_01.npz",
+   "prompt": "A person runs forward in a straight line at a steady pace, arms pumping back and forth.",
+   "constraints": []
+  },
+  {
+   "sample": "sample_02.json",
+   "variant": "jog",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_00.npz",
+   "prompt": "Someone jogs straight ahead at a constant speed with an upright torso and rhythmic arm swing.",
+   "constraints": []
+  },
+  {
+   "sample": "sample_03.json",
+   "variant": "jog",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_01.npz",
+   "prompt": "Someone jogs straight ahead at a constant speed with an upright torso and rhythmic arm swing.",
+   "constraints": []
+  },
+  {
+   "sample": "sample_04.json",
+   "variant": "sprint",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_00.npz",
+   "prompt": "An athlete runs fast in a straight line with long strides, leaning slightly forward, arms driving.",
+   "constraints": []
+  },
+  {
+   "sample": "sample_05.json",
+   "variant": "sprint",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_01.npz",
+   "prompt": "An athlete runs fast in a straight line with long strides, leaning slightly forward, arms driving.",
+   "constraints": []
+  }
+ ]
+}
