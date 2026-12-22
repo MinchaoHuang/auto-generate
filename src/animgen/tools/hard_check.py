@@ -70,6 +70,13 @@ def _loop_checks(cand: Candidate, spec: MotionSpec, th: dict[str, Any], metrics:
     metrics["loop_speed"] = lp["speed"]
     metrics["loop_match_rad"] = lp["match_pose_rad"]
     metrics["loop_seam_extra_deg"] = lp.get("seam_extra_deg", lp.get("seam_deg", 0.0))
+    # 待机这类原地循环，周期里几乎不动的话首尾当然对得上，但放进游戏就是一尊雕像
+    from animgen.tools.loop import _qangle, _quats
+    qs = _quats(cand)
+    motion = max((math.degrees(_qangle(q[0], q[f])) for q in qs.values() for f in range(last)), default=0.0)
+    metrics["loop_motion_deg"] = round(motion, 2)
+    if motion < th.get("loop_min_motion_deg", 3.0):
+        out.append(Issue("stiff", [0, last], f"整个周期里动得最多的关节也只转了 {motion:.1f}°，看起来像定住了", "warn"))
     # 首尾完全相同是构造出来的；真正要看的是切点处原动作首尾差多少（被线性摊开了，差得多会让整段看起来在漂）
     if lp["match_pose_rad"] > th.get("loop_seam_tol", 0.1):
         out.append(Issue("loop_seam", [0, last],
