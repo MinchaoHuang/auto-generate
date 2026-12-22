@@ -125,14 +125,15 @@ def _round_dir(out: Path, k: int) -> Path:
     return out / "rounds" / f"r{k}"
 
 
-def write_round(cfg: Config, st: dict[str, Any], ids: list[str]) -> list[Path]:
-    """把这一轮的候选打乱、换成字母，图片也复制成字母名，评审看不出谁是原版、谁是修改版。"""
+def write_round(cfg: Config, st: dict[str, Any], ids: list[str], caps: dict[str, Any] | None = None, name: str = "") -> list[Path]:
+    """把这一轮的候选打乱、换成字母，图片也复制成字母名，评审看不出谁是原版、谁是修改版。
+    caps / name：确认轮用，候选来自不同版本时直接给截帧信息，并放进单独的目录。"""
     from animgen.tools.library import Library
 
     clip = st["clip"]
     out = cfg.resolve("out_dir") / clip
-    k = st["round"]
-    d = _round_dir(out, k)
+    k = name or st["round"]
+    d = out / "rounds" / name if name else _round_dir(out, k)
     if d.exists():
         shutil.rmtree(d)
     d.mkdir(parents=True)
@@ -142,7 +143,7 @@ def write_round(cfg: Config, st: dict[str, Any], ids: list[str]) -> list[Path]:
     key = {chr(65 + i): cid for i, cid in enumerate(order)}
     blind = {}
     for letter, cid in key.items():
-        c = dict(state["candidates"][cid])
+        c = dict((caps or state["candidates"])[cid])
         if c.get("sheet"):
             c["sheet"] = shutil.copy(c["sheet"], d / f"{letter}_sheet.png")
         (d / "frames").mkdir(exist_ok=True)  # 单帧原图，看不清时放大看
@@ -170,14 +171,17 @@ def write_round(cfg: Config, st: dict[str, Any], ids: list[str]) -> list[Path]:
 {steps.REVIEW_FORMAT}
 """, encoding="utf-8")
         tasks.append(t)
-    st["review_tasks"] = [str(t) for t in tasks]
+    if not name:
+        st["review_tasks"] = [str(t) for t in tasks]
     return tasks
 
 
-def _read_round(cfg: Config, st: dict[str, Any]) -> tuple[dict[str, dict[str, Any]] | None, str]:
+def _read_round(cfg: Config, st: dict[str, Any], name: str = "") -> tuple[dict[str, dict[str, Any]] | None, str]:
     from animgen.tools.autofix import load_tag_table, validate_tags
 
     d = _round_dir(cfg.resolve("out_dir") / st["clip"], st["round"])
+    if name:
+        d = d.parent / name
     key = json.loads((d / "key.json").read_text(encoding="utf-8"))
     table = load_tag_table(cfg.resolve("library_dir"))
     res = []
@@ -224,7 +228,7 @@ def advance(cfg: Config, st: dict[str, Any], min_score: float) -> tuple[str, dic
         st["seen"].setdefault(cid, []).append({"round": st["round"], **r})
     ranked = sorted(st["seen"], key=lambda c: -score_of(st, c))
     best = ranked[0]
-    st["history"].append({"t": time.strftime("%Y-%m-%d %H:%M:%S"), "event": "round", "round": st["round"],
+    st["history"].append({"t": time.strftime("%Y-%m-%d %H:%M:%S"), "event": "round", "attempt": st["attempt"], "round": st["round"],
                           "scores": {c: merged[c]["scores"] for c in merged}, "best": [best, score_of(st, best)]})
     # 过线还要求没有哪位评审说“动作不对”：平均分高但有人看不懂的不算数
     ok = [c for c in ranked if score_of(st, c) >= min_score and not any(t["tag"] == "wrong_action" for t in st["seen"][c][-1]["tags"])]
@@ -329,3 +333,57 @@ def write_rewrite_task(cfg: Config, st: dict[str, Any]) -> Path:
     p = out / "rewrite_task.md"
     p.write_text("\n".join(lines), encoding="utf-8")
     return p
+
+
+# ------------------------------------------------------------------ 成绩单和确认轮
+def _first_and_final(st: dict[str, Any]) -> tuple[tuple[int, str, float] | None, tuple[int, str, float] | None]:
+    """(第一版第一轮的最好候选, 全程最好 / 选定的候选)，各是 (第几版, id, 分数)。"""
+    r1 = next((h for h in st["history"] if h.get("event") == "round" and h["attempt"] == 0 and h["round"] == 1), None)
+    first = (0, r1["best"][0], r1["best"][1]) if r1 else None
+    b = st.get("best")
+    return first, (b["attempt"], b["candidate"], b["score"]) if b else None
+
+
+def confirm(cfg: Config, st: dict[str, Any]) -> list[Path]:
+    """全程结束后的确认：第一版第一轮的最好候选和最终候选放在一起，给两个没评过这个动作的评审匿名打分。
+    选定时的分数有“多次打分挑最高”的水分，这一轮没有。两者是同一个就只评它自己。"""
+    out = cfg.resolve("out_dir") / st["clip"]
+    caps = {}
+    for x in _first_and_final(st):
+        if not x:
+            continue
+        att, cid, _ = x
+        base = out / f"attempt{att}" if att != st["attempt"] else out
+        c = json.loads((base / "preview.json").read_text(encoding="utf-8"))["candidates"][cid]
+        if base != out:  # 归档过的，路径要跟着换
+            c = json.loads(json.dumps(c).replace(str(out / "captures"), str(base / "captures")))
+        caps[f"v{att}:{cid}"] = c
+    return write_round(cfg, st, list(caps), caps, "confirm") if caps else []
+
+
+def report(cfg: Config, clips: list[str], min_score: float) -> dict[str, Any]:
+    rows = []
+    for clip in clips:
+        p = cfg.resolve("out_dir") / clip / "auto.json"
+        if not p.exists():
+            rows.append({"clip": clip, "state": "没开始"})
+            continue
+        st = json.loads(p.read_text(encoding="utf-8"))
+        first, final = _first_and_final(st)
+        row = {"clip": clip, "category": st.get("category"), "state": st["state"], "first": first and first[2], "final": final and final[2],
+               "passed": st["state"] in ("needs_vfx", "done"), "rewrites": st["attempt"],
+               "fix_rounds": sum(1 for h in st["history"] if h.get("event") == "round" and h["round"] > 1),
+               "how": ("首轮" if final and first and final[:2] == first[:2] else "自动修" if final and "_w" in final[1] else "改写") if final else None}
+        cdir = cfg.resolve("out_dir") / clip / "rounds" / "confirm"
+        if cdir.exists():
+            got, why = _read_round(cfg, st, "confirm")
+            if got:
+                row["confirm_first"] = got[f"v{first[0]}:{first[1]}"]["score"] if first else None
+                row["confirm_final"] = got[f"v{final[0]}:{final[1]}"]["score"] if final else None
+            else:
+                row["confirm"] = why
+        rows.append(row)
+    n = len(rows)
+    num = lambda k: sum(1 for r in rows if (r.get(k) or 0) >= min_score)  # noqa: E731
+    return {"total": n, "first_round_pass": num("first"), "final_pass": sum(1 for r in rows if r.get("passed")),
+            "confirm_first_pass": num("confirm_first"), "confirm_final_pass": num("confirm_final"), "rows": rows}

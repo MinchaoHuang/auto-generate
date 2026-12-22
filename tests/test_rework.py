@@ -169,6 +169,24 @@ class FlowTest(unittest.TestCase):
         led = rework.read_ledger(self.tmp / "ledger.jsonl")
         self.assertTrue(led and all(x["delta"] == 0.2 and x["resolved"] for x in led))
 
+    def test_confirm_and_report(self):
+        auto.start(self.cfg, [self.spec], verbose=False)
+        self.judge(lambda c: 0.6, lambda c: [{"tag": "stiff", "frames": [0, 29], "note": ""}])
+        self.next()
+        self.judge(lambda c: 0.75 if "_w" in c else 0.55)
+        self.next()
+        st = json.loads((self.out / "auto.json").read_text())
+        self.assertEqual(len(rework.confirm(self.cfg, st)), 2)
+        d = self.out / "rounds/confirm"
+        key = json.loads((d / "key.json").read_text())
+        self.assertEqual(len(key), 2)
+        for j in "ab":
+            (d / f"reviews_{j}.json").write_text(json.dumps({"reviews": [
+                {"candidate_id": k, "score": 0.72 if "_w" in c else 0.5, "tags": []} for k, c in key.items()]}))
+        rep = rework.report(self.cfg, ["t_rw"], 0.7)
+        self.assertEqual([rep[k] for k in ("first_round_pass", "final_pass", "confirm_first_pass", "confirm_final_pass")], [0, 1, 0, 1])
+        self.assertEqual(rep["rows"][0]["how"], "自动修")
+
     def test_wrong_action_goes_to_rewrite_then_fails(self):
         auto.start(self.cfg, [self.spec], verbose=False)
         bad = lambda c: [{"tag": "wrong_action", "frames": [0, 29], "note": "看不懂"}]  # noqa: E731
