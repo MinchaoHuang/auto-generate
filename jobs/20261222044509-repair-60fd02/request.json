@@ -1,0 +1,15 @@
+{
+  "kind": "repair",
+  "created": "2026-12-22T04:45:09+00:00",
+  "payload": {
+    "clip": "e2e_rare_shock_cheer_v2",
+    "run": "library/kimodo_runs/e2e_rare_shock_cheer_v2/r0",
+    "sample": "sample_00",
+    "frames": [
+      70,
+      119
+    ],
+    "prompt": "A person flinches in surprise, half raises both open hands in front of the waist, and freezes, staring down in disbelief. | A person bends the knees and jumps high straight up on the spot, throwing the right arm overhead, and lands on both feet. | A person stands tall and pumps the right arm up and down above the head several times in triumph, with a closed hand. | A person lowers the arms to the sides and stands relaxed. The motion is smooth and continuous with no sudden twists.",
+    "force": false
+  }
+}
