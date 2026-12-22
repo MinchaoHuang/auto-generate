@@ -1,0 +1,43 @@
+{
+  "kind": "gen",
+  "created": "2026-12-22T23:58:31+00:00",
+  "payload": {
+    "spec": {
+      "clip": "examc_x19",
+      "category": "idle",
+      "text": "NPC商人站着等客人，偶尔换个重心，左右看看",
+      "router_hint": "kimodo",
+      "rig": "R15",
+      "fps": 30,
+      "frames": 240,
+      "loop": false,
+      "priority": "Action",
+      "start_pose": null,
+      "end_pose": null,
+      "keyframes": [],
+      "contacts": {},
+      "test_bodies": [
+        "Masculine",
+        "Feminine",
+        "Block"
+      ],
+      "n_candidates": 6,
+      "vfx": [],
+      "procedural": [],
+      "kimodo": {
+        "prompt": "A person stands in place in a relaxed pose waiting, gently shifts weight from one foot to the other, calmly looks to the left, then to the right, and returns to the starting pose.",
+        "duration": 8.0
+      },
+      "force": {
+        "mode": "off"
+      },
+      "conform": {
+        "clear_arms": false,
+        "ground_fix": false,
+        "smooth_flips": false
+      }
+    },
+    "seed": 0,
+    "n": 6
+  }
+}
