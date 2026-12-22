@@ -33,6 +33,7 @@ DEFAULTS: dict[str, Any] = {
     "steady_frac": 0.75,  # 走跑：周期的平均速度和首尾速度都要到巡航速度的这个比例，免得切到起步加速或最后停下来的那段
     "moving_speed": 0.5,  # 巡航速度（stud/s）超过这个才算在移动；待机不做速度筛选
     "in_place": True,
+    "stretch": 1.0,       # 整段先放慢几倍再找周期：生成的待机起伏太急时用（1.5 = 慢一半），min_s / max_s 按放慢后算
     "pin_feet": False,    # 走跑：按触地标记把站立脚在世界里钉住（离线两段 IK，只改腿）。2026-12-22 实测走路的膝盖
                           # 单帧变化变大、2 个候选接缝变差，跑步本身的滑动又很小，默认关
 }
@@ -307,10 +308,15 @@ def conform_loop(cand: Candidate, spec: MotionSpec) -> Candidate:
 
     o = {**DEFAULTS, **((spec.conform or {}).get("loop") or {})}
     src = cand
-    if cand.fps != spec.fps:  # 先统一帧率，周期按 spec.fps 算
-        n = max(2, round((cand.frames - 1) * spec.fps / cand.fps) + 1)
+    slow = float(o.get("stretch", 1.0))  # 放慢几倍：待机的呼吸太急时用，周期长度按放慢后算
+    if cand.fps != spec.fps or slow != 1.0:  # 先统一帧率，周期按 spec.fps 算
+        n = max(2, round((cand.frames - 1) * slow * spec.fps / cand.fps) + 1)
         rots, root = _resample(cand, 0.0, float(cand.frames - 1), n)
         src = Candidate(cand.id, cand.source, cand.rig, spec.fps, n, rots, root, meta=dict(cand.meta))
+        fc = cand.meta.get("foot_contacts")
+        if fc:  # 触地标记跟着重采样
+            src.meta["foot_contacts"] = {k: "".join(v[min(len(v) - 1, round(i * (len(v) - 1) / (n - 1)))] for i in range(n))
+                                         for k, v in fc.items()}
     try:
         cyc = find_cycle(src, o)
     except ValueError as e:

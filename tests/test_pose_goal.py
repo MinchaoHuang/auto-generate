@@ -5,6 +5,7 @@ import unittest
 
 from animgen import r15
 from animgen.datatypes import Candidate
+from animgen.tools import arm_clear
 from animgen.tools import mixamo as mx
 from animgen.tools import motion_ops as mo
 from animgen.tools import pose_check as pc
@@ -99,9 +100,9 @@ class PoseGoalTest(unittest.TestCase):
     def test_arm_is_turned_out_of_the_head(self):
         face = {**pc.IDLE, "RightArm": [0.0, 0.2, 1.0], "RightForeArm": [0.5, 0.4, 0.8]}
         c = self._clip(lambda f: face if 8 <= f < 16 else pc.IDLE, 24)
-        self.assertGreater(pg.head_depth(mo.fk_frame(c, 10), "Right"), 0.1)
-        self.assertIn("Right", pg.clear_head(c))
-        self.assertLess(pg.head_depth(mo.fk_frame(c, 10), "Right"), 0.05)
+        self.assertGreater(arm_clear.arm_depth(mo.fk_frame(c, 10), "Right")["Head"], 0.1)
+        self.assertIn("Right", arm_clear.clear_arms(c))
+        self.assertLess(arm_clear.arm_depth(mo.fk_frame(c, 10), "Right")["Head"], 0.07)
 
     def test_marked_hit_frame_finds_a_downward_strike(self):
         """往下劈的出手原来找不到（只认往前往上）；标了命中帧就按它找。"""

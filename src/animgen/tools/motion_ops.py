@@ -233,12 +233,13 @@ def conform(cand: Candidate, spec: MotionSpec, poses: dict[str, Any]) -> Candida
       blend_frames: 过渡的最少帧数，默认 8（约 0.27 秒）；离 idle 越远自动越长，最多 frames/4
       blend_max_deg_per_frame: 过渡段每帧允许的最大关节转角，默认 5°（也用来算建议 fadeTime）
       ground_fix: 脚穿地时抬高根节点，默认 true
+      clear_arms: 手臂压进头、胸口、地面时转开，生成的动作默认 true
       loop: spec.loop 为真时的周期查找参数（min_s、max_s、skip_s、in_place……），见 tools/loop.py
     """
     if spec.loop:  # 走、跑、待机这类循环动作：自动找周期，见 tools/loop.py
         from animgen.tools.loop import conform_loop
 
-        return conform_loop(cand, spec)
+        return _clear_arms(conform_loop(cand, spec), spec)
     opt: dict[str, Any] = {"window": "auto", "max_speedup": 1.15, "blend_frames": 8, **(spec.conform or {})}
     n = spec.frames
     src = cand.frames
@@ -290,7 +291,18 @@ def conform(cand: Candidate, spec: MotionSpec, poses: dict[str, Any]) -> Candida
         lifted = ground_fix(out)
         if lifted > 0.005:
             out.meta["conform"] += f"，脚穿地处抬高根节点（最多 {lifted:.2f} stud）"
-    return out
+    return _clear_arms(out, spec)
+
+
+def _clear_arms(cand: Candidate, spec: MotionSpec) -> Candidate:
+    """手臂压进头、胸口、地面的帧转开，见 tools/arm_clear.py。默认只对生成的动作做。"""
+    if (spec.conform or {}).get("clear_arms", cand.source == "kimodo"):
+        from animgen.tools.arm_clear import clear_arms
+
+        done = clear_arms(cand, cyclic=bool(spec.loop) and "error" not in cand.meta.get("loop", {}))
+        if done:
+            cand.meta["cleared_arms"] = done
+    return cand
 
 
 def ground_fix(cand: Candidate, smooth: int = 2) -> float:

@@ -62,18 +62,18 @@ def _joint(parts: dict[str, Any], part: str) -> V3:
     return [p[i] + v[i] for i in range(3)]
 
 
-def _two_bone(d: V3, bend: V3) -> tuple[V3, V3, float]:
-    """从髋到踝的向量 d，膝盖朝 bend 弯：返回大腿、小腿朝向和够不到的距离。"""
+def _two_bone(d: V3, bend: V3, l1: float = UPPER, l2: float = LOWER) -> tuple[V3, V3, float]:
+    """从髋到踝的向量 d，膝盖朝 bend 弯：返回大腿、小腿朝向和够不到的距离。l1、l2 是两段骨头的长度，默认是腿。"""
     full = math.sqrt(mx.dot(d, d))
-    n = min(max(full, abs(UPPER - LOWER) + 0.05), 0.999 * (UPPER + LOWER))
+    n = min(max(full, abs(l1 - l2) + 0.05), 0.999 * (l1 + l2))
     u = mx.norm(d)
     b = [bend[i] - mx.dot(bend, u) * u[i] for i in range(3)]
     b = mx.norm(b) if mx.dot(b, b) > 1e-6 else [0.0, 0.0, 1.0]
-    ca = (UPPER ** 2 + n ** 2 - LOWER ** 2) / (2 * UPPER * n)
+    ca = (l1 ** 2 + n ** 2 - l2 ** 2) / (2 * l1 * n)
     ca = max(-1.0, min(1.0, ca))
     sa = math.sqrt(1 - ca * ca)
     thigh = [ca * u[i] + sa * b[i] for i in range(3)]
-    shin = mx.norm([u[i] * n - thigh[i] * UPPER for i in range(3)])
+    shin = mx.norm([u[i] * n - thigh[i] * l1 for i in range(3)])
     return thigh, shin, abs(full - n)
 
 
@@ -281,9 +281,6 @@ def anchor(cand: Candidate, keyposes: list[dict[str, Any]], smooth: int = 2) -> 
     held = settle_holds(cand, kps)
     if held:
         cand.meta["moving_holds"] = held
-    cleared = clear_head(cand)
-    if cleared:
-        cand.meta["cleared_head"] = cleared
     hit = next((k["frame"] for k in kps if k.get("hit")), None)
     if hit is not None:
         cand.meta["strike_at"] = hit  # 命中帧，评审图和力度卡按它找出手窗口
@@ -322,6 +319,7 @@ def settle_holds(cand: Candidate, kps: list[dict[str, Any]], min_len: int = 6) -
             d = mx.mul(mx.tr(mo.q_to_m(q0)), mo.q_to_m(q1))
             step[j] = (mo.m_to_q(d), min(k, cap / ang) if ang > 1.0 else 0.0)
         still = (1.0, 0.0, 0.0, 0.0)
+        planted = [s for s in SIDES if low[s]]
         for f in range(a, min(cand.frames - 1, b + 8) + 1):
             t = f - a
             end = max(0.0, min(1.0, (b + 2 - f) / 5))
@@ -329,93 +327,38 @@ def settle_holds(cand: Candidate, kps: list[dict[str, Any]], min_len: int = 6) -
             u = min(1.0, t / (b - a))
             back = max(0.0, min(1.0, (b + 8 - f) / 8))
             sink = u * u * (3 - 2 * u) * back * back * (3 - 2 * back)
+            wrist = {s: _joint(mo.fk_frame(cand, f), f"{s}Hand") for s in planted}
             for j, (dq, k) in step.items():
                 if j == "UpperTorso" or not (j[:4] == "Left" and low["Left"] or j[:5] == "Right" and low["Right"]):
                     m = mx.mul(mo.euler_m(cand.rotations[j][f]), mo.q_to_m(mo.slerp(still, dq, k * over)))
                 else:
                     m = mo.euler_m(cand.rotations[j][f])
-                if j == "UpperTorso" and not any(low.values()):
-                    p = -math.radians(3.0 * sink)
+                if j == "UpperTorso":
+                    # 手撑地时：砸完胸口震两下，再慢慢抬起来；没撑地时慢慢往前压
+                    lean = 3.0 * sink if not planted else 7.0 * math.exp(-t / 6) * math.sin(2 * math.pi * t / 11) * end - 8.0 * sink
+                    p = -math.radians(lean)
                     m = mx.mul([[1.0, 0.0, 0.0], [0.0, math.cos(p), -math.sin(p)], [0.0, math.sin(p), math.cos(p)]], m)
                 cand.rotations[j][f] = [round(x, 5) for x in mx.euler_xyz(m)]
             if not kneel:
                 cand.root[f][1] = round(cand.root[f][1] - 0.06 * sink - 0.05 * over, 4)
+            for s in planted:
+                _pin_hand(cand, f, s, wrist[s])
         out.append([a, b])
     return out
 
 
-def head_depth(parts: dict[str, Any], side: str, chain: tuple[Any, Any] | None = None) -> float:
-    """这只手和前臂压进头多深（stud，盒子对盒子取样）。chain：(转动, 肩的位置)，先把手臂绕肩转一下再量。"""
-    Rh, ph = parts["Head"]
-    half = [x / 2 for x in r15.PART_SIZES["Head"]]
-    best = 0.0
-    for part in (f"{side}LowerArm", f"{side}Hand"):
-        R, p = parts[part]
-        if chain:
-            turn, sh = chain
-            R, p = mx.mul(turn, R), [sh[i] + v for i, v in enumerate(mx.mv(turn, mx.sub(p, sh)))]
-        rel = mx.sub(p, ph)
-        if mx.dot(rel, rel) > 4.0:
-            continue
-        size = r15.PART_SIZES[part]
-        for a in range(5):
-            for b in range(5):
-                for c in range(5):
-                    if not (a in (0, 4) or b in (0, 4) or c in (0, 4)):
-                        continue
-                    w = mx.sub([p[i] + v for i, v in enumerate(mx.mv(R, [(a / 4 - 0.5) * size[0], (b / 4 - 0.5) * size[1], (c / 4 - 0.5) * size[2]]))], ph)
-                    q = mx.mv(mx.tr(Rh), w)
-                    best = max(best, min(half[i] - abs(q[i]) for i in range(3)))
-    return best
-
-
-def _turn_m(axis: V3, deg: float) -> mx.M3:
-    a = math.radians(deg) / 2
-    n = mx.norm(axis)
-    return mo.q_to_m((math.cos(a), *(math.sin(a) * x for x in n)))
-
-
-def clear_head(cand: Candidate, tol: float = 0.04, limit: int = 40) -> dict[str, list[list[int]]]:
-    """手臂压进头的帧，把上臂绕肩转开到刚好不碰（选转得最少的方向），前后平滑过渡。原地修改，返回 {手: [[起, 止], ...]}。"""
-    n = cand.frames
-    fk = [mo.fk_frame(cand, f) for f in range(n)]
-    out: dict[str, list[list[int]]] = {}
-    axes = [[1.0, 0.0, 0.0], [-1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, -1.0, 0.0], [1.0, 1.0, 0.0], [1.0, -1.0, 0.0], [-1.0, 1.0, 0.0], [-1.0, -1.0, 0.0]]
-    for s in SIDES:
-        depth = [head_depth(p, s) for p in fk]
-        bad = [f for f in range(n) if depth[f] > tol]
-        runs: list[list[int]] = []
-        for f in bad:
-            if runs and f - runs[-1][1] <= 6:
-                runs[-1][1] = f
-            else:
-                runs.append([f, f])
-
-        def angle(f: int, axis: V3) -> int:
-            sh = _joint(fk[f], f"{s}UpperArm")
-            for d in range(0, limit + 1, 2):
-                if head_depth(fk[f], s, (_turn_m(axis, d), sh)) <= tol:
-                    return d
-            return limit + 1
-
-        for a, b in runs:
-            probe = sorted({a, (a + b) // 2, b, max(range(a, b + 1), key=depth.__getitem__)})
-            axis = min(axes, key=lambda x: max(angle(f, x) for f in probe))
-            need = [float(angle(f, axis)) if depth[f] > tol else 0.0 for f in range(n) if a - 8 <= f <= b + 8]
-            if max(need) > limit:  # 哪个方向都转不开，留给评审
-                continue
-            f0 = max(0, a - 8)
-            wide = [max(need[max(0, i - 3):i + 4]) for i in range(len(need))]
-            soft = [sum(wide[max(0, i - 3):i + 4]) / len(wide[max(0, i - 3):i + 4]) for i in range(len(wide))]
-            for i, deg in enumerate(soft):
-                f = f0 + i
-                deg = max(deg, need[i])
-                if deg < 0.1:
-                    continue
-                R = mx.mul(_turn_m(axis, deg), fk[f][f"{s}UpperArm"][0])
-                cand.rotations[f"{s}UpperArm"][f] = [round(x, 5) for x in mx.euler_xyz(mx.mul(mx.tr(fk[f]["UpperTorso"][0]), R))]
-            out.setdefault(s, []).append([a, b])
-    return out
+def _pin_hand(cand: Candidate, f: int, s: str, wrist: V3) -> None:
+    """躯干动了以后，用手臂 IK 把手腕放回原来的位置，手的朝向不变。"""
+    parts = mo.fk_frame(cand, f)
+    up, lo, hd = f"{s}UpperArm", f"{s}LowerArm", f"{s}Hand"
+    sh, el, wr = _joint(parts, up), _joint(parts, lo), _joint(parts, hd)
+    axis = mx.norm(mx.sub(wrist, sh))
+    bend = mx.sub(el, [sh[i] + axis[i] * mx.dot(mx.sub(el, sh), axis) for i in range(3)])
+    a, b, _ = _two_bone(mx.sub(wrist, sh), bend, math.dist(sh, el), math.dist(el, wr))
+    Ru = mx.mul(mx.align(mx.norm(mx.sub(el, sh)), a), parts[up][0])
+    Rl = mx.mul(mx.align(mx.norm(mx.sub(wr, el)), b), parts[lo][0])
+    for part, x, y in ((up, parts["UpperTorso"][0], Ru), (lo, Ru, Rl), (hd, Rl, parts[hd][0])):
+        cand.rotations[part][f] = [round(v, 5) for v in mx.euler_xyz(mx.mul(mx.tr(x), y))]
 
 
 def _foot_rot(yaw: float, heel: float) -> mx.M3:
