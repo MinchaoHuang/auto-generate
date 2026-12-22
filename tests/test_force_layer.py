@@ -76,8 +76,15 @@ class TestLayer(unittest.TestCase):
         self.assertLess(fist[2], -2.5)
         th = {"joint_flip_deg": 45, "foot_slide_tol": 0.05, "contact_height": 0.08, "ground_penetration_tol": 0.05}
         spec = MotionSpec(clip="p", category="combat", text="", frames=60, start_pose=None, end_pose=None)
-        res = hard_check(self.out, spec, th, Path("library"))
+        _, _, res, used = fl.apply_checked(self.src, {"preset": "straight_right"},
+                                           lambda c: hard_check(c, spec, th, Path("library")), **KEYS)
         self.assertTrue(res.ok, res.issues)
+        self.assertLess(used, 8)  # 比原来快，翻转时自动放宽
+
+    def test_elbow_straight_at_impact(self):
+        """目标够不到时手臂完全打直：上臂和前臂对齐。"""
+        p = mo.fk_frame(self.out, 28)
+        self.assertLess(math.degrees(mo.angle_between(p["RightUpperArm"][0], p["RightLowerArm"][0])), 12)
 
     def test_own_feet_replaces_messy_footwork(self):
         """原动作出手时整个人飘起来：开了 own_feet 后前脚仍踩在地上，腿也够得到。"""

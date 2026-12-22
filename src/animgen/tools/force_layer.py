@@ -47,21 +47,22 @@ DEFAULTS: dict[str, Any] = {
     "pivot": {},             # {"RightFoot": [左转角, 抬脚跟角]} 出手时后脚以前脚掌为轴
     # ---- 手：None = 跟着躯干走；{"RightHand": {"windup": [右, 上(离地), 前], "strike": [...]}}
     "hands": {},
+    "wrist_max": 0,          # 手相对前臂最多弯几度，0 = 不管。生成的手腕常常折成近 90°
 }
 
 PRESETS: dict[str, dict[str, Any]] = {
     # 右手直拳：左脚在前。后手拳靠后脚蹬、胯先转、重心压到前脚
     "straight_right": {
         "hip_yaw": [-28, 38], "chest_yaw": [-42, 52], "head_yaw": [0, 0], "chest_pitch": [-3, 10],
-        "shift": [[0.08, -0.22, -0.28], [-0.08, -0.32, 0.5]],
-        "step": {"LeftFoot": [0.0, 0.65], "RightFoot": [0.1, -0.4]}, "pivot": {"RightFoot": [32, 28]}, "own_feet": True,
-        "hands": {"RightHand": {"windup": [0.85, 3.75, 0.55], "strike": [-0.05, 4.15, 99]},
-                  "LeftHand": {"windup": [-0.55, 4.0, 1.45], "strike": [-0.75, 3.95, 0.85]}},
+        "shift": [[0.08, -0.22, -0.28], [-0.08, -0.2, 0.5]],
+        "step": {"LeftFoot": [0.0, 0.65], "RightFoot": [0.1, -0.4]}, "pivot": {"RightFoot": [32, 24]}, "own_feet": True,
+        "hands": {"RightHand": {"windup": [0.85, 4.0, 0.55], "strike": [-0.05, 4.1, 99]},
+                  "LeftHand": {"windup": [-0.55, 4.0, 1.45], "strike": [-0.75, 3.95, 0.85], "elbow_down": True}},
     },
     # 右手从左肩斜劈到右胯：先向左拧、重心压左脚，再带着胯向右转、往前下方压。手的轨迹用原动作的
     "slash_right": {
-        "hip_yaw": [28, -26], "chest_yaw": [55, -38], "head_yaw": [8, 0], "chest_pitch": [-4, 16],
-        "shift": [[-0.18, -0.18, -0.22], [0.12, -0.45, 0.42]],
+        "hip_yaw": [28, -26], "chest_yaw": [55, -38], "head_yaw": [8, 0], "chest_pitch": [-4, 11],
+        "shift": [[-0.18, -0.18, -0.22], [0.12, -0.28, 0.4]],
         "step": {"LeftFoot": [-0.1, -0.4], "RightFoot": [0.1, 0.55]}, "pivot": {"LeftFoot": [-22, 22]}, "strike_frames": 5, "own_feet": True,
     },
     # 右上勾拳：沉下去、右胯后收，再蹬起来，胯和胸一起往左上送
@@ -69,7 +70,7 @@ PRESETS: dict[str, dict[str, Any]] = {
         "hip_yaw": [-28, 36], "chest_yaw": [-45, 48], "head_yaw": [0, 0], "chest_pitch": [8, -8],
         "shift": [[0.15, -0.25, -0.12], [-0.05, 0.0, 0.42]],
         "step": {"LeftFoot": [0.0, 0.5], "RightFoot": [0.1, -0.3]}, "pivot": {"RightFoot": [28, 30]},
-        "strike_frames": 5, "own_feet": True,
+        "strike_frames": 5, "own_feet": True, "wrist_max": 20,
     },
     # 双手往上掀：不转胯，靠下沉、前倾再蹬直
     "lift_both": {
@@ -149,7 +150,7 @@ def find_keys(cand: Candidate, impact: int | None = None, launch: int | None = N
     if not 0 < launch < impact < n - 2:
         raise ValueError(f"关键帧不合理：launch {launch}，impact {impact}，共 {n} 帧")
     start = max(0, launch - 14) if start is None else start
-    return Keys(start, max(start + 1, launch - 3), launch, impact, min(n - 2, impact + 4), min(n - 1, impact + 18))
+    return Keys(start, max(start + 1, launch - 3), launch, impact, min(n - 2, impact + 4), min(n - 1, impact + 22))
 
 
 # ---------------------------------------------------------------- 变速
@@ -238,7 +239,7 @@ def _pos_of(joint_child: str, R_parent, p_parent: V3, R_child) -> V3:
     return sub(_add(p_parent, mv(R_parent, a0)), mv(R_child, a1))
 
 
-def leg_ik(side: str, hip_part, foot_target, src_knee: V3, reach: float = 0.995):
+def leg_ik(side: str, hip_part, foot_target, src_knee: V3, reach: float = 0.9995):
     """骨盆 (R, p) 和脚的目标 (R, p) → 大腿、小腿的世界旋转。够不到时返回的 short > 0。"""
     Rp, pp = hip_part
     Rf, pf = foot_target
@@ -271,25 +272,57 @@ def leg_ik(side: str, hip_part, foot_target, src_knee: V3, reach: float = 0.995)
     return basis(H, K), basis(K, A2), short
 
 
-def arm_ik(side: str, chest, Ru, Rl, Rh, target: V3, reach: float = 0.995):
-    """改动最小的手臂 IK：先只改肘的弯曲量让手到肩的距离对上，再整条手臂转过去。保留原来肘的朝向和扭转。"""
-    S = _add(chest[1], mv(chest[0], r15.JOINT_OFFSETS[f"{side}UpperArm"][0]))
+def _scale_rot(m, t: float):
+    """旋转的角度乘 t（t 可以大于 1），转轴不变。"""
+    q = mo.m_to_q(m)
+    if q[0] < 0:
+        q = tuple(-x for x in q)
+    v = math.sqrt(sum(x * x for x in q[1:]))
+    if v < 1e-6:
+        return m
+    return _axis_m([x / v for x in q[1:]], 2 * math.atan2(v, q[0]) * t)
+
+
+def arm_ik(side: str, chest, Ru, Rl, Rh, target: V3):
+    """改动最小的手臂 IK：先只改肘和腕的弯曲量让手到肩的距离对上，再整条手臂转过去。保留原来肘的朝向。
+    够不到时手臂完全打直（肘角为 0）。R15 的肩关节在上臂内侧，肩、肘、手三个关节共线时看上去肘反而是弯的，
+    所以“直”按部件对齐算，不按关节共线算。"""
+    o = r15.JOINT_OFFSETS
+    S = _add(chest[1], mv(chest[0], o[f"{side}UpperArm"][0]))
+    El, Eh = mul(tr(Ru), Rl), mul(tr(Rl), Rh)
+    if mo.angle_between(Ru, Rl) < math.radians(15):
+        El = _axis_m([1.0, 0.0, 0.0], math.radians(60))  # 原来就是直的：往前弯
+    v1 = sub(o[f"{side}LowerArm"][0], o[f"{side}UpperArm"][1])
+    v2 = sub(o[f"{side}Hand"][0], o[f"{side}LowerArm"][1])
+
+    def pose(t: float):
+        L = _scale_rot(El, t)
+        H = mul(L, _scale_rot(Eh, min(1.0, t)))
+        return L, H, sub(_add(v1, mv(L, v2)), mv(H, o[f"{side}Hand"][1]))
+
+    d = math.dist(S, target)
+    lo, hi = 0.0, min(2.5, math.radians(150) / max(0.2, mo.angle_between(mo.I3, El)))
+    if d < math.hypot(*pose(0.0)[2]):
+        for _ in range(24):
+            mid = (lo + hi) / 2
+            lo, hi = (mid, hi) if math.hypot(*pose(mid)[2]) > d else (lo, mid)
+    L, H, v = pose(lo)
+    R = mul(align(norm(mv(Ru, v)), norm(sub(target, S))), Ru)
+    return R, mul(R, L), mul(R, H)
+
+
+def _elbow_down(side: str, chest, Ru, Rl, Rh, w: float):
+    """绕肩到手的连线转，让肘朝下、略向外，手的位置不变。w 是转过去的比例。"""
     o = r15.JOINT_OFFSETS
     v1 = mv(Ru, sub(o[f"{side}LowerArm"][0], o[f"{side}UpperArm"][1]))
-    v2 = _add(mv(Rl, sub(o[f"{side}Hand"][0], o[f"{side}LowerArm"][1])), mv(Rh, o[f"{side}Hand"][1]), -1.0)
-    l1, l2 = math.hypot(*v1), math.hypot(*v2)
-    d = max(abs(l1 - l2) + 0.05, min(math.dist(S, target), (l1 + l2) * reach))
-    ax = cross(v1, v2)
-    if math.hypot(*ax) < 0.02 * l1 * l2:
-        ax = mv(Ru, [1.0, 0.0, 0.0])
-    ax = norm(ax)
-    cur = math.atan2(dot(cross(v1, v2), ax), dot(v1, v2))
-    want = math.acos(max(-1.0, min(1.0, (d * d - l1 * l1 - l2 * l2) / (2 * l1 * l2))))
-    B = _axis_m(ax, want - cur)
-    w = _add(v1, mv(B, v2))
-    T = align(norm(w), norm(sub(target, S)))
-    TB = mul(T, B)
-    return mul(T, Ru), mul(TB, Rl), mul(TB, Rh)
+    v = sub(_add(v1, mv(Rl, sub(o[f"{side}Hand"][0], o[f"{side}LowerArm"][1]))), mv(Rh, o[f"{side}Hand"][1]))
+    ax = norm(v)
+    want = [0.35 if side == "Right" else -0.35, -1.0, 0.0]
+    p, q = _add(v1, ax, -dot(v1, ax)), _add(want, ax, -dot(want, ax))
+    if math.hypot(*p) < 0.1 or math.hypot(*q) < 0.1:
+        return Ru, Rl, Rh
+    T = _axis_m(ax, w * math.atan2(dot(cross(p, q), ax), dot(p, q)))
+    return mul(T, Ru), mul(T, Rl), mul(T, Rh)
 
 
 # ---------------------------------------------------------------- 脚
@@ -320,8 +353,9 @@ def _foot_plan(cand: Candidate, frames: list[dict], k: Keys, o: dict[str, Any]):
         first = sorted(o["step"]).index(foot) if step else 0
         span = max(4.0, (k.windup - k.start) / max(1, len(o["step"])))
         t0 = k.start + first * span
-        back = max(4.0, (k.end - k.release) / max(1, len(o["step"])))
-        r0 = k.release + (len(o["step"]) - 1 - first) * back
+        wait = 0.3 * (k.end - k.release)  # 身体先往回收，脚再迈，不然前倾着就抬后脚会像飘着
+        back = max(4.0, (k.end - k.release - wait) / max(1, len(o["step"])))
+        r0 = k.release + wait + (len(o["step"]) - 1 - first) * back
         env = Env(k, lead=1)
         out = []
         for f in range(n):
@@ -333,7 +367,7 @@ def _foot_plan(cand: Candidate, frames: list[dict], k: Keys, o: dict[str, Any]):
                 u = (f - t0) / span if f < k.impact else 1 - (f - r0) / back
                 u = max(0.0, min(1.0, u))
                 m = _smooth((u - 0.12) / 0.76)  # 先抬再移，落稳后不再移
-                P = [P[0] + step[0] * m, P[1] + o["step_lift"] * math.sin(math.pi * u) ** 0.7, P[2] - step[1] * m]
+                P = [P[0] + step[0] * m, P[1] + o["step_lift"] * math.sin(math.pi * u), P[2] - step[1] * m]
             if piv:
                 s = max(0.0, env(f)[1])
                 toe = [0.0, -size[1] / 2, -0.28]  # 前脚掌着地点
@@ -383,7 +417,7 @@ def layer(cand: Candidate, k: Keys, opts: dict[str, Any]) -> Candidate:
             side = foot[:-4]
             H = _add(P, mv(R2, r15.JOINT_OFFSETS[f"{side}UpperLeg"][0]))
             A = _add(pl[f][1], mv(pl[f][0], r15.JOINT_OFFSETS[foot][1]))
-            L = 1.93 * 0.985
+            L = 1.93 * (0.998 - 0.013 * min(1.0, sum(hip(f))))  # 站着时腿是直的，发力时留一点弯
             hz = math.hypot(H[0] - A[0], H[2] - A[2])
             need = max(need, H[1] - A[1] - math.sqrt(max(0.05, L * L - hz * hz)))
         pel.append((R2, P))
@@ -434,7 +468,7 @@ def layer(cand: Candidate, k: Keys, opts: dict[str, Any]) -> Candidate:
                     t = [base[0] + q[0], g + q[1], base[2] - q[2]]
                     if q[2] >= 90:
                         S = _add(W["UpperTorso"][1], mv(W["UpperTorso"][0], r15.JOINT_OFFSETS[f"{side}UpperArm"][0]))
-                        t[2] = S[2] - math.sqrt(max(0.1, 1.97 ** 2 - (t[0] - S[0]) ** 2 - (t[1] - S[1]) ** 2))
+                        t[2] = S[2] - math.sqrt(max(0.1, 1.78 ** 2 - (t[0] - S[0]) ** 2 - (t[1] - S[1]) ** 2))
                     pts.append((t, wt))
             if not pts:
                 continue
@@ -442,6 +476,8 @@ def layer(cand: Candidate, k: Keys, opts: dict[str, Any]) -> Candidate:
             t = [sum(p[i] * wt for p, wt in pts) / max(1e-6, tot) for i in range(3)]
             t = _lerp(W[hname][1], t, min(1.0, tot))
             Ru, Rl, Rh = arm_ik(side, W["UpperTorso"], W[f"{side}UpperArm"][0], W[f"{side}LowerArm"][0], W[hname][0], t)
+            if goal.get("elbow_down"):
+                Ru, Rl, Rh = _elbow_down(side, W["UpperTorso"], Ru, Rl, Rh, min(1.0, tot))
             par = "UpperTorso"
             for part, R in (("UpperArm", Ru), ("LowerArm", Rl), ("Hand", Rh)):
                 W[side + part] = (R, _pos_of(side + part, *W[par], R))
@@ -449,7 +485,18 @@ def layer(cand: Candidate, k: Keys, opts: dict[str, Any]) -> Candidate:
         if "strike" in goal:
             r, e = int(round(k.release)), min(n - 1, int(math.ceil(_hand_end(k))))
             _spread(worlds, side, int(math.floor(k.launch)), int(round(k.impact)), lambda f: hand(f)[1])
+            _on_line(worlds, side, int(math.floor(k.launch)), int(round(k.impact)))
             _spread(worlds, side, r, e, lambda f: _smooth((f - r) / max(1, e - r)))
+
+    if o["wrist_max"]:
+        lim = math.radians(o["wrist_max"])
+        for W in worlds:
+            for side in ("Left", "Right"):
+                Rl, Rh = W[side + "LowerArm"][0], W[side + "Hand"][0]
+                ang = mo.angle_between(Rl, Rh)
+                if ang > lim:
+                    R = mul(Rl, _scale_rot(mul(tr(Rl), Rh), lim / ang))
+                    W[side + "Hand"] = (R, _pos_of(side + "Hand", *W[side + "LowerArm"], R))
 
     for f in range(n):
         s, W = src[f], worlds[f]
@@ -511,9 +558,32 @@ def _spread(worlds: list[dict], side: str, a: int, b: int, ease) -> None:
             worlds[f][c] = (R, _pos_of(c, *worlds[f][p], R))
 
 
+def _on_line(worlds: list[dict], side: str, a: int, b: int) -> None:
+    """拳走直线：肘的弯曲量用 _spread 给的，只转整条手臂，让拳落在出手点到命中点的连线上。
+    不做这步的话，胸已经转过去、手臂还没伸直，拳会先甩到身体另一侧再拐回来。"""
+    parts = [side + x for x in ("UpperArm", "LowerArm", "Hand")]
+    A, B = worlds[a][parts[2]][1], worlds[b][parts[2]][1]
+    ab = sub(B, A)
+    last = 0.0
+    for f in range(a + 1, b):
+        W = worlds[f]
+        S = _add(W["UpperTorso"][1], mv(W["UpperTorso"][0], r15.JOINT_OFFSETS[parts[0]][0]))
+        d = math.dist(S, W[parts[2]][1])
+        q = sub(A, S)
+        aa, bb, cc = dot(ab, ab), 2 * dot(ab, q), dot(q, q) - d * d
+        disc = bb * bb - 4 * aa * cc
+        t = (-bb + math.sqrt(disc)) / (2 * aa) if disc > 0 else -bb / (2 * aa)
+        last = t = max(last, min(1.0, t))
+        Rs = arm_ik(side, W["UpperTorso"], *(W[p][0] for p in parts), _add(A, ab, t))
+        par = "UpperTorso"
+        for p, R in zip(parts, Rs):
+            W[p] = (R, _pos_of(p, *W[par], R))
+            par = p
+
+
 def _hand_end(k: Keys) -> float:
     """手比身体先收回来。"""
-    return k.release + 0.8 * (k.end - k.release)
+    return k.release + 0.65 * (k.end - k.release)
 
 
 def _root_for(hip) -> V3:
