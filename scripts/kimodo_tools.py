@@ -18,6 +18,7 @@ spec["kimodo"] 字段：
               yaw 可选：绕竖直轴转这节骨骼（和它带着的子骨骼），正值 = 右半身往前转（右手出拳时转胯的方向）。
               在父骨骼已有的转角上叠加，所以 Chest 写 15、Hips 写 20 时胸一共转 35°；Head 写负值可以让头保持朝前。
               写了朝向的骨骼（比如手臂）仍按写的方向，不跟着转。
+              root_dz 可选：这一帧髋往前（+）或往后（-）移多少米，用来做重心前后移；root_dy 是上下。
               fullbody（默认）约束全身关节位置；hands 只约束双手位置和朝向（加髋），身体其余部分由模型自由发挥
   cfg_weight  可选，[文本权重, 约束权重]
   segments    可选，多段描述时间轴：[{"label", "prompt", "duration"}]，按顺序一段一段生成（Kimodo 的 multi_prompt，
@@ -195,11 +196,12 @@ def build_constraints(kspec: dict) -> list[dict]:
         frames, rots, roots = groups.setdefault(mode, ([], [], []))
         frames.append(int(kp["frame"]))
         rots.append([log_map(R).round(6).tolist() for R in local])
-        roots.append([0.0, round(y, 4), 0.0])
+        dz = float(kp.get("root_dz", 0.0))
+        roots.append([0.0, round(y, 4), round(dz, 4)])
     out = []
     for mode, (frames, rots, roots) in groups.items():
         base = {"frame_indices": frames, "local_joints_rot": rots, "root_positions": roots,
-                "smooth_root_2d": [[0.0, 0.0] for _ in frames]}
+                "smooth_root_2d": [[0.0, r[2]] for r in roots]}
         if mode == "fullbody":
             out.append({"type": "fullbody", **base})
         else:

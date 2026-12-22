@@ -1,0 +1,224 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "seed": 1,
+ "n": 6,
+ "duration": 2.0,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "variant": "seg5_full_6f",
+   "seed": 100,
+   "npz": "kimodo_v0/kimodo_v0_00.npz",
+   "prompt": "A fighter raises both fists into a guard and shifts the weight onto the back foot. | A fighter punches straight ahead with the right hand, rotating the hips and shoulders into the punch. | A fighter pulls the right hand back into a guard with both hands in front of the chest, then lowers the hands and stands.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A fighter raises both fists into a guard and shifts the weight onto the back foot.",
+     "duration": 0.5,
+     "start": 0,
+     "end": 15
+    },
+    {
+     "label": "strike",
+     "prompt": "A fighter punches straight ahead with the right hand, rotating the hips and shoulders into the punch.",
+     "duration": 0.8,
+     "start": 15,
+     "end": 39
+    },
+    {
+     "label": "recover",
+     "prompt": "A fighter pulls the right hand back into a guard with both hands in front of the chest, then lowers the hands and stands.",
+     "duration": 0.7,
+     "start": 39,
+     "end": 60
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@24+yaw",
+    "fullbody:custom@30+yaw",
+    "fullbody:custom@44"
+   ]
+  },
+  {
+   "sample": "sample_01.json",
+   "variant": "seg5_full_6f",
+   "seed": 100,
+   "npz": "kimodo_v0/kimodo_v0_01.npz",
+   "prompt": "A fighter raises both fists into a guard and shifts the weight onto the back foot. | A fighter punches straight ahead with the right hand, rotating the hips and shoulders into the punch. | A fighter pulls the right hand back into a guard with both hands in front of the chest, then lowers the hands and stands.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A fighter raises both fists into a guard and shifts the weight onto the back foot.",
+     "duration": 0.5,
+     "start": 0,
+     "end": 15
+    },
+    {
+     "label": "strike",
+     "prompt": "A fighter punches straight ahead with the right hand, rotating the hips and shoulders into the punch.",
+     "duration": 0.8,
+     "start": 15,
+     "end": 39
+    },
+    {
+     "label": "recover",
+     "prompt": "A fighter pulls the right hand back into a guard with both hands in front of the chest, then lowers the hands and stands.",
+     "duration": 0.7,
+     "start": 39,
+     "end": 60
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@24+yaw",
+    "fullbody:custom@30+yaw",
+    "fullbody:custom@44"
+   ]
+  },
+  {
+   "sample": "sample_02.json",
+   "variant": "seg5_full_4f",
+   "seed": 101,
+   "npz": "kimodo_v1/kimodo_v1_00.npz",
+   "prompt": "A fighter raises both fists into a guard and shifts the weight onto the back foot. | A fighter punches straight ahead with the right hand, rotating the hips and shoulders into the punch. | A fighter pulls the right hand back into a guard with both hands in front of the chest, then lowers the hands and stands.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A fighter raises both fists into a guard and shifts the weight onto the back foot.",
+     "duration": 0.5,
+     "start": 0,
+     "end": 15
+    },
+    {
+     "label": "strike",
+     "prompt": "A fighter punches straight ahead with the right hand, rotating the hips and shoulders into the punch.",
+     "duration": 0.8,
+     "start": 15,
+     "end": 39
+    },
+    {
+     "label": "recover",
+     "prompt": "A fighter pulls the right hand back into a guard with both hands in front of the chest, then lowers the hands and stands.",
+     "duration": 0.7,
+     "start": 39,
+     "end": 60
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@24+yaw",
+    "fullbody:custom@28+yaw",
+    "fullbody:custom@44"
+   ]
+  },
+  {
+   "sample": "sample_03.json",
+   "variant": "seg5_full_4f",
+   "seed": 101,
+   "npz": "kimodo_v1/kimodo_v1_01.npz",
+   "prompt": "A fighter raises both fists into a guard and shifts the weight onto the back foot. | A fighter punches straight ahead with the right hand, rotating the hips and shoulders into the punch. | A fighter pulls the right hand back into a guard with both hands in front of the chest, then lowers the hands and stands.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A fighter raises both fists into a guard and shifts the weight onto the back foot.",
+     "duration": 0.5,
+     "start": 0,
+     "end": 15
+    },
+    {
+     "label": "strike",
+     "prompt": "A fighter punches straight ahead with the right hand, rotating the hips and shoulders into the punch.",
+     "duration": 0.8,
+     "start": 15,
+     "end": 39
+    },
+    {
+     "label": "recover",
+     "prompt": "A fighter pulls the right hand back into a guard with both hands in front of the chest, then lowers the hands and stands.",
+     "duration": 0.7,
+     "start": 39,
+     "end": 60
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@24+yaw",
+    "fullbody:custom@28+yaw",
+    "fullbody:custom@44"
+   ]
+  },
+  {
+   "sample": "sample_04.json",
+   "variant": "seg5_hands_6f",
+   "seed": 102,
+   "npz": "kimodo_v2/kimodo_v2_00.npz",
+   "prompt": "A fighter raises both fists into a guard and shifts the weight onto the back foot. | A fighter punches straight ahead with the right hand, rotating the hips and shoulders into the punch. | A fighter pulls the right hand back into a guard with both hands in front of the chest, then lowers the hands and stands.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A fighter raises both fists into a guard and shifts the weight onto the back foot.",
+     "duration": 0.5,
+     "start": 0,
+     "end": 15
+    },
+    {
+     "label": "strike",
+     "prompt": "A fighter punches straight ahead with the right hand, rotating the hips and shoulders into the punch.",
+     "duration": 0.8,
+     "start": 15,
+     "end": 39
+    },
+    {
+     "label": "recover",
+     "prompt": "A fighter pulls the right hand back into a guard with both hands in front of the chest, then lowers the hands and stands.",
+     "duration": 0.7,
+     "start": 39,
+     "end": 60
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "hands:custom@24+yaw",
+    "hands:custom@30+yaw",
+    "fullbody:custom@44"
+   ]
+  },
+  {
+   "sample": "sample_05.json",
+   "variant": "seg5_hands_6f",
+   "seed": 102,
+   "npz": "kimodo_v2/kimodo_v2_01.npz",
+   "prompt": "A fighter raises both fists into a guard and shifts the weight onto the back foot. | A fighter punches straight ahead with the right hand, rotating the hips and shoulders into the punch. | A fighter pulls the right hand back into a guard with both hands in front of the chest, then lowers the hands and stands.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A fighter raises both fists into a guard and shifts the weight onto the back foot.",
+     "duration": 0.5,
+     "start": 0,
+     "end": 15
+    },
+    {
+     "label": "strike",
+     "prompt": "A fighter punches straight ahead with the right hand, rotating the hips and shoulders into the punch.",
+     "duration": 0.8,
+     "start": 15,
+     "end": 39
+    },
+    {
+     "label": "recover",
+     "prompt": "A fighter pulls the right hand back into a guard with both hands in front of the chest, then lowers the hands and stands.",
+     "duration": 0.7,
+     "start": 39,
+     "end": 60
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "hands:custom@24+yaw",
+    "hands:custom@30+yaw",
+    "fullbody:custom@44"
+   ]
+  }
+ ]
+}
