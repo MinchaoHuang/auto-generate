@@ -1,0 +1,266 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "seed": 0,
+ "n": 6,
+ "duration": 3.0,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "variant": "bow_a",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_00.npz",
+   "prompt": "A person stands upright and brings the right hand up to rest flat on the chest, while the left arm hangs at the side. | A person keeps the right hand on the chest and bows deeply, bending forward from the hips with a straight back and lowered head until the upper body is nearly level. | A person slowly straightens the back up to a tall standing position, then lowers the right hand from the chest down to the side.",
+   "segments": [
+    {
+     "label": "hand_to_chest",
+     "prompt": "A person stands upright and brings the right hand up to rest flat on the chest, while the left arm hangs at the side.",
+     "duration": 0.9,
+     "start": 0,
+     "end": 27
+    },
+    {
+     "label": "bow",
+     "prompt": "A person keeps the right hand on the chest and bows deeply, bending forward from the hips with a straight back and lowered head until the upper body is nearly level.",
+     "duration": 1.3,
+     "start": 27,
+     "end": 66
+    },
+    {
+     "label": "rise",
+     "prompt": "A person slowly straightens the back up to a tall standing position, then lowers the right hand from the chest down to the side.",
+     "duration": 1.4,
+     "start": 66,
+     "end": 108
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@22",
+    "fullbody:custom@34",
+    "fullbody:custom@48",
+    "fullbody:custom@53",
+    "fullbody:custom@58",
+    "fullbody:custom@63",
+    "fullbody:custom@76",
+    "fullbody:custom@88",
+    "fullbody:custom@93",
+    "fullbody:idle@107"
+   ]
+  },
+  {
+   "sample": "sample_01.json",
+   "variant": "bow_a",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_01.npz",
+   "prompt": "A person stands upright and brings the right hand up to rest flat on the chest, while the left arm hangs at the side. | A person keeps the right hand on the chest and bows deeply, bending forward from the hips with a straight back and lowered head until the upper body is nearly level. | A person slowly straightens the back up to a tall standing position, then lowers the right hand from the chest down to the side.",
+   "segments": [
+    {
+     "label": "hand_to_chest",
+     "prompt": "A person stands upright and brings the right hand up to rest flat on the chest, while the left arm hangs at the side.",
+     "duration": 0.9,
+     "start": 0,
+     "end": 27
+    },
+    {
+     "label": "bow",
+     "prompt": "A person keeps the right hand on the chest and bows deeply, bending forward from the hips with a straight back and lowered head until the upper body is nearly level.",
+     "duration": 1.3,
+     "start": 27,
+     "end": 66
+    },
+    {
+     "label": "rise",
+     "prompt": "A person slowly straightens the back up to a tall standing position, then lowers the right hand from the chest down to the side.",
+     "duration": 1.4,
+     "start": 66,
+     "end": 108
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@22",
+    "fullbody:custom@34",
+    "fullbody:custom@48",
+    "fullbody:custom@53",
+    "fullbody:custom@58",
+    "fullbody:custom@63",
+    "fullbody:custom@76",
+    "fullbody:custom@88",
+    "fullbody:custom@93",
+    "fullbody:idle@107"
+   ]
+  },
+  {
+   "sample": "sample_02.json",
+   "variant": "bow_a",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_02.npz",
+   "prompt": "A person stands upright and brings the right hand up to rest flat on the chest, while the left arm hangs at the side. | A person keeps the right hand on the chest and bows deeply, bending forward from the hips with a straight back and lowered head until the upper body is nearly level. | A person slowly straightens the back up to a tall standing position, then lowers the right hand from the chest down to the side.",
+   "segments": [
+    {
+     "label": "hand_to_chest",
+     "prompt": "A person stands upright and brings the right hand up to rest flat on the chest, while the left arm hangs at the side.",
+     "duration": 0.9,
+     "start": 0,
+     "end": 27
+    },
+    {
+     "label": "bow",
+     "prompt": "A person keeps the right hand on the chest and bows deeply, bending forward from the hips with a straight back and lowered head until the upper body is nearly level.",
+     "duration": 1.3,
+     "start": 27,
+     "end": 66
+    },
+    {
+     "label": "rise",
+     "prompt": "A person slowly straightens the back up to a tall standing position, then lowers the right hand from the chest down to the side.",
+     "duration": 1.4,
+     "start": 66,
+     "end": 108
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@22",
+    "fullbody:custom@34",
+    "fullbody:custom@48",
+    "fullbody:custom@53",
+    "fullbody:custom@58",
+    "fullbody:custom@63",
+    "fullbody:custom@76",
+    "fullbody:custom@88",
+    "fullbody:custom@93",
+    "fullbody:idle@107"
+   ]
+  },
+  {
+   "sample": "sample_03.json",
+   "variant": "bow_b",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_00.npz",
+   "prompt": "A person bends the right elbow and lays the right palm over the heart, standing with both feet together. | A person leans the whole upper body far forward and down in a respectful deep bow, looking at the ground, right palm still over the heart and legs straight. | A person lifts the upper body back up until standing straight, looks ahead, and lets the right arm drop to a relaxed position.",
+   "segments": [
+    {
+     "label": "hand_to_chest",
+     "prompt": "A person bends the right elbow and lays the right palm over the heart, standing with both feet together.",
+     "duration": 0.9,
+     "start": 0,
+     "end": 27
+    },
+    {
+     "label": "bow",
+     "prompt": "A person leans the whole upper body far forward and down in a respectful deep bow, looking at the ground, right palm still over the heart and legs straight.",
+     "duration": 1.3,
+     "start": 27,
+     "end": 66
+    },
+    {
+     "label": "rise",
+     "prompt": "A person lifts the upper body back up until standing straight, looks ahead, and lets the right arm drop to a relaxed position.",
+     "duration": 1.4,
+     "start": 66,
+     "end": 108
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@22",
+    "fullbody:custom@34",
+    "fullbody:custom@48",
+    "fullbody:custom@53",
+    "fullbody:custom@58",
+    "fullbody:custom@63",
+    "fullbody:custom@76",
+    "fullbody:custom@88",
+    "fullbody:custom@93",
+    "fullbody:idle@107"
+   ]
+  },
+  {
+   "sample": "sample_04.json",
+   "variant": "bow_b",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_01.npz",
+   "prompt": "A person bends the right elbow and lays the right palm over the heart, standing with both feet together. | A person leans the whole upper body far forward and down in a respectful deep bow, looking at the ground, right palm still over the heart and legs straight. | A person lifts the upper body back up until standing straight, looks ahead, and lets the right arm drop to a relaxed position.",
+   "segments": [
+    {
+     "label": "hand_to_chest",
+     "prompt": "A person bends the right elbow and lays the right palm over the heart, standing with both feet together.",
+     "duration": 0.9,
+     "start": 0,
+     "end": 27
+    },
+    {
+     "label": "bow",
+     "prompt": "A person leans the whole upper body far forward and down in a respectful deep bow, looking at the ground, right palm still over the heart and legs straight.",
+     "duration": 1.3,
+     "start": 27,
+     "end": 66
+    },
+    {
+     "label": "rise",
+     "prompt": "A person lifts the upper body back up until standing straight, looks ahead, and lets the right arm drop to a relaxed position.",
+     "duration": 1.4,
+     "start": 66,
+     "end": 108
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@22",
+    "fullbody:custom@34",
+    "fullbody:custom@48",
+    "fullbody:custom@53",
+    "fullbody:custom@58",
+    "fullbody:custom@63",
+    "fullbody:custom@76",
+    "fullbody:custom@88",
+    "fullbody:custom@93",
+    "fullbody:idle@107"
+   ]
+  },
+  {
+   "sample": "sample_05.json",
+   "variant": "bow_b",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_02.npz",
+   "prompt": "A person bends the right elbow and lays the right palm over the heart, standing with both feet together. | A person leans the whole upper body far forward and down in a respectful deep bow, looking at the ground, right palm still over the heart and legs straight. | A person lifts the upper body back up until standing straight, looks ahead, and lets the right arm drop to a relaxed position.",
+   "segments": [
+    {
+     "label": "hand_to_chest",
+     "prompt": "A person bends the right elbow and lays the right palm over the heart, standing with both feet together.",
+     "duration": 0.9,
+     "start": 0,
+     "end": 27
+    },
+    {
+     "label": "bow",
+     "prompt": "A person leans the whole upper body far forward and down in a respectful deep bow, looking at the ground, right palm still over the heart and legs straight.",
+     "duration": 1.3,
+     "start": 27,
+     "end": 66
+    },
+    {
+     "label": "rise",
+     "prompt": "A person lifts the upper body back up until standing straight, looks ahead, and lets the right arm drop to a relaxed position.",
+     "duration": 1.4,
+     "start": 66,
+     "end": 108
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@22",
+    "fullbody:custom@34",
+    "fullbody:custom@48",
+    "fullbody:custom@53",
+    "fullbody:custom@58",
+    "fullbody:custom@63",
+    "fullbody:custom@76",
+    "fullbody:custom@88",
+    "fullbody:custom@93",
+    "fullbody:idle@107"
+   ]
+  }
+ ]
+}

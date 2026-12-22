@@ -118,10 +118,11 @@ def pose_problems(pose: dict[str, V3], yaw: dict[str, float] | None = None) -> l
 
 
 def solve_arm(side: str, target: V3, pose: dict[str, V3] | None = None, yaw: dict[str, float] | None = None,
-              space: str = "torso", elbow: V3 | None = None) -> tuple[dict[str, V3], float]:
+              space: str = "torso", elbow: V3 | None = None, straight: bool = False) -> tuple[dict[str, V3], float]:
     """手块中心放到 target，返回上臂/前臂朝向和剩余误差（stud）。pose 给出躯干和腿的朝向（不给就是站直）。
     space：torso = 躯干坐标 [左, 上, 前]，相对 UpperTorso 中心；ground = [左, 手底离地高度, 前]，水平方向相对髋。
-    elbow：希望肘朝哪边（默认向下、略向外）。"""
+    elbow：希望肘朝哪边（默认向下、略向外）。
+    straight：整条手臂伸直指向目标（出拳命中帧）。R15 的肩关节偏在上臂内侧，手最远时肘反而是弯的，所以伸直要单独求。"""
     s = 1.0 if side == "Left" else -1.0
     elbow = mx.norm(elbow or [0.5 * s, -1.0, 0.0])
     base = {k: v for k, v in (pose or IDLE).items() if not k.startswith((f"{side}Arm", f"{side}ForeArm"))}
@@ -129,7 +130,7 @@ def solve_arm(side: str, target: V3, pose: dict[str, V3] | None = None, yaw: dic
     def build(a: list[float]) -> dict[str, V3]:
         def d(t: float, p: float) -> V3:
             return [math.cos(p) * math.sin(t), math.sin(p), math.cos(p) * math.cos(t)]
-        return {f"{side}Arm": d(a[0], a[1]), f"{side}ForeArm": d(a[2], a[3])}
+        return {f"{side}Arm": d(a[0], a[1]), f"{side}ForeArm": d(a[0], a[1]) if straight else d(a[2], a[3])}
 
     # 躯干和腿不动，只重算这条手臂（整副骨架 FK 太慢）
     G = _bone_rots(base, yaw or {})
@@ -153,16 +154,16 @@ def solve_arm(side: str, target: V3, pose: dict[str, V3] | None = None, yaw: dic
     def cost(a: list[float]) -> tuple[float, float]:
         p = build(a)
         err = math.dist(hand(p), target)
-        return err * err + 0.03 * (1 - mx.dot(p[f"{side}Arm"], elbow)), err
+        return err * err + 0.004 * (1 - mx.dot(p[f"{side}Arm"], elbow)), err
 
     best, best_c = [0.0] * 4, (9e9, 9e9)
     for t in (-2.0, -0.7, 0.7, 2.0):
-        for t2 in (-1.5, 0.0, 1.5):
+        for t2 in (0.0,) if straight else (-1.5, 0.0, 1.5):
             a, step = [t, -0.7, t2, 0.0], 0.5
             c = cost(a)
             while step > 0.004:
                 moved = False
-                for i in range(4):
+                for i in range(2 if straight else 4):
                     for sg in (1, -1):
                         b = list(a)
                         b[i] += sg * step
@@ -230,7 +231,9 @@ def reached(cand: Candidate, f: int, pose: dict[str, V3], yaw: dict[str, float] 
 
 def spec_keyposes(spec: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:
     """spec 里所有直接写朝向的 keypose（有 variants 就看 variants，否则看顶层），去掉重复的。"""
-    k = spec.get("kimodo") or {}
+    from . import pose_goal
+
+    k = pose_goal.compile_kimodo(spec.get("kimodo") or {})
     groups = [(v.get("label", f"variant{i}"), v.get("keyposes") or []) for i, v in enumerate(k.get("variants") or [])]
     out, seen = [], set()
     for label, kps in groups or [("", k.get("keyposes") or [])]:
@@ -247,6 +250,8 @@ def check_spec(spec: dict[str, Any]) -> list[dict[str, Any]]:
     rows = []
     for label, kp in spec_keyposes(spec):
         c = keypose_candidate(kp["pose"], kp.get("yaw"))
+        solved = kp.get("solved") or {}
         rows.append({"variant": label, "frame": kp["frame"], **measure(c),
-                     "problems": pose_problems(kp["pose"], kp.get("yaw"))})
+                     **{k: solved[k] for k in ("shift", "drop", "elbow_deg", "notes") if k in solved},
+                     "problems": solved.get("problems", pose_problems(kp["pose"], kp.get("yaw")))})
     return rows
