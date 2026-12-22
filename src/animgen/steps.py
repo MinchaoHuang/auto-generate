@@ -22,6 +22,7 @@ from typing import Any
 
 from animgen.config import REPO_ROOT, Config
 from animgen.datatypes import Capture, MotionSpec
+from animgen.tools import pose_check
 from animgen.tools.generators import make_generators
 from animgen.tools.hard_check import hard_check
 from animgen.vfx_recipes import expand as expand_recipes
@@ -86,6 +87,9 @@ def preview(cfg: Config, spec_path: Path, seed: int = 0, verbose: bool = True, a
     gen = gens.get(spec.router_hint) or next(iter(gens.values()))
     n_frames = int(cfg.pipeline.get("frames_per_body", 6))
     timing: dict[str, float] = {}
+    for row in pose_check.check_spec(json.loads(Path(spec_path).read_text(encoding="utf-8"))):
+        for prob in row["problems"]:
+            say(f"⚠ keypose {row['variant']} 第 {row['frame']} 帧：{prob}（用 animgen pose solve 重算手臂朝向）")
 
     t0 = time.time()
     cands = gen.generate(spec, spec.n_candidates, seed=seed)

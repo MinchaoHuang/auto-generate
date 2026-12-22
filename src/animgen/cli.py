@@ -6,6 +6,9 @@
   animgen worker [--once]                    PC 上跑：处理 Mac 经 git 队列发来的 Kimodo 生成和修复任务
   animgen check                              检查 Blender、动作库、Studio 连接
   animgen context "<需求>"                    写 spec 用的参考（相似 spec、rubric、姿势、动作库）
+  animgen pose check <spec.json>...          出候选前离线查 keypose：手落在哪、有没有插进头或躯干、膝和脚的离地高度
+  animgen pose solve '<姿势 JSON>' [--right L U F] [--left L U F] [--space torso|ground]
+                                             给手的目标位置，算上臂和前臂朝向，写进 keypose（不要凭感觉猜方向）
   animgen preview <spec.json>... [--seed N]  出候选 → 硬指标 → Studio 截帧 → 联系表 → 评审任务
   animgen rank <clip> [--reviews FILE]       读 agent 写的 reviews.json，出 ranking.json 和 review.md
   animgen pick <clip> <candidate_id>         记录人挑的结果
@@ -61,6 +64,14 @@ def main(argv: list[str] | None = None) -> int:
     wk.add_argument("--poll", type=float, default=10)
     c = sub.add_parser("context", help="写 spec 用的参考")
     c.add_argument("request")
+    ps = sub.add_parser("pose", help="离线查 / 求解 keypose")
+    ps.add_argument("action", choices=["check", "solve"])
+    ps.add_argument("items", nargs="*", help="check：spec 文件；solve：姿势 JSON（可省，默认站姿）")
+    ps.add_argument("--right", nargs=3, type=float, metavar=("L", "U", "F"), help="右手目标 [左, 上, 前]，stud")
+    ps.add_argument("--left", nargs=3, type=float, metavar=("L", "U", "F"), help="左手目标 [左, 上, 前]，stud")
+    ps.add_argument("--space", choices=["torso", "ground"], default="torso",
+                    help="torso：相对躯干中心；ground：上 = 手底离地高度，左/前相对髋")
+    ps.add_argument("--yaw", default="{}", help="转向 JSON，比如 '{\"Chest\": 30}'")
     p = sub.add_parser("preview", help="出候选并在 Studio 截帧")
     p.add_argument("spec", nargs="+", help="可以给多个 spec，依次跑（批量）")
     p.add_argument("--seed", type=int, default=0, help="换一批候选时加 1")
@@ -132,6 +143,13 @@ def main(argv: list[str] | None = None) -> int:
     elif a.cmd == "preview":
         res = [steps.preview(cfg, Path(sp), seed=a.seed, verbose=not a.quiet, autofix=a.autofix) for sp in a.spec]
         _print(res[0] if len(res) == 1 else res)
+    elif a.cmd == "pose":
+        from animgen.tools import pose_check
+        if a.action == "check":
+            _print({sp: pose_check.check_spec(json.loads(Path(sp).read_text(encoding="utf-8"))) for sp in a.items})
+        else:
+            _print(pose_check.solve(json.loads(a.items[0]) if a.items else {}, json.loads(a.yaw),
+                                    right=a.right, left=a.left, space=a.space))
     elif a.cmd == "rank":
         res = steps.rank(cfg, a.clip, Path(a.reviews) if a.reviews else None, a.reviewer)
         _print({"clip": res["clip"], "review_page": str(cfg.resolve("out_dir") / a.clip / "review.md"),
