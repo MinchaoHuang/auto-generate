@@ -175,6 +175,7 @@ def _timeline_ref(c) -> dict[str, Any]:
             out["segments"] = [{k: s[k] for k in ("label", "prompt", "start", "end")} for s in segs]
             out["timing"] = timeline.timing(c, segs)
         out["hands_head"] = timeline.hands_near_head(c)
+        out["reach"] = timeline.reach(c)
     except Exception:  # noqa: BLE001  参考信息，算不出来就不给
         pass
     return out
@@ -190,6 +191,12 @@ def _timeline_lines(c: dict[str, Any]) -> list[str]:
             per = "，".join(f"{x['label']} {x['mean_hand_speed']}" for x in t["segments"])
             lines.append(f"- 节奏（FK 参考）：手速峰在第 {t['peak_frame']} 帧，落在 {t['peak_segment']} 段；"
                          f"各段平均手速 {per} stud/s")
+    rc = c.get("reach")
+    if rc:
+        lines.append("- 手的极限位置（FK 参考，联系表可能漏掉出拳那一瞬）：" + "；".join(
+            f"{'右手' if h == 'RightHand' else '左手'}肩高最远前伸 {v['forward']} stud（第 {v['forward_frame']} 帧），"
+            f"最高比头中心高 {v['up']} stud（第 {v['up_frame']} 帧）" for h, v in rc.items())
+            + "。手臂水平伸直时前伸约 1.7 stud，≥ 1.5 算打直")
     hh = c.get("hands_head")
     if hh and hh["ratio"] >= 0.1:
         lines.append(f"- 注意：双手同时靠近头部的帧占 {round(hh['ratio'] * 100)}%（最长连续 {hh['longest']} 帧），"

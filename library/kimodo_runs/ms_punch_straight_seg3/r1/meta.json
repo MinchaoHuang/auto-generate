@@ -1,0 +1,212 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "seed": 1,
+ "n": 6,
+ "duration": 2.0,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "variant": "seg3_a_traj_fullbody",
+   "seed": 100,
+   "npz": "kimodo_v0/kimodo_v0_00.npz",
+   "prompt": "A person brings both hands up in front of the chest and draws the right elbow back slightly, shifting weight onto the back foot. | A person drives the right arm straight forward at shoulder height in one fast motion, fully extending the elbow and stopping sharply. | A person pulls the right arm back, lowers both arms to the sides and stands relaxed.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A person brings both hands up in front of the chest and draws the right elbow back slightly, shifting weight onto the back foot.",
+     "duration": 0.5,
+     "start": 0,
+     "end": 15
+    },
+    {
+     "label": "strike",
+     "prompt": "A person drives the right arm straight forward at shoulder height in one fast motion, fully extending the elbow and stopping sharply.",
+     "duration": 0.8,
+     "start": 15,
+     "end": 39
+    },
+    {
+     "label": "recover",
+     "prompt": "A person pulls the right arm back, lowers both arms to the sides and stands relaxed.",
+     "duration": 0.7,
+     "start": 39,
+     "end": 60
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@33"
+   ]
+  },
+  {
+   "sample": "sample_01.json",
+   "variant": "seg3_a_traj_fullbody",
+   "seed": 100,
+   "npz": "kimodo_v0/kimodo_v0_01.npz",
+   "prompt": "A person brings both hands up in front of the chest and draws the right elbow back slightly, shifting weight onto the back foot. | A person drives the right arm straight forward at shoulder height in one fast motion, fully extending the elbow and stopping sharply. | A person pulls the right arm back, lowers both arms to the sides and stands relaxed.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A person brings both hands up in front of the chest and draws the right elbow back slightly, shifting weight onto the back foot.",
+     "duration": 0.5,
+     "start": 0,
+     "end": 15
+    },
+    {
+     "label": "strike",
+     "prompt": "A person drives the right arm straight forward at shoulder height in one fast motion, fully extending the elbow and stopping sharply.",
+     "duration": 0.8,
+     "start": 15,
+     "end": 39
+    },
+    {
+     "label": "recover",
+     "prompt": "A person pulls the right arm back, lowers both arms to the sides and stands relaxed.",
+     "duration": 0.7,
+     "start": 39,
+     "end": 60
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@33"
+   ]
+  },
+  {
+   "sample": "sample_02.json",
+   "variant": "seg3_a_traj_hands",
+   "seed": 101,
+   "npz": "kimodo_v1/kimodo_v1_00.npz",
+   "prompt": "A person brings both hands up in front of the chest and draws the right elbow back slightly, shifting weight onto the back foot. | A person drives the right arm straight forward at shoulder height in one fast motion, fully extending the elbow and stopping sharply. | A person pulls the right arm back, lowers both arms to the sides and stands relaxed.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A person brings both hands up in front of the chest and draws the right elbow back slightly, shifting weight onto the back foot.",
+     "duration": 0.5,
+     "start": 0,
+     "end": 15
+    },
+    {
+     "label": "strike",
+     "prompt": "A person drives the right arm straight forward at shoulder height in one fast motion, fully extending the elbow and stopping sharply.",
+     "duration": 0.8,
+     "start": 15,
+     "end": 39
+    },
+    {
+     "label": "recover",
+     "prompt": "A person pulls the right arm back, lowers both arms to the sides and stands relaxed.",
+     "duration": 0.7,
+     "start": 39,
+     "end": 60
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "hands:custom@33"
+   ]
+  },
+  {
+   "sample": "sample_03.json",
+   "variant": "seg3_c_body_fullbody",
+   "seed": 102,
+   "npz": "kimodo_v2/kimodo_v2_00.npz",
+   "prompt": "A fighter steps the left foot slightly forward and cocks the right hand beside the hip. | A fighter punches straight ahead with the right hand, rotating the hips and shoulders into the punch. | A fighter brings the right hand back and returns to a relaxed standing pose.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A fighter steps the left foot slightly forward and cocks the right hand beside the hip.",
+     "duration": 0.5,
+     "start": 0,
+     "end": 15
+    },
+    {
+     "label": "strike",
+     "prompt": "A fighter punches straight ahead with the right hand, rotating the hips and shoulders into the punch.",
+     "duration": 0.8,
+     "start": 15,
+     "end": 39
+    },
+    {
+     "label": "recover",
+     "prompt": "A fighter brings the right hand back and returns to a relaxed standing pose.",
+     "duration": 0.7,
+     "start": 39,
+     "end": 60
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@33"
+   ]
+  },
+  {
+   "sample": "sample_04.json",
+   "variant": "seg3_c_body_fullbody",
+   "seed": 102,
+   "npz": "kimodo_v2/kimodo_v2_01.npz",
+   "prompt": "A fighter steps the left foot slightly forward and cocks the right hand beside the hip. | A fighter punches straight ahead with the right hand, rotating the hips and shoulders into the punch. | A fighter brings the right hand back and returns to a relaxed standing pose.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A fighter steps the left foot slightly forward and cocks the right hand beside the hip.",
+     "duration": 0.5,
+     "start": 0,
+     "end": 15
+    },
+    {
+     "label": "strike",
+     "prompt": "A fighter punches straight ahead with the right hand, rotating the hips and shoulders into the punch.",
+     "duration": 0.8,
+     "start": 15,
+     "end": 39
+    },
+    {
+     "label": "recover",
+     "prompt": "A fighter brings the right hand back and returns to a relaxed standing pose.",
+     "duration": 0.7,
+     "start": 39,
+     "end": 60
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@33"
+   ]
+  },
+  {
+   "sample": "sample_05.json",
+   "variant": "seg3_c_body_hands",
+   "seed": 103,
+   "npz": "kimodo_v3/kimodo_v3_00.npz",
+   "prompt": "A fighter steps the left foot slightly forward and cocks the right hand beside the hip. | A fighter punches straight ahead with the right hand, rotating the hips and shoulders into the punch. | A fighter brings the right hand back and returns to a relaxed standing pose.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A fighter steps the left foot slightly forward and cocks the right hand beside the hip.",
+     "duration": 0.5,
+     "start": 0,
+     "end": 15
+    },
+    {
+     "label": "strike",
+     "prompt": "A fighter punches straight ahead with the right hand, rotating the hips and shoulders into the punch.",
+     "duration": 0.8,
+     "start": 15,
+     "end": 39
+    },
+    {
+     "label": "recover",
+     "prompt": "A fighter brings the right hand back and returns to a relaxed standing pose.",
+     "duration": 0.7,
+     "start": 39,
+     "end": 60
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "hands:custom@33"
+   ]
+  }
+ ]
+}

@@ -156,6 +156,32 @@ def hands_near_head(cand: Candidate, radius: float = 1.3, below: float = 0.3) ->
     return {"ratio": round(sum(flags) / max(1, len(flags)), 3), "longest": best}
 
 
+def reach(cand: Candidate) -> dict[str, Any]:
+    """每只手的最远前伸和最高上举（FK，相对 UpperTorso / 头中心，stud），带帧号。
+
+    联系表每行只取 6 帧，出拳这种 0.1–0.2 秒的伸直常常落在两帧之间看不到（2026-12-22 实测），评审拿这个数补。
+    角色面朝 -Z。前伸只算手在肩高附近（离头中心向下 0.5–2.2 stud）的帧，免得把举过头顶算成出拳。
+    R15 手臂水平伸直时手中心前伸约 1.7 stud（单测里算的），≥ 1.5 可以算打直了。"""
+    from animgen.tools.motion_ops import fk_frame
+
+    out: dict[str, Any] = {}
+    best = {h: {"forward": (-9.0, 0), "up": (-9.0, 0)} for h in ("RightHand", "LeftHand")}
+    for f in range(cand.frames):
+        p = fk_frame(cand, f)
+        torso, head = p["UpperTorso"][1], p["Head"][1]
+        for h in best:
+            hp = p[h][1]
+            fwd, up = -(hp[2] - torso[2]), hp[1] - head[1]
+            if -2.2 <= up <= -0.5 and fwd > best[h]["forward"][0]:
+                best[h]["forward"] = (fwd, f)
+            if up > best[h]["up"][0]:
+                best[h]["up"] = (up, f)
+    for h, b in best.items():
+        out[h] = {"forward": round(b["forward"][0], 2), "forward_frame": b["forward"][1],
+                  "up": round(b["up"][0], 2), "up_frame": b["up"][1]}
+    return out
+
+
 def timing(cand: Candidate, segs: list[dict[str, Any]] | None = None) -> dict[str, Any] | None:
     """手速峰值落在哪一段；每段的平均手速。segs 不给时用候选自己的分段，没有就返回 None。"""
     segs = segs or candidate_segments(cand)
