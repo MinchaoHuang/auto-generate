@@ -13,6 +13,7 @@ from __future__ import annotations
 import math
 from pathlib import Path
 from abc import ABC, abstractmethod
+from dataclasses import replace
 from typing import Any
 
 from animgen import r15
@@ -141,8 +142,10 @@ class KimodoGenerator(Generator):
 
         from animgen.tools.mixamo import dump_to_candidate
 
+        from animgen.tools import pose_goal
         from animgen.tools.timeline import validate_spec
 
+        spec = replace(spec, kimodo=pose_goal.compile_kimodo(spec.kimodo))  # 目标点 → 骨骼朝向，PC 只看到朝向
         errs = validate_spec(spec)
         if errs:
             raise ValueError("kimodo spec 有问题：\n- " + "\n- ".join(errs))
@@ -181,6 +184,7 @@ class KimodoGenerator(Generator):
             if m:
                 cand.meta["kimodo_variant"] = m.get("variant")
                 cand.meta["kimodo_constraints"] = m.get("constraints")
+            pose_goal.anchor(cand, pose_goal.variant_keyposes(spec.kimodo, m.get("variant")))
             out.append(cand)
         return out
 
@@ -269,7 +273,10 @@ class KimodoGenerator(Generator):
         for k in ("kimodo_variant", "kimodo_constraints", "kimodo_segments"):
             if k in cand.meta:
                 fixed.meta[k] = cand.meta[k]
-        return fixed
+        from animgen.tools import pose_goal
+
+        kimodo = pose_goal.compile_kimodo(spec.kimodo or {})
+        return pose_goal.anchor(fixed, pose_goal.variant_keyposes(kimodo, fixed.meta.get("kimodo_variant")))
 
     def _rel(self, p: Path) -> str:
         try:

@@ -1,0 +1,716 @@
+{
+ "clip": "e2e_npc_bow_v3",
+ "category": "npc",
+ "request": "NPC 右手抚胸，向玩家深深鞠一躬，再直起身",
+ "text": "NPC 鞠躬致意：站定，右手抬到胸前轻按胸口，从髋部前折、背打直、低头深深鞠一躬，低点略停，再慢慢直起身，右手放下回到站立；左臂自然下垂，双脚不动",
+ "router_hint": "kimodo",
+ "fps": 30,
+ "frames": 108,
+ "start_pose": "idle_default",
+ "end_pose": "idle_default",
+ "n_candidates": 6,
+ "test_bodies": [
+  "Masculine",
+  "Feminine",
+  "Block"
+ ],
+ "contacts": {
+  "LeftFoot": [
+   [
+    0,
+    107
+   ]
+  ],
+  "RightFoot": [
+   [
+    0,
+    107
+   ]
+  ]
+ },
+ "kimodo": {
+  "variants": [
+   {
+    "label": "bow_a",
+    "n": 3,
+    "segments": [
+     {
+      "label": "hand_to_chest",
+      "duration": 0.9,
+      "prompt": "A person stands upright and brings the right hand up to rest flat on the chest, while the left arm hangs at the side."
+     },
+     {
+      "label": "bow",
+      "duration": 1.3,
+      "prompt": "A person keeps the right hand on the chest and bows deeply, bending forward from the hips with a straight back and lowered head until the upper body is nearly level."
+     },
+     {
+      "label": "rise",
+      "duration": 1.4,
+      "prompt": "A person slowly straightens the back up to a tall standing position, then lowers the right hand from the chest down to the side."
+     }
+    ],
+    "keyposes": [
+     {
+      "frame": 0,
+      "pose": "idle"
+     },
+     {
+      "frame": 22,
+      "goal": {
+       "hands": {
+        "Right": [
+         -0.3,
+         0.25,
+         1.08
+        ]
+       },
+       "space": "torso",
+       "pose": {
+        "Chest": [
+         0,
+         1,
+         0.03
+        ],
+        "Head": [
+         0,
+         1,
+         0.05
+        ]
+       }
+      }
+     },
+     {
+      "frame": 34,
+      "goal": {
+       "hands": {
+        "Right": [
+         -0.3,
+         0.25,
+         1.08
+        ]
+       },
+       "space": "torso",
+       "pose": {
+        "Hips": [
+         0,
+         0.95,
+         0.3
+        ],
+        "Chest": [
+         0,
+         0.82,
+         0.55
+        ],
+        "Head": [
+         0,
+         0.75,
+         0.65
+        ],
+        "LeftArm": [
+         0.15,
+         -1,
+         0.05
+        ]
+       },
+       "pelvis": [
+        0,
+        -0.12
+       ]
+      }
+     },
+     {
+      "frame": 48,
+      "goal": {
+       "hands": {
+        "Right": [
+         -0.3,
+         0.25,
+         1.08
+        ]
+       },
+       "space": "torso",
+       "pose": {
+        "Hips": [
+         0,
+         0.8,
+         0.6
+        ],
+        "Chest": [
+         0,
+         0.4,
+         0.92
+        ],
+        "Head": [
+         0,
+         0.42,
+         0.9
+        ],
+        "LeftArm": [
+         0.12,
+         -1,
+         0.05
+        ]
+       },
+       "pelvis": [
+        0,
+        -0.25
+       ]
+      }
+     },
+     {
+      "frame": 53,
+      "goal": {
+       "hands": {
+        "Right": [
+         -0.3,
+         0.25,
+         1.08
+        ]
+       },
+       "space": "torso",
+       "pose": {
+        "Hips": [
+         0,
+         0.8,
+         0.6
+        ],
+        "Chest": [
+         0,
+         0.4,
+         0.92
+        ],
+        "Head": [
+         0,
+         0.42,
+         0.9
+        ],
+        "LeftArm": [
+         0.12,
+         -1,
+         0.05
+        ]
+       },
+       "pelvis": [
+        0,
+        -0.25
+       ]
+      }
+     },
+     {
+      "frame": 58,
+      "goal": {
+       "hands": {
+        "Right": [
+         -0.3,
+         0.25,
+         1.08
+        ]
+       },
+       "space": "torso",
+       "pose": {
+        "Hips": [
+         0,
+         0.8,
+         0.6
+        ],
+        "Chest": [
+         0,
+         0.4,
+         0.92
+        ],
+        "Head": [
+         0,
+         0.42,
+         0.9
+        ],
+        "LeftArm": [
+         0.12,
+         -1,
+         0.05
+        ]
+       },
+       "pelvis": [
+        0,
+        -0.25
+       ]
+      }
+     },
+     {
+      "frame": 63,
+      "goal": {
+       "hands": {
+        "Right": [
+         -0.3,
+         0.25,
+         1.08
+        ]
+       },
+       "space": "torso",
+       "pose": {
+        "Hips": [
+         0,
+         0.8,
+         0.6
+        ],
+        "Chest": [
+         0,
+         0.4,
+         0.92
+        ],
+        "Head": [
+         0,
+         0.42,
+         0.9
+        ],
+        "LeftArm": [
+         0.12,
+         -1,
+         0.05
+        ]
+       },
+       "pelvis": [
+        0,
+        -0.25
+       ]
+      }
+     },
+     {
+      "frame": 76,
+      "goal": {
+       "hands": {
+        "Right": [
+         -0.3,
+         0.25,
+         1.08
+        ]
+       },
+       "space": "torso",
+       "pose": {
+        "Hips": [
+         0,
+         0.95,
+         0.3
+        ],
+        "Chest": [
+         0,
+         0.82,
+         0.55
+        ],
+        "Head": [
+         0,
+         0.75,
+         0.65
+        ],
+        "LeftArm": [
+         0.15,
+         -1,
+         0.05
+        ]
+       },
+       "pelvis": [
+        0,
+        -0.12
+       ]
+      }
+     },
+     {
+      "frame": 88,
+      "goal": {
+       "hands": {
+        "Right": [
+         -0.3,
+         0.25,
+         1.08
+        ]
+       },
+       "space": "torso",
+       "pose": {
+        "Chest": [
+         0,
+         1,
+         0.03
+        ],
+        "Head": [
+         0,
+         1,
+         0.05
+        ]
+       }
+      }
+     },
+     {
+      "frame": 93,
+      "goal": {
+       "hands": {
+        "Right": [
+         -0.3,
+         0.25,
+         1.08
+        ]
+       },
+       "space": "torso",
+       "pose": {
+        "Chest": [
+         0,
+         1,
+         0.03
+        ],
+        "Head": [
+         0,
+         1,
+         0.05
+        ]
+       }
+      }
+     },
+     {
+      "frame": 107,
+      "pose": "idle"
+     }
+    ]
+   },
+   {
+    "label": "bow_b",
+    "n": 3,
+    "segments": [
+     {
+      "label": "hand_to_chest",
+      "duration": 0.9,
+      "prompt": "A person bends the right elbow and lays the right palm over the heart, standing with both feet together."
+     },
+     {
+      "label": "bow",
+      "duration": 1.3,
+      "prompt": "A person leans the whole upper body far forward and down in a respectful deep bow, looking at the ground, right palm still over the heart and legs straight."
+     },
+     {
+      "label": "rise",
+      "duration": 1.4,
+      "prompt": "A person lifts the upper body back up until standing straight, looks ahead, and lets the right arm drop to a relaxed position."
+     }
+    ],
+    "keyposes": [
+     {
+      "frame": 0,
+      "pose": "idle"
+     },
+     {
+      "frame": 22,
+      "goal": {
+       "hands": {
+        "Right": [
+         -0.3,
+         0.25,
+         1.08
+        ]
+       },
+       "space": "torso",
+       "pose": {
+        "Chest": [
+         0,
+         1,
+         0.03
+        ],
+        "Head": [
+         0,
+         1,
+         0.05
+        ]
+       }
+      }
+     },
+     {
+      "frame": 34,
+      "goal": {
+       "hands": {
+        "Right": [
+         -0.3,
+         0.25,
+         1.08
+        ]
+       },
+       "space": "torso",
+       "pose": {
+        "Hips": [
+         0,
+         0.95,
+         0.3
+        ],
+        "Chest": [
+         0,
+         0.82,
+         0.55
+        ],
+        "Head": [
+         0,
+         0.75,
+         0.65
+        ],
+        "LeftArm": [
+         0.15,
+         -1,
+         0.05
+        ]
+       },
+       "pelvis": [
+        0,
+        -0.12
+       ]
+      }
+     },
+     {
+      "frame": 48,
+      "goal": {
+       "hands": {
+        "Right": [
+         -0.3,
+         0.25,
+         1.08
+        ]
+       },
+       "space": "torso",
+       "pose": {
+        "Hips": [
+         0,
+         0.8,
+         0.6
+        ],
+        "Chest": [
+         0,
+         0.4,
+         0.92
+        ],
+        "Head": [
+         0,
+         0.42,
+         0.9
+        ],
+        "LeftArm": [
+         0.12,
+         -1,
+         0.05
+        ]
+       },
+       "pelvis": [
+        0,
+        -0.25
+       ]
+      }
+     },
+     {
+      "frame": 53,
+      "goal": {
+       "hands": {
+        "Right": [
+         -0.3,
+         0.25,
+         1.08
+        ]
+       },
+       "space": "torso",
+       "pose": {
+        "Hips": [
+         0,
+         0.8,
+         0.6
+        ],
+        "Chest": [
+         0,
+         0.4,
+         0.92
+        ],
+        "Head": [
+         0,
+         0.42,
+         0.9
+        ],
+        "LeftArm": [
+         0.12,
+         -1,
+         0.05
+        ]
+       },
+       "pelvis": [
+        0,
+        -0.25
+       ]
+      }
+     },
+     {
+      "frame": 58,
+      "goal": {
+       "hands": {
+        "Right": [
+         -0.3,
+         0.25,
+         1.08
+        ]
+       },
+       "space": "torso",
+       "pose": {
+        "Hips": [
+         0,
+         0.8,
+         0.6
+        ],
+        "Chest": [
+         0,
+         0.4,
+         0.92
+        ],
+        "Head": [
+         0,
+         0.42,
+         0.9
+        ],
+        "LeftArm": [
+         0.12,
+         -1,
+         0.05
+        ]
+       },
+       "pelvis": [
+        0,
+        -0.25
+       ]
+      }
+     },
+     {
+      "frame": 63,
+      "goal": {
+       "hands": {
+        "Right": [
+         -0.3,
+         0.25,
+         1.08
+        ]
+       },
+       "space": "torso",
+       "pose": {
+        "Hips": [
+         0,
+         0.8,
+         0.6
+        ],
+        "Chest": [
+         0,
+         0.4,
+         0.92
+        ],
+        "Head": [
+         0,
+         0.42,
+         0.9
+        ],
+        "LeftArm": [
+         0.12,
+         -1,
+         0.05
+        ]
+       },
+       "pelvis": [
+        0,
+        -0.25
+       ]
+      }
+     },
+     {
+      "frame": 76,
+      "goal": {
+       "hands": {
+        "Right": [
+         -0.3,
+         0.25,
+         1.08
+        ]
+       },
+       "space": "torso",
+       "pose": {
+        "Hips": [
+         0,
+         0.95,
+         0.3
+        ],
+        "Chest": [
+         0,
+         0.82,
+         0.55
+        ],
+        "Head": [
+         0,
+         0.75,
+         0.65
+        ],
+        "LeftArm": [
+         0.15,
+         -1,
+         0.05
+        ]
+       },
+       "pelvis": [
+        0,
+        -0.12
+       ]
+      }
+     },
+     {
+      "frame": 88,
+      "goal": {
+       "hands": {
+        "Right": [
+         -0.3,
+         0.25,
+         1.08
+        ]
+       },
+       "space": "torso",
+       "pose": {
+        "Chest": [
+         0,
+         1,
+         0.03
+        ],
+        "Head": [
+         0,
+         1,
+         0.05
+        ]
+       }
+      }
+     },
+     {
+      "frame": 93,
+      "goal": {
+       "hands": {
+        "Right": [
+         -0.3,
+         0.25,
+         1.08
+        ]
+       },
+       "space": "torso",
+       "pose": {
+        "Chest": [
+         0,
+         1,
+         0.03
+        ],
+        "Head": [
+         0,
+         1,
+         0.05
+        ]
+       }
+      }
+     },
+     {
+      "frame": 107,
+      "pose": "idle"
+     }
+    ]
+   }
+  ]
+ },
+ "note": "第三版：手的目标从胸口正中移到右胸前（窄肩体型上不再越过胸口），鞠躬时骨盆后移，抬头和躯干同步"
+}

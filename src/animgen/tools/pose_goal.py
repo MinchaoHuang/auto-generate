@@ -1,0 +1,289 @@
+"""keypose 的目标点写法：spec 只写脚钉在哪、重心压在哪只脚、手到哪，这里用 IK 解成骨骼朝向。全部在 Mac 上算，不需要 PC 更新代码。
+
+keypose 里用 "goal" 代替 "pose"（单位 stud；水平坐标 [左, 前]，原点是起始站姿的骨盆正下方）：
+  {"frame": 26, "goal": {
+    "feet": {"Left": [0.7, 1.1], "Right": [-0.6, -0.7]},   脚块中心落点；不写就是站姿的位置。第三个数是离地高度
+    "foot_yaw": {"Right": -35}, "heel": {"Right": 35},       脚尖朝向（正数向左）、脚跟抬起的角度
+    "weight": 0.7,                                           压在左脚上的重量，0–1；骨盆放在两脚连线的对应位置
+    "pelvis": [0.1, 0.5], "drop": 0.3,                       或者直接写骨盆落点；drop 是比站直低多少，腿够不到会自动再降
+    "hands": {"Right": [-0.2, 3.6, 2.4]}, "space": "world",  手块中心 [左, 手底离地高度, 前]；space = torso 时同 pose solve，也可以按手分开写 {"Left": "torso"}
+    "elbow": [-1, 0, 0], "straight": ["Right"],              肘朝哪边；哪只手臂要完全伸直指向目标（出拳命中帧用）
+    "pose": {"Chest": [...]}, "yaw": {"Hips": 30, "Chest": 20}}}   躯干和头；写了某条腿的朝向就不解那条腿（跪地、踢腿）
+手够不到而且没写 Chest 时，会自动加一点前倾和转胸（写在结果的 notes 里）。
+
+骨盆位移怎么到成品里：PC 现在的代码把每个约束帧的骨盆水平位置钉在原点，所以发过去的是“脚相对骨盆”的正确姿势；
+生成回来后 `anchor` 按踩地脚的目标点把整个人平移回去，重心就真的往前走了，踩地脚也不滑。
+PC 更新到支持 root_dz 之后，也不用改 spec。
+"""
+
+from __future__ import annotations
+
+import copy
+import json
+import math
+from functools import lru_cache
+from typing import Any
+
+from .. import r15
+from ..datatypes import Candidate
+from . import mixamo as mx
+from . import motion_ops as mo
+from . import pose_check as pc
+
+V3 = list[float]
+SIDES = ("Left", "Right")
+UPPER, LOWER = 0.4714 + 0.4493, 0.4132 + 0.5965  # 髋到膝、膝到踝，见 r15.JOINT_OFFSETS
+MAX_LEG = 0.999 * (UPPER + LOWER)
+ARM_REACH = 1.75
+
+
+def _parts(pose: dict[str, V3], yaw: dict[str, float]) -> dict[str, Any]:
+    return mo.fk_frame(pc.keypose_candidate(pose, yaw), 0)
+
+
+def _low(parts: dict[str, Any], part: str) -> float:
+    return mo.part_lowest_y(*parts[part], r15.PART_SIZES[part])
+
+
+@lru_cache(maxsize=1)
+def stand() -> dict[str, Any]:
+    """站姿：骨盆中心离地高度、两脚中心的 [左, 前]。"""
+    p = _parts(pc.IDLE, {})
+    hip = p["LowerTorso"][1]
+    return {"height": hip[1] - pc._ground(p),
+            "feet": {s: [-(p[f"{s}Foot"][1][0] - hip[0]), -(p[f"{s}Foot"][1][2] - hip[2])] for s in SIDES}}
+
+
+def _joint(parts: dict[str, Any], part: str) -> V3:
+    """这个部件和父部件相连的关节位置。"""
+    R, p = parts[r15.PARENT[part]]
+    v = mx.mv(R, r15.JOINT_OFFSETS[part][0])
+    return [p[i] + v[i] for i in range(3)]
+
+
+def _two_bone(d: V3, bend: V3) -> tuple[V3, V3, float]:
+    """从髋到踝的向量 d，膝盖朝 bend 弯：返回大腿、小腿朝向和够不到的距离。"""
+    full = math.sqrt(mx.dot(d, d))
+    n = min(max(full, abs(UPPER - LOWER) + 0.05), 0.999 * (UPPER + LOWER))
+    u = mx.norm(d)
+    b = [bend[i] - mx.dot(bend, u) * u[i] for i in range(3)]
+    b = mx.norm(b) if mx.dot(b, b) > 1e-6 else [0.0, 0.0, 1.0]
+    ca = (UPPER ** 2 + n ** 2 - LOWER ** 2) / (2 * UPPER * n)
+    ca = max(-1.0, min(1.0, ca))
+    sa = math.sqrt(1 - ca * ca)
+    thigh = [ca * u[i] + sa * b[i] for i in range(3)]
+    shin = mx.norm([u[i] * n - thigh[i] * UPPER for i in range(3)])
+    return thigh, shin, abs(full - n)
+
+
+def _foot_dir(yaw: float, heel: float) -> V3:
+    e = math.atan2(pc.FOOT[1], pc.FOOT[2]) - math.radians(heel)
+    y = math.radians(yaw)
+    return [math.cos(e) * math.sin(y), math.sin(e), math.cos(e) * math.cos(y)]
+
+
+def _solve_legs(pose: dict[str, V3], yaw: dict[str, float], g: dict[str, Any], feet: dict[str, V3], pelvis: V3,
+                height: float, sides: list[str]) -> tuple[dict[str, V3], dict[str, float]]:
+    out, miss = dict(pose), {}
+    for s in sides:
+        fy, heel = float((g.get("foot_yaw") or {}).get(s, 0.0)), float((g.get("heel") or {}).get(s, 0.0))
+        t = feet[s]
+        want = [t[0] - pelvis[0], (t[2] if len(t) > 2 else 0.0) - height, t[1] - pelvis[1]]  # 脚底 y，相对骨盆
+        bend = [math.sin(math.radians(fy)), 0.0, math.cos(math.radians(fy))]
+        out[f"{s}Foot"] = _foot_dir(fy, heel)
+        aim = [want[0], want[1] + 0.262, want[2]]  # 踝关节的初值
+        err = 0.0
+        for _ in range(5):  # 脚块中心和踝关节差一小段，按 FK 结果修正几次
+            parts = _parts(out, yaw)
+            hip = parts["LowerTorso"][1]
+            j = mx.mv(pc.C, mx.sub(_joint(parts, f"{s}UpperLeg"), hip))
+            out[f"{s}Leg"], out[f"{s}Shin"], _ = _two_bone([aim[i] - j[i] for i in range(3)], bend)
+            parts = _parts(out, yaw)
+            c = mx.mv(pc.C, mx.sub(parts[f"{s}Foot"][1], hip))
+            got = [c[0], _low(parts, f"{s}Foot") - hip[1], c[2]]
+            err = math.dist(got, want)
+            if err < 0.01:
+                break
+            aim = [aim[i] + want[i] - got[i] for i in range(3)]
+        miss[s] = round(err, 3)
+    return out, miss
+
+
+def _help_reach(pose: dict[str, V3], yaw: dict[str, float], hands: dict[str, V3], pelvis: V3, height: float) -> tuple[V3, float]:
+    """手离肩太远时，找最小的前倾和转胸，让肩膀够得到。返回 Chest 朝向和要加的转角。"""
+    best, arg = 9e9, ([0.0, 1.0, 0.02], 0.0)
+    for lean in (0.02, 0.15, 0.3, 0.45, 0.6, 0.8):
+        for dy in (0, -10, 10, -20, 20, -30, 30, -40, 40):
+            p, y = {**pose, "Chest": [0.0, 1.0, lean]}, {**yaw, "Chest": yaw.get("Chest", 0.0) + dy}
+            parts = _parts(p, y)
+            hip = parts["LowerTorso"][1]
+            far = 0.0
+            for s, t in hands.items():
+                sh = mx.mv(pc.C, mx.sub(_joint(parts, f"{s}UpperArm"), hip))
+                far += max(0.0, math.dist(sh, [t[0] - pelvis[0], t[1] + 0.2 - height, t[2] - pelvis[1]]) - ARM_REACH)
+            cost = 10 * far + lean * 0.5 + abs(dy) / 80
+            if cost < best:
+                best, arg = cost, ([0.0, 1.0, lean], float(dy))
+    return arg
+
+
+def solve_goal(g: dict[str, Any]) -> dict[str, Any]:
+    """目标点 → {"pose", "yaw", "shift": 骨盆 [左, 前], "plant": {脚: [左, 前]}, "miss", "notes", "problems"}。"""
+    st = stand()
+    pose: dict[str, V3] = {**pc.IDLE, **copy.deepcopy(g.get("pose") or {})}
+    yaw = {k: float(v) for k, v in (g.get("yaw") or {}).items()}
+    feet = {s: [float(x) for x in (g.get("feet") or {}).get(s, st["feet"][s])] for s in SIDES}
+    fixed = [s for s in SIDES if f"{s}Leg" in (g.get("pose") or {})]  # 直接给了朝向的腿
+    free = [s for s in SIDES if s not in fixed]
+    for s in free:
+        pose.setdefault(f"{s}Leg", [0.0, -1.0, 0.0])
+        pose.setdefault(f"{s}Shin", [0.0, -1.0, 0.0])
+    pose.setdefault("Hips", [0.0, 1.0, 0.0])
+    notes: list[str] = []
+
+    if g.get("pelvis") is not None:
+        pelvis = [float(x) for x in g["pelvis"][:2]]
+    else:
+        w = float(g.get("weight", 0.5))
+        pelvis = [w * feet["Left"][i] + (1 - w) * feet["Right"][i] for i in range(2)]
+    drop = float(g.get("drop", 0.0))
+    if fixed and len(fixed) < 2 and "drop" not in g:  # 一条腿跪地等：高度由那条腿决定
+        p = _parts(pose, yaw)
+        s = fixed[0]
+        low = min(_low(p, f"{s}LowerLeg"), _low(p, f"{s}Foot"))
+        if g.get("kneel") == s:
+            drop = st["height"] - (p["LowerTorso"][1][1] - low)
+    asked = drop
+    if free:
+        while drop < 1.8:  # 腿够不到就把骨盆再放低
+            p = _parts(pose, yaw)
+            hip = p["LowerTorso"][1]
+            ok = True
+            for s in free:
+                j = mx.mv(pc.C, mx.sub(_joint(p, f"{s}UpperLeg"), hip))
+                heel = math.radians(float((g.get("heel") or {}).get(s, 0.0)))
+                up = 0.262 * math.cos(heel) + 0.5 * math.sin(heel)
+                t = feet[s]
+                a = [t[0] - pelvis[0], (t[2] if len(t) > 2 else 0.0) + up - (st["height"] - drop), t[1] - pelvis[1]]
+                ok &= math.dist(a, j) <= MAX_LEG
+            if ok:
+                break
+            drop += 0.02
+        if drop > asked + 0.03:
+            notes.append(f"腿够不到，骨盆自动降低到 {drop:.2f} stud")
+    height = st["height"] - drop
+    pose, miss = _solve_legs(pose, yaw, g, feet, pelvis, height, free)
+
+    hands = {s: [float(x) for x in v] for s, v in (g.get("hands") or {}).items()}
+    sp = g.get("space", "world")
+    spaces = {s: sp.get(s, "world") if isinstance(sp, dict) else sp for s in hands}
+    world = {s: t for s, t in hands.items() if spaces[s] == "world"}
+    if world and "Chest" not in (g.get("pose") or {}):
+        chest, dy = _help_reach(pose, yaw, world, pelvis, height)
+        pose["Chest"] = chest
+        if dy:
+            yaw["Chest"] = yaw.get("Chest", 0.0) + dy
+            yaw["Head"] = yaw.get("Head", 0.0) - dy
+        if dy or chest[2] > 0.02:
+            notes.append(f"为了让手够到，胸前倾 {chest[2]}、转 {dy:.0f}°")
+    elbow = g.get("elbow")
+    elbows: dict[str, int] = {}  # 肘角，180 = 手臂伸直；出拳命中帧看这个数
+    for s, t in hands.items():
+        space = spaces[s]
+        tgt = t if space == "torso" else [t[0] - pelvis[0], t[1], t[2] - pelvis[1]]
+        e = elbow.get(s) if isinstance(elbow, dict) else elbow
+        arm, miss[f"{s}Hand"] = pc.solve_arm(s, tgt, pose, yaw, "torso" if space == "torso" else "ground", e,
+                                              straight=s in (g.get("straight") or []))
+        pose.update(arm)
+        bend = math.degrees(math.acos(max(-1.0, min(1.0, mx.dot(mx.norm(arm[f"{s}Arm"]), mx.norm(arm[f"{s}ForeArm"]))))))
+        elbows[s] = round(180 - bend)
+    pose = {k: [round(x, 3) for x in v] for k, v in pose.items()}
+    problems = pc.pose_problems(pose, yaw)
+    problems += [f"{k} 离目标差 {v:.2f} stud" for k, v in miss.items() if v > (0.35 if "Hand" in k else 0.08)]
+    plant = {s: feet[s][:2] for s in free if (feet[s][2] if len(feet[s]) > 2 else 0.0) < 0.02} if not g.get("air") else {}
+    return {"pose": pose, "yaw": yaw, "shift": [round(x, 3) for x in pelvis], "plant": plant,
+            "drop": round(drop, 3), "elbow_deg": elbows, "miss": miss, "notes": notes, "problems": problems}
+
+
+@lru_cache(maxsize=512)
+def _solve_cached(key: str) -> str:
+    return json.dumps(solve_goal(json.loads(key)))
+
+
+def compile_keyposes(kps: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """把写了 goal 的 keypose 换成 PC 认识的 pose / yaw，goal 和解出来的 shift、plant 留着给 anchor 用。"""
+    out = []
+    for kp in kps:
+        if isinstance(kp.get("goal"), dict):
+            r = json.loads(_solve_cached(json.dumps(kp["goal"], sort_keys=True)))
+            kp = {**kp, "pose": r["pose"], "yaw": r["yaw"], "solved": {k: r[k] for k in ("shift", "plant", "drop", "elbow_deg", "notes", "problems")}}
+            if kp["goal"].get("air"):
+                kp["root_dy"] = float(kp["goal"]["air"])
+        out.append(kp)
+    return out
+
+
+def has_goals(kimodo: dict[str, Any]) -> bool:
+    return any("goal" in kp for v in [kimodo, *(kimodo.get("variants") or [])] for kp in v.get("keyposes") or [])
+
+
+def compile_kimodo(kimodo: dict[str, Any]) -> dict[str, Any]:
+    if not has_goals(kimodo):
+        return kimodo
+    k = dict(kimodo)
+    if k.get("keyposes"):
+        k["keyposes"] = compile_keyposes(k["keyposes"])
+    if k.get("variants"):
+        k["variants"] = [{**v, "keyposes": compile_keyposes(v["keyposes"])} if v.get("keyposes") else v for v in k["variants"]]
+    return k
+
+
+def variant_keyposes(kimodo: dict[str, Any], label: str | None) -> list[dict[str, Any]]:
+    for v in kimodo.get("variants") or []:
+        if v.get("label") == label and "keyposes" in v:
+            return v["keyposes"]
+    return kimodo.get("keyposes") or []
+
+
+def anchor(cand: Candidate, keyposes: list[dict[str, Any]], smooth: int = 2) -> Candidate:
+    """按目标点把整个人水平平移：两个相邻关键帧里同一只脚踩在同一处，中间就让这只脚不动；
+    没有共同踩地脚的区间（迈步、腾空）在两端的骨盆目标之间平滑过渡。原地修改。"""
+    kps = sorted((k for k in keyposes if k.get("solved") or k.get("pose") == "idle"), key=lambda k: k["frame"])
+    kps = [k for k in kps if k["frame"] < cand.frames]
+    if not any(k.get("solved") for k in kps):
+        return cand
+    st = stand()["feet"]
+    info = [(k["frame"], (k.get("solved") or {}).get("shift", [0.0, 0.0]), (k.get("solved") or {}).get("plant", st)) for k in kps]
+    hip0 = r15.JOINT_OFFSETS["LowerTorso"]
+    fk = [mo.fk_frame(cand, f) for f in range(cand.frames)]
+    foot = [{s: [-p[f"{s}Foot"][1][0], -p[f"{s}Foot"][1][2]] for s in SIDES} for p in fk]
+    cur = [[-r[0] - hip0[0][0], -r[2] - hip0[0][2]] for r in cand.root]
+    pin: list[list[float] | None] = [None] * cand.frames
+
+    def need(f: int, plant: dict[str, list[float]]) -> list[float]:
+        return [sum(t[i] - foot[f][s][i] for s, t in plant.items()) / len(plant) for i in range(2)]
+
+    for f, shift, plant in info:  # 关键帧：有踩地脚按脚，没有按骨盆
+        pin[f] = need(f, plant) if plant else [shift[i] - cur[f][i] for i in range(2)]
+    for (f0, s0, p0), (f1, s1, p1) in zip(info, info[1:]):
+        same = {s: p0[s] for s in p0 if s in p1 and math.dist(p0[s], p1[s]) < 0.05}
+        d0, d1 = pin[f0], pin[f1]
+        for f in range(f0 + 1, f1):
+            t = (f - f0) / (f1 - f0)
+            t = t * t * (3 - 2 * t)
+            if same:
+                a, e0, e1 = need(f, same), need(f0, same), need(f1, same)
+                pin[f] = [a[i] + (d0[i] - e0[i]) * (1 - t) + (d1[i] - e1[i]) * t for i in range(2)]
+            else:
+                pin[f] = [(cur[f0][i] + d0[i]) * (1 - t) + (cur[f1][i] + d1[i]) * t - cur[f][i] for i in range(2)]
+    first, last = info[0][0], info[-1][0]
+    for f in range(cand.frames):
+        pin[f] = pin[f] or pin[first if f < first else last]
+    for f in range(cand.frames):
+        w = pin[max(0, f - smooth):f + smooth + 1]
+        d = [sum(x[i] for x in w) / len(w) for i in range(2)]
+        cand.root[f] = [round(cand.root[f][0] - d[0], 4), cand.root[f][1], round(cand.root[f][2] - d[1], 4)]
+    cand.foot_pos = mo.compute_feet(cand)
+    xs = [[-r[0], -r[2]] for r in cand.root]
+    cand.meta["anchored"] = {"pelvis_forward_max": round(max(x[1] for x in xs), 2), "pelvis_forward_min": round(min(x[1] for x in xs), 2)}
+    return cand

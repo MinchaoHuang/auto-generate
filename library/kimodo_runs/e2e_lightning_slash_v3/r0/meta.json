@@ -1,0 +1,248 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "seed": 0,
+ "n": 6,
+ "duration": 3.0,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "variant": "cut_fast",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_00.npz",
+   "prompt": "A person shifts weight onto the back foot and raises the right hand across the body in front of the left shoulder. | A person steps forward with the right foot and slashes the right arm down diagonally from the upper left to outside the right hip in one very fast stroke, stops sharply and holds the lunge. | A person steps the right foot back, relaxes the right arm to the side and stands still.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A person shifts weight onto the back foot and raises the right hand across the body in front of the left shoulder.",
+     "duration": 0.4,
+     "start": 0,
+     "end": 12
+    },
+    {
+     "label": "slash",
+     "prompt": "A person steps forward with the right foot and slashes the right arm down diagonally from the upper left to outside the right hip in one very fast stroke, stops sharply and holds the lunge.",
+     "duration": 1.1,
+     "start": 12,
+     "end": 45
+    },
+    {
+     "label": "recover",
+     "prompt": "A person steps the right foot back, relaxes the right arm to the side and stands still.",
+     "duration": 0.8,
+     "start": 45,
+     "end": 69
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@17+yaw",
+    "fullbody:custom@20+yaw",
+    "fullbody:custom@26+yaw",
+    "fullbody:custom@31+yaw",
+    "fullbody:custom@36+yaw",
+    "fullbody:custom@41+yaw",
+    "fullbody:idle@68"
+   ]
+  },
+  {
+   "sample": "sample_01.json",
+   "variant": "cut_fast",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_01.npz",
+   "prompt": "A person shifts weight onto the back foot and raises the right hand across the body in front of the left shoulder. | A person steps forward with the right foot and slashes the right arm down diagonally from the upper left to outside the right hip in one very fast stroke, stops sharply and holds the lunge. | A person steps the right foot back, relaxes the right arm to the side and stands still.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A person shifts weight onto the back foot and raises the right hand across the body in front of the left shoulder.",
+     "duration": 0.4,
+     "start": 0,
+     "end": 12
+    },
+    {
+     "label": "slash",
+     "prompt": "A person steps forward with the right foot and slashes the right arm down diagonally from the upper left to outside the right hip in one very fast stroke, stops sharply and holds the lunge.",
+     "duration": 1.1,
+     "start": 12,
+     "end": 45
+    },
+    {
+     "label": "recover",
+     "prompt": "A person steps the right foot back, relaxes the right arm to the side and stands still.",
+     "duration": 0.8,
+     "start": 45,
+     "end": 69
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@17+yaw",
+    "fullbody:custom@20+yaw",
+    "fullbody:custom@26+yaw",
+    "fullbody:custom@31+yaw",
+    "fullbody:custom@36+yaw",
+    "fullbody:custom@41+yaw",
+    "fullbody:idle@68"
+   ]
+  },
+  {
+   "sample": "sample_02.json",
+   "variant": "cut_fast",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_02.npz",
+   "prompt": "A person shifts weight onto the back foot and raises the right hand across the body in front of the left shoulder. | A person steps forward with the right foot and slashes the right arm down diagonally from the upper left to outside the right hip in one very fast stroke, stops sharply and holds the lunge. | A person steps the right foot back, relaxes the right arm to the side and stands still.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A person shifts weight onto the back foot and raises the right hand across the body in front of the left shoulder.",
+     "duration": 0.4,
+     "start": 0,
+     "end": 12
+    },
+    {
+     "label": "slash",
+     "prompt": "A person steps forward with the right foot and slashes the right arm down diagonally from the upper left to outside the right hip in one very fast stroke, stops sharply and holds the lunge.",
+     "duration": 1.1,
+     "start": 12,
+     "end": 45
+    },
+    {
+     "label": "recover",
+     "prompt": "A person steps the right foot back, relaxes the right arm to the side and stands still.",
+     "duration": 0.8,
+     "start": 45,
+     "end": 69
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@17+yaw",
+    "fullbody:custom@20+yaw",
+    "fullbody:custom@26+yaw",
+    "fullbody:custom@31+yaw",
+    "fullbody:custom@36+yaw",
+    "fullbody:custom@41+yaw",
+    "fullbody:idle@68"
+   ]
+  },
+  {
+   "sample": "sample_03.json",
+   "variant": "cut_mid",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_00.npz",
+   "prompt": "A person shifts weight onto the back foot and raises the right hand across the body in front of the left shoulder. | A person steps forward with the right foot and slashes the right arm down diagonally from the upper left to outside the right hip in one very fast stroke, stops sharply and holds the lunge. | A person steps the right foot back, relaxes the right arm to the side and stands still.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A person shifts weight onto the back foot and raises the right hand across the body in front of the left shoulder.",
+     "duration": 0.4,
+     "start": 0,
+     "end": 12
+    },
+    {
+     "label": "slash",
+     "prompt": "A person steps forward with the right foot and slashes the right arm down diagonally from the upper left to outside the right hip in one very fast stroke, stops sharply and holds the lunge.",
+     "duration": 1.1,
+     "start": 12,
+     "end": 45
+    },
+    {
+     "label": "recover",
+     "prompt": "A person steps the right foot back, relaxes the right arm to the side and stands still.",
+     "duration": 0.8,
+     "start": 45,
+     "end": 69
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@18+yaw",
+    "fullbody:custom@21+yaw",
+    "fullbody:custom@29+yaw",
+    "fullbody:custom@34+yaw",
+    "fullbody:custom@39+yaw",
+    "fullbody:custom@44+yaw",
+    "fullbody:idle@68"
+   ]
+  },
+  {
+   "sample": "sample_04.json",
+   "variant": "cut_mid",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_01.npz",
+   "prompt": "A person shifts weight onto the back foot and raises the right hand across the body in front of the left shoulder. | A person steps forward with the right foot and slashes the right arm down diagonally from the upper left to outside the right hip in one very fast stroke, stops sharply and holds the lunge. | A person steps the right foot back, relaxes the right arm to the side and stands still.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A person shifts weight onto the back foot and raises the right hand across the body in front of the left shoulder.",
+     "duration": 0.4,
+     "start": 0,
+     "end": 12
+    },
+    {
+     "label": "slash",
+     "prompt": "A person steps forward with the right foot and slashes the right arm down diagonally from the upper left to outside the right hip in one very fast stroke, stops sharply and holds the lunge.",
+     "duration": 1.1,
+     "start": 12,
+     "end": 45
+    },
+    {
+     "label": "recover",
+     "prompt": "A person steps the right foot back, relaxes the right arm to the side and stands still.",
+     "duration": 0.8,
+     "start": 45,
+     "end": 69
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@18+yaw",
+    "fullbody:custom@21+yaw",
+    "fullbody:custom@29+yaw",
+    "fullbody:custom@34+yaw",
+    "fullbody:custom@39+yaw",
+    "fullbody:custom@44+yaw",
+    "fullbody:idle@68"
+   ]
+  },
+  {
+   "sample": "sample_05.json",
+   "variant": "cut_mid",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_02.npz",
+   "prompt": "A person shifts weight onto the back foot and raises the right hand across the body in front of the left shoulder. | A person steps forward with the right foot and slashes the right arm down diagonally from the upper left to outside the right hip in one very fast stroke, stops sharply and holds the lunge. | A person steps the right foot back, relaxes the right arm to the side and stands still.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A person shifts weight onto the back foot and raises the right hand across the body in front of the left shoulder.",
+     "duration": 0.4,
+     "start": 0,
+     "end": 12
+    },
+    {
+     "label": "slash",
+     "prompt": "A person steps forward with the right foot and slashes the right arm down diagonally from the upper left to outside the right hip in one very fast stroke, stops sharply and holds the lunge.",
+     "duration": 1.1,
+     "start": 12,
+     "end": 45
+    },
+    {
+     "label": "recover",
+     "prompt": "A person steps the right foot back, relaxes the right arm to the side and stands still.",
+     "duration": 0.8,
+     "start": 45,
+     "end": 69
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@18+yaw",
+    "fullbody:custom@21+yaw",
+    "fullbody:custom@29+yaw",
+    "fullbody:custom@34+yaw",
+    "fullbody:custom@39+yaw",
+    "fullbody:custom@44+yaw",
+    "fullbody:idle@68"
+   ]
+  }
+ ]
+}
