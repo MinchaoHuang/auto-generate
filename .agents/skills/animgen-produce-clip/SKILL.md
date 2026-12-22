@@ -48,6 +48,8 @@ description: 为 Infinity Elements 做一个 R15 人形动作：输入只是一�
 - 候选的 `meta.loop` 里有：周期、自然速度（stud/s）、方向偏差、找到的源帧段、首尾差、接缝多出的角加速度、落脚帧（用 Kimodo 自带的触地标记）。
   硬指标：首尾差大于 `loop_seam_tol`、接缝比原动作多出的角加速度大于 `loop_seam_jerk_deg` 报 `loop_seam`；
   按自然速度推着走时站立脚在世界里滑超过 `loop_foot_slide_tol` 报 `foot_slide`；斜着走报 warn。
+  周期里动得最多的关节转不到 `loop_min_motion_deg`（3°）报 `stiff` warn（待机像雕像）。
+  走跑只在“巡航速度”段里找周期：Kimodo 常常最后一秒减速停下，停下那段首尾也对得上，不筛会切出原地踏步。
 - 截帧对循环动作改成从正侧面拍，6 帧均匀取在一圈里。
 - 游戏里：`track.Looped = true`，移动时 `track:AdjustSpeed(当前速度 / 自然速度)`，脚才不滑；导出的 `<clip>.vfx.luau` 开头有说明。
 
