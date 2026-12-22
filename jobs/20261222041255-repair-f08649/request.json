@@ -1,0 +1,15 @@
+{
+  "kind": "repair",
+  "created": "2026-12-22T04:12:56+00:00",
+  "payload": {
+    "clip": "e2e_arms_crossed_nod",
+    "run": "library/kimodo_runs/e2e_arms_crossed_nod/r0",
+    "sample": "sample_04",
+    "frames": [
+      0,
+      49
+    ],
+    "prompt": "A confident person crosses both arms over the chest, stands firmly in place, and nods the head up and down with assurance, keeping the arms crossed the whole time. The motion is smooth and continuous with no sudden twists.",
+    "force": false
+  }
+}
