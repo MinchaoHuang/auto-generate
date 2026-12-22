@@ -1,0 +1,223 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "repaired_from": {
+  "run": "/mnt/e/GitHub/auto-generate-worker-out/library/kimodo_runs/e2e_ground_slam/r0",
+  "sample": "sample_01",
+  "npz": "/mnt/e/GitHub/auto-generate-worker-out/library/kimodo_runs/e2e_ground_slam/r0/kimodo_v0/kimodo_v0_01.npz"
+ },
+ "frames": [
+  9,
+  58
+ ],
+ "n": 3,
+ "seed": 9,
+ "prompt": "A person bends the knees deeply and swings both arms back. | A person jumps high straight up with the right arm raised overhead, then lands on the same spot on one knee and strikes the ground in front with the closed right hand. | A person kneels still on one knee with the right hand on the ground, then rises and stands relaxed. The motion is smooth and continuous with no sudden twists.",
+ "duration": 3.6,
+ "cfg_weight": null,
+ "spliced": true,
+ "stride": 3,
+ "margin": 8,
+ "constraint_frames": 32,
+ "constraint_frame_list": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  59,
+  60,
+  61,
+  62,
+  63,
+  64,
+  65,
+  66,
+  67,
+  70,
+  73,
+  76,
+  79,
+  82,
+  85,
+  88,
+  91,
+  94,
+  97,
+  100,
+  103,
+  106,
+  107
+ ],
+ "gen_seconds": 35.4,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "npz": "kimodo/kimodo_00_spliced.npz",
+   "raw_npz": "kimodo/kimodo_00.npz",
+   "seed": 9,
+   "prompt": "A person bends the knees deeply and swings both arms back. | A person jumps high straight up with the right arm raised overhead, then lands on the same spot on one knee and strikes the ground in front with the closed right hand. | A person kneels still on one knee with the right hand on the ground, then rises and stands relaxed. The motion is smooth and continuous with no sudden twists.",
+   "variant": "repair",
+   "metrics": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.0
+    },
+    "inside_diff_cm": {
+     "mean": 36.4,
+     "max": 208.38
+    },
+    "seam_jerk_deg": {
+     "9": {
+      "new": 4.97,
+      "orig": 1.27
+     },
+     "59": {
+      "new": 0.72,
+      "orig": 0.57
+     }
+    },
+    "max_ang_vel_deg": {
+     "new": 24.2,
+     "orig": 72.8
+    },
+    "jerk_p95_deg": 7.68
+   },
+   "metrics_raw": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.04
+    },
+    "seam_jerk_deg": {
+     "9": {
+      "new": 4.97,
+      "orig": 1.27
+     },
+     "59": {
+      "new": 0.73,
+      "orig": 0.57
+     }
+    }
+   }
+  },
+  {
+   "sample": "sample_01.json",
+   "npz": "kimodo/kimodo_01_spliced.npz",
+   "raw_npz": "kimodo/kimodo_01.npz",
+   "seed": 9,
+   "prompt": "A person bends the knees deeply and swings both arms back. | A person jumps high straight up with the right arm raised overhead, then lands on the same spot on one knee and strikes the ground in front with the closed right hand. | A person kneels still on one knee with the right hand on the ground, then rises and stands relaxed. The motion is smooth and continuous with no sudden twists.",
+   "variant": "repair",
+   "metrics": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.0
+    },
+    "inside_diff_cm": {
+     "mean": 37.61,
+     "max": 208.8
+    },
+    "seam_jerk_deg": {
+     "9": {
+      "new": 4.04,
+      "orig": 1.27
+     },
+     "59": {
+      "new": 0.61,
+      "orig": 0.57
+     }
+    },
+    "max_ang_vel_deg": {
+     "new": 29.1,
+     "orig": 72.8
+    },
+    "jerk_p95_deg": 7.84
+   },
+   "metrics_raw": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.03
+    },
+    "seam_jerk_deg": {
+     "9": {
+      "new": 4.04,
+      "orig": 1.27
+     },
+     "59": {
+      "new": 0.61,
+      "orig": 0.57
+     }
+    }
+   }
+  },
+  {
+   "sample": "sample_02.json",
+   "npz": "kimodo/kimodo_02_spliced.npz",
+   "raw_npz": "kimodo/kimodo_02.npz",
+   "seed": 9,
+   "prompt": "A person bends the knees deeply and swings both arms back. | A person jumps high straight up with the right arm raised overhead, then lands on the same spot on one knee and strikes the ground in front with the closed right hand. | A person kneels still on one knee with the right hand on the ground, then rises and stands relaxed. The motion is smooth and continuous with no sudden twists.",
+   "variant": "repair",
+   "metrics": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.0
+    },
+    "inside_diff_cm": {
+     "mean": 27.71,
+     "max": 190.27
+    },
+    "seam_jerk_deg": {
+     "9": {
+      "new": 1.89,
+      "orig": 1.27
+     },
+     "59": {
+      "new": 0.74,
+      "orig": 0.57
+     }
+    },
+    "max_ang_vel_deg": {
+     "new": 32.5,
+     "orig": 72.8
+    },
+    "jerk_p95_deg": 8.4
+   },
+   "metrics_raw": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.04
+    },
+    "seam_jerk_deg": {
+     "9": {
+      "new": 1.89,
+      "orig": 1.27
+     },
+     "59": {
+      "new": 0.74,
+      "orig": 0.57
+     }
+    }
+   }
+  }
+ ]
+}
