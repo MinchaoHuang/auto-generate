@@ -71,6 +71,7 @@ def main(argv: list[str] | None = None) -> int:
     ps.add_argument("--left", nargs=3, type=float, metavar=("L", "U", "F"), help="左手目标 [左, 上, 前]，stud")
     ps.add_argument("--space", choices=["torso", "ground"], default="torso",
                     help="torso：相对躯干中心；ground：上 = 手底离地高度，左/前相对髋")
+    ps.add_argument("--elbow", nargs=3, type=float, metavar=("L", "U", "F"), help="肘朝哪边，默认向下略向外")
     ps.add_argument("--yaw", default="{}", help="转向 JSON，比如 '{\"Chest\": 30}'")
     p = sub.add_parser("preview", help="出候选并在 Studio 截帧")
     p.add_argument("spec", nargs="+", help="可以给多个 spec，依次跑（批量）")
@@ -149,7 +150,7 @@ def main(argv: list[str] | None = None) -> int:
             _print({sp: pose_check.check_spec(json.loads(Path(sp).read_text(encoding="utf-8"))) for sp in a.items})
         else:
             _print(pose_check.solve(json.loads(a.items[0]) if a.items else {}, json.loads(a.yaw),
-                                    right=a.right, left=a.left, space=a.space))
+                                    right=a.right, left=a.left, space=a.space, elbow=a.elbow))
     elif a.cmd == "rank":
         res = steps.rank(cfg, a.clip, Path(a.reviews) if a.reviews else None, a.reviewer)
         _print({"clip": res["clip"], "review_page": str(cfg.resolve("out_dir") / a.clip / "review.md"),

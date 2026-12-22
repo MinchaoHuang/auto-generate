@@ -18,6 +18,7 @@ V3 = list[float]
 
 # 骨骼（只留影响 R15 的）父子和 T-pose 朝向，[左, 上, 前]
 UP, DOWN, LEFT, RIGHT = [0.0, 1.0, 0.0], [0.0, -1.0, 0.0], [1.0, 0.0, 0.0], [-1.0, 0.0, 0.0]
+FOOT = [0.0, -0.31, 0.95]  # 脚踝 → 脚趾根，平放在地上时的朝向（SOMA 静止姿势实测）
 BONES: dict[str, tuple[str | None, V3]] = {
     "Hips": (None, UP), "Spine1": ("Hips", UP), "Spine2": ("Spine1", UP), "Chest": ("Spine2", UP),
     "Neck1": ("Chest", UP), "Neck2": ("Neck1", UP), "Head": ("Neck2", UP),
@@ -25,8 +26,8 @@ BONES: dict[str, tuple[str | None, V3]] = {
     "LeftHand": ("LeftForeArm", LEFT),
     "RightShoulder": ("Chest", RIGHT), "RightArm": ("RightShoulder", RIGHT), "RightForeArm": ("RightArm", RIGHT),
     "RightHand": ("RightForeArm", RIGHT),
-    "LeftLeg": ("Hips", DOWN), "LeftShin": ("LeftLeg", DOWN), "LeftFoot": ("LeftShin", [0.0, 0.0, 1.0]),
-    "RightLeg": ("Hips", DOWN), "RightShin": ("RightLeg", DOWN), "RightFoot": ("RightShin", [0.0, 0.0, 1.0]),
+    "LeftLeg": ("Hips", DOWN), "LeftShin": ("LeftLeg", DOWN), "LeftFoot": ("LeftShin", FOOT),
+    "RightLeg": ("Hips", DOWN), "RightShin": ("RightLeg", DOWN), "RightFoot": ("RightShin", FOOT),
 }
 # 和 scripts/kimodo_tools.py 的 POSES["idle"] 一样的站姿
 IDLE = {"Chest": [0, 1, 0.02], "LeftArm": [0.18, -1.0, 0.02], "RightArm": [-0.18, -1.0, 0.02],
@@ -94,7 +95,7 @@ def _gap(p: V3, half: V3) -> float:
     return math.sqrt(sum(max(0.0, abs(x) - h) ** 2 for x, h in zip(p, half)))
 
 
-HAND_R = 0.4  # 手块半边长约 0.5，留一点贴合余量
+CLEARANCE = {"Head": 0.4, "UpperTorso": 0.3}  # 手臂中心线到头/躯干表面的最小间距；手臂半粗约 0.5，方块体贴着胸口时允许陷一点
 
 
 def pose_problems(pose: dict[str, V3], yaw: dict[str, float] | None = None) -> list[str]:
@@ -104,13 +105,15 @@ def pose_problems(pose: dict[str, V3], yaw: dict[str, float] | None = None) -> l
     if "Hips" in pose and not {"LeftLeg", "RightLeg"} <= set(pose):
         out.append("写了 Hips 朝向但没写 LeftLeg/RightLeg：腿会跟着骨盆一起歪，直立的腿写 [0, -1, 0]")
     for side in ("Left", "Right"):
+        if f"{side}Shin" in pose and f"{side}Foot" not in pose:
+            out.append(f"写了 {side}Shin 但没写 {side}Foot：脚会跟着小腿一起歪，平放写 {FOOT}")
         for seg in ("Hand", "LowerArm"):
             p = parts[side + seg][1]
             for body, name in (("Head", "头"), ("UpperTorso", "躯干")):
                 R, b = parts[body]
                 g = _gap(mx.mv(mx.tr(R), mx.sub(p, b)), [s / 2 for s in r15.PART_SIZES[body]])
-                if g < HAND_R:
-                    out.append(f"{side}{seg} 插进{name}（表面间距 {g:.2f}，应 ≥ {HAND_R}）")
+                if g < CLEARANCE[body]:
+                    out.append(f"{side}{seg} 插进{name}（表面间距 {g:.2f}，应 ≥ {CLEARANCE[body]}）")
     return out
 
 
@@ -174,13 +177,13 @@ def solve_arm(side: str, target: V3, pose: dict[str, V3] | None = None, yaw: dic
 
 
 def solve(pose: dict[str, V3], yaw: dict[str, float] | None = None, right: V3 | None = None,
-          left: V3 | None = None, space: str = "torso") -> dict[str, Any]:
+          left: V3 | None = None, space: str = "torso", elbow: V3 | None = None) -> dict[str, Any]:
     """在 pose（缺的部分用站姿补）上解一只或两只手的位置，返回能直接写进 keypose 的完整姿势和检查结果。"""
     full = {**IDLE, **pose}
     err = {}
     for side, target in (("Right", right), ("Left", left)):
         if target:
-            arm, err[side] = solve_arm(side, list(target), full, yaw, space)
+            arm, err[side] = solve_arm(side, list(target), full, yaw, space, elbow)
             full.update(arm)
     out: dict[str, Any] = {"pose": full, "miss_stud": err, **measure(keypose_candidate(full, yaw)),
                            "problems": pose_problems(full, yaw)}
