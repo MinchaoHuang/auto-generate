@@ -249,9 +249,11 @@ def variant_keyposes(kimodo: dict[str, Any], label: str | None) -> list[dict[str
 def anchor(cand: Candidate, keyposes: list[dict[str, Any]], smooth: int = 2) -> Candidate:
     """按目标点把整个人水平平移：两个相邻关键帧里同一只脚踩在同一处，中间就让这只脚不动；
     没有共同踩地脚的区间（迈步、腾空）在两端的骨盆目标之间平滑过渡。原地修改。"""
-    kps = sorted((k for k in keyposes if k.get("solved") or k.get("pose") == "idle"), key=lambda k: k["frame"])
+    # 直接写 pose 的关键帧（比如腾空）不知道哪只脚踩地，当作没有踩地脚；idle 两脚都踩地
+    kps = sorted((k if k.get("solved") or k.get("pose") == "idle" else {**k, "solved": {"shift": [0.0, 0.0], "plant": {}}}
+                  for k in keyposes), key=lambda k: k["frame"])
     kps = [k for k in kps if k["frame"] < cand.frames]
-    if not any(k.get("solved") for k in kps):
+    if not any(k.get("goal") for k in kps):
         return cand
     st = stand()["feet"]
     info = [(k["frame"], (k.get("solved") or {}).get("shift", [0.0, 0.0]), (k.get("solved") or {}).get("plant", st)) for k in kps]
@@ -310,7 +312,7 @@ def lock_feet(cand: Candidate, kps: list[dict[str, Any]], ease: int = 4) -> dict
     g_y = mo.ground_y()
     for s in SIDES:
         w = [0.0] * n
-        aim: list[tuple[list[float], float, float, float]] = [([0.0, 0.0], 0.0, 0.0, 0.0)] * n  # 落点、脚尖朝向、脚跟抬起、离地
+        aim: list[tuple[list[float], float | None, float, float]] = [([0.0, 0.0], 0.0, 0.0, 0.0)] * n  # 落点、脚尖朝向、脚跟抬起、离地
         keys = []
         for k in kps:
             g = k.get("goal") or {}
@@ -320,6 +322,8 @@ def lock_feet(cand: Candidate, kps: list[dict[str, Any]], ease: int = 4) -> dict
             if not p0 or not p1:
                 continue
             dist = math.dist(p0, p1)
+            dy = (y1 - y0 + 180) % 360 - 180  # 走最短的方向
+            spin = abs(dy) > 30  # 原地转身：什么时候转跟着模型自己的脚，不然脚和胯不同步
             a, b = float(f0), float(f1)
             if dist >= 0.05:
                 half = min((f1 - f0) / 2, max(3.0, 3.0 + 2.5 * dist))
@@ -331,7 +335,7 @@ def lock_feet(cand: Candidate, kps: list[dict[str, Any]], ease: int = 4) -> dict
                 t = u * u * (3 - 2 * u)
                 lift = min(0.35, 0.25 * dist) * math.sin(math.pi * u) if dist >= 0.05 else 0.0
                 w[f] = 1.0
-                aim[f] = ([p0[i] + (p1[i] - p0[i]) * t for i in range(2)], y0 + (y1 - y0) * t, h0 + (h1 - h0) * t, lift)
+                aim[f] = ([p0[i] + (p1[i] - p0[i]) * t for i in range(2)], None if spin and f0 < f < f1 else y0 + dy * t, h0 + (h1 - h0) * t, lift)
         full = [f for f in range(n) if w[f] == 1.0]
         if not full:
             continue
@@ -359,11 +363,12 @@ def _crossing(cand: Candidate, s: str, f0: int, f1: int, p0: list[float], p1: li
     return (f0 + f1) / 2
 
 
-def _pin_leg(cand: Candidate, f: int, s: str, aim: tuple[list[float], float, float, float], w: float, g_y: float) -> None:
+def _pin_leg(cand: Candidate, f: int, s: str, aim: tuple[list[float], float | None, float, float], w: float, g_y: float) -> None:
     parts = mo.fk_frame(cand, f)
     up, lo, ft = f"{s}UpperLeg", f"{s}LowerLeg", f"{s}Foot"
     Rf, pf = parts[ft]
-    Rt = _foot_rot(aim[1], aim[2])
+    toe = mx.mv(Rf, [0.0, 0.0, -1.0])
+    Rt = _foot_rot(math.degrees(math.atan2(-toe[0], -toe[2])) if aim[1] is None else aim[1], aim[2])
     low = mo.part_lowest_y(Rt, [0.0, 0.0, 0.0], r15.PART_SIZES[ft])
     target = [-aim[0][0], g_y - low + aim[3], -aim[0][1]]
     pos = [pf[i] + w * (target[i] - pf[i]) for i in range(3)]

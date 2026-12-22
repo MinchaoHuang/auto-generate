@@ -54,6 +54,17 @@ class PoseGoalTest(unittest.TestCase):
             self.assertLess(max(math.dist(f[0], x) for x in f), 0.12)
         self.assertAlmostEqual(-c.root[20][2] + c.root[0][2], 0.6 * 1.5, delta=0.06)
 
+    def test_feet_are_free_around_a_jump_keypose(self):
+        """中间有一个直接写 pose 的腾空帧时，两边的踩地脚不能一直钉到空中。"""
+        kps = pg.compile_keyposes([{"frame": 0, "goal": {"drop": 0.3}}, {"frame": 10, "pose": dict(pc.IDLE), "root_dy": 0.5},
+                                   {"frame": 20, "goal": {"drop": 0.3}}])
+        one = pc.keypose_candidate(pc.IDLE)
+        root = [[0.0, 1.5 * math.sin(math.pi * f / 20), 0.0] for f in range(21)]
+        c = Candidate("t", "t", "R15", 30, 21, {j: [list(one.rotations[j][0]) for _ in range(21)] for j in r15.JOINTS}, root)
+        pg.anchor(c, kps)
+        self.assertGreater(min(c.foot_pos[f][10][1] for f in r15.FEET), 1.3)
+        self.assertEqual(c.meta.get("feet_locked"), None)
+
 
 if __name__ == "__main__":
     unittest.main()
