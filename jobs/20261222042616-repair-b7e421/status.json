@@ -1,7 +1,12 @@
 {
-  "state": "running",
+  "state": "done",
   "error": "",
-  "elapsed_s": 0.0,
-  "files": [],
-  "started": "2026-12-22T04:27:18+00:00"
+  "files": [
+    "library/kimodo_runs/e2e_sneak_walk/r0/repair_sample_01_170_230/constraints.json",
+    "library/kimodo_runs/e2e_sneak_walk/r0/repair_sample_01_170_230/meta.json",
+    "library/kimodo_runs/e2e_sneak_walk/r0/repair_sample_01_170_230/sample_00.json",
+    "library/kimodo_runs/e2e_sneak_walk/r0/repair_sample_01_170_230/sample_01.json",
+    "library/kimodo_runs/e2e_sneak_walk/r0/repair_sample_01_170_230/sample_02.json"
+  ],
+  "elapsed_s": 46.7
 }
