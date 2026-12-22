@@ -457,6 +457,7 @@ VFX_FORMAT = """{
 }"""
 
 PROCEDURAL_LAYERS = {
+    "root_fit": {"clearance", "fps"},  # 导出时自动加，不用手写
     "foot_plant": {"snap", "release", "step", "step_time", "step_height", "fast", "blend", "hip", "hip_max"},
     "look_at": {"target", "offset", "weight", "smooth", "chain_root", "max_angle", "window"},
     "hand_reach": {"side", "target", "offset", "window", "weight", "smooth", "pole"},
@@ -585,6 +586,11 @@ def vfx(cfg: Config, clip: str, elements: list[str] | None = None, bodies: list[
     errs = validate_vfx_plan(plan, cand.frames, templates)
     if errs:
         raise SystemExit("vfx.json 有问题：\n- " + "\n- ".join(errs))
+
+    # 按体型贴地：每个动作都要，自动加在最前面
+    from animgen.tools.motion_ops import clearance
+    plan["procedural"] = [{"layer": "root_fit", "params": {"fps": cand.fps, "clearance": clearance(cand)}},
+                          *(x for x in plan.get("procedural", []) if x.get("layer") != "root_fit")]
 
     spec = json.loads((out / "preview.json").read_text(encoding="utf-8"))["spec"]
     elements = elements or ["fire", "water"]

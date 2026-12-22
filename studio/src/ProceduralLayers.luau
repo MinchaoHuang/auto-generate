@@ -1,7 +1,8 @@
 --!strict
 -- 程序化修饰：在运行时叠在生成的 R15 动作上，只用引擎自带的 IKControl 和关节 Transform（不引第三方库）。
 --
--- 三层，写在 out/<clip>/vfx.json 的 "procedural" 里，导出后由游戏用 bind() 挂到 AnimationTrack 上：
+-- 四层，写在 out/<clip>/vfx.json 的 "procedural" 里，导出后由游戏用 bind() 挂到 AnimationTrack 上：
+--   root_fit    按体型贴地：腿长的体型下蹲、跪地时不悬空（animgen vfx 导出时自动加，不用手写）
 --   foot_plant  脚贴地：站着的脚不滑（淡入淡出也不滑），偏得太远就补一小步，脚不穿地，地面高低不平时骨盆下沉
 --   look_at     看向目标：上身到头转向目标，目标转到身后时自动淡出
 --   hand_reach  手部到位：在 marker 定的时间窗里把手拉到目标（打中敌人、碰到物体）
@@ -264,6 +265,91 @@ local function newIK(humanoid: Humanoid, name: string, kind: Enum.IKControlType,
 	return ik
 end
 
+-- ------------------------------------------------------------------ 按体型贴地
+-- 动画里的根位移是按参考体型（HipHeight 2，髋到踝 1.9305 stud）写的，引擎按 stud 原样加到每个体型上、不缩放
+-- （2026-12-22 实测：Masculine HipHeight 3.11、Feminine 2.86，Root 关节的 Transform 和 Block 一样），腿长的体型下蹲、跪地时会悬空。
+-- clearance 是每帧身体最低点的离地高度（参考体型，Python 侧算好导出）：0 就把这个角色的最低点放到地上，腾空按腿长放大。
+-- 水平位移也按腿长放大，步幅才对得上。没给 clearance 就只按腿长缩放。要在锁脚读关节之前调。
+local REF_LEG = 1.9305
+local BODY = { "LowerTorso", "UpperTorso", "Head", "LeftUpperLeg", "LeftLowerLeg", "LeftFoot",
+	"RightUpperLeg", "RightLowerLeg", "RightFoot" }
+
+-- 腿按胶囊算：方块体型的小腿一斜，盒子的角会比脚底还低，按盒子算会把人抬起来
+local function capsuleLowestY(cf: CFrame, size: Vector3): number
+	local r = math.min(size.X, size.Z, size.Y) / 2
+	return cf.Position.Y - math.abs(cf.UpVector.Y) * (size.Y / 2 - r) - r
+end
+
+local function jointPair(j: any): (CFrame, CFrame)
+	if j:IsA("AnimationConstraint") then
+		return j.Attachment0.CFrame, j.Attachment1.CFrame
+	end
+	return j.C0, j.C1
+end
+
+function ProceduralLayers.rootFit(character: Model, clearance: { number }?, fps: number?): ((number, number) -> Vector3, any)
+	local root = character:FindFirstChild("HumanoidRootPart") :: BasePart
+	local list = {}
+	local leg, rootJoint = 0, nil :: any
+	for _, name in BODY do
+		local part = character:FindFirstChild(name) :: BasePart
+		local j, parent = nil, nil
+		if part then
+			j, parent = jointToPart(character, part)
+		end
+		if j and parent then
+			local c0, c1 = jointPair(j)
+			table.insert(list, { j = j, name = name, parent = parent.Name, c0 = c0, c1i = c1:Inverse(), size = part.Size })
+			if name == "LowerTorso" then
+				rootJoint = j
+			elseif name == "LeftUpperLeg" then
+				leg += c1.Y
+			elseif name == "LeftLowerLeg" then
+				leg += c1.Y - c0.Y
+			elseif name == "LeftFoot" then
+				leg -= c0.Y
+			end
+		end
+	end
+	if not rootJoint or not root then
+		return function()
+			return Vector3.zero
+		end, nil
+	end
+	local k = leg > 0.1 and leg / REF_LEG or 1
+	local function lowest(useTransform: boolean): number
+		local cfs: { [string]: CFrame } = { HumanoidRootPart = CFrame.identity }
+		local lo = math.huge
+		for _, e in list do
+			local base = cfs[e.parent]
+			if base then
+				local cf = base * e.c0 * (useTransform and (e.j :: any).Transform or CFrame.identity) * e.c1i
+				cfs[e.name] = cf
+				lo = math.min(lo, e.name:find("Leg") and capsuleLowestY(cf, e.size) or lowestY(cf, e.size))
+			end
+		end
+		return lo
+	end
+	local rest = lowest(false)
+	local rate = fps or 30
+	-- 返回这一刻要给骨盆补多少位移（HumanoidRootPart 坐标系），w 是动作当前权重
+	return function(t: number, w: number): Vector3
+		if w <= 0 then
+			return Vector3.zero
+		end
+		local p = rootJoint.Transform.Position
+		local d = p * (k - 1) * w
+		if clearance and #clearance > 0 then
+			local x = math.clamp(t * rate, 0, #clearance - 1)
+			local i = math.floor(x)
+			local a, b = clearance[i + 1], clearance[math.min(i + 2, #clearance)]
+			local want = rest + k * w * (a + (b - a) * (x - i))
+			d = Vector3.new(d.X, (want - lowest(true)) * w, d.Z)
+		end
+		return d
+	end, rootJoint
+end
+
 -- ------------------------------------------------------------------ 各层
 -- 每层返回 update(dt, ctx)；ctx = { t = 动作时间, w = 动作当前权重, alive = 动作还在播或在淡出尾巴里 }
 
@@ -455,10 +541,13 @@ function ProceduralLayers.create(character: Model, layers: { any }, opts: Opts?)
 	local made: { any } = {}
 	local updates = {}
 	local stats = {}
+	local fit, fitJoint = nil, nil
 	for _, L in layers do
 		local p = L.params or {}
 		local u
-		if L.layer == "foot_plant" then
+		if L.layer == "root_fit" then
+			fit, fitJoint = ProceduralLayers.rootFit(character, p.clearance, p.fps)
+		elseif L.layer == "foot_plant" then
 			u = footPlant(character, humanoid, p, made, stats)
 		elseif L.layer == "look_at" then
 			u = lookAt(character, humanoid, p, o, made)
@@ -474,6 +563,9 @@ function ProceduralLayers.create(character: Model, layers: { any }, opts: Opts?)
 	end
 	local self = { stats = stats }
 	function self.update(dt: number, ctx)
+		if fit and fitJoint then -- 先按体型贴地，后面的层都在这个姿势上做
+			fitJoint.Transform = CFrame.new(fit(ctx.t or 0, ctx.w or 1)) * fitJoint.Transform
+		end
 		for _, u in updates do
 			u(dt, ctx)
 		end
