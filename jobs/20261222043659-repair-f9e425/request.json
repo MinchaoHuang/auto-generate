@@ -1,0 +1,15 @@
+{
+  "kind": "repair",
+  "created": "2026-12-22T04:36:59+00:00",
+  "payload": {
+    "clip": "e2e_lightning_slash",
+    "run": "library/kimodo_runs/e2e_lightning_slash/r0/repair_sample_01_1_50",
+    "sample": "sample_02",
+    "frames": [
+      0,
+      49
+    ],
+    "prompt": "A person stands upright and raises the right hand across the body to a point above the left shoulder. | A person slashes the right arm down diagonally from above the left shoulder to outside the right hip in one very fast stroke, and stops sharply with the arm straight. | A person relaxes the right arm to the side and stands still. The motion is smooth and continuous with no sudden twists.",
+    "force": false
+  }
+}
