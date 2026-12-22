@@ -52,6 +52,14 @@ description: 为 Infinity Elements 做一个 R15 人形动作：输入只是一�
        所以下蹲、单膝跪地都能约束；写了 `Hips` 就必须写两条腿，写了 `Shin` 就必须写 `Foot`（平放是 `[0, -0.31, 0.95]`）。
        腾空用 `root_dy`（米，跳高 0.5–0.6）；转身用 `"yaw": {"Hips": 度}`（正数向左转）；躺倒把 `Hips`、`Chest` 写成 `[0, 0, -1]`、腿写成朝前，`root_dy` 约 0.17。
        例子：`library/specs/e2e_ground_slam_v3.json`（下蹲、腾空、跪地砸拳）、`e2e_wind_kick_v2.json`（转身踢）、`e2e_knockdown_v2.json`（倒地）。
+     - **优先用目标点写 keypose**：用 `"goal"` 代替 `"pose"`，只写脚踩在哪、重心压在哪只脚、手到哪，IK 解出全身朝向；PC 不用更新。
+       字段见 `src/animgen/tools/pose_goal.py` 开头，单个姿势用 `animgen pose goal '<goal JSON>'` 试。要点：
+       - 出手动作一定写 `weight`：准备时压后脚（出右拳时左脚约 0.18），命中时压前脚（约 0.8），成品里骨盆会真的往前送；后脚写 `heel` 抬跟。
+       - 出拳、砸地的命中帧写 `"straight": ["Right"]`，不然 R15 手够到最远时肘还弯着约 140°。
+       - 踩地的脚会被 IK 钉住，不滑；落点变了会自动抬脚迈一步。转身时支撑脚的 `feet` 一直写同一个点，`foot_yaw` 跟着转。
+       - 踢腿、跪地这类腿的朝向写在 `goal.pose` 里（跪地另写 `"kneel": "Right"`）；腾空帧直接写 `pose` + `root_dy`。
+       - 手放胸前这类贴身动作往同侧偏一点（右手抚胸写左 -0.3，不写 0.05）：窄肩体型上手会比方块体型更越过中线。
+       例子：`library/specs/goal_punch_straight_v2.json`、`e2e_lightning_slash_v3.json`（跨步）、`e2e_wind_kick_v3.json`（转身）、`e2e_ground_slam_v4.json`（跪地）。
      - **手臂朝向不要凭感觉写**：用 `animgen pose solve '<姿势 JSON>' --right 左 上 前` 给手的目标位置，它算出上臂和前臂朝向。坐标相对躯干中心，单位 stud：
        按胸口约 `0.05 0.3 1.05`，胸前护架约 `∓0.7 0.2 1.2`，举过头顶约 `∓1.0 2.1 0.1`；手碰地用 `--space ground --right -0.4 0 1.7`。够不到会报，就让躯干前倾或转向。
      - 写完跑 `animgen pose check <spec>`，手臂插进头或躯干的先改掉，再去生成。
