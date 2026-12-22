@@ -204,5 +204,14 @@ class FlowTest(unittest.TestCase):
         self.assertIn("0.40", r["reason"])
 
 
+class StalePromptTest(unittest.TestCase):
+    def test_edited_spec_is_detected(self):
+        from animgen.tools.generators import stale_prompts
+
+        k = {"segments": [{"prompt": "A person bows."}], "variants": [{"prompt": "A person kneels."}]}
+        self.assertEqual(stale_prompts(k, [{"segments": [{"prompt": "A person bows."}]}, {"prompt": "A person kneels."}]), [])
+        self.assertEqual(stale_prompts(k, [{"segments": [{"prompt": "A person waves."}]}]), ["A person waves."])
+
+
 if __name__ == "__main__":
     unittest.main()

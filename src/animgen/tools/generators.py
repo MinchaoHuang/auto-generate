@@ -107,6 +107,18 @@ class MixamoGenerator(Generator):
         return out
 
 
+def stale_prompts(kimodo: dict, metas: list[dict]) -> list[str]:
+    """样本记录的 prompt 里，哪些在现在的 spec 里找不到。"""
+    def texts(x):
+        if isinstance(x, dict):
+            return [t for k, v in x.items() for t in ([v] if k == "prompt" and isinstance(v, str) else texts(v))]
+        return [t for v in x for t in texts(v)] if isinstance(x, list) else []
+
+    now = {t.strip() for t in texts(kimodo)}
+    used = [g["prompt"] for m in metas for g in (m.get("segments") or ([m] if m.get("prompt") else []))]
+    return sorted({p for p in used if p.strip() not in now}) if now else []
+
+
 class KimodoGenerator(Generator):
     """Kimodo（3090 PC 的 WSL 里）。只用 SOMA 权重（Kimodo-SOMA-RP-v1.2，NVIDIA Open Model License，可以商用），
     不用 Kimodo-SMPLX-RP（只许非商用研究）。
@@ -169,6 +181,9 @@ class KimodoGenerator(Generator):
         if meta_p.exists():
             smeta = {m["sample"]: m for m in json.loads(meta_p.read_text(encoding="utf-8")).get("samples", [])
                      if isinstance(m, dict)}
+        old = stale_prompts(spec.kimodo, list(smeta.values()))
+        if old:  # PC 按 clip + 种子缓存：spec 改了、种子没换，拿回来的还是旧描述的动作（2026-12-22 捶胸改写白跑一次）
+            raise RuntimeError(f"{d} 是按旧 prompt 生成的（{old[0][:60]}…），spec 改过后要换一个种子")
         out = []
         for i, f in enumerate(samples[:n]):
             dump = json.loads(f.read_text())
