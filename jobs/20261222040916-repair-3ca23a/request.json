@@ -1,0 +1,15 @@
+{
+  "kind": "repair",
+  "created": "2026-12-22T04:09:16+00:00",
+  "payload": {
+    "clip": "e2e_earth_pillars",
+    "run": "library/kimodo_runs/e2e_earth_pillars/r0",
+    "sample": "sample_04",
+    "frames": [
+      23,
+      72
+    ],
+    "prompt": "A person squats down with a straight back and both hands low at the sides, gathering strength. | A person stays in a wide, bent-knee stance and throws both open hands forcefully upward from hip level to above the head. | A person straightens the legs, brings both arms down and returns to a neutral standing pose. The motion is smooth and continuous with no sudden twists.",
+    "force": false
+  }
+}
