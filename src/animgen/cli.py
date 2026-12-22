@@ -21,6 +21,13 @@
   animgen loco-check <clip> [--repeats 3] [--case matched] [--body Masculine] [--recompute DIR [--frac F]]
                                              走跑循环的锁脚测量：重建动画、一个 playtest 里重复几轮，报各轮的波动；
                                              --recompute 用存下的原始采样离线重算（不进 Studio）
+  animgen publish <clip>... [--creator user:ID|group:ID] [--upload]
+                                             把 vfx 导出的动作（带 marker）发布成 Roblox Animation 资产（经 Studio，
+                                             不需要 API key）；默认只列计划，--upload 才发布；记录在 library/published/
+  animgen game-kit [<clip>...]               生成 out/game_kit/Animgen/（资产 ID 表 + AnimgenPlayer + 特效和修饰运行时），
+                                             游戏里放到 ReplicatedStorage
+  animgen grant <clip>... --universe ID [--upload]
+                                             给另一个所有者的游戏授权使用这些动画（Open Cloud，要环境变量里的 API key）
 所有命令都接受 --config（默认 config/animgen.toml；测试用 config/animgen.fake.toml）。
 """
 
@@ -101,6 +108,17 @@ def main(argv: list[str] | None = None) -> int:
     lc.add_argument("--body", default="Masculine")
     lc.add_argument("--recompute", help="out/<clip>/locomotion/<时间>/ 目录：用存下的采样离线重算")
     lc.add_argument("--frac", type=float, help="站立脚速度取最慢多少比例的帧（默认按触地占比）")
+    pb = sub.add_parser("publish", help="发布成 Roblox Animation 资产（默认只列计划）")
+    pb.add_argument("clip", nargs="+")
+    pb.add_argument("--creator", help="user:<用户ID> 或 group:<群组ID>；不给就用配置 [publish] creator")
+    pb.add_argument("--upload", action="store_true", help="真的发布（对外操作，先确认账号和动作）")
+    gk = sub.add_parser("game-kit", help="生成给游戏用的运行时包")
+    gk.add_argument("clip", nargs="*")
+    gk.add_argument("--out", help="输出目录，默认 out/game_kit")
+    gr = sub.add_parser("grant", help="给游戏授权使用动画（Open Cloud）")
+    gr.add_argument("clip", nargs="+")
+    gr.add_argument("--universe", type=int, required=True)
+    gr.add_argument("--upload", action="store_true")
 
     a = ap.parse_args(argv)
     cfg = load_config(a.config)
@@ -150,6 +168,15 @@ def main(argv: list[str] | None = None) -> int:
         _print(steps.viewer(cfg, a.clip))
     elif a.cmd == "loco-check":
         _print(steps.loco_check(cfg, a.clip, a.repeats, a.body, a.case, a.recompute, a.frac))
+    elif a.cmd == "publish":
+        from animgen import publish
+        _print(publish.publish(cfg, a.clip, upload=a.upload, creator=a.creator))
+    elif a.cmd == "game-kit":
+        from animgen import publish
+        _print({"game_kit": str(publish.build_game_kit(cfg, Path(a.out) if a.out else None, a.clip or None))})
+    elif a.cmd == "grant":
+        from animgen import publish
+        _print(publish.grant(cfg, a.clip, a.universe, upload=a.upload))
     return 0
 
 

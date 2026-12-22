@@ -35,3 +35,6 @@ library/kimodo_runs/**/gen*.log
 
 # git 任务队列的本地 worktree（分支 animgen-queue，见 src/animgen/jobqueue.py）
 .animgen-queue/
+
+# 本地 git worktree（并行会话各用一个）
+.wt-*/

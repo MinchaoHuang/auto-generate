@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -23,6 +23,7 @@ class Config:
     studio: dict[str, Any]
     pipeline: dict[str, Any]
     hard_check: dict[str, Any]
+    publish: dict[str, Any] = field(default_factory=dict)
 
     def resolve(self, key: str) -> Path:
         """把 pipeline 里的相对目录解析到 repo 根目录下。"""
@@ -40,4 +41,5 @@ def load_config(path: str | os.PathLike | None = None) -> Config:
         studio=raw.get("studio", {"client": "fake"}),
         pipeline=raw.get("pipeline", {"library_dir": "library", "out_dir": "out"}),
         hard_check=raw.get("hard_check", {}),
+        publish=raw.get("publish", {}),
     )

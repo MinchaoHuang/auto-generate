@@ -517,6 +517,7 @@ def vfx(cfg: Config, clip: str, elements: list[str] | None = None, bodies: list[
         f"-- 播放：track:Play({fade.get('in', 0.1)})，停止：track:Stop({fade.get('out', 0.1)})\n"
         f"return {_to_luau(bundle)}\n", encoding="utf-8")
     _dump(exp / f"{clip}.keyframes.json", {**cand.to_dict(), "markers": plan.get("markers", [])})
+    _dump(exp / f"{clip}.bundle.json", bundle)  # animgen publish / game-kit 读这个
 
     state = {"clip": clip, "candidate": cid, "temp_anim_id": tid, "elements": elements, "bodies": bodies,
              "shot_frames": shot_frames, "sync": sync, "max_sync_error_frames": worst,

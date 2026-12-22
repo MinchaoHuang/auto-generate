@@ -31,7 +31,7 @@ endpoint = "http://<3090-PC>:8002"   # 占位
 client = "mcp"           # mcp：直接起 Studio 自带的 StudioMCP（stdio）；fake：本地假数据
 test_bodies = ["Masculine", "Feminine"]
 # 只在未发布的空 place（PlaceId 0）上操作；要用存好的测试 place 时把它的 PlaceId 加进来
-allowed_place_ids = [73307446451168]   # "auto test"：Max 2026-12-21 存成私有体验的测试 place
+allowed_place_ids = [73307446451168]   # "auto test"：Max 个人名下的私有测试 experience（2026-12-21 存到 Roblox，为了开 MCP 的 asset:write）
 # studio_name = "Place1"   # 开着多个 Studio 时用名字选
 
 [pipeline]
@@ -51,3 +51,9 @@ loop_min_motion_deg = 3.0   # 循环：周期里动得最多的关节转不到�
 ground_penetration_tol = 0.05  # 脚底低于地面多少 stud 算穿地
 contact_height = 0.08          # 自动识别接触段：脚底离地低于这个高度
 joint_flip_deg = 45            # 单帧关节转角超过这个度数算翻转
+
+[publish]
+# animgen publish：把选定动作发布成 Roblox Animation 资产（经 Studio 的 CreatePlatformContentAsync，不需要 API key）。
+# 资产要发到游戏所有者名下（游戏在群组里就写 group:<群组ID>），否则游戏里放不出来，要另外用 animgen grant 授权。
+# creator = "group:<群组ID>"     # 或 "user:<用户ID>"；第一次上传前和 Max 确认
+name_prefix = "IE_"

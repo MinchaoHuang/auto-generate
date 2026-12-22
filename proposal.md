@@ -37,6 +37,8 @@ Dec 16, 2026 · @Max Huang · 最后更新 Dec 21, 2026
 | 特效自动配 + Mac 整段联调（2026-12-21） | `animgen vfx-auto` 从动作节拍自动选配方写特效草稿；batch1 的 8 个动作全部自动选定、配好特效并导出，marker 偏差 ≤ 1 帧。Mac 上 queue 模式用新句子“向前跨一步，右手猛地打出一记火焰上勾拳”走完生成到特效导出，状态 done，人没跑命令 | 见“特效自动配和 Mac 整段联调” |
 | 循环动作自动找接缝（2026-12-21） | spec 写 `loop: true`，自动在生成的长动作里找最顺的一个周期，做成首尾无缝的原地循环，给出自然速度和落脚帧。走路 6 个候选全部找到 1.1–1.23 秒的周期，首尾差 1.7–3.7°，接缝比原动作多出的角加速度 ≤ 2.2°/帧²，按自然速度推着走时站立脚滑 0.08–0.18 stud，全部过硬指标；一句话跑到自动选定和脚步特效。Studio 里角色真的走起来，速度对上并加锁脚时站立脚约 0.02 stud/s。Max 选定降低游戏走路速度来配合。2026-12-22 跑步 6 个里 4 个、待机 6 个全部过硬指标，都跑到自动选定和导出；锁脚测量改成可重复（每次重建动画、跑 3 轮报范围），数字暂定：走路加锁脚站立脚 0.00–0.11 stud/s，跑步 0.01–0.39，轮与轮之间波动大 | 见“循环动作自动找接缝” |
 
+| 自动上传进游戏（2026-12-21） | 找到不需要 API key 的发布路径：Studio 里 `AssetService:CreatePlatformContentAsync` 直接把带 marker 的 KeyframeSequence 发成 Animation 资产，改动后发新版本、ID 不变。`animgen publish`（默认只列计划）、`animgen game-kit`、`animgen grant` 和游戏侧 `AnimgenPlayer` 已写好；火焰上勾拳已发到 Max 个人账号（`rbxassetid://76158330559068`），playtest 里用真实资产 ID 播放，marker 偏差 ≤ 0.5 帧，锁脚 IK 生效、播完清理干净 | 见“自动上传进游戏” |
+
 **今天定下的几件事**
 
 - **第 1 步改用 Mixamo**：Studio 0.751 的 MCP 和 Studio 内的 Assistant 都没有 `generate_animation`，基线生成器接不上。Max 选了先用 Mixamo 现成动作跑通流程、Kimodo 后接。Mixamo 可商用、不用署名，但原始文件不再分发，所以只放本地、不进 git（[Mixamo FAQ](https://helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)）。
@@ -309,6 +311,33 @@ Dec 16, 2026 · @Max Huang · 最后更新 Dec 21, 2026
   - 移动中的锁脚只测了 Masculine 和直线匀速；转弯、加减速、坡地和其它体型还没测。
   - 起步、停步和走跑之间的过渡不在 clip 里，靠游戏的淡入淡出（Animate 脚本的做法）；转弯时的倾斜没做。
 
+### 自动上传进游戏（2026-12-21）
+
+**结论**：发布不需要 API key，也不用人点 Save to Roblox。在开着的 Studio 里通过 StudioMCP 的 `execute_luau` 调 `AssetService:CreatePlatformContentAsync(kfs, Enum.AssetType.Animation, opts)`，直接把搭好的 KeyframeSequence（带 KeyframeMarker）发布成 Animation 资产，返回 `rbxassetid://<id>&version=<n>`（[AssetService](https://create.roblox.com/docs/reference/engine/classes/AssetService)）。同一个动作改了以后用 `UpdateTarget` 发新版本，资产 ID 不变，游戏里不用改引用。代码和游戏侧接线已写好并在 playtest 里验证；2026-12-21 第一次真上传完成：火焰上勾拳发到 Max 个人账号，在 playtest 里用真实资产 ID 播放正常。
+
+- **三条路径对比**：
+
+| 路径 | 认证和权限 | 能否全自动 | 结论 |
+| --- | --- | --- | --- |
+| Studio 里 `CreatePlatformContentAsync`（MCP 调用） | Studio 登录的账号；MCP 调用受 Assistant 权限里的 Open Cloud `asset:write` 控制（默认的 Balanced 预设包含）；资产所有者用 `CreatorId` + `CreatorType` 指定用户或群组 | 能，要开着 Studio。2026-12-21 在 Studio 0.751 上确认这个方法存在、选项会校验（故意传错键得到 `InvalidArgument`，没有上传） | **主路径**。上传的是 Studio 自己序列化的对象，避开了 Open Cloud 对“Studio 外编辑过的 .rbxm 可能传不上或不能播”的警告 |
+| Open Cloud Assets API（`POST /assets/v1/assets`，assetType Animation） | API key，scope `asset:read`、`asset:write`；`creationContext.creator` 填 userId 或 groupId | 能，不需要 Studio | 备用。只收 .rbxm / .rbxmx，官方注明 Studio 外编辑过的文件可能失败，Animation 也不支持用这个接口更新内容（[Assets 使用指南](https://create.roblox.com/docs/cloud/guides/usage-assets)）。我们没有在 Studio 外写 .rbxm 的工具，不走这条 |
+| `Plugin:SaveSelectedToRoblox` | 弹出发布对话框，要人点 | 不能 | 只适合人工发布，不用 |
+
+  - 另一个无 Studio 的选项：Open Cloud Luau Execution 任务里也能调 `CreatePlatformContentAsync`（要 `CreatorId`，任务用自己的凭据），但要先有一个已发布的 place，以后需要放到服务器上无人值守时再考虑。
+- **资产归属（决定性约束）**：动画只能在同一个所有者的游戏里直接播放；游戏在群组名下，动画就要发到群组名下，否则要给游戏单独授权（[转移动画](https://create.roblox.com/docs/projects/transfer-animations)，[资产权限](https://create.roblox.com/docs/projects/assets/privacy)）。授权可以在 Creator Dashboard 的资产 Permissions 页面加 Universe ID，也可以用 Open Cloud 的 `PATCH /asset-permissions-api/v1/assets/permissions`（scope `asset-permissions:write`，Animation 支持 Universe / User / Group 的 Use 授权，每次最多 50 个），授权后不能撤回。DevForum 上有群组动画在群组其他游戏里加载失败、要逐个授权的报告（[讨论](https://devforum.roblox.com/t/group-animations-no-longer-automatically-accessible-across-group-experiences-causing-critical-production-failures/4079089)），所以最稳的是直接发到游戏所有者名下。
+- **做了什么**：
+  - `animgen publish <clip>... [--creator user:ID|group:ID] [--upload]`：读 `animgen vfx` 的导出，在 Studio 里搭带 marker 的 KeyframeSequence 后发布。默认只列计划（新发、发新版本、没变跳过），加 `--upload` 才真的上传。内容指纹没变就跳过；已发布的动作不能换所有者。发布记录写在 `library/published/animations.json`（资产 ID、版本、所有者、候选、指纹、特效计划），每发一个写一次。
+  - `animgen game-kit`：生成 `out/game_kit/Animgen/`，游戏里整个放到 ReplicatedStorage：`AnimgenAnimations`（clip 名 → 资产 ID、淡入淡出、marker、特效、程序化修饰）、`AnimgenPlayer`、`VfxRuntime`、`ProceduralLayers`、`FxKit`、`Elements` 和特效模板。
+  - `studio/src/AnimgenPlayer.luau`：游戏里一行 `player:play(character, clip, {targets = {enemy = ...}, aura = {element = "fire"}})`，内部依次加载动画、`VfxRuntime.bind`、`ProceduralLayers.bind`（先 bind 再 Play）、按建议淡入时间播放，停止时断开特效连接。
+  - `animgen grant <clip>... --universe ID [--upload]`：动画和游戏不同所有者时，走 Asset Permissions API 给游戏授权 Use。API key 由 Max 自己设在环境变量 `ROBLOX_OPEN_CLOUD_KEY`，不经过聊天。这条没实测。
+  - `animgen vfx` 导出时多写一份 `<clip>.bundle.json`；老的导出没有它时，publish 按 `vfx.json` 重建。
+- **验证（不上传）**：在测试 place 的 playtest 服务器上装好 game kit，把 `animationId` 换成临时 ID，用 `AnimgenPlayer` 在 Masculine 体型上播放火焰上勾拳：三个 marker 在第 11 / 21.5 / 29.5 帧触发（计划 11 / 21 / 29），播放中 2 个锁脚 IKControl 生效，播完 IK 和特效实例都清理干净。假数据测试覆盖了只列计划、内容不变跳过、改 marker 发新版本、不能换所有者、game kit 内容和授权请求。
+- **还没做的**：
+  - **第一次真上传（2026-12-21，已完成）**：Max 定了发到个人账号、先只传火焰上勾拳。第一次在未发布的测试 place 里调用被拒（`NotAllowed / Declined`，缺 `asset:write`），而且未发布的 place 不能设 MCP 权限（设置页提示先 Save to Roblox）。Max 把测试 place 存成个人名下的私有 experience“auto test”（PlaceId 73307446451168，已加进 `allowed_place_ids`），开了 `asset:write` 后重跑：`IE_auto2_fire_uppercut` 发布成 `rbxassetid://76158330559068`（v1），记录在 `library/published/animations.json`。在 auto test 的 playtest 里用 game kit 加载这个真实资产 ID 播放：marker 照样在第 11 / 21.5 / 29.5 帧触发，说明 KeyframeMarker 随资产一起上传；锁脚 IK 生效、播完清理干净。
+  - 经验：MCP 发布资产的前提是 place 已经存到 Roblox，并在这个 experience 的 Assistant 权限里开 Publish & manage assets。测试 experience 和正式游戏分开，权限只开在测试 experience 上。
+  - 上传后在真实游戏里播放：资产 ID 在线上加载、marker 触发、多人下的表现。
+  - 新上传的动画要过 Roblox 审核，审核期间能否立即在游戏里播放没测。
+
 ## 目标与范围
 
 第一期的目标：输入一句需求，系统自动产出能直接在 Roblox 里播放的 R15 动画，以及挂在动画关键帧上的特效和程序化修饰，动画师只需要审核和小修。
@@ -347,13 +376,13 @@ Dec 16, 2026 · @Max Huang · 最后更新 Dec 21, 2026
 
 ## Roblox 平台约束
 
-有三条约束决定了系统的形态：骨架统一用标准 R15；在 Studio 里可以用临时 ID 测试播放，不用上传；正式上线必须上传成 Animation 资产，而全自动上传这条路有坑，所以第一期由动画师在审核通过时手动发布。
+有三条约束决定了系统的形态：骨架统一用标准 R15；在 Studio 里可以用临时 ID 测试播放，不用上传；正式上线必须上传成 Animation 资产。原来打算第一期由动画师手动发布；2026-12-21 找到了 Studio 里 `CreatePlatformContentAsync` 这条全自动路径（见“自动上传进游戏”），资产要发到游戏所有者名下。
 
 | 约束 | 对系统的影响 |
 | --- | --- |
 | 外部导入的动画必须符合 Studio 要求的 R15 关节层级和命名（Root → HumanoidRootPart → LowerTorso …），FBX 在 Animation Editor 里用 Import > From FBX Animation 导入（[Maya 导出指南](https://create.roblox.com/docs/art/characters/export-avatar-animations-from-maya)） | 重定向目标固定为官方 R15 mannequin，命名和层级写成校验规则 |
 | `KeyframeSequenceProvider:RegisterKeyframeSequence` 能生成临时动画 ID，只能在 Studio 里用（[API 文档](https://create.roblox.com/docs/reference/engine/classes/KeyframeSequenceProvider)） | Agent 预览和评审全部走临时 ID，不产生任何线上资产 |
-| 要在线上播放，KeyframeSequence 必须上传：在 Studio 里 Save to Roblox，或者调用 `Plugin:SaveSelectedToRoblox`（[KeyframeSequence](https://create.roblox.com/docs/reference/engine/classes/KeyframeSequence)） | 审核通过后由动画师点发布，这一步同时就是人工闸门 |
+| 要在线上播放，KeyframeSequence 必须上传：在 Studio 里 Save to Roblox，或者调用 `Plugin:SaveSelectedToRoblox`（[KeyframeSequence](https://create.roblox.com/docs/reference/engine/classes/KeyframeSequence)）；2026-12-21 起改用 `AssetService:CreatePlatformContentAsync`，MCP 调用即可发布，见“自动上传进游戏” | `animgen publish` 自动发布，默认只列计划，`--upload` 才上传 |
 | Open Cloud Assets API 可以上传 Animation（.rbxm/.rbxmx，每次 20 MB），但官方提醒：在 Studio 外编辑过的文件可能上传失败或无法播放；内容更新目前只支持 .fbx（[Assets API 指南](https://create.roblox.com/docs/cloud/guides/usage-assets)） | 全自动批量上传列为技术验证项，不作为第一期主路径 |
 | Studio 内置 MCP server，工具包括 `execute_luau`、`start_stop_play`、`screen_capture`（playtest 时可以录视频）、`generate_animation`、`insert_asset`；`save_place` 不会发布（[Studio MCP](https://create.roblox.com/docs/studio/mcp)） | Agent 通过 MCP 在引擎里建动画、播放、截屏和录屏，评审看的是 Roblox 里真实的效果 |
 | `generate_animation` 只接受文字描述，或把 R6 动画的资产 ID 转成 R15；只输出标准 R15，最长 10 秒（[Studio MCP](https://create.roblox.com/docs/studio/mcp)）；不支持 Advanced R15（[第三方教程，2026-11-25](https://www.obby.fun/blog/roblox-studio-ai-animation)） | 作为基线生成器接进路由，和外部模型比较；超过 10 秒的动作拆段或改用 Kimodo |
@@ -737,7 +766,7 @@ def produce_clip(request, budget):
 | Roblox 推出更完整的原生 AI 动画 | 生成环节被平台取代 | Roblox 已表示未来用 Cube 根据自然语言生成包含动画的完整场景（[Roblox 新闻稿](https://about.roblox.com/newsroom/2026/02/accelerating-creation-powered-roblox-cube-foundation-model)）；系统的价值放在 spec、质检、审核和记忆层，生成器随时可替换 |
 | 生成器接口变动 | 接口或质量变动 | 路由层把生成器抽象成统一接口 |
 | 脚本搭 KeyframeSequence 的精度不够 | 动画在 Roblox 里变形或抖动 | 第 1–2 周做技术验证；备选走 FBX 手动导入 |
-| 全自动上传受限 | 无法批量上线 | 第一期由动画师手动发布；Open Cloud 上传单独验证 |
+| 全自动上传（2026-12-21 找到路径） | 第一次真上传还没做；资产归属错了游戏里放不出来 | `animgen publish` 默认只列计划；第一次上传前和 Max 确认账号或群组，发到游戏所有者名下 |
 | 外部模型商用许可不清楚 | 产出不能上线 | 法务确认前只做内部原型；Roblox 原生生成器目前不可用，MVP 先用 Mixamo（可商用，原始文件不再分发） |
 | Roblox 原生 `generate_animation` 迟迟不开放 | 基线生成器缺位，表情类动作要靠别的来源 | MVP 用 Mixamo 检索顶上；Studio 每次更新后重测一次 |
 | R15 关节少，没有手指和脊柱中段 | 复杂动作重定向后失真 | 硬指标加扭曲检测；长期通不过的类别直接转人工 |
