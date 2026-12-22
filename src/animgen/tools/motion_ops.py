@@ -132,6 +132,23 @@ def clearance(cand: Candidate) -> list[float]:
     return out
 
 
+def planted_spans(cand: Candidate, height: float = 0.02, min_frames: int = 3) -> dict[str, list[list[int]]]:
+    """每只脚在参考体型上踩着地的帧段（含两端）。换到腿长、胯宽不同的体型后，同样的关节角会让其中一只脚离地
+    0.1–0.2 stud（2026-12-22 实测 Masculine），运行时的锁脚靠它知道这时脚本来是踩着的。"""
+    out: dict[str, list[list[int]]] = {}
+    for foot, track in compute_feet(cand).items():
+        spans: list[list[int]] = []
+        for f, (_, y, _) in enumerate(track):
+            if y > height:
+                continue
+            if spans and spans[-1][1] == f - 1:
+                spans[-1][1] = f
+            else:
+                spans.append([f, f])
+        out[foot[:-4]] = [s for s in spans if s[1] - s[0] + 1 >= min_frames]
+    return out
+
+
 def _resample(cand: Candidate, start: float, length: float, n: int) -> tuple[dict[str, list[V3]], list[V3]]:
     """在源帧区间 [start, start+length] 上均匀取 n 帧（四元数插值）。"""
     rots: dict[str, list[V3]] = {j: [] for j in cand.rotations}

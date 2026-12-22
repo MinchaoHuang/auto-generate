@@ -360,6 +360,8 @@ end
 --   step_time 0.14 / step_height 0.18  补步的时长和抬脚高度
 --   fast 8         动画里脚贴地横扫超过这个速度（stud/s，比如扫堂腿）就不锁
 --   blend 0.08     权重渐变秒数
+--   contacts       { fps, Left = {{起, 止}, ...}, Right = ... }：参考体型上脚踩着地的帧段（导出时自动加）。
+--                  在这些帧里脚离地 0.35 以内都拉回地面，拖开不到 0.8 不补步；腿够不着就让骨盆下沉（和 hip 共用上限）
 --   hip true       地面低于动画的落脚高度时骨盆下沉（最多 hip_max 0.6 stud），让脚够得着地
 local function footPlant(character: Model, humanoid: Humanoid, p: any, made: { any }, stats: any)
 	local snap, release = p.snap or 0.1, p.release or 0.15
@@ -373,6 +375,19 @@ local function footPlant(character: Model, humanoid: Humanoid, p: any, made: { a
 	rayParams.FilterDescendantsInstances = { character }
 	rayParams.FilterType = Enum.RaycastFilterType.Exclude
 	rayParams.RespectCanCollide = true
+	local contacts = p.contacts
+	local function scheduled(side: string, t: number): boolean
+		local spans = contacts and contacts[side]
+		if spans then
+			local f = t * (contacts.fps or 30)
+			for _, s in spans do
+				if f >= s[1] - 0.5 and f <= s[2] + 0.5 then
+					return true
+				end
+			end
+		end
+		return false
+	end
 	local legs = {}
 	for _, side in { "Left", "Right" } do
 		local foot = character:FindFirstChild(side .. "Foot") :: BasePart
@@ -388,7 +403,17 @@ local function footPlant(character: Model, humanoid: Humanoid, p: any, made: { a
 		table.insert(made, pole)
 		ik.Pole = pole
 		relaxWhileActive(ik, { character:FindFirstChild(side .. "UpperLeg"), character:FindFirstChild(side .. "LowerLeg"), foot }, made)
-		table.insert(legs, { side = side, foot = foot, chain = chainTo(character, foot), target = target, ik = ik, pole = pole,
+		local chain = chainTo(character, foot)
+		-- 髋、膝、踝在各自部件里的位置，和腿的全长，用来判断腿够不够得着地
+		local inPart = {}
+		for i = #chain - 2, #chain do
+			local _, c1 = jointPair(chain[i])
+			table.insert(inPart, c1.Position)
+		end
+		local kneeC0 = jointPair(chain[#chain - 1])
+		local ankleC0 = jointPair(chain[#chain])
+		local reach = (inPart[1] - kneeC0.Position).Magnitude + (inPart[2] - ankleC0.Position).Magnitude
+		table.insert(legs, { side = side, foot = foot, chain = chain, hipIn = inPart[1], ankleIn = inPart[3], reach = reach, target = target, ik = ik, pole = pole,
 			mode = "free", lock = Vector3.zero, groundY = 0, w = 0, prev = nil :: Vector3?,
 			from = Vector3.zero, s = 0 })
 	end
@@ -406,17 +431,23 @@ local function footPlant(character: Model, humanoid: Humanoid, p: any, made: { a
 			local pivotAboveSole = pos.Y - lowestY(A, leg.foot.Size)
 			local hit = groundCast(pos + Vector3.new(0, 1.5, 0), Vector3.new(0, -4, 0), rayParams)
 			local h = hit and (pos.Y - pivotAboveSole - hit.Position.Y) or math.huge
+			-- 参考体型上这一刻脚是踩着的：放宽落地和抬脚的判断
+			local held = ctx.alive and scheduled(leg.side, ctx.t)
+			local snapNow, releaseNow = snap, release
+			if held then
+				snapNow, releaseNow = math.max(snap, 0.35), math.max(release, 0.4)
+			end
 			local v = leg.prev and Vector3.new(pos.X - leg.prev.X, 0, pos.Z - leg.prev.Z).Magnitude / math.max(dt, 1e-3) or 0
 			leg.prev = pos
 			if not ctx.alive and leg.mode ~= "stepping" then
 				leg.mode = "free" -- 正在补的那一步走完再松开
 			elseif leg.mode == "free" then
-				if hit and h < snap and v < fast * 0.5 then
+				if hit and h < snapNow and v < fast * 0.5 then
 					leg.mode = "locked"
 					leg.groundY = hit.Position.Y
 					leg.lock = Vector3.new(pos.X, leg.groundY + pivotAboveSole, pos.Z)
 				end
-			elseif h > release or v > fast then
+			elseif h > releaseNow or v > fast then
 				leg.mode = "free"
 			else
 				if hit then
@@ -426,7 +457,8 @@ local function footPlant(character: Model, humanoid: Humanoid, p: any, made: { a
 				if leg.mode == "locked" then
 					leg.lock = Vector3.new(leg.lock.X, planted.Y, leg.lock.Z)
 					local drift = Vector3.new(planted.X - leg.lock.X, 0, planted.Z - leg.lock.Z).Magnitude
-					if drift > stepDist then
+					-- 该踩着的帧里不补步，不然发力那一下脚会跳起来；拖开太远才补
+					if drift > (held and math.max(stepDist, 0.8) or stepDist) then
 						leg.mode, leg.from, leg.s = "stepping", leg.lock, 0
 						stats.steps += 1
 					end
@@ -445,8 +477,18 @@ local function footPlant(character: Model, humanoid: Humanoid, p: any, made: { a
 			local tgt = pos
 			if leg.mode ~= "free" then
 				goal, tgt = 1, leg.lock
-				-- 只有脚下的地比角色站的地低（台阶、坡）才下沉骨盆；平地上永远是 0
+				-- 脚下的地比角色站的地低（台阶、坡）时下沉骨盆
 				wantDrop = math.max(wantDrop, refY - leg.groundY - 0.02)
+				if held and leg.mode == "locked" then
+					-- 腿伸直也够不着落脚点：骨盆降到够得着为止，留 1% 的弯，膝盖不锁死
+					local hipPos = cfs[#cfs - 2] * leg.hipIn
+					local ankle = tgt + A.Rotation * leg.ankleIn
+					local flat = Vector3.new(hipPos.X - ankle.X, 0, hipPos.Z - ankle.Z).Magnitude
+					local r = leg.reach * 0.99
+					if flat < r then
+						wantDrop = math.max(wantDrop, hipPos.Y - ankle.Y - math.sqrt(r * r - flat * flat))
+					end
+				end
 			elseif hit and h < 0 then
 				-- 没锁也不让动画把脚踩进地里
 				goal, tgt = 1, pos + Vector3.new(0, -h, 0)
