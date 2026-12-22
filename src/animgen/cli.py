@@ -7,6 +7,7 @@
   animgen check                              检查 Blender、动作库、Studio 连接
   animgen context "<需求>"                    写 spec 用的参考（相似 spec、rubric、姿势、动作库）
   animgen pose check <spec.json>...          出候选前离线查 keypose：手落在哪、有没有插进头或躯干、膝和脚的离地高度
+  animgen pose goal '<goal JSON>'           给脚、重心、手的目标点，用 IK 解出全身朝向（写法见 tools/pose_goal.py）
   animgen pose solve '<姿势 JSON>' [--right L U F] [--left L U F] [--space torso|ground]
                                              给手的目标位置，算上臂和前臂朝向，写进 keypose（不要凭感觉猜方向）
   animgen boxes <clip>...                    不开 Studio 的方块人联系表（Blender，每个 clip 约 2 秒），截帧前先筛一遍
@@ -67,7 +68,7 @@ def main(argv: list[str] | None = None) -> int:
     c = sub.add_parser("context", help="写 spec 用的参考")
     c.add_argument("request")
     ps = sub.add_parser("pose", help="离线查 / 求解 keypose")
-    ps.add_argument("action", choices=["check", "solve"])
+    ps.add_argument("action", choices=["check", "solve", "goal"])
     ps.add_argument("items", nargs="*", help="check：spec 文件；solve：姿势 JSON（可省，默认站姿）")
     ps.add_argument("--right", nargs=3, type=float, metavar=("L", "U", "F"), help="右手目标 [左, 上, 前]，stud")
     ps.add_argument("--left", nargs=3, type=float, metavar=("L", "U", "F"), help="左手目标 [左, 上, 前]，stud")
@@ -160,6 +161,9 @@ def main(argv: list[str] | None = None) -> int:
         from animgen.tools import pose_check
         if a.action == "check":
             _print({sp: pose_check.check_spec(json.loads(Path(sp).read_text(encoding="utf-8"))) for sp in a.items})
+        elif a.action == "goal":
+            from animgen.tools import pose_goal
+            _print(pose_goal.solve_goal(json.loads(a.items[0])))
         else:
             _print(pose_check.solve(json.loads(a.items[0]) if a.items else {}, json.loads(a.yaw),
                                     right=a.right, left=a.left, space=a.space, elbow=a.elbow))
