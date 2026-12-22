@@ -1,0 +1,208 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "repaired_from": {
+  "run": "/mnt/e/GitHub/auto-generate-worker-out/library/kimodo_runs/e2e_lightning_slash/r0",
+  "sample": "sample_02",
+  "npz": "/mnt/e/GitHub/auto-generate-worker-out/library/kimodo_runs/e2e_lightning_slash/r0/kimodo_v1/kimodo_v1_00.npz"
+ },
+ "frames": [
+  6,
+  55
+ ],
+ "n": 3,
+ "seed": 1006,
+ "prompt": "A swordsman lifts the right arm over to the left side, with the right hand high above the left shoulder. | A swordsman cuts hard from the upper left to the lower right with the right arm, the hand sweeping past the front of the chest and finishing low on the right side. | A swordsman holds the finish briefly, then lowers the arm and stands at ease. The arms and hands stay clear of the body and head. The key pose is reached clearly and fully, and held for a moment.",
+ "duration": 2.3,
+ "cfg_weight": null,
+ "spliced": true,
+ "stride": 3,
+ "margin": 8,
+ "constraint_frames": 17,
+ "constraint_frame_list": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  56,
+  57,
+  58,
+  59,
+  60,
+  61,
+  62,
+  63,
+  64,
+  67,
+  68
+ ],
+ "gen_seconds": 35.6,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "npz": "kimodo/kimodo_00_spliced.npz",
+   "raw_npz": "kimodo/kimodo_00.npz",
+   "seed": 1006,
+   "prompt": "A swordsman lifts the right arm over to the left side, with the right hand high above the left shoulder. | A swordsman cuts hard from the upper left to the lower right with the right arm, the hand sweeping past the front of the chest and finishing low on the right side. | A swordsman holds the finish briefly, then lowers the arm and stands at ease. The arms and hands stay clear of the body and head. The key pose is reached clearly and fully, and held for a moment.",
+   "variant": "repair",
+   "metrics": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.0
+    },
+    "inside_diff_cm": {
+     "mean": 9.6,
+     "max": 81.5
+    },
+    "seam_jerk_deg": {
+     "6": {
+      "new": 2.41,
+      "orig": 4.77
+     },
+     "56": {
+      "new": 2.11,
+      "orig": 0.29
+     }
+    },
+    "max_ang_vel_deg": {
+     "new": 17.7,
+     "orig": 35.4
+    },
+    "jerk_p95_deg": 3.49
+   },
+   "metrics_raw": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.01
+    },
+    "seam_jerk_deg": {
+     "6": {
+      "new": 2.41,
+      "orig": 4.77
+     },
+     "56": {
+      "new": 2.11,
+      "orig": 0.29
+     }
+    }
+   }
+  },
+  {
+   "sample": "sample_01.json",
+   "npz": "kimodo/kimodo_01_spliced.npz",
+   "raw_npz": "kimodo/kimodo_01.npz",
+   "seed": 1006,
+   "prompt": "A swordsman lifts the right arm over to the left side, with the right hand high above the left shoulder. | A swordsman cuts hard from the upper left to the lower right with the right arm, the hand sweeping past the front of the chest and finishing low on the right side. | A swordsman holds the finish briefly, then lowers the arm and stands at ease. The arms and hands stay clear of the body and head. The key pose is reached clearly and fully, and held for a moment.",
+   "variant": "repair",
+   "metrics": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.0
+    },
+    "inside_diff_cm": {
+     "mean": 7.53,
+     "max": 65.68
+    },
+    "seam_jerk_deg": {
+     "6": {
+      "new": 3.65,
+      "orig": 4.77
+     },
+     "56": {
+      "new": 1.29,
+      "orig": 0.29
+     }
+    },
+    "max_ang_vel_deg": {
+     "new": 18.8,
+     "orig": 35.4
+    },
+    "jerk_p95_deg": 4.29
+   },
+   "metrics_raw": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.01
+    },
+    "seam_jerk_deg": {
+     "6": {
+      "new": 3.65,
+      "orig": 4.77
+     },
+     "56": {
+      "new": 1.29,
+      "orig": 0.29
+     }
+    }
+   }
+  },
+  {
+   "sample": "sample_02.json",
+   "npz": "kimodo/kimodo_02_spliced.npz",
+   "raw_npz": "kimodo/kimodo_02.npz",
+   "seed": 1006,
+   "prompt": "A swordsman lifts the right arm over to the left side, with the right hand high above the left shoulder. | A swordsman cuts hard from the upper left to the lower right with the right arm, the hand sweeping past the front of the chest and finishing low on the right side. | A swordsman holds the finish briefly, then lowers the arm and stands at ease. The arms and hands stay clear of the body and head. The key pose is reached clearly and fully, and held for a moment.",
+   "variant": "repair",
+   "metrics": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.0
+    },
+    "inside_diff_cm": {
+     "mean": 9.82,
+     "max": 92.13
+    },
+    "seam_jerk_deg": {
+     "6": {
+      "new": 3.1,
+      "orig": 4.77
+     },
+     "56": {
+      "new": 2.06,
+      "orig": 0.29
+     }
+    },
+    "max_ang_vel_deg": {
+     "new": 22.0,
+     "orig": 35.4
+    },
+    "jerk_p95_deg": 4.52
+   },
+   "metrics_raw": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.01
+    },
+    "seam_jerk_deg": {
+     "6": {
+      "new": 3.1,
+      "orig": 4.77
+     },
+     "56": {
+      "new": 2.06,
+      "orig": 0.29
+     }
+    }
+   }
+  }
+ ]
+}
