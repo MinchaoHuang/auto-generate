@@ -26,7 +26,7 @@ from animgen.config import Config
 from animgen.datatypes import Candidate, MotionSpec
 
 MAX_FIX_ROUNDS = 2
-MAX_REWRITES = 2
+MAX_REWRITES = 1
 PARENTS = 2  # 每轮修几个候选
 JUDGES = ("a", "b")
 UNTAGGED = "no_tag"  # 没过线但评审没给标签

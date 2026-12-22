@@ -357,7 +357,7 @@ end
 -- 这里按导出时记下的参考位置，用两段骨骼的解析 IK 把手、膝盖放回同样的接触关系。不用 IKControl，编辑模式截图也能看到。
 --   data.hands[side].rows[i] = { 手在胸坐标系 xyz, 权重, 手在头坐标系 xyz, 权重, 手底离地, 权重, 手相对骨盆的 x, z }，帧号从 data.hands[side].start 起
 --   data.knees[side].rows[i] = { 膝盖离地, 权重 }
---   data.back.rows[i] = { 躯干离地, 权重 }：躺着的帧按躯干贴地，手脚抬到地面以上
+--   data.back.rows[i] = { 躯干离地, 权重, 左脚, 右脚, 左手, 右手离地 }：躺着的帧按躯干贴地，手脚落到同样的离地高度
 --   data.strike = { side, start, rows[i] = { 手在正前方伸到多远（stud）, 权重 } }：够不到时骨盆前送、上身前倾、手臂伸直
 -- 参考体型（Block）上映射是恒等的，不会改动原动作。
 local REF_SIZE = { UpperTorso = Vector3.new(1.9432, 1.698, 1.004), Head = Vector3.new(1.159, 1.182, 1.1606) }
@@ -517,14 +517,20 @@ function ProceduralLayers.contactFit(character: Model, data: any): (number, numb
 		if w <= 0 then
 			return
 		end
-		-- 躺着：骨盆升降到躯干贴地，手脚留在地面以上
+		-- 躺着：骨盆升降到躯干贴地，手脚跟着落到地面
 		local backRow = sample(data.back, t)
 		local flat = backRow and backRow[2] * w or 0
 		if backRow and flat > 0 then
 			local y = math.min(lowestY(cf("UpperTorso"), info.UpperTorso.size), lowestY(cf("LowerTorso"), info.LowerTorso.size)) - ground
 			info.LowerTorso.j.Transform = CFrame.new(0, (backRow[1] - y) * flat, 0) * info.LowerTorso.j.Transform
-			for _, side in { "Left", "Right" } do
+			for i, side in { "Left", "Right" } do
 				local name = side .. "Foot"
+				if backRow[2 + i] then -- 脚小、腿细的体型躺下时脚会悬着，落到参考体型的高度
+					local d = lowestY(cf(name), info[name].size) - ground - backRow[2 + i]
+					if d > 1e-3 then
+						reach({ side .. "UpperLeg", side .. "LowerLeg", name }, cf(name).Position - Vector3.new(0, d * flat, 0))
+					end
+				end
 				for _ = 1, 2 do -- 抬脚会带着小腿转，小腿也可能还压在地里，再来一次
 					local low = math.min(lowestY(cf(name), info[name].size), capsuleLowestY(cf(side .. "LowerLeg"), info[side .. "LowerLeg"].size))
 					if low < ground - 1e-3 then
@@ -590,9 +596,11 @@ function ProceduralLayers.contactFit(character: Model, data: any): (number, numb
 			end
 			if flat > 0 then
 				local name = side .. "Hand"
-				local up = ground - lowestY(cf(name), info[name].size)
-				if up > 1e-3 then
-					reach({ side .. "UpperArm", side .. "LowerArm", name }, cf(name).Position + Vector3.new(0, up * flat, 0))
+				for _ = 1, 2 do -- 手臂一转手掌也跟着歪，再来一次
+					local up = ground + (backRow[side == "Left" and 5 or 6] or 0) - lowestY(cf(name), info[name].size)
+					if math.abs(up) > 1e-3 then
+						reach({ side .. "UpperArm", side .. "LowerArm", name }, cf(name).Position + Vector3.new(0, up * flat, 0))
+					end
 				end
 			end
 		end

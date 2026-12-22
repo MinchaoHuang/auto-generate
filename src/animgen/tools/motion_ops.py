@@ -203,14 +203,15 @@ def contact_track(cand: Candidate) -> dict[str, Any] | None:
 
 
 def _back_track(cand: Candidate) -> dict[str, Any] | None:
-    """躺着（仰面、趴着、侧躺）的帧：躯干最低点离地高度和权重。贴地默认看全身最低的部件，躺下时脚跟、脚尖比背低，
+    """躺着（仰面、趴着、侧躺）的帧：躯干最低点离地高度、权重、左右脚和左右手的离地高度。贴地默认看全身最低的部件，躺下时脚跟、脚尖比背低，
     脚大的体型就会整个人架在脚上悬空（击倒动作 2026-12-22 盲评 0.57 的主因之一），所以躺着改按躯干贴地。"""
     g, rows = ground_y(), []
     for f in range(cand.frames):
         parts = fk_frame(cand, f)
         low = min(part_lowest_y(*parts[p], r15.PART_SIZES[p]) for p in ("UpperTorso", "LowerTorso")) - g
         flat = _ramp(abs(parts["UpperTorso"][0][1][1]), 0.35, 0.65)  # 躯干竖直轴和世界竖直轴的夹角余弦
-        rows.append([round(low, 3), round(flat * _ramp(low, 0.35, 0.8), 3)])
+        ends = [part_lowest_y(*parts[p], r15.PART_SIZES[p]) - g for p in ("LeftFoot", "RightFoot", "LeftHand", "RightHand")]
+        rows.append([round(low, 3), round(flat * _ramp(low, 0.35, 0.8), 3), *(round(max(0.0, e), 3) for e in ends)])
     on = [f for f, r in enumerate(rows) if r[1] > 0]
     if not on:
         return None

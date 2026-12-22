@@ -18,6 +18,8 @@ from __future__ import annotations
 
 import math
 import struct
+import subprocess
+import time
 import zlib
 from abc import ABC, abstractmethod
 from pathlib import Path
@@ -170,6 +172,10 @@ class FakeStudio(StudioClient):
         return f"rbxassetid://{900000 + self._n}&version=1"
 
 
+class BlankCapture(RuntimeError):
+    """一个体型的所有帧完全相同。"""
+
+
 class MCPStudio(StudioClient):
     """通过 Studio 自带的 StudioMCP（stdio）执行 studio/src/*.luau，再用 screen_capture 拿图。
 
@@ -312,6 +318,15 @@ return string.format('%f %f %f %f', st.track.Length, rig.HumanoidRootPart.Positi
 
     def capture(self, temp_id: str, bodies: list[str], out_dir: Path, n_frames: int = 6,
                 loop: bool = False) -> dict[str, list[str]]:
+        """截帧。屏幕熄过或 Studio 窗口被挡住后，视口会停在白屏（2026-12-22 实测），这时把 Studio 叫到前台再截一次。"""
+        try:
+            return self._capture(temp_id, bodies, out_dir, n_frames, loop)
+        except BlankCapture:
+            subprocess.run(["open", "-a", "RobloxStudio"], check=False)
+            time.sleep(4)
+            return self._capture(temp_id, bodies, out_dir, n_frames, loop)
+
+    def _capture(self, temp_id: str, bodies: list[str], out_dir: Path, n_frames: int, loop: bool) -> dict[str, list[str]]:
         out_dir.mkdir(parents=True, exist_ok=True)
         frames: dict[str, list[str]] = {}
         for bi, body in enumerate(bodies):
@@ -335,7 +350,7 @@ return string.format('%f %f %f %f', st.track.Length, rig.HumanoidRootPart.Positi
 
             digests = {hashlib.md5(Path(q).read_bytes()).hexdigest() for q in paths}
             if len(paths) > 1 and len(digests) == 1:
-                raise RuntimeError(f"{temp_id} 在 {body} 上截到的 {len(paths)} 帧完全相同，角色可能不在镜头里")
+                raise BlankCapture(f"{temp_id} 在 {body} 上截到的 {len(paths)} 帧完全相同，角色可能不在镜头里")
             frames[body] = paths
         return frames
 

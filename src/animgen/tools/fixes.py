@@ -526,6 +526,9 @@ def drive(c: Candidate, span: list[int], spec: MotionSpec) -> str | None:
     side = s["hand"][:-4]
     fk = [mo.fk_frame(c, f) for f in (max(0, s["peak"] - 3), s["contact"])]
     rel = [mx.sub(p[s["hand"]][1], p["UpperTorso"][1]) for p in fk]
+    # 拍胸、鼓掌这类手往身上收的，套出拳的发力会把整个动作带歪（捶胸 0.61 掉到 0.34，2026-12-22）
+    if spec.category != "combat" or math.hypot(*rel[1]) < math.hypot(*rel[0]) + 0.15:
+        return None
     d = mx.sub(rel[1], rel[0])
     fwd, up, across = -d[2], d[1], abs(d[0])
     preset = "uppercut_right" if up > 1.1 * max(fwd, across) else "slash_right" if across > fwd or up < -0.8 * fwd else "straight_right"
