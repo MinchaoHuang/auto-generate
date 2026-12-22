@@ -314,11 +314,19 @@ def lock_feet(cand: Candidate, kps: list[dict[str, Any]], ease: int = 4) -> dict
         w = [0.0] * n
         aim: list[tuple[list[float], float | None, float, float]] = [([0.0, 0.0], 0.0, 0.0, 0.0)] * n  # 落点、脚尖朝向、脚跟抬起、离地
         keys = []
+        kneels: dict[int, tuple[list[float], float, float]] = {}  # 跪着的脚：当时的位置、朝向、脚跟抬起
         for k in kps:
             g = k.get("goal") or {}
             plant = (k.get("solved") or {}).get("plant", st).get(s)
-            keys.append((k["frame"], plant, float((g.get("foot_yaw") or {}).get(s, 0.0)), float((g.get("heel") or {}).get(s, 0.0))))
+            yaw, heel = float((g.get("foot_yaw") or {}).get(s, 0.0)), float((g.get("heel") or {}).get(s, 0.0))
+            keys.append((k["frame"], plant, yaw, heel))
+            if g.get("kneel") == s:
+                kneels[k["frame"]] = _foot_now(cand, k["frame"], s)
         for (f0, p0, y0, h0), (f1, p1, y1, h1) in zip(keys, keys[1:]):
+            if not p0 and p1 and f0 in kneels:  # 跪姿起身：从跪着的位置抬脚迈回来，不贴地拖
+                p0, y0, h0 = kneels[f0]
+            elif p0 and not p1 and f1 in kneels:
+                p1, y1, h1 = kneels[f1]
             if not p0 or not p1:
                 continue
             dist = math.dist(p0, p1)
@@ -350,6 +358,13 @@ def lock_feet(cand: Candidate, kps: list[dict[str, Any]], ease: int = 4) -> dict
                 _pin_leg(cand, f, s, aim[f], w[f], g_y)
         out[s] = len(full)
     return out
+
+
+def _foot_now(cand: Candidate, f: int, s: str) -> tuple[list[float], float, float]:
+    """这一帧脚的位置 [左, 前]、朝向（度）和脚跟抬起（度）。"""
+    R, p = mo.fk_frame(cand, min(f, cand.frames - 1))[f"{s}Foot"]
+    toe = mx.mv(R, [0.0, 0.0, -1.0])
+    return [-p[0], -p[2]], math.degrees(math.atan2(-toe[0], -toe[2])), math.degrees(math.asin(max(-1.0, min(1.0, -toe[1]))))
 
 
 def _crossing(cand: Candidate, s: str, f0: int, f1: int, p0: list[float], p1: list[float]) -> float:
