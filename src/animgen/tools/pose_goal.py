@@ -385,17 +385,54 @@ def sweep_kicks(cand: Candidate, kps: list[dict[str, Any]], before: float = 14.0
                 cand.rotations[f"{s}UpperLeg"][f] = [round(x, 5) for x in mx.euler_xyz(mx.mul(mx.tr(parts["LowerTorso"][0]), R))]
 
 
-def _pin_hand(cand: Candidate, f: int, s: str, wrist: V3) -> None:
-    """躯干动了以后，用手臂 IK 把手腕放回原来的位置，手的朝向不变。"""
+def tuck_feet(cand: Candidate, smooth: int = 3) -> dict[str, int]:
+    """一只脚踩着地、另一只脚戳进地里（转身踢起腿、收腿时常见）：弯那条腿把脚提上来，不抬整个人，
+    否则支撑脚会跟着离地飘起来。在 ground_fix 之前跑，返回每只脚改了几帧。"""
+    n, g = cand.frames, mo.ground_y()
+    low = {s: [_low(p, f"{s}Foot") - g for p in (mo.fk_frame(cand, f) for f in range(n))] for s in SIDES}
+    out = {}
+    for s, o in (SIDES, SIDES[::-1]):
+        need = [-low[s][f] if low[s][f] < -0.02 and low[o][f] > low[s][f] + 0.03 else 0.0 for f in range(n)]
+        if not any(need):
+            continue
+        top = [max(need[max(0, f - smooth):f + smooth + 1]) for f in range(n)]
+        lift = [sum(top[max(0, f - smooth):f + smooth + 1]) / len(top[max(0, f - smooth):f + smooth + 1]) for f in range(n)]
+        legs = [f"{s}{x}" for x in ("UpperLeg", "LowerLeg", "Foot")]
+        keep = {j: [list(r) for r in cand.rotations[j]] for j in legs}
+
+        def jump() -> list[float]:
+            return [max(math.degrees(mo.angle_between(mo.euler_m(tr[f - 1]), mo.euler_m(tr[f]))) for f in range(1, n))
+                    for tr in (cand.rotations[j] for j in legs)]
+
+        before = jump()
+        for f in range(n):
+            d = max(lift[f], need[f])
+            if d > 0.005:
+                a = _joint(mo.fk_frame(cand, f), f"{s}Foot")
+                _pin_hand(cand, f, s, [a[0], a[1] + d, a[2]], ("UpperLeg", "LowerLeg", "Foot"))
+        if any(x > max(m, y) for x, y, m in zip(jump(), before, (43.0, 70.0, 43.0))):  # 弯腿弯出了单帧跳变，不如抬整个人
+            cand.rotations.update(keep)
+            continue
+        out[s] = sum(1 for x in need if x)
+    if out:
+        cand.foot_pos = mo.compute_feet(cand)
+    return out
+
+
+def _pin_hand(cand: Candidate, f: int, s: str, wrist: V3, limb: tuple[str, str, str] = ("UpperArm", "LowerArm", "Hand")) -> None:
+    """躯干动了以后，用手臂 IK 把手腕放回原来的位置，手的朝向不变。limb 换成腿就是移脚踝。"""
     parts = mo.fk_frame(cand, f)
-    up, lo, hd = f"{s}UpperArm", f"{s}LowerArm", f"{s}Hand"
+    up, lo, hd = (s + x for x in limb)
+    base = r15.PARENT[up]
     sh, el, wr = _joint(parts, up), _joint(parts, lo), _joint(parts, hd)
     axis = mx.norm(mx.sub(wrist, sh))
     bend = mx.sub(el, [sh[i] + axis[i] * mx.dot(mx.sub(el, sh), axis) for i in range(3)])
+    if up.endswith("Leg"):  # 腿几乎伸直时膝盖方向不可靠，偏向脚尖那边
+        bend = [bend[i] - 0.1 * parts[hd][0][i][2] for i in range(3)]
     a, b, _ = _two_bone(mx.sub(wrist, sh), bend, math.dist(sh, el), math.dist(el, wr))
     Ru = mx.mul(mx.align(mx.norm(mx.sub(el, sh)), a), parts[up][0])
     Rl = mx.mul(mx.align(mx.norm(mx.sub(wr, el)), b), parts[lo][0])
-    for part, x, y in ((up, parts["UpperTorso"][0], Ru), (lo, Ru, Rl), (hd, Rl, parts[hd][0])):
+    for part, x, y in ((up, parts[base][0], Ru), (lo, Ru, Rl), (hd, Rl, parts[hd][0])):
         cand.rotations[part][f] = [round(v, 5) for v in mx.euler_xyz(mx.mul(mx.tr(x), y))]
 
 

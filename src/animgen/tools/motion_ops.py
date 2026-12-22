@@ -355,6 +355,12 @@ def conform(cand: Candidate, spec: MotionSpec, poses: dict[str, Any]) -> Candida
         out.meta["conform"] += f"，不烘焙过渡，建议 fadeTime 进 {fade['in']}s / 出 {fade['out']}s"
     out.foot_pos = compute_feet(out)
     if opt.get("ground_fix", True):
+        if out.meta.get("anchored"):  # 目标点写法：支撑脚已经钉在地上，另一只脚戳进地里就弯那条腿
+            from animgen.tools.pose_goal import tuck_feet
+
+            tucked = tuck_feet(out)
+            if tucked:
+                out.meta["feet_tucked"] = tucked
         lifted = ground_fix(out)
         if lifted > 0.005:
             out.meta["conform"] += f"，脚穿地处抬高根节点（最多 {lifted:.2f} stud）"

@@ -115,5 +115,24 @@ class PoseGoalTest(unittest.TestCase):
         self.assertLess(abs(st["peak"] - 15), 3)
 
 
+class TuckAndSweepTest(unittest.TestCase):
+    def test_free_foot_in_ground_bends_leg_instead_of_floating(self):
+        from animgen.tools import motion_ops as mo
+        from animgen.tools import pose_check as pc
+
+        p = {**pc.IDLE, "LeftLeg": [0.0, -0.95, 0.4], "LeftShin": [0.0, -0.95, -0.4], "LeftFoot": [0.0, -0.31, 0.95]}  # 左膝弯着，右腿伸直就戳到更低
+        p.update({"RightLeg": [0.0, -1.0, 0.0], "RightShin": [0.0, -1.0, 0.0], "RightFoot": [0.0, -0.31, 0.95]})
+        c = pc.keypose_candidate(p, {})
+        for j, tr in c.rotations.items():
+            c.rotations[j] = [list(tr[0]) for _ in range(12)]
+        low = mo.part_lowest_y(*mo.fk_frame(c, 0)["LeftFoot"], mo.r15.PART_SIZES["LeftFoot"]) - mo.ground_y()
+        c.root = [[c.root[0][0], c.root[0][1] - low, c.root[0][2]] for _ in range(12)]
+        c.frames = 12
+        self.assertIn("Right", pg.tuck_feet(c))
+        for s in ("Left", "Right"):
+            y = mo.part_lowest_y(*mo.fk_frame(c, 6)[f"{s}Foot"], mo.r15.PART_SIZES[f"{s}Foot"]) - mo.ground_y()
+            self.assertAlmostEqual(y, 0.0, delta=0.03)
+
+
 if __name__ == "__main__":
     unittest.main()

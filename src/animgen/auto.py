@@ -207,6 +207,12 @@ def _fallback(st: dict[str, Any], table: dict[str, Any]) -> dict[str, Any] | Non
     return max(ok, key=lambda r: float(r["score"])) if ok else None
 
 
+def _has_goals(state: dict[str, Any]) -> bool:
+    from animgen.tools.pose_goal import has_goals
+
+    return has_goals((state.get("spec") or {}).get("kimodo") or {})
+
+
 def _vfx_done(cfg: Config, clip: str, cid: str | None) -> bool:
     out = _out(cfg, clip)
     if not cid or not (out / "export" / f"{clip}.vfx.luau").exists():
@@ -249,6 +255,10 @@ def _advance_review(cfg: Config, st: dict[str, Any]) -> None:
     if tagged and clean and max(clean) >= MIN_SCORE and max(clean) >= worth:
         st["history"].append({"t": _now(), "event": "skip_autofix", "tagged": tagged,
                               "reason": f"已有更高分的无标签候选（{max(clean):.2f} ≥ {worth:.2f}）"})
+        tagged = []
+    # 目标点写法的动作：局部修复不带原来的关键姿势，修完常常更差（庆祝 0.70 → 0.57），已有过线的就不修
+    if tagged and _has_goals(state) and _fallback(st, table):
+        st["history"].append({"t": _now(), "event": "skip_autofix", "tagged": tagged, "reason": "目标点写法，已有过线候选，修复会丢掉关键姿势"})
         tagged = []
     if tagged and st["review_round"] < MAX_REVIEW_ROUNDS:
         res = steps.autofix(cfg, clip, verbose=False)

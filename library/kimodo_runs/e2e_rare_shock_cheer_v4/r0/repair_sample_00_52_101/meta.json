@@ -1,0 +1,228 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "repaired_from": {
+  "run": "/mnt/e/GitHub/auto-generate-worker-out/library/kimodo_runs/e2e_rare_shock_cheer_v4/r0",
+  "sample": "sample_00",
+  "npz": "/mnt/e/GitHub/auto-generate-worker-out/library/kimodo_runs/e2e_rare_shock_cheer_v4/r0/kimodo_v0/kimodo_v0_00.npz"
+ },
+ "frames": [
+  52,
+  101
+ ],
+ "n": 3,
+ "seed": 52,
+ "prompt": "A person flinches in surprise, half raises both open hands in front of the waist, and freezes, staring down in disbelief. | A person bends the knees and jumps high straight up on the spot, throwing the right arm overhead, and lands on both feet. | A person stands with knees springing and punches the right fist up toward the sky twice in triumph. | A person lowers the arms to the sides and stands relaxed. The whole body moves naturally with follow-through.",
+ "duration": 4.1,
+ "cfg_weight": null,
+ "spliced": true,
+ "stride": 3,
+ "margin": 8,
+ "constraint_frames": 37,
+ "constraint_frame_list": [
+  0,
+  1,
+  4,
+  7,
+  10,
+  13,
+  16,
+  19,
+  22,
+  25,
+  28,
+  31,
+  34,
+  37,
+  40,
+  43,
+  44,
+  45,
+  46,
+  47,
+  48,
+  49,
+  50,
+  51,
+  102,
+  103,
+  104,
+  105,
+  106,
+  107,
+  108,
+  109,
+  110,
+  113,
+  116,
+  119,
+  122
+ ],
+ "gen_seconds": 35.5,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "npz": "kimodo/kimodo_00_spliced.npz",
+   "raw_npz": "kimodo/kimodo_00.npz",
+   "seed": 52,
+   "prompt": "A person flinches in surprise, half raises both open hands in front of the waist, and freezes, staring down in disbelief. | A person bends the knees and jumps high straight up on the spot, throwing the right arm overhead, and lands on both feet. | A person stands with knees springing and punches the right fist up toward the sky twice in triumph. | A person lowers the arms to the sides and stands relaxed. The whole body moves naturally with follow-through.",
+   "variant": "repair",
+   "metrics": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.0
+    },
+    "inside_diff_cm": {
+     "mean": 68.35,
+     "max": 174.25
+    },
+    "seam_jerk_deg": {
+     "52": {
+      "new": 11.3,
+      "orig": 5.17
+     },
+     "102": {
+      "new": 7.41,
+      "orig": 2.6
+     }
+    },
+    "max_ang_vel_deg": {
+     "new": 39.2,
+     "orig": 53.4
+    },
+    "jerk_p95_deg": 13.47
+   },
+   "metrics_raw": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.34
+    },
+    "seam_jerk_deg": {
+     "52": {
+      "new": 11.3,
+      "orig": 5.17
+     },
+     "102": {
+      "new": 7.41,
+      "orig": 2.6
+     }
+    }
+   }
+  },
+  {
+   "sample": "sample_01.json",
+   "npz": "kimodo/kimodo_01_spliced.npz",
+   "raw_npz": "kimodo/kimodo_01.npz",
+   "seed": 52,
+   "prompt": "A person flinches in surprise, half raises both open hands in front of the waist, and freezes, staring down in disbelief. | A person bends the knees and jumps high straight up on the spot, throwing the right arm overhead, and lands on both feet. | A person stands with knees springing and punches the right fist up toward the sky twice in triumph. | A person lowers the arms to the sides and stands relaxed. The whole body moves naturally with follow-through.",
+   "variant": "repair",
+   "metrics": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.0
+    },
+    "inside_diff_cm": {
+     "mean": 32.69,
+     "max": 138.23
+    },
+    "seam_jerk_deg": {
+     "52": {
+      "new": 24.68,
+      "orig": 5.17
+     },
+     "102": {
+      "new": 9.48,
+      "orig": 2.6
+     }
+    },
+    "max_ang_vel_deg": {
+     "new": 58.9,
+     "orig": 53.4
+    },
+    "jerk_p95_deg": 18.78
+   },
+   "metrics_raw": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.35
+    },
+    "seam_jerk_deg": {
+     "52": {
+      "new": 24.68,
+      "orig": 5.17
+     },
+     "102": {
+      "new": 9.48,
+      "orig": 2.6
+     }
+    }
+   }
+  },
+  {
+   "sample": "sample_02.json",
+   "npz": "kimodo/kimodo_02_spliced.npz",
+   "raw_npz": "kimodo/kimodo_02.npz",
+   "seed": 52,
+   "prompt": "A person flinches in surprise, half raises both open hands in front of the waist, and freezes, staring down in disbelief. | A person bends the knees and jumps high straight up on the spot, throwing the right arm overhead, and lands on both feet. | A person stands with knees springing and punches the right fist up toward the sky twice in triumph. | A person lowers the arms to the sides and stands relaxed. The whole body moves naturally with follow-through.",
+   "variant": "repair",
+   "metrics": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.0
+    },
+    "inside_diff_cm": {
+     "mean": 55.61,
+     "max": 205.69
+    },
+    "seam_jerk_deg": {
+     "52": {
+      "new": 12.33,
+      "orig": 5.17
+     },
+     "102": {
+      "new": 9.61,
+      "orig": 2.6
+     }
+    },
+    "max_ang_vel_deg": {
+     "new": 35.5,
+     "orig": 53.4
+    },
+    "jerk_p95_deg": 13.47
+   },
+   "metrics_raw": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.34
+    },
+    "seam_jerk_deg": {
+     "52": {
+      "new": 12.33,
+      "orig": 5.17
+     },
+     "102": {
+      "new": 9.61,
+      "orig": 2.6
+     }
+    }
+   }
+  }
+ ]
+}

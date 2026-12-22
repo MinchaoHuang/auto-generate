@@ -1,0 +1,219 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "repaired_from": {
+  "run": "/mnt/e/GitHub/auto-generate-worker-out/library/kimodo_runs/e2e_ground_slam_v5/r0",
+  "sample": "sample_03",
+  "npz": "/mnt/e/GitHub/auto-generate-worker-out/library/kimodo_runs/e2e_ground_slam_v5/r0/kimodo_v1/kimodo_v1_00.npz"
+ },
+ "frames": [
+  15,
+  64
+ ],
+ "n": 3,
+ "seed": 1015,
+ "prompt": "A person crouches low, loading the legs for a big jump. | A person springs off the ground into a high vertical jump, lifting the right arm above the head. | A person drops down hard into a kneeling landing on the right knee, driving the right arm straight down until the hand hits the floor. | A person stays low on one knee for a moment, then pushes up with the legs and returns to standing. The motion is smooth and continuous with no sudden twists.",
+ "duration": 3.2,
+ "cfg_weight": null,
+ "spliced": true,
+ "stride": 3,
+ "margin": 8,
+ "constraint_frames": 28,
+ "constraint_frame_list": [
+  0,
+  3,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  65,
+  66,
+  67,
+  68,
+  69,
+  70,
+  71,
+  72,
+  73,
+  76,
+  79,
+  82,
+  85,
+  88,
+  91,
+  94,
+  95
+ ],
+ "gen_seconds": 34.9,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "npz": "kimodo/kimodo_00_spliced.npz",
+   "raw_npz": "kimodo/kimodo_00.npz",
+   "seed": 1015,
+   "prompt": "A person crouches low, loading the legs for a big jump. | A person springs off the ground into a high vertical jump, lifting the right arm above the head. | A person drops down hard into a kneeling landing on the right knee, driving the right arm straight down until the hand hits the floor. | A person stays low on one knee for a moment, then pushes up with the legs and returns to standing. The motion is smooth and continuous with no sudden twists.",
+   "variant": "repair",
+   "metrics": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.0
+    },
+    "inside_diff_cm": {
+     "mean": 25.65,
+     "max": 154.01
+    },
+    "seam_jerk_deg": {
+     "15": {
+      "new": 25.56,
+      "orig": 1.96
+     },
+     "65": {
+      "new": 0.89,
+      "orig": 1.38
+     }
+    },
+    "max_ang_vel_deg": {
+     "new": 48.4,
+     "orig": 125.7
+    },
+    "jerk_p95_deg": 12.32
+   },
+   "metrics_raw": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.1
+    },
+    "seam_jerk_deg": {
+     "15": {
+      "new": 25.56,
+      "orig": 1.96
+     },
+     "65": {
+      "new": 0.89,
+      "orig": 1.38
+     }
+    }
+   }
+  },
+  {
+   "sample": "sample_01.json",
+   "npz": "kimodo/kimodo_01_spliced.npz",
+   "raw_npz": "kimodo/kimodo_01.npz",
+   "seed": 1015,
+   "prompt": "A person crouches low, loading the legs for a big jump. | A person springs off the ground into a high vertical jump, lifting the right arm above the head. | A person drops down hard into a kneeling landing on the right knee, driving the right arm straight down until the hand hits the floor. | A person stays low on one knee for a moment, then pushes up with the legs and returns to standing. The motion is smooth and continuous with no sudden twists.",
+   "variant": "repair",
+   "metrics": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.0
+    },
+    "inside_diff_cm": {
+     "mean": 32.05,
+     "max": 218.46
+    },
+    "seam_jerk_deg": {
+     "15": {
+      "new": 11.28,
+      "orig": 1.96
+     },
+     "65": {
+      "new": 1.48,
+      "orig": 1.38
+     }
+    },
+    "max_ang_vel_deg": {
+     "new": 28.1,
+     "orig": 125.7
+    },
+    "jerk_p95_deg": 7.28
+   },
+   "metrics_raw": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.1
+    },
+    "seam_jerk_deg": {
+     "15": {
+      "new": 11.28,
+      "orig": 1.96
+     },
+     "65": {
+      "new": 1.48,
+      "orig": 1.38
+     }
+    }
+   }
+  },
+  {
+   "sample": "sample_02.json",
+   "npz": "kimodo/kimodo_02_spliced.npz",
+   "raw_npz": "kimodo/kimodo_02.npz",
+   "seed": 1015,
+   "prompt": "A person crouches low, loading the legs for a big jump. | A person springs off the ground into a high vertical jump, lifting the right arm above the head. | A person drops down hard into a kneeling landing on the right knee, driving the right arm straight down until the hand hits the floor. | A person stays low on one knee for a moment, then pushes up with the legs and returns to standing. The motion is smooth and continuous with no sudden twists.",
+   "variant": "repair",
+   "metrics": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.0
+    },
+    "inside_diff_cm": {
+     "mean": 46.26,
+     "max": 178.44
+    },
+    "seam_jerk_deg": {
+     "15": {
+      "new": 2.16,
+      "orig": 1.96
+     },
+     "65": {
+      "new": 2.0,
+      "orig": 1.38
+     }
+    },
+    "max_ang_vel_deg": {
+     "new": 58.8,
+     "orig": 125.7
+    },
+    "jerk_p95_deg": 8.65
+   },
+   "metrics_raw": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.09
+    },
+    "seam_jerk_deg": {
+     "15": {
+      "new": 2.16,
+      "orig": 1.96
+     },
+     "65": {
+      "new": 2.01,
+      "orig": 1.38
+     }
+    }
+   }
+  }
+ ]
+}

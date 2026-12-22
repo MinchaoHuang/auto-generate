@@ -268,10 +268,16 @@ def plan_from_beats(clip: str, cand_id: str, beats: list[dict[str, Any]], c: dic
             stop = next((i for i in range(f0, min(len(sp), f0 + 9)) if sp[i] < 0.45 * max(sp[max(0, f0 - 2):f0 + 3])), None)
             if stop is not None and stop != f0:
                 rel = {**rel, "frame": stop, "t": round(stop / fps, 3), "from_peak": f0}
-        if rel and strike_at is not None and 0 < abs(rel["frame"] - strike_at) <= 6:
-            rel = {**rel, "frame": strike_at, "t": round(strike_at / fps, 3), "from_beat": rel["frame"]}
+        solo = None
+        if rel and strike_at is not None and c is not None:
+            # 命中帧已知：不管离测到的节拍多远都以它为准（斜劈举手过头那一下也会被测成 release），手取命中前最快的那只
+            top = {h: max(c["hand_speed"][h][max(0, strike_at - 6):strike_at + 1]) for h in HANDS}
+            h = max(HANDS, key=lambda x: top[x])
+            solo = h if min(top.values()) < 0.6 * top[h] else None
+            if rel["frame"] != strike_at:
+                rel = {**rel, "frame": strike_at, "t": round(strike_at / fps, 3), "joint": h, "from_beat": rel["frame"]}
         if rel:
-            att = _hands_attach(rel, beats)
+            att = solo or _hands_attach(rel, beats)
             wu = [b for b in beats if b["kind"] == "windup" and b["frame"] < rel["frame"] - 4]
             if not wu and c is not None:
                 # 没测到 windup：出手前 25 帧里根下沉最深 ≥ 0.15 stud 时，下沉开始（到最深 30%）那帧当蓄力

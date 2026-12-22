@@ -65,6 +65,21 @@ class BeatTest(unittest.TestCase):
         self.assertEqual((hr["side"], hr["target"], hr["window"]["peak"]), ("Right", "enemy", hit))
         self.assertEqual(steps.validate_procedural(plan["procedural"], {m["name"] for m in plan["markers"]}, N), [])
 
+
+    def test_known_strike_wins_over_a_far_beat(self):
+        """斜劈先把手举过头，那一下的速度峰会被当成 release；命中帧已知时要用命中帧。"""
+        from animgen.vfx_auto import HANDS, plan_from_beats
+
+        n, hit = 60, 26
+        speed = {h: [0.5] * n for h in HANDS}
+        speed["RightHand"][14:17] = [18, 19, 18]
+        speed["RightHand"][22:26] = [34, 43, 43, 30]
+        c = {"hand_speed": speed, "hand_reach": {h: [1.0] * n for h in HANDS}, "root_height": [0.0] * n}
+        beats = [{"kind": "release", "frame": 14, "t": 0.47, "joint": "RightHand", "strength": 0.3}]
+        p = plan_from_beats("t", "t_c0", beats, c, "右手斜劈", "combat", n, 30, strike_at=hit)
+        self.assertEqual({m["name"]: m["frame"] for m in p["markers"]}["release"], hit)
+        self.assertEqual([e["attach"] for e in p["effects"] if e["recipe"] == "impact"], ["RightHand"])
+
     def test_jump(self):
         c = base_curves()
         for i in range(12, 20):
