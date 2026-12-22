@@ -1,0 +1,245 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "seed": 0,
+ "n": 6,
+ "duration": 3.0,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "variant": "nod2",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_00.npz",
+   "prompt": "A person stands tall and folds both arms across the chest, the right forearm resting over the left. | A person stands still with the arms folded across the chest and nods twice, small calm nods of the head. | A person keeps the arms folded across the chest and stands proudly still, head high, looking straight ahead.",
+   "segments": [
+    {
+     "label": "fold",
+     "prompt": "A person stands tall and folds both arms across the chest, the right forearm resting over the left.",
+     "duration": 1.0,
+     "start": 0,
+     "end": 30
+    },
+    {
+     "label": "nod",
+     "prompt": "A person stands still with the arms folded across the chest and nods twice, small calm nods of the head.",
+     "duration": 1.2,
+     "start": 30,
+     "end": 66
+    },
+    {
+     "label": "hold",
+     "prompt": "A person keeps the arms folded across the chest and stands proudly still, head high, looking straight ahead.",
+     "duration": 0.8,
+     "start": 66,
+     "end": 90
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@22",
+    "fullbody:custom@32",
+    "fullbody:custom@38",
+    "fullbody:custom@45",
+    "fullbody:custom@52",
+    "fullbody:custom@60",
+    "fullbody:custom@89"
+   ]
+  },
+  {
+   "sample": "sample_01.json",
+   "variant": "nod2",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_01.npz",
+   "prompt": "A person stands tall and folds both arms across the chest, the right forearm resting over the left. | A person stands still with the arms folded across the chest and nods twice, small calm nods of the head. | A person keeps the arms folded across the chest and stands proudly still, head high, looking straight ahead.",
+   "segments": [
+    {
+     "label": "fold",
+     "prompt": "A person stands tall and folds both arms across the chest, the right forearm resting over the left.",
+     "duration": 1.0,
+     "start": 0,
+     "end": 30
+    },
+    {
+     "label": "nod",
+     "prompt": "A person stands still with the arms folded across the chest and nods twice, small calm nods of the head.",
+     "duration": 1.2,
+     "start": 30,
+     "end": 66
+    },
+    {
+     "label": "hold",
+     "prompt": "A person keeps the arms folded across the chest and stands proudly still, head high, looking straight ahead.",
+     "duration": 0.8,
+     "start": 66,
+     "end": 90
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@22",
+    "fullbody:custom@32",
+    "fullbody:custom@38",
+    "fullbody:custom@45",
+    "fullbody:custom@52",
+    "fullbody:custom@60",
+    "fullbody:custom@89"
+   ]
+  },
+  {
+   "sample": "sample_02.json",
+   "variant": "nod2",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_02.npz",
+   "prompt": "A person stands tall and folds both arms across the chest, the right forearm resting over the left. | A person stands still with the arms folded across the chest and nods twice, small calm nods of the head. | A person keeps the arms folded across the chest and stands proudly still, head high, looking straight ahead.",
+   "segments": [
+    {
+     "label": "fold",
+     "prompt": "A person stands tall and folds both arms across the chest, the right forearm resting over the left.",
+     "duration": 1.0,
+     "start": 0,
+     "end": 30
+    },
+    {
+     "label": "nod",
+     "prompt": "A person stands still with the arms folded across the chest and nods twice, small calm nods of the head.",
+     "duration": 1.2,
+     "start": 30,
+     "end": 66
+    },
+    {
+     "label": "hold",
+     "prompt": "A person keeps the arms folded across the chest and stands proudly still, head high, looking straight ahead.",
+     "duration": 0.8,
+     "start": 66,
+     "end": 90
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@22",
+    "fullbody:custom@32",
+    "fullbody:custom@38",
+    "fullbody:custom@45",
+    "fullbody:custom@52",
+    "fullbody:custom@60",
+    "fullbody:custom@89"
+   ]
+  },
+  {
+   "sample": "sample_03.json",
+   "variant": "nod2_slow",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_00.npz",
+   "prompt": "A person stands tall and folds both arms across the chest, the right forearm resting over the left. | A person stands still with the arms folded across the chest and nods twice, small calm nods of the head. | A person keeps the arms folded across the chest and stands proudly still, head high, looking straight ahead.",
+   "segments": [
+    {
+     "label": "fold",
+     "prompt": "A person stands tall and folds both arms across the chest, the right forearm resting over the left.",
+     "duration": 1.0,
+     "start": 0,
+     "end": 30
+    },
+    {
+     "label": "nod",
+     "prompt": "A person stands still with the arms folded across the chest and nods twice, small calm nods of the head.",
+     "duration": 1.2,
+     "start": 30,
+     "end": 66
+    },
+    {
+     "label": "hold",
+     "prompt": "A person keeps the arms folded across the chest and stands proudly still, head high, looking straight ahead.",
+     "duration": 0.8,
+     "start": 66,
+     "end": 90
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@25",
+    "fullbody:custom@38",
+    "fullbody:custom@47",
+    "fullbody:custom@56",
+    "fullbody:custom@66",
+    "fullbody:custom@89"
+   ]
+  },
+  {
+   "sample": "sample_04.json",
+   "variant": "nod2_slow",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_01.npz",
+   "prompt": "A person stands tall and folds both arms across the chest, the right forearm resting over the left. | A person stands still with the arms folded across the chest and nods twice, small calm nods of the head. | A person keeps the arms folded across the chest and stands proudly still, head high, looking straight ahead.",
+   "segments": [
+    {
+     "label": "fold",
+     "prompt": "A person stands tall and folds both arms across the chest, the right forearm resting over the left.",
+     "duration": 1.0,
+     "start": 0,
+     "end": 30
+    },
+    {
+     "label": "nod",
+     "prompt": "A person stands still with the arms folded across the chest and nods twice, small calm nods of the head.",
+     "duration": 1.2,
+     "start": 30,
+     "end": 66
+    },
+    {
+     "label": "hold",
+     "prompt": "A person keeps the arms folded across the chest and stands proudly still, head high, looking straight ahead.",
+     "duration": 0.8,
+     "start": 66,
+     "end": 90
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@25",
+    "fullbody:custom@38",
+    "fullbody:custom@47",
+    "fullbody:custom@56",
+    "fullbody:custom@66",
+    "fullbody:custom@89"
+   ]
+  },
+  {
+   "sample": "sample_05.json",
+   "variant": "nod2_slow",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_02.npz",
+   "prompt": "A person stands tall and folds both arms across the chest, the right forearm resting over the left. | A person stands still with the arms folded across the chest and nods twice, small calm nods of the head. | A person keeps the arms folded across the chest and stands proudly still, head high, looking straight ahead.",
+   "segments": [
+    {
+     "label": "fold",
+     "prompt": "A person stands tall and folds both arms across the chest, the right forearm resting over the left.",
+     "duration": 1.0,
+     "start": 0,
+     "end": 30
+    },
+    {
+     "label": "nod",
+     "prompt": "A person stands still with the arms folded across the chest and nods twice, small calm nods of the head.",
+     "duration": 1.2,
+     "start": 30,
+     "end": 66
+    },
+    {
+     "label": "hold",
+     "prompt": "A person keeps the arms folded across the chest and stands proudly still, head high, looking straight ahead.",
+     "duration": 0.8,
+     "start": 66,
+     "end": 90
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@25",
+    "fullbody:custom@38",
+    "fullbody:custom@47",
+    "fullbody:custom@56",
+    "fullbody:custom@66",
+    "fullbody:custom@89"
+   ]
+  }
+ ]
+}
