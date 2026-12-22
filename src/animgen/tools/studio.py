@@ -25,7 +25,7 @@ from typing import Any
 
 from animgen.config import REPO_ROOT
 from animgen.datatypes import Candidate, Capture, VfxPlan
-from animgen.tools.motion_ops import clearance
+from animgen.tools.motion_ops import clearance, contact_track
 
 LUAU_DIR = REPO_ROOT / "studio" / "src"
 
@@ -224,7 +224,8 @@ class MCPStudio(StudioClient):
         data = {"id": cand.id, "fps": cand.fps, "frames": cand.frames, "loop": looped,
                 "priority": cand.meta.get("priority") or ("Movement" if looped and lp.get("speed", 0) > 0.5 else
                                                           "Idle" if looped else "Action"),
-                "rotations": cand.rotations, "root": cand.root, "markers": markers or [], "clearance": clearance(cand)}
+                "rotations": cand.rotations, "root": cand.root, "markers": markers or [], "clearance": clearance(cand),
+                "contact": contact_track(cand) if self.settings.get("contact_fit", True) else None}
         payload = _json.dumps(data, separators=(",", ":"))
         code = (
             "local __R15Hierarchy = " + self._module("R15Hierarchy") + "\n"
@@ -236,7 +237,7 @@ class MCPStudio(StudioClient):
             "local old = folder:FindFirstChild(data.id); if old then old:Destroy() end\n"
             "local kfs, tempId = build(data)\n"
             "_G.AnimgenClear = _G.AnimgenClear or {}\n"
-            "_G.AnimgenClear[tempId] = {clear = data.clearance, fps = data.fps}\n"
+            "_G.AnimgenClear[tempId] = {clear = data.clearance, fps = data.fps, contact = data.contact, name = data.id}\n"
             "kfs.Parent = folder\n"
             "return tempId"
         )
@@ -281,13 +282,22 @@ local P = {self._module("PlayAndCapture")}
 local animator = rig.Humanoid:FindFirstChildOfClass('Animator') or Instance.new('Animator', rig.Humanoid)
 for _, t in animator:GetPlayingAnimationTracks() do t:Stop(0) end
 local clr = (_G.AnimgenClear or {{}})['{temp_id}'] or {{}}
-local fit = {self._module("ProceduralLayers")}.rootFit(rig, clr.clear, clr.fps)
+local PL = {self._module("ProceduralLayers")}
+local fit = PL.rootFit(rig, clr.clear, clr.fps)
 P.setup("{temp_id}", rig, fit)
 _G.AnimgenP = P
 local st = _G.AnimgenPlayState
 -- 刚注册的临时 ID 要异步加载，Length 为 0 时还没加载好（2026-12-17 实测：不等的话第一个体型全是第 0 帧）
 local t0 = os.clock()
 while st.track.Length == 0 and os.clock() - t0 < 10 do task.wait() end
+if clr.contact and st.track.Length > 0 then
+	-- 编辑模式改 Transform 不带动部件，所以把按体型修好的姿势逐帧烘成这个体型专用的临时动画再播
+	local id2 = P.bake(rig, clr.name, '{body}', fit, PL.contactFit(rig, clr.contact))
+	st.track:Stop(0)
+	P.setup(id2, rig, nil)
+	t0 = os.clock()
+	while st.track.Length == 0 and os.clock() - t0 < 10 do task.wait() end
+end
 animator:StepAnimations(0) P.fit()
 local _, size = rig:GetBoundingBox()
 return string.format('%f %f %f %f', st.track.Length, rig.HumanoidRootPart.Position.Y, size.Y, math.max(size.X, size.Z))

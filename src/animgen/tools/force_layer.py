@@ -48,6 +48,7 @@ DEFAULTS: dict[str, Any] = {
     "pivot": {},             # {"RightFoot": [左转角, 抬脚跟角]} 出手时后脚以前脚掌为轴
     # ---- 手：None = 跟着躯干走；{"RightHand": {"windup": [右, 上(离地), 前], "strike": [...]}}
     "hands": {},
+    "hand_cap": 0,           # 护架时手心最高离地多少（stud），0 = 不管。手再高在真人体型上就挡脸
     "wrist_max": 0,          # 手相对前臂最多弯几度，0 = 不管。生成的手腕常常折成近 90°
 }
 
@@ -58,8 +59,10 @@ PRESETS: dict[str, dict[str, Any]] = {
         "hold": 3, "hand_back": 0.45, "hip_yaw": [-18, 26], "chest_yaw": [-32, 40], "head_yaw": [0, 0], "chest_pitch": [-2, 5],
         "shift": [[0.06, -0.15, -0.22], [-0.06, -0.13, 0.42]],
         "step": {"LeftFoot": [0.0, 0.65], "RightFoot": [0.1, -0.4]}, "pivot": {"RightFoot": [26, 20]}, "own_feet": True,
-        "hands": {"RightHand": {"windup": [0.85, 3.85, 0.55], "strike": [0.0, 3.85, 99]},
-                  "LeftHand": {"windup": [-0.55, 4.0, 1.45], "strike": [-0.75, 3.95, 0.85], "elbow_down": True}},
+        # 护架在胸口上沿：再高的话真人体型的手会挡住嘴（2026-12-22 两个 Studio 评审的头号扣分点）
+        "hands": {"RightHand": {"windup": [0.9, 3.4, 0.6], "strike": [0.0, 3.8, 99]},
+                  "LeftHand": {"windup": [-0.55, 3.5, 1.45], "strike": [-0.75, 3.45, 0.85], "elbow_down": True}},
+        "hand_cap": 3.5,
     },
     # 右手从左肩斜劈到右胯：先向左拧、重心压左脚，再带着胯向右转、往前下方压。手的轨迹用原动作的
     "slash_right": {
@@ -73,6 +76,8 @@ PRESETS: dict[str, dict[str, Any]] = {
         "shift": [[0.15, -0.25, -0.12], [-0.05, 0.0, 0.42]],
         "step": {"LeftFoot": [0.0, 0.5], "RightFoot": [0.1, -0.3]}, "pivot": {"RightFoot": [28, 30]},
         "strike_frames": 5, "own_feet": True, "wrist_max": 20,
+        # 拳从右腰直着送到下巴前上方停住；原动作的路线最后退到头侧，像举手
+        "hands": {"RightHand": {"windup": [0.75, 2.3, -0.1], "strike": [0.2, 4.2, 1.55]}},
     },
     # 双手往上掀：不转胯，靠下沉、前倾再蹬直
     "lift_both": {
@@ -513,6 +518,24 @@ def layer(cand: Candidate, k: Keys, opts: dict[str, Any]) -> Candidate:
             _spread(worlds, side, int(math.floor(k.launch)), int(round(k.impact)), lambda f: hand(f)[1])
             _on_line(worlds, side, int(math.floor(k.launch)), int(round(k.impact)))
             _spread(worlds, side, r, e, lambda f: _smooth((f - r) / max(1, e - r)))
+
+    if o["hand_cap"]:
+        for side in ("Left", "Right"):
+            struck = "strike" in o["hands"].get(side + "Hand", {})
+            for f in range(n):
+                W = worlds[f]
+                t = list(W[side + "Hand"][1])
+                over = t[1] - g - o["hand_cap"]
+                # 出手那只手在出手路线上不压；其余时候超过的部分压回去（0.15 以内渐入，免得在边界上抖）
+                k_ = (1.0 - hand(f)[1] if struck and side == "Right" else 1.0) * _smooth(over / 0.15)
+                if over <= 0 or k_ <= 0:
+                    continue
+                t[1] -= over * k_
+                Ru, Rl, Rh = arm_ik(side, W["UpperTorso"], W[f"{side}UpperArm"][0], W[f"{side}LowerArm"][0], W[side + "Hand"][0], t)
+                par = "UpperTorso"
+                for part, R in (("UpperArm", Ru), ("LowerArm", Rl), ("Hand", Rh)):
+                    W[side + part] = (R, _pos_of(side + part, *W[par], R))
+                    par = side + part
 
     if o["wrist_max"]:
         lim = math.radians(o["wrist_max"])

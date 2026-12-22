@@ -505,6 +505,7 @@ VFX_FORMAT = """{
 
 PROCEDURAL_LAYERS = {
     "root_fit": {"clearance", "fps"},  # 导出时自动加，不用手写
+    "contact_fit": {"fps", "hands", "knees"},  # 同上
     # contacts 由导出时自动加（只给加过力度层的动作），不用手写
     "foot_plant": {"contacts", "snap", "release", "step", "step_time", "step_height", "fast", "blend", "hip", "hip_max"},
     "look_at": {"target", "offset", "weight", "smooth", "chain_root", "max_angle", "window"},
@@ -636,16 +637,16 @@ def vfx(cfg: Config, clip: str, elements: list[str] | None = None, bodies: list[
         raise SystemExit("vfx.json 有问题：\n- " + "\n- ".join(errs))
 
     # 按体型贴地：每个动作都要，自动加在最前面
-    from animgen.tools.motion_ops import clearance, knee_spans, planted_spans
+    from animgen.tools.motion_ops import clearance, contact_track, planted_spans
     plan["procedural"] = [{"layer": "root_fit", "params": {"fps": cand.fps, "clearance": clearance(cand)}},
-                          *(x for x in plan.get("procedural", []) if x.get("layer") != "root_fit")]
-    knees = knee_spans(cand)
-    if "force_layer" in cand.meta or knees:  # 跪地的动作：腿长的体型膝盖会悬空，要把骨盆降下来。加过力度层的动作前后脚分得开，换体型后后脚会悬空：告诉锁脚哪些帧脚是踩着的
+                          *(x for x in plan.get("procedural", []) if x.get("layer") not in ("root_fit", "contact_fit"))]
+    contact = contact_track(cand)
+    if contact:  # 手按胸口、抱臂、跪地、拳头砸地：换体型后按参考体型的接触关系对齐
+        plan["procedural"][1:1] = [{"layer": "contact_fit", "params": contact}]
+    if "force_layer" in cand.meta:  # 加过力度层的动作前后脚分得开，换体型后后脚会悬空：告诉锁脚哪些帧脚是踩着的
         for x in plan["procedural"]:
             if x.get("layer") == "foot_plant":
-                x["params"] = {"contacts": {"fps": cand.fps, **planted_spans(cand),
-                                            **({"knees": knees} if knees else {})},
-                               **({"hip_max": 1.2} if knees else {}), **x.get("params", {})}
+                x["params"] = {"contacts": {"fps": cand.fps, **planted_spans(cand)}, **x.get("params", {})}
 
     spec = json.loads((out / "preview.json").read_text(encoding="utf-8"))["spec"]
     elements = elements or ["fire", "water"]

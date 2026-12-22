@@ -149,27 +149,53 @@ def planted_spans(cand: Candidate, height: float = 0.02, min_frames: int = 3) ->
     return out
 
 
-def knee_spans(cand: Candidate, height: float = 0.15, min_frames: int = 3) -> dict[str, list[list[int]]]:
-    """每条腿膝盖跪在地上的帧段（含两端，参考体型）。只看小腿靠膝盖的那一头，弓步时脚踝低不算。
-    腿长的体型用同样的角度膝盖会悬空，运行时按它把骨盆降到膝盖着地（ProceduralLayers.foot_plant 的 contacts.knees）。"""
+def _ramp(x: float, lo: float, hi: float) -> float:
+    """x ≤ lo 为 1，≥ hi 为 0，中间平滑。"""
+    t = max(0.0, min(1.0, (hi - x) / (hi - lo)))
+    return t * t * (3 - 2 * t)
+
+
+def contact_track(cand: Candidate) -> dict[str, Any] | None:
+    """参考体型上手和膝盖贴着什么：每帧手在胸 / 头坐标系里的位置和权重、手底和膝盖离地高度和权重。
+    换体型时 ProceduralLayers.contactFit 按它把手和膝盖放回同样的接触关系（同样的关节角在肩窄、腿长的体型上会错位）。
+    手只在胸前 / 背后、头附近、贴地时有权重；垂在身侧、伸向前方的手不管。没有任何接触就返回 None。"""
     g = ground_y()
-    out: dict[str, list[list[int]]] = {}
-    for side in ("Left", "Right"):
-        size = r15.PART_SIZES[side + "LowerLeg"]
-        rad = min(size) / 2
-        spans: list[list[int]] = []
-        for f in range(cand.frames):
-            rot, pos = fk_frame(cand, f)[side + "LowerLeg"]
-            if pos[1] + rot[1][1] * (size[1] / 2 - rad) - rad - g > height:
-                continue
-            if spans and spans[-1][1] == f - 1:
-                spans[-1][1] = f
-            else:
-                spans.append([f, f])
-        spans = [s for s in spans if s[1] - s[0] + 1 >= min_frames]
-        if spans:
-            out[side] = spans
-    return out
+    rows: dict[str, dict[str, list[list[float]]]] = {"hands": {"Left": [], "Right": []}, "knees": {"Left": [], "Right": []}}
+    for f in range(cand.frames):
+        parts = fk_frame(cand, f)
+        for side in ("Left", "Right"):
+            rot, pos = parts[side + "Hand"]
+            size = r15.PART_SIZES[side + "Hand"]
+            row: list[float] = []
+            for anchor in ("UpperTorso", "Head"):
+                ra, pa = parts[anchor]
+                half = [v / 2 for v in r15.PART_SIZES[anchor]]
+                d = [pos[i] - pa[i] for i in range(3)]
+                c = [sum(ra[i][k] * d[i] for i in range(3)) for k in range(3)]
+                # 手的包围盒在这个坐标系里的半宽，和两个盒子之间的空隙
+                h = [sum(abs(sum(ra[i][k] * rot[i][m] for i in range(3))) * size[m] / 2 for m in range(3)) for k in range(3)]
+                gap = math.sqrt(sum(max(0.0, abs(c[k]) - half[k] - h[k]) ** 2 for k in range(3)))
+                if anchor == "UpperTorso":
+                    w = _ramp(gap, 0.2, 0.9) * _ramp(abs(c[0]) / half[0], 1.0, 1.35) * _ramp(abs(c[1]) / half[1], 1.0, 1.5)
+                else:
+                    w = _ramp(gap, 0.4, 1.3) * _ramp(abs(c[1]) / half[1], 1.4, 2.2)
+                row += [*(round(v, 3) for v in c), round(w, 3)]
+            low = part_lowest_y(rot, pos, size) - g
+            row += [round(low, 3), round(_ramp(low, 0.15, 0.7), 3)]
+            rows["hands"][side].append(row)
+            rot, pos = parts[side + "LowerLeg"]
+            size = r15.PART_SIZES[side + "LowerLeg"]
+            rad = min(size) / 2
+            knee = pos[1] + rot[1][1] * (size[1] / 2 - rad) - rad - g
+            rows["knees"][side].append([round(knee, 3), round(_ramp(knee, 0.15, 0.28), 3)])
+    out: dict[str, Any] = {"fps": cand.fps}
+    for kind, idx in (("hands", (3, 7, 9)), ("knees", (1,))):
+        for side, rs in rows[kind].items():
+            on = [f for f, r in enumerate(rs) if any(r[i] > 0 for i in idx)]
+            if on:
+                a, b = max(0, on[0] - 1), min(cand.frames - 1, on[-1] + 1)
+                out.setdefault(kind, {})[side] = {"start": a, "rows": rs[a:b + 1]}
+    return out if len(out) > 1 else None
 
 
 def _resample(cand: Candidate, start: float, length: float, n: int) -> tuple[dict[str, list[V3]], list[V3]]:
