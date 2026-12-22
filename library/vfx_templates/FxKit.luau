@@ -1,7 +1,8 @@
 --!strict
 -- 特效公共工具（不是模板）：画质分级、强度、时间包络、借用并复原全局属性、贴图表、找地面。
 -- 文件名首字母大写的是共享模块（FxKit、Elements），小写的才是模板。VfxRuntime 把它放进 ctx.kit 传给模板。
--- 贴图只用 Roblox 客户端自带的 rbxasset://textures/particles/（随引擎分发，所有平台都有，不涉及第三方授权）。
+-- 贴图有两套：自己画的（Kit.art = FxTextures，由 animgen textures 生成，上传后才有资产 id）优先；
+-- 没有 id 时退回客户端自带的 rbxasset://textures/particles/。两套都没有第三方授权问题。
 local RunService = game:GetService("RunService")
 local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
@@ -19,6 +20,51 @@ Kit.textures = {
 	vortex = "rbxasset://textures/particles/forcefield_vortex_main.dds",
 	square = "rbxasset://textures/particles/SquareParticle.png",
 }
+
+-- 自己画的贴图表：名字 → { id, layout, mode, fps?, scale }。由调用方赋值（Kit.art = require(FxTextures)），不赋就全用内置贴图。
+Kit.art = {} :: { [string]: any }
+
+-- 取某个角色（trail / flash / ember / spark / ring / mist）该用的贴图。
+-- 顺序：params.art[role]（计划里点名）> 元素表 pal.art[role] > 内置贴图 fallback。返回 { id, custom, layout, mode, fps, scale }
+function Kit.look(ctx, params, role: string, fallback: string?)
+	local name = (params and params.art and params.art[role]) or (ctx.palette.art and ctx.palette.art[role])
+	local t = name and Kit.art[name]
+	if t and t.id and t.id ~= "" then
+		return { id = t.id, custom = true, layout = t.layout, mode = t.mode, fps = t.fps, scale = t.scale or 1 }
+	end
+	local builtin = fallback or ctx.palette[role] or "sparkle"
+	return { id = Kit.textures[builtin] or Kit.textures.sparkle, custom = false, scale = 1 }
+end
+
+-- 把贴图和序列帧设置穿到发射器上，返回尺寸倍数（贴图在格子里没画满，放大回来）
+function Kit.dress(pe: ParticleEmitter, look): number
+	pe.Texture = look.id
+	if look.layout and look.layout ~= "None" then
+		pe.FlipbookLayout = (Enum.ParticleFlipbookLayout :: any)[look.layout]
+		pe.FlipbookMode = (Enum.ParticleFlipbookMode :: any)[look.mode or "OneShot"]
+		if look.fps then
+			pe.FlipbookFramerate = NumberRange.new(look.fps)
+			pe.FlipbookStartRandom = true
+		end
+	end
+	return look.scale or 1
+end
+
+-- 颜色越浅，同样亮度越容易烧成一片白（冰、雷、风），按明度往下调
+function Kit.tame(c: Color3): number
+	return math.clamp(1.25 - 0.6 * (0.3 * c.R + 0.59 * c.G + 0.11 * c.B), 0.6, 1)
+end
+
+-- 特效用的时钟（动画秒）。预览逐帧推进动画时跟着动画时间走，截图才和动作对得上；平时就是真实时间。
+function Kit.clock(ctx): () -> number
+	local track = ctx.track
+	if ctx.timeScale and track then
+		return function()
+			return track.TimePosition
+		end
+	end
+	return os.clock
+end
 
 -- 画质 0..1：1 = 全开（PC 高画质），0.5 左右 = 手机，<0.35 = 极简。
 -- 顺序：ctx.quality（调用方指定）> 触屏设备上限 0.5 > 图形质量设置。

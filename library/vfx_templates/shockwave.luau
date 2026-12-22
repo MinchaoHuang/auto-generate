@@ -38,7 +38,32 @@ function Template.play(ctx, params)
 	local flat = CFrame.new(ground) * CFrame.Angles(0, 0, math.rad(90))
 	local made = {}
 	for _, kind in (p.parts or { "ring", "dust" }) do
-		if kind == "ring" then
+		local ringLook = K.look(ctx, p, "ring", "shockwave")
+		if kind == "ring" and ringLook.custom then
+			-- 自己画的冲击环：一张贴地的粒子，中间是空的，不会盖住脚
+			local holder = neon(pal.main, Vector3.new(0.05, 0.05, 0.05), CFrame.new(ground + Vector3.new(0, 0.05, 0)), 1)
+			local att = Instance.new("Attachment")
+			att.Parent = holder
+			local pe = Instance.new("ParticleEmitter")
+			pe.Rate = 0
+			local k = K.dress(pe, ringLook)
+			pe.Color = ColorSequence.new(pal.main)
+			pe.LightEmission = pal.emission or 1
+			pe.LightInfluence = 0
+			pe.Brightness = 2 * i
+			pe.Orientation = Enum.ParticleOrientation.VelocityPerpendicular
+			pe.EmissionDirection = Enum.NormalId.Top
+			pe.Speed = NumberRange.new(0.01)
+			pe.Rotation = NumberRange.new(0, 360)
+			pe.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, radius * 0.5 * k),
+				NumberSequenceKeypoint.new(0.35, radius * 1.5 * k), NumberSequenceKeypoint.new(1, radius * 2 * k) })
+			pe.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.05), NumberSequenceKeypoint.new(1, 0.5) })
+			pe.Lifetime = NumberRange.new(dur)
+			pe.TimeScale = ctx.timeScale or 1
+			pe.Parent = att
+			pe:Emit(1)
+			table.insert(made, holder)
+		elseif kind == "ring" then
 			local outer = neon(pal.main, Vector3.new(0.08, 1, 1), flat, 0.45)
 			local inner = neon(K.color(ctx, "core"), Vector3.new(0.1, 0.6, 0.6), flat + Vector3.new(0, 0.02, 0), 0.3)
 			TweenService:Create(outer, TweenInfo.new(realDur, Enum.EasingStyle.Quart, Enum.EasingDirection.Out),
@@ -71,11 +96,12 @@ function Template.play(ctx, params)
 			att.Parent = holder
 			local pe = Instance.new("ParticleEmitter")
 			pe.Rate = 0
-			pe.Texture = K.textures[pal.mist and "smoke" or "sparkle"]
+			local dust = pal.mist and K.look(ctx, p, "mist", "smoke") or K.look(ctx, p, "spark")
+			local k = K.dress(pe, dust)
 			pe.Color = ColorSequence.new(pal.accent, pal.main)
 			pe.LightEmission = pal.mist and 0.3 or (pal.emission or 1)
 			pe.LightInfluence = 0
-			pe.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.6), NumberSequenceKeypoint.new(1, 2) })
+			pe.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.6 * k), NumberSequenceKeypoint.new(1, (dust.custom and 1.6 or 2) * k) })
 			pe.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.3), NumberSequenceKeypoint.new(1, 1) })
 			pe.Lifetime = NumberRange.new(dur * 0.8, dur * 1.4)
 			pe.Speed = NumberRange.new(radius * 1.2, radius * 1.8)

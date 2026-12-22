@@ -10,6 +10,7 @@
 --     ProceduralLayers = require(Animgen.ProceduralLayers),
 --     elements = require(Animgen.Elements),
 --     kit = require(Animgen.FxKit),
+--     textures = require(Animgen.FxTextures),           -- 自己画的特效贴图（资产 id）；不传就用内置贴图
 --     templates = { [模板名] = require(Animgen.Templates[模板名]), ... },
 --   })
 --   local track = player:play(character, "auto2_fire_uppercut", {
@@ -29,12 +30,16 @@ export type Deps = {
 	ProceduralLayers: any?,
 	elements: any?,
 	kit: any?,
+	textures: any?,
 	templates: { [string]: any }?,
 }
 
 function AnimgenPlayer.new(deps: Deps)
 	local self = setmetatable({}, AnimgenPlayer)
 	self.deps = deps
+	if deps.kit and deps.textures then
+		deps.kit.art = deps.textures
+	end
 	self.cache = setmetatable({}, { __mode = "k" }) -- animator → { clip → AnimationTrack }
 	return self
 end

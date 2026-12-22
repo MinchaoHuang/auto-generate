@@ -491,6 +491,10 @@ def vfx_auto(out_dir: Path, library_dir: Path, clip: str, verbose: bool = True, 
         beats = sel.get("beats") or _fk_beats(cand, c)
         plan = plan_from_beats(clip, cid, beats, c, text, category, cand.frames, cand.fps, strike_frame(cand))
         plan["auto"]["source"] = "selected.json" if sel.get("beats") else "fk"
+    from animgen.textures import read_look
+    look = read_look(f"{clip} {text}", library_dir)  # 动作 spec 里常只写肢体，元素留在 clip 名里（e2e_lightning_slash）
+    if look:
+        plan["look"] = look
     shared = library_dir / "vfx_plans" / f"{clip}.json"
     targets = [shared, out / "vfx.json"]
     if shared.exists() and "auto" not in json.loads(shared.read_text(encoding="utf-8")) and not force:
@@ -504,5 +508,5 @@ def vfx_auto(out_dir: Path, library_dir: Path, clip: str, verbose: bool = True, 
         print("[animgen] 特效计划草稿：", targets[0], flush=True)
     return {"clip": clip, "candidate": cid, "kind": plan["auto"]["kind"],
             "markers": [(m["name"], m["frame"]) for m in plan["markers"]],
-            "recipes": [(e["marker"], e["recipe"]) for e in plan["effects"]],
+            "recipes": [(e["marker"], e["recipe"]) for e in plan["effects"]], "look": look,
             "plan": str(targets[0]), "needs_review": True}

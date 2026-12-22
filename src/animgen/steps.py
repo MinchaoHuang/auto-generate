@@ -571,7 +571,32 @@ def validate_vfx_plan(plan: dict[str, Any], frames: int, templates: list[str]) -
             errs.append(f"特效 {e.get('template')} 用了不存在的 marker {e.get('marker')}")
         if e.get("template") not in templates:
             errs.append(f"没有特效模板 {e.get('template')}（有：{templates}）")
+    errs += validate_look(plan)
     errs += validate_procedural(plan.get("procedural", []), names, frames)
+    return errs
+
+
+ART_ROLES = ("trail", "core", "flash", "ember", "spark", "ring", "mist")
+
+
+def validate_look(plan: dict[str, Any], library_dir: Path | None = None) -> list[str]:
+    """look（元素、颜色、点名的贴图）和各效果 params.art：角色名和贴图名要存在，拖尾只能用拖尾贴图。"""
+    from animgen.textures import load_specs
+
+    specs = load_specs(library_dir or REPO_ROOT / "library")
+    look = plan.get("look") or {}
+    errs = []
+    for where, art in [("look", look.get("art")), *((e.get("template"), (e.get("params") or {}).get("art")) for e in plan.get("effects", []))]:
+        for role, name in (art or {}).items():
+            if role not in ART_ROLES:
+                errs.append(f"{where}.art 不认识的角色 {role}（有 {'、'.join(ART_ROLES)}）")
+            elif name not in specs:
+                errs.append(f"{where}.art.{role} 没有贴图 {name}（先写进 library/vfx_textures/textures.json 再跑 animgen textures）")
+            elif (specs[name]["kind"] == "trail") != (role in ("trail", "core")):
+                errs.append(f"{where}.art.{role} 不能用 {name}：拖尾贴图和粒子贴图不通用")
+    for k, c in (look.get("colors") or {}).items():
+        if k not in ("main", "accent", "core") or not (isinstance(c, list) and len(c) == 3 and all(0 <= v <= 255 for v in c)):
+            errs.append(f"look.colors.{k} 要是 main / accent / core 里的一个，值是 [r, g, b]（0–255）")
     return errs
 
 
@@ -658,7 +683,9 @@ def vfx(cfg: Config, clip: str, elements: list[str] | None = None, bodies: list[
                 x["params"] = {"contacts": {"fps": cand.fps, **planted_spans(cand)}, **x.get("params", {})}
 
     spec = json.loads((out / "preview.json").read_text(encoding="utf-8"))["spec"]
-    elements = elements or ["fire", "water"]
+    if not elements:  # 描述里读出了元素就先看那个，再加一个对照
+        el = (plan.get("look") or {}).get("element")
+        elements = [el, "water" if el != "water" else "fire"] if el else ["fire", "water"]
     bodies = bodies or ["Masculine", "Block"]
     studio = make_studio(cfg.studio)
     tid = studio.build_keyframe_sequence(cand, markers=plan.get("markers", []))
@@ -706,7 +733,7 @@ def vfx(cfg: Config, clip: str, elements: list[str] | None = None, bodies: list[
     exp.mkdir(parents=True, exist_ok=True)
     fade = cand.meta.get("fade", {})
     bundle = {"clip": clip, "candidate": cid, "fps": cand.fps, "frames": cand.frames, "fade": fade,
-              "markers": plan.get("markers", []), "effects": plan.get("effects", []),
+              "markers": plan.get("markers", []), "effects": plan.get("effects", []), "look": plan.get("look", {}),
               "procedural": plan.get("procedural", [])}
     loop_note = ""
     if lp and "error" not in lp:

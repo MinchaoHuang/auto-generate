@@ -15,12 +15,32 @@ local VfxRuntime = {}
 function VfxRuntime.bind(track: AnimationTrack, character: Model, plan, aura, templates, elements,
 	onFire: ((string, number) -> ())?, kit: any?)
 	local conns = {}
-	local element = (aura and aura.element) or "neutral"
+	-- 元素：玩家当前光环优先，没有就用计划里从描述读出来的（plan.look.element）
+	local look = plan.look or {}
+	local element = (aura and aura.element) or look.element or "neutral"
 	local palette = elements[element] or elements.neutral
+	if look.colors and (element == look.element or not look.element) then
+		-- 描述里点名的颜色（“紫色闪电”）：{ main = {r,g,b}, accent = {...}, core = {...} }，换成别的光环时不用
+		palette = table.clone(palette)
+		for k, c in look.colors do
+			palette[k] = Color3.fromRGB(c[1], c[2], c[3])
+		end
+	end
 	local timeScale = aura and aura.timeScale
 	local ctxBase = { character = character, palette = palette, element = element, timeScale = timeScale,
-		quality = aura and aura.quality, kit = kit }
+		quality = aura and aura.quality, kit = kit, track = track }
 	local quality = kit and kit.quality(ctxBase) or 1
+	if look.art then
+		-- 描述里点名的贴图（花瓣、羽毛……）：盖过元素表，但单个效果自己写的 params.art 更优先
+		for _, e in plan.effects do
+			e.params = e.params or {}
+			local art = table.clone(look.art)
+			for k, v in e.params.art or {} do
+				art[k] = v
+			end
+			e.params.art = art
+		end
+	end
 	local byMarker: { [string]: { any } } = {}
 	for _, e in plan.effects do
 		byMarker[e.marker] = byMarker[e.marker] or {}

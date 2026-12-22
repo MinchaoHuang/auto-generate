@@ -11,6 +11,9 @@ local cfg = require(root:WaitForChild("Config"))
 local VfxRuntime = require(root:WaitForChild("VfxRuntime"))
 local Elements = require(root:WaitForChild("Elements"))
 local FxKit = root:FindFirstChild("FxKit") and require(root.FxKit) or nil
+if FxKit and root:FindFirstChild("FxTextures") then
+	FxKit.art = require(root.FxTextures)
+end
 local templates = {}
 for _, m in root:WaitForChild("Templates"):GetChildren() do
 	templates[m.Name] = require(m)

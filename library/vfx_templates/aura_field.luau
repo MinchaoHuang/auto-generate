@@ -36,11 +36,14 @@ function Template.play(ctx, params)
 		if kind == "wisps" then
 			local att = K.attachment(root, "auraWisps", Vector3.new(0, -1, 0))
 			table.insert(made, att)
-			pe(att, {
-				Texture = K.textures[pal.ember == "fire" and "fire" or "glow"],
+			-- 只有火苗适合当往上飘的能量丝；别的元素用柔光
+			local flame = (p.art and p.art.ember) or (pal.art and pal.art.ember == "flame")
+			local look = flame and K.look(ctx, p, "ember", "fire") or { id = K.textures.glow, scale = 1 }
+			local k = look.custom and 1.3 * look.scale or 1
+			local wisps = pe(att, {
 				Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, core), ColorSequenceKeypoint.new(0.4, pal.main),
 					ColorSequenceKeypoint.new(1, pal.accent) }),
-				Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.6), NumberSequenceKeypoint.new(0.5, 1.1),
+				Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.6 * k), NumberSequenceKeypoint.new(0.5, 1.1 * k),
 					NumberSequenceKeypoint.new(1, 0) }),
 				Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.2, 0.35),
 					NumberSequenceKeypoint.new(1, 1) }),
@@ -56,6 +59,7 @@ function Template.play(ctx, params)
 				Rate = K.count(ctx, p, p.rate or 30),
 				Brightness = 1.5 * i,
 			})
+			K.dress(wisps, look)
 			-- 圆柱发射体的大小来自所在部件；挂在 HumanoidRootPart 上大约是身体的粗细
 		elseif kind == "motes" and q >= 0.5 then
 			local att = K.attachment(root, "auraMotes")

@@ -18,6 +18,19 @@ description: 给选定的 R15 动作配特效和程序化修饰：在关键帧�
   改完把 `auto` 块删掉（表示已定稿），再跑第 3 步。草稿明显对的话可以直接用。
 - 同时审多个 clip 时，每个 clip 派一个子代理（只改计划，不碰 Studio），Studio 步骤由主会话串行跑。
 
+- 草稿里的 `look` 是从描述（和 clip 名）里读出来的：`element` 元素、`colors` 点名的颜色、`art` 点名的特殊图案。先核对它，再看第 0.5 节。
+
+## 0.5 贴图：先选，没有就自己画
+贴图是我们自己用代码画的灰度图（`library/vfx_textures/`），颜色由元素上。每个元素默认用哪几张写在 `Elements.luau` 的 `art`，不用管。
+只有描述里提到库里没有的东西（音符、蝙蝠、齿轮……）时，你来画：
+1. 在 `library/vfx_textures/textures.json` 加一条。能用现成画法就改参数（`kind`: flame、burst、ring、bolt、shard、rock、splash、smoke、swirl、glint、needle、trail）；
+   否则用 `kind: "shape"`，直接写轮廓点（坐标 -1..1，y 向上，留在 0.88 以内，照 `petal`、`rune` 的写法）。`words` 写触发词，下次描述里出现就自动选它。
+2. `animgen textures <名字> --sheet` 画出来，**看 `out/vfx_textures/sheet.png`**：先不看描述，说出画的像什么，说不对就改；`problems` 要是空的。
+3. 在计划里用：整段都换写 `"look": {"art": {"ember": "名字"}}`，只换一个效果写 `"params": {"art": {...}}`。
+   角色：`trail` 拖尾、`core` 拖尾白芯、`flash` 命中爆开、`spark` 火花、`ember` 余烬、`ring` 冲击环、`mist` 烟。拖尾贴图和粒子贴图不通用。
+4. 离线看效果（不用 Studio）：`<blender 的 python> scripts/vfx_offline.py out/<clip> <元素> out/<clip>/vfx/offline.png`。看命中那几帧拳脚露不露得出来。
+5. 上传后游戏里才看得到（粒子和 Beam 不认本地图片）；没上传时自动退回内置贴图。`animgen textures --upload` 是对外操作，**没得到人同意不要跑**。
+
 ## 1. 找关键帧
 - 看 `out/<clip>/captures/<候选>/sheet.png` 和 `out/<clip>/candidates/<候选>.json`。
 - 用 FK 量手、脚的轨迹最准（正面截图看不出前后）：
@@ -50,7 +63,7 @@ description: 给选定的 R15 动作配特效和程序化修饰：在关键帧�
   `params`（`{模板名: {参数: 值}}` 覆盖）、`skip`（不要的模板）、`delay`。`animgen vfx` 先展开配方再验证、导出。
 - 模板条目通用字段：`delay`（marker 后再等几秒，同节点错开层次）、`min_quality`（画质低于它跳过）。
 - 模板在 `library/vfx_templates/`（小写文件名；参数写在每个文件开头）：
-  - 高级层：`particle_burst`（多层粒子：闪光、火花、余烬、冲击环、烟雾）、`trail_layers`（三层拖尾 + 火花）、
+  - 高级层：`particle_burst`（多层粒子：闪光、火花、余烬、冲击环、烟雾）、`trail_layers`（平滑光带 + 火花）、
     `light_rig`（动态打光：主光、顶部勾边、脚下打光，带包络和闪烁）、`post_fx`（Bloom / 调色 / 白闪 / SunRays / 景深，
     拉起后复原）、`highlight`（全身轮廓光）、`camera_impulse`（震动 + FOV 冲击，复原）、`shockwave`（地面冲击环、光柱、尘浪）、
     `aura_field`（持续光环场）。

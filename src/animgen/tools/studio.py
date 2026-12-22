@@ -359,8 +359,10 @@ return string.format('%f %f %f %f', st.track.Length, rig.HumanoidRootPart.Positi
             lines.append(f"T['{name}'] = {self._inline_file(f)}")
         lines.append(f"local E = {self._inline_file(tdir / 'Elements.luau')}")
         lines.append(f"local K = {self._inline_file(tdir / 'FxKit.luau')}")
+        if (tdir / "FxTextures.luau").exists() and self.settings.get("vfx_art", True):  # vfx_art = false：只用内置贴图（对比用）
+            lines.append(f"K.art = {self._inline_file(tdir / 'FxTextures.luau')}")
         lines.append(f"local R = {self._module('VfxRuntime')}")
-        payload = _json.dumps({"effects": plan.get("effects", [])}, separators=(",", ":"))
+        payload = _json.dumps({"effects": plan.get("effects", []), "look": plan.get("look", {})}, separators=(",", ":"))
         lines.append(f"local plan = game:GetService('HttpService'):JSONDecode([==[{payload}]==])")
         lines.append("_G.AnimgenVfx = {T = T, E = E, K = K, R = R, plan = plan}")
         return "\n".join(lines)
@@ -740,6 +742,8 @@ return HS:JSONEncode(out)
         tpl_dir = REPO_ROOT / "library" / "vfx_templates"
         mods = [("VfxRuntime", src(LUAU_DIR / "VfxRuntime.luau")), ("Elements", src(tpl_dir / "Elements.luau")),
                 ("FxKit", src(tpl_dir / "FxKit.luau")), ("Config", config_luau)]
+        if (tpl_dir / "FxTextures.luau").exists():
+            mods.append(("FxTextures", src(tpl_dir / "FxTextures.luau")))
         if plan_luau:
             mods.append(("Plan", plan_luau))
         tpls = [(p.stem, src(p)) for p in sorted(tpl_dir.glob("*.luau")) if p.stem[:1].islower()]

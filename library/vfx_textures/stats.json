@@ -1,0 +1,135 @@
+{
+ "bolt": {
+  "coverage": 0.07,
+  "problems": [],
+  "scale": 1.12
+ },
+ "bubble": {
+  "coverage": 0.202,
+  "problems": [],
+  "scale": 1.2
+ },
+ "burst_crystal": {
+  "coverage": 0.069,
+  "problems": [],
+  "scale": 1.25
+ },
+ "burst_dust": {
+  "coverage": 0.073,
+  "problems": [],
+  "scale": 1.29
+ },
+ "burst_fire": {
+  "coverage": 0.068,
+  "problems": [],
+  "scale": 1.24
+ },
+ "burst_needle": {
+  "coverage": 0.032,
+  "problems": [],
+  "scale": 1.15
+ },
+ "feather": {
+  "coverage": 0.161,
+  "problems": [],
+  "scale": 1.12
+ },
+ "flame": {
+  "coverage": 0.141,
+  "problems": [],
+  "scale": 1.05
+ },
+ "glint": {
+  "coverage": 0.038,
+  "problems": [],
+  "scale": 1.78
+ },
+ "heart": {
+  "coverage": 0.311,
+  "problems": [],
+  "scale": 1.28
+ },
+ "needle": {
+  "coverage": 0.078,
+  "problems": [],
+  "scale": 1.12
+ },
+ "petal": {
+  "coverage": 0.283,
+  "problems": [],
+  "scale": 1.24
+ },
+ "ring_energy": {
+  "coverage": 0.096,
+  "problems": [],
+  "scale": 1.2
+ },
+ "ring_rough": {
+  "coverage": 0.096,
+  "problems": [],
+  "scale": 1.15
+ },
+ "rock": {
+  "coverage": 0.294,
+  "problems": [],
+  "scale": 1.2
+ },
+ "rune": {
+  "coverage": 0.059,
+  "problems": [],
+  "scale": 1.17
+ },
+ "shard": {
+  "coverage": 0.109,
+  "problems": [],
+  "scale": 1.22
+ },
+ "smoke": {
+  "coverage": 0.081,
+  "problems": [],
+  "scale": 1.58
+ },
+ "splash": {
+  "coverage": 0.078,
+  "problems": [],
+  "scale": 1.08
+ },
+ "star": {
+  "coverage": 0.167,
+  "problems": [],
+  "scale": 1.23
+ },
+ "swirl": {
+  "coverage": 0.024,
+  "problems": [],
+  "scale": 1.29
+ },
+ "trail_air": {
+  "coverage": 0.11,
+  "problems": []
+ },
+ "trail_earth": {
+  "coverage": 0.389,
+  "problems": []
+ },
+ "trail_fire": {
+  "coverage": 0.376,
+  "problems": []
+ },
+ "trail_ice": {
+  "coverage": 0.216,
+  "problems": []
+ },
+ "trail_lightning": {
+  "coverage": 0.242,
+  "problems": []
+ },
+ "trail_plain": {
+  "coverage": 0.191,
+  "problems": []
+ },
+ "trail_water": {
+  "coverage": 0.286,
+  "problems": []
+ }
+}

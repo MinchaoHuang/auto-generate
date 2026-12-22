@@ -26,6 +26,9 @@
                                              特效 marker 跟着换帧号（不需要 Studio、不重新生成）
   animgen vfx-auto <clip>                    从选定动作找节拍（蓄力、出手、受击、高潮、落地……），按规则选特效配方，
                                              写特效计划草稿 library/vfx_plans/<clip>.json（不需要 Studio）
+  animgen textures [名字...] [--sheet] [--upload]
+                                             按 library/vfx_textures/textures.json 画特效贴图（自己画，不用第三方素材）、体检；
+                                             --upload 才传到 Roblox（对外，先问人）
   animgen vfx <clip> [--element fire] [--playtest [--ground step]]
                                              按 out/<clip>/vfx.json 挂特效截帧、查 marker 同步、导出；
                                              --playtest 时在 playtest 里查程序化修饰（脚贴地、看向、手部到位）
@@ -133,6 +136,10 @@ def main(argv: list[str] | None = None) -> int:
     va = sub.add_parser("vfx-auto", help="找节拍、选配方，写特效计划草稿（不需要 Studio）")
     va.add_argument("clip", nargs="+")
     va.add_argument("--force", action="store_true", help="覆盖已定稿（不是 vfx-auto 写的）计划")
+    tx = sub.add_parser("textures", help="画特效贴图、体检、生成 FxTextures.luau；--upload 才传到 Roblox")
+    tx.add_argument("name", nargs="*")
+    tx.add_argument("--sheet", action="store_true", help="另拼一张预览图 out/vfx_textures/sheet.png")
+    tx.add_argument("--upload", action="store_true", help="上传没传过或改过的图（对外操作，先问人）")
     v = sub.add_parser("vfx", help="挂特效截帧、查 marker 同步、导出")
     v.add_argument("clip")
     v.add_argument("--element", action="append", help="预览哪些元素，可重复；默认 fire 和 water")
@@ -244,6 +251,9 @@ def main(argv: list[str] | None = None) -> int:
         from animgen.vfx_auto import vfx_auto
 
         _print([vfx_auto(cfg.resolve("out_dir"), cfg.resolve("library_dir"), c, force=a.force) for c in a.clip])
+    elif a.cmd == "textures":
+        from animgen import textures
+        _print(textures.upload(cfg, a.name, confirm=True) if a.upload else textures.draw(cfg, a.name, a.sheet))
     elif a.cmd == "vfx":
         _print(steps.vfx(cfg, a.clip, a.element, a.body, a.playtest, verbose=not a.quiet, ground=a.ground))
     elif a.cmd == "viewer":

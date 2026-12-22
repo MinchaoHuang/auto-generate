@@ -172,7 +172,7 @@ def animations_module(reg: dict[str, Any], clips: list[str] | None = None) -> st
         table[clip] = {"animationId": f"rbxassetid://{rec['asset_id']}", "version": rec.get("version"),
                        "fps": b.get("fps", 30), "frames": b.get("frames"), "loop": b.get("loop", False),
                        "fade": b.get("fade", {}), "markers": b.get("markers", []),
-                       "effects": b.get("effects", []), "procedural": b.get("procedural", [])}
+                       "effects": b.get("effects", []), "look": b.get("look", {}), "procedural": b.get("procedural", [])}
     return ("-- 由 animgen game-kit 从 library/published/animations.json 生成，不要手改。\n"
             "-- clip 名 → 资产 ID 和特效计划，给 AnimgenPlayer 用。\n"
             f"return {_to_luau(table)}\n")
@@ -188,8 +188,9 @@ def build_game_kit(cfg: Config, out_dir: Path | None = None, clips: list[str] | 
     for name in ("AnimgenPlayer", "VfxRuntime", "ProceduralLayers"):
         shutil.copy(LUAU_DIR / f"{name}.luau", root / f"{name}.luau")
     tdir = cfg.resolve("library_dir") / "vfx_templates"
-    for name in ("Elements", "FxKit"):
-        shutil.copy(tdir / f"{name}.luau", root / f"{name}.luau")
+    for name in ("Elements", "FxKit", "FxTextures"):
+        if (tdir / f"{name}.luau").exists():
+            shutil.copy(tdir / f"{name}.luau", root / f"{name}.luau")
     for p in sorted(tdir.glob("*.luau")):
         if p.stem[:1].islower():
             shutil.copy(p, root / "Templates" / p.name)
