@@ -1,0 +1,15 @@
+{
+  "kind": "repair",
+  "created": "2026-12-22T04:31:37+00:00",
+  "payload": {
+    "clip": "e2e_sneak_walk",
+    "run": "library/kimodo_runs/e2e_sneak_walk/r0/repair_sample_04_35_104",
+    "sample": "sample_00",
+    "frames": [
+      167,
+      228
+    ],
+    "prompt": "A thief creeps forward stealthily in a crouched walk, upper body leaning far forward, lifting each knee and setting the foot down gently, moving in a straight line at a constant slow speed. The motion ends in the same pose it started in.",
+    "force": false
+  }
+}
