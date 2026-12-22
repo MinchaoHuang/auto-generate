@@ -1,0 +1,15 @@
+{
+  "kind": "repair",
+  "created": "2026-12-22T04:55:23+00:00",
+  "payload": {
+    "clip": "e2e_wind_kick_v2",
+    "run": "library/kimodo_runs/e2e_wind_kick_v2/r0",
+    "sample": "sample_02",
+    "frames": [
+      3,
+      52
+    ],
+    "prompt": "A martial artist stands upright and brings both hands up to chest height, eyes on the target ahead. | A martial artist performs a powerful turning roundhouse kick, the body whirling in a full circle while the right leg sweeps a wide horizontal arc through the air. | A martial artist lands the kicking foot, plants both feet apart, and holds a steady upright stance. The motion is smooth and continuous with no sudden twists.",
+    "force": false
+  }
+}
