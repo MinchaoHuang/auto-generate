@@ -18,6 +18,9 @@
                                              按 out/<clip>/vfx.json 挂特效截帧、查 marker 同步、导出；
                                              --playtest 时在 playtest 里查程序化修饰（脚贴地、看向、手部到位）
   animgen viewer <clip>                      把候选装进测试 place，在 Studio 里按 Play 后按数字键切换着看
+  animgen loco-check <clip> [--repeats 3] [--case matched] [--body Masculine] [--recompute DIR [--frac F]]
+                                             走跑循环的锁脚测量：重建动画、一个 playtest 里重复几轮，报各轮的波动；
+                                             --recompute 用存下的原始采样离线重算（不进 Studio）
 所有命令都接受 --config（默认 config/animgen.toml；测试用 config/animgen.fake.toml）。
 """
 
@@ -91,6 +94,14 @@ def main(argv: list[str] | None = None) -> int:
     w = sub.add_parser("viewer", help="把候选装进测试 place，playtest 里按键切换着看")
     w.add_argument("clip")
 
+    lc = sub.add_parser("loco-check", help="走跑循环锁脚测量（可重复，报波动）")
+    lc.add_argument("clip")
+    lc.add_argument("--repeats", type=int, default=3)
+    lc.add_argument("--case", action="append", help="matched / matched_actual / ws16_scaled / ws16_unscaled，可多次")
+    lc.add_argument("--body", default="Masculine")
+    lc.add_argument("--recompute", help="out/<clip>/locomotion/<时间>/ 目录：用存下的采样离线重算")
+    lc.add_argument("--frac", type=float, help="站立脚速度取最慢多少比例的帧（默认按触地占比）")
+
     a = ap.parse_args(argv)
     cfg = load_config(a.config)
     if a.cmd == "check":
@@ -137,6 +148,8 @@ def main(argv: list[str] | None = None) -> int:
         _print(steps.vfx(cfg, a.clip, a.element, a.body, a.playtest, verbose=not a.quiet, ground=a.ground))
     elif a.cmd == "viewer":
         _print(steps.viewer(cfg, a.clip))
+    elif a.cmd == "loco-check":
+        _print(steps.loco_check(cfg, a.clip, a.repeats, a.body, a.case, a.recompute, a.frac))
     return 0
 
 

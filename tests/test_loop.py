@@ -173,3 +173,35 @@ class TestPinFeet(unittest.TestCase):
         self.assertGreater(sum(v["frames"] for v in pinned.meta["loop"]["pin_feet"].values()), 10)
         self.assertGreater(slide(plain), 0.05)
         self.assertLess(slide(pinned), 0.5 * slide(plain) + 1e-3)
+
+
+class TestLocoSummary(unittest.TestCase):
+    def _samples(self, slide):
+        # 60 fps、3 秒：左脚前 20% 时间每秒滑 slide，其余时间以 5 stud/s 摆动；右脚一直 5 stud/s
+        rows, lx, rx = [], 0.0, 0.0
+        for i in range(180):
+            t = i / 60
+            lx += (slide if (i % 60) < 12 else 5.0) / 60
+            rx += 5.0 / 60
+            rows.append(f"{t:.3f},{lx:.3f},0.000,0.000,{rx:.3f},0.000,0.000")
+        return ";".join(rows)
+
+    def test_spread_over_rounds(self):
+        import tempfile
+        from pathlib import Path
+        from animgen.tools.studio import summarize_locomotion
+
+        rounds = [{"_diag": {"ks_keyframes": 36}, "matched": {"ws": 3.7, "rate": 1.0,
+                   "without": {"samples": self._samples(s), "steps": 0, "speed": 3.3, "n": 180},
+                   "with": {"samples": self._samples(s / 10), "steps": 8, "speed": 3.3, "n": 180}}}
+                  for s in (1.0, 2.0)]
+        with tempfile.TemporaryDirectory() as d:
+            res = summarize_locomotion(rounds, 3.7, "Masculine", 0.15, d)
+            self.assertEqual(len(list(Path(d).glob("*.txt"))), 4)
+        sp = res["cases"]["matched"]["spread"]["without"]["Left_stance_speed"]
+        self.assertEqual(len(sp["values"]), 2)
+        self.assertAlmostEqual(sp["min"], 1.0, delta=0.15)
+        self.assertAlmostEqual(sp["max"], 2.0, delta=0.15)
+        # 取 30% 会把摆动的帧算进去，站立脚速度被放大
+        loose = summarize_locomotion(rounds[:1], 3.7, "Masculine", 0.3)
+        self.assertGreater(loose["cases"]["matched"]["without"]["Left_stance_speed"], 1.5)

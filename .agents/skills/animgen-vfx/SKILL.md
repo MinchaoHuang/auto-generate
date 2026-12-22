@@ -103,3 +103,4 @@ track:Play(bundle.fade["in"])
 asset 留空由游戏按地面材质填）；待机不放 marker。程序化只加 `foot_plant`。循环每圈都会触发，所以不要加重的特效、镜头或后期。
 `animgen vfx <clip> --playtest` 对走跑循环改成让测试角色真的走起来量锁脚（`locomotion_check`）：三种情况——速度对上、WalkSpeed 16 并按比例加快播放、
 WalkSpeed 16 但没调播放速度——各跑不加 / 加 `foot_plant` 两遍，报踩实时脚每秒在世界里滑多少 stud。
+锁脚测量单次波动很大（同一设置三轮能差 10 倍，2026-12-22），要比较改动或报数字时用 `animgen loco-check <clip> --repeats 3`：每次重建动画，报各轮范围，原始采样存在 `out/<clip>/locomotion/`，换口径用 `--recompute <目录>` 离线重算。

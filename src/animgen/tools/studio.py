@@ -114,7 +114,8 @@ class FakeStudio(StudioClient):
     def procedural_check(self, temp_id, plan, body, fade_in, fps, frames, fade_out=0.3, ground="flat"):
         return {"layers": [p["layer"] for p in plan.get("procedural", [])], "without": {}, "with": {}}
 
-    def locomotion_check(self, plan, body, natural_speed, cases=None, seconds=3.0, stance_frac=0.3):
+    def locomotion_check(self, plan, body, natural_speed, cases=None, seconds=3.0, stance_frac=0.3,
+                         repeats=1, samples_dir=None):
         return {"natural_speed": natural_speed, "cases": {}, "fake": True}
 
     def install_viewer(self, clip, config_luau, plan_luau, ks_names):
@@ -475,13 +476,17 @@ return HS:JSONEncode(res)
     LOCO_CASES = (("matched", None, 1.0), ("matched_actual", None, "actual"),
                   ("ws16_scaled", 16.0, None), ("ws16_unscaled", 16.0, 1.0))
 
-    def locomotion_check(self, plan, body, natural_speed, cases=None, seconds=3.0, stance_frac=0.3):
+    def locomotion_check(self, plan, body, natural_speed, cases=None, seconds=3.0, stance_frac=0.3,
+                         repeats=1, samples_dir=None):
         """playtest 里让测试角色真的走起来（Humanoid:Move 往前，循环播放走跑动作），每种情况跑两遍（不加 / 用
         ProceduralLayers.bind 加 foot_plant），逐帧量两只脚在世界里的位置：踩实（离地不超过本次最低 + 0.04 stud）时
         每秒滑多少 stud、脚底最低最高、补了几步、角色实际速度。会启动并停止 playtest。
         cases：[(名字, WalkSpeed（None = 自然速度）, 播放速度倍数（None = WalkSpeed / 自然速度；
         "actual" = 每帧按实际水平速度 / 自然速度）)]。
-        stance_frac：站立脚速度取每只脚最慢的多少比例的帧，应不超过这条动作一只脚的触地占比（走约 0.4、跑约 0.17）。"""
+        stance_frac：站立脚速度取每只脚最慢的多少比例的帧，应不超过这条动作一只脚的触地占比（走约 0.4、跑约 0.17）。
+        repeats：同一个 playtest 里重复几轮（每轮重新克隆角色、空跑一遍再记录），结果里每项给每轮的值和最小 / 平均 / 最大。
+        samples_dir：给了就把每轮每遍的原始采样存成 <情况>_<without|with>_<轮>.txt，改口径时可以离线重算，不用再进 Studio。
+        每轮还记诊断：KeyframeSequence 的关键帧数和轨道时长、采样帧数、平均帧间隔、起点附近除了地面还有什么部件。"""
         import json as _json
         import time as _time
 
@@ -513,6 +518,7 @@ local tr = animator:LoadAnimation(a)
 local t0 = os.clock() while tr.Length == 0 and os.clock() - t0 < 8 do task.wait() end
 tr.Looped = true
 tr.Priority = Enum.AnimationPriority.Movement
+local diag = {{ks_keyframes = #ks:GetKeyframes(), track_length = tr.Length, ks_loop = ks.Loop}}
 local layers = HS:JSONDecode([==[{_json.dumps(layers)}]==])
 local runs = HS:JSONDecode([==[{_json.dumps(runs)}]==])
 local rayParams = RaycastParams.new() rayParams.FilterDescendantsInstances = {{rig}} rayParams.FilterType = Enum.RaycastFilterType.Exclude
@@ -525,6 +531,14 @@ local function groundAt(pos)
 	return hit and hit.Position.Y or 0
 end
 local startPos = Vector3.new(-120, 0, 120)
+do -- 起点到走过的路上有没有别的东西（别的检查留下的台阶之类会让结果不一样）
+	local op = OverlapParams.new() op.FilterDescendantsInstances = {{rig}} op.FilterType = Enum.RaycastFilterType.Exclude
+	local names = {{}}
+	for _, p in workspace:GetPartBoundsInBox(CFrame.new(startPos + Vector3.new(0, 3, -10)), Vector3.new(8, 6, 30), op) do
+		if #names < 10 then table.insert(names, p:GetFullName()) end
+	end
+	diag.obstacles = names
+end
 local function one(run, withLayers)
 	if hum:GetState() == Enum.HumanoidStateType.Dead then return {{error = 'dead'}} end
 	for _, t in animator:GetPlayingAnimationTracks() do t:Stop(0) end
@@ -566,7 +580,7 @@ local function one(run, withLayers)
 	task.wait(0.4)
 	local steps = handle and handle.stats.steps or 0
 	if handle then handle.destroy() end
-	return {{samples = table.concat(samples, ';'), steps = steps, speed = dist.Magnitude / (os.clock() - c0)}}
+	return {{samples = table.concat(samples, ';'), steps = steps, speed = dist.Magnitude / (os.clock() - c0), n = #samples}}
 end
 -- 克隆出来的角色第一次放下时会摔倒（2026-12-21 实测，第一遍的脚底高度到 ±2.5 stud），先空跑一遍不记录
 one(runs[1], false)
@@ -574,30 +588,27 @@ local out = {{}}
 for _, run in runs do
 	out[run.name] = {{ws = run.ws, rate = run.rate, adaptive = run.adaptive, without = one(run, false), with = one(run, true)}}
 end
+diag.physics_fps = workspace:GetRealPhysicsFPS()
+diag.place_id = game.PlaceId
+diag.gravity = workspace.Gravity
+diag.hip_height = hum.HipHeight
 rig:Destroy()
+out._diag = diag
 return HS:JSONEncode(out)
 """
+        rounds = []
         self.mcp.call_text("start_stop_play", {"is_start": True})
         try:
             _time.sleep(5)
-            raw = self.mcp.luau(code, datamodel="Server", timeout=60 + (len(runs) * 2 + 1) * (seconds + 3.5))
+            for _ in range(max(1, int(repeats))):
+                raw = self.mcp.luau(code, datamodel="Server", timeout=60 + (len(runs) * 2 + 1) * (seconds + 3.5))
+                data = _json.loads(raw)
+                if "error" in data:
+                    raise RuntimeError(data["error"])
+                rounds.append(data)
         finally:
             self.mcp.call_text("start_stop_play", {"is_start": False})
-        data = _json.loads(raw)
-        if "error" in data:
-            raise RuntimeError(data["error"])
-        res = {}
-        for name, d in data.items():
-            res[name] = {"walk_speed": d["ws"], "anim_rate": "actual" if d.get("adaptive") else round(d["rate"], 3)}
-            for k in ("without", "with"):
-                v = d[k]
-                if "error" in v:
-                    res[name][k] = v
-                    continue
-                rows = [[float(x) for x in r.split(",")] for r in v["samples"].split(";") if r]
-                smp = [{"t": r[0], "Left": r[1:4], "Right": r[4:7]} for r in rows]
-                res[name][k] = {**_planted_rate(smp, frac=stance_frac), "steps": v["steps"], "speed": round(v["speed"], 2)}
-        return {"natural_speed": natural_speed, "body": body, "cases": res}
+        return summarize_locomotion(rounds, natural_speed, body, stance_frac, samples_dir)
 
     def install_viewer(self, clip, config_luau, plan_luau, ks_names):
         import json as _json
@@ -675,6 +686,52 @@ def _summarize_samples(samples: list[dict[str, Any]], contact_h: float = 0.1, pl
     if hands:
         out["hand_min_dist"] = round(min(hands), 3)
     return out
+
+
+def parse_loco_samples(text: str) -> list[dict[str, Any]]:
+    rows = [[float(x) for x in r.split(",")] for r in text.split(";") if r]
+    return [{"t": r[0], "Left": r[1:4], "Right": r[4:7]} for r in rows]
+
+
+def summarize_locomotion(rounds: list[dict[str, Any]], natural_speed: float, body: str, stance_frac: float,
+                         samples_dir=None) -> dict[str, Any]:
+    """locomotion_check 每轮的原始结果 → 每种情况、不加 / 加修饰各一份：最后一轮的完整指标（兼容旧格式），
+    外加 spread：站立脚速度、踩实占比、实际速度在各轮的值和最小 / 平均 / 最大。"""
+    res: dict[str, Any] = {}
+    diags = []
+    for i, data in enumerate(rounds):
+        diags.append(data.get("_diag"))
+        for name, d in data.items():
+            if name == "_diag":
+                continue
+            r = res.setdefault(name, {"walk_speed": d["ws"],
+                                      "anim_rate": "actual" if d.get("adaptive") else round(d["rate"], 3)})
+            for k in ("without", "with"):
+                v = d[k]
+                if "error" in v:
+                    r.setdefault("errors", []).append({k: v["error"], "round": i})
+                    continue
+                if samples_dir:
+                    pth = Path(samples_dir) / f"{name}_{k}_{i}.txt"
+                    pth.parent.mkdir(parents=True, exist_ok=True)
+                    pth.write_text(v["samples"], encoding="utf-8")
+                smp = parse_loco_samples(v["samples"])
+                m = {**_planted_rate(smp, frac=stance_frac), "steps": v["steps"], "speed": round(v["speed"], 2),
+                     "n": v.get("n", len(smp)),
+                     "mean_dt": round((smp[-1]["t"] - smp[0]["t"]) / max(1, len(smp) - 1), 4) if len(smp) > 1 else None}
+                r[k] = m
+                sp = r.setdefault("spread", {}).setdefault(k, {})
+                for key in ("Left_stance_speed", "Right_stance_speed", "Left_planted_frac", "Right_planted_frac",
+                            "speed", "steps", "mean_dt"):
+                    sp.setdefault(key, {"values": []})["values"].append(m.get(key))
+    for r in res.values():
+        for sp in r.get("spread", {}).values():
+            for st in sp.values():
+                vals = [x for x in st["values"] if x is not None]
+                if vals:
+                    st.update({"min": min(vals), "mean": round(sum(vals) / len(vals), 3), "max": max(vals)})
+    return {"natural_speed": natural_speed, "body": body, "stance_frac": stance_frac, "rounds": len(rounds),
+            "diag": diags, "cases": res}
 
 
 def _planted_rate(samples: list[dict[str, Any]], slow: float = 1.0, frac: float = 0.3) -> dict[str, Any]:

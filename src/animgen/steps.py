@@ -487,9 +487,8 @@ def vfx(cfg: Config, clip: str, elements: list[str] | None = None, bodies: list[
     moving_loop = bool(lp) and "error" not in lp and lp.get("speed", 0) > 0.5
     if playtest and moving_loop:
         # 走跑循环：让角色真的走起来量锁脚（原地 fade 进出的检查对它没意义）
-        duty = [v.count("1") / len(v) for v in (lp.get("contacts") or {}).values() if v]
-        frac = max(0.08, min(0.3, 0.8 * min(duty))) if duty else 0.3  # 不超过一只脚的触地占比
-        proc = studio.locomotion_check({**plan, "_ks_name": cand.id}, bodies[0], float(lp["speed"]), stance_frac=frac)
+        proc = studio.locomotion_check({**plan, "_ks_name": cand.id}, bodies[0], float(lp["speed"]),
+                                       stance_frac=stance_frac(lp))
         say("走跑锁脚检查：", proc)
     elif playtest and plan.get("procedural"):
         fade = cand.meta.get("fade", {})
@@ -667,3 +666,65 @@ def autofix(cfg: Config, clip: str, include_warn: bool = False, max_rounds: int 
     task = _write_critic_task(out, spec, state, lib) if state["candidates"] else None
     return {"clip": clip, "results": [(x["candidate"], x["status"], x.get("final")) for x in logs],
             "candidates": list(state["candidates"]), "critic_task": str(task) if task else None}
+
+
+def stance_frac(lp: dict[str, Any]) -> float:
+    """锁脚测量里“站立脚速度”取最慢多少比例的帧：0.8 × 一只脚的触地占比（Kimodo 触地标记），限制在 8%–30%。
+    跑步一只脚只着地约 17%，固定取 30% 会把摆腿的帧算进去（2026-12-22）。"""
+    duty = [v.count("1") / len(v) for v in (lp.get("contacts") or {}).values() if v]
+    return round(max(0.08, min(0.3, 0.8 * min(duty))), 3) if duty else 0.3
+
+
+def loco_check(cfg: Config, clip: str, repeats: int = 3, body: str = "Masculine", cases: list[str] | None = None,
+               recompute: str | None = None, frac: float | None = None, verbose: bool = True) -> dict[str, Any]:
+    """走跑循环的锁脚测量，可重复：按选定候选重建 KeyframeSequence（不沿用 Studio 里可能过时的那份），
+    在一个 playtest 里跑 repeats 轮，每轮不加 / 加 foot_plant 各一遍，报每项的各轮值和最小 / 平均 / 最大。
+    原始采样存在 out/<clip>/locomotion/<时间>/，summary.json 在同一目录。
+    recompute=<那个目录>：不进 Studio，用存下的采样按 frac（默认按触地占比）重算。"""
+    import time as _time
+
+    from animgen.datatypes import Candidate
+    from animgen.tools.studio import MCPStudio, parse_loco_samples, _planted_rate
+
+    out = cfg.resolve("out_dir") / clip
+    sel = json.loads((out / "selected.json").read_text(encoding="utf-8"))
+    cid = sel.get("candidate") or sel.get("candidate_id") or sel.get("picked")
+    cand = Candidate(**json.loads((out / "candidates" / f"{cid}.json").read_text(encoding="utf-8")))
+    lp = cand.meta.get("loop") or {}
+    if not lp or "error" in lp or lp.get("speed", 0) <= 0.5:
+        raise SystemExit(f"{clip} 选定的 {cid} 不是走跑循环，没有锁脚测量可做")
+    fr = float(frac) if frac is not None else stance_frac(lp)
+    if recompute:
+        d = Path(recompute)
+        res: dict[str, Any] = {}
+        for f in sorted(d.glob("*.txt")):
+            name, k, rnd = f.stem.rsplit("_", 2)
+            m = _planted_rate(parse_loco_samples(f.read_text(encoding="utf-8")), frac=fr)
+            for key in ("Left_stance_speed", "Right_stance_speed", "Left_planted_frac", "Right_planted_frac"):
+                res.setdefault(name, {}).setdefault(k, {}).setdefault(key, []).append(m[key])
+        for case in res.values():
+            for k, kv in case.items():
+                for key, vals in kv.items():
+                    kv[key] = {"values": vals, "min": min(vals), "mean": round(sum(vals) / len(vals), 3), "max": max(vals)}
+        return {"clip": clip, "candidate": cid, "stance_frac": fr, "from": str(d), "cases": res}
+    plan = json.loads((cfg.resolve("library_dir") / "vfx_plans" / f"{clip}.json").read_text(encoding="utf-8"))
+    studio = make_studio(cfg.studio)
+    studio.build_keyframe_sequence(cand, markers=plan.get("markers", []))
+    want = cases or ["matched"]
+    table = {c[0]: c for c in MCPStudio.LOCO_CASES}
+    unknown = [c for c in want if c not in table]
+    if unknown:
+        raise SystemExit(f"未知情况 {unknown}，可选：{list(table)}")
+    run_dir = out / "locomotion" / _time.strftime("%Y%m%d-%H%M%S")
+    res = studio.locomotion_check({**plan, "_ks_name": cand.id}, body, float(lp["speed"]),
+                                  cases=[table[c] for c in want], stance_frac=fr, repeats=repeats, samples_dir=run_dir)
+    res.update({"clip": clip, "candidate": cid, "dir": str(run_dir)})
+    run_dir.mkdir(parents=True, exist_ok=True)
+    _dump(run_dir / "summary.json", res)
+    if verbose:
+        for name, r in res.get("cases", {}).items():
+            for k, sp in r.get("spread", {}).items():
+                ls, rs = sp["Left_stance_speed"], sp["Right_stance_speed"]
+                print(f"[animgen] {name} {k}: 站立脚速度 左 {ls.get('min')}–{ls.get('max')}（均 {ls.get('mean')}），"
+                      f"右 {rs.get('min')}–{rs.get('max')}（均 {rs.get('mean')}） stud/s，{res['rounds']} 轮", flush=True)
+    return res
