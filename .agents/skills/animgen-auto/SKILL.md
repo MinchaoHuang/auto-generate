@@ -15,7 +15,7 @@ description: 全自动做动作（主入口）：用户给一句或几句自然�
 | `needs_pairs` | 攻击类动作有 2 个以上候选过线、分数相差不到 0.1，`out/<clip>/pairs/judge1`、`judge2` 各有一份 `task.md` | 派两个新的子代理各比一份 |
 | `needs_vfx` | 第一名已自动选定（`picked.json`，note “agent 自动选定”），交接文件 `out/<clip>/selected.json` 已写 | 配特效 |
 | `done` | `out/<clip>/export/<clip>.vfx.luau` 已导出，特效计划的 `candidate` 是选定的候选 | 汇报 |
-| `failed` | 候选全被淘汰或最高分 < 0.5，原因在 `reason` | 改写 spec 重来 |
+| `failed` | 候选全被淘汰或最高分 < 0.7，原因在 `reason` | 改写 spec 重来 |
 
 每次 `animgen auto next` / `status` 都返回 `next_action`（下一步做什么的一句话）和相关文件，照着做就行。
 `next` 可以反复运行，条件不满足时原地不动。
@@ -54,12 +54,12 @@ animgen auto next <clip> [<clip> ...]
 - 评审没覆盖所有当前候选：原地等（`next_action` 说缺哪些）。标签不在 `library/rubric/error_tags.json` 里：原地等，让 critic 改。
 - 有 repair / reject 标签、且没满 3 轮：自动 `autofix`。修出新候选 → 回到 `needs_review`，`critic_task.md` 只列新候选，
   回第 3 步（旧评审保留，auto 按 candidate_id 合并，critic 只写新候选也行）。
-- 否则在没有 repair/reject 标签的候选里取分数最高的：≥ 0.5 → 自动选定 → `needs_vfx`；否则 `failed`。
+- 否则在没有 repair/reject 标签的候选里取分数最高的：≥ 0.7 → 自动选定 → `needs_vfx`；否则 `failed`。
 - 攻击类动作（`category` 是 `combat`）过线的候选有 2 个以上、分数离最高的不到 0.1 时先到 `needs_pairs`：派**两个没评审过这批候选的**子代理，
   各给一份 `task.md` 的路径，不要告诉它们评审分、候选 id，也不要让它们看 `key.json`。两份里 X/Y 是互换的。
   都写完 `votes.json` 后再 `animgen auto next`。评审分决定过不过线，两两比较只在过线的候选里定先后；
   两次选的不一样就各算半分，总分相同时看力度卡的分数。
-- 退路：没有合格的无标签候选时，在评过的所有候选（含被修复版顶替的原版）里，找 ≥ 0.5、只带 repair 类标签、且它所有修复版分数都比它低的，取最高分选定，notes 和 `picked.json` 标“带标签选定，需近看”（修复越修越差时原版才是最好的）。汇报时要把这类 clip 单独列出来。
+- 退路：没有合格的无标签候选时，在评过的所有候选（含被修复版顶替的原版）里，找 ≥ 0.7、只带 repair 类标签、且它所有修复版分数都比它低的，取最高分选定，notes 和 `picked.json` 标“带标签选定，需近看”（修复越修越差时原版才是最好的）。汇报时要把这类 clip 单独列出来。
 重复第 3–4 步，直到没有 clip 停在 `needs_review` 或 `needs_pairs`，每个都是 `needs_vfx`、`done` 或 `failed`。
 
 ## 5. 配特效（needs_vfx）

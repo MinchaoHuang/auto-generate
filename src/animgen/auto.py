@@ -28,7 +28,7 @@ from animgen.config import Config
 from animgen.datatypes import Candidate, MotionSpec
 
 MAX_REVIEW_ROUNDS = 3  # 评审标签触发的修复最多几轮
-MIN_SCORE = 0.5  # 第一名低于这个分数就算失败
+MIN_SCORE = 0.7  # 自动选定线（Max 2026-12-22 定）：低于这个分数不自动选定，带标签的退路也用这条线
 FIX_ACTIONS = ("repair", "reject")
 AUTO_NOTE = "agent 自动选定"
 
