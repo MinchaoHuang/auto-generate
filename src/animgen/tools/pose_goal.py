@@ -419,6 +419,38 @@ def tuck_feet(cand: Candidate, smooth: int = 3) -> dict[str, int]:
     return out
 
 
+def late_landing(cand: Candidate, high: float = 0.6) -> dict[str, list[int]]:
+    """踢完收腿：脚先贴了地再拖到落点，看着像滑步。另一只脚踩着地时，把这只脚的下落拉长，走到落点才踩实。"""
+    n, g = cand.frames, mo.ground_y()
+    fk = [mo.fk_frame(cand, f) for f in range(n)]
+    out: dict[str, list[int]] = {}
+    for s, o in (SIDES, SIDES[::-1]):
+        low = [_low(p, f"{s}Foot") - g for p in fk]
+        pos = [_joint(p, f"{s}Foot") for p in fk]
+        f = 1
+        while f < n:
+            if not (low[f] < 0.2 <= low[f - 1]) or max(low[max(0, f - 8):f]) < high:
+                f += 1
+                continue
+            end = f  # 落点：之后水平方向基本不动
+            while end + 1 < n and end < f + 10 and math.dist(pos[end][::2], pos[end + 1][::2]) * cand.fps > 1.5:
+                end += 1
+            a = f
+            while a > 0 and low[a] < 0.45:
+                a -= 1
+            if math.dist(pos[f][::2], pos[end][::2]) > 0.3 and all(_low(fk[i], f"{o}Foot") - g < 0.3 for i in range(a, end + 1)):
+                for i in range(a + 1, end):
+                    t = (i - a) / (end - a)
+                    d = low[a] * (1 - t * t * (3 - 2 * t)) - low[i]
+                    if d > 0.01:
+                        _pin_hand(cand, i, s, [pos[i][0], pos[i][1] + d, pos[i][2]], ("UpperLeg", "LowerLeg", "Foot"))
+                out[s] = [a, end]
+            f = end + 1
+    if out:
+        cand.foot_pos = mo.compute_feet(cand)
+    return out
+
+
 def _pin_hand(cand: Candidate, f: int, s: str, wrist: V3, limb: tuple[str, str, str] = ("UpperArm", "LowerArm", "Hand")) -> None:
     """躯干动了以后，用手臂 IK 把手腕放回原来的位置，手的朝向不变。limb 换成腿就是移脚踝。"""
     parts = mo.fk_frame(cand, f)

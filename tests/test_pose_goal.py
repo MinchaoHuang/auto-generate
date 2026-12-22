@@ -116,6 +116,20 @@ class PoseGoalTest(unittest.TestCase):
 
 
 class TuckAndSweepTest(unittest.TestCase):
+    def test_soften_slows_a_sudden_arm_move_and_keeps_the_ends(self):
+        c = pc.keypose_candidate(dict(pc.IDLE), {})
+        n = 31
+        c.rotations = {k: [list(v[0]) for _ in range(n)] for k, v in c.rotations.items()}
+        c.root, c.frames = [list(c.root[0]) for _ in range(n)], n
+        base = c.rotations["RightUpperArm"][0][0]
+        for f in range(15, n):  # 第 15 帧突然抬 0.6 弧度
+            c.rotations["RightUpperArm"][f][0] = base + 0.6
+        ends = [list(c.rotations["RightUpperArm"][f]) for f in (2, 28)]
+        mo.soften(c, ["RightUpperArm"], 5, 26)
+        x = c.rotations["RightUpperArm"]
+        self.assertLess(max(mo.angle_between(mo.euler_m(x[f - 1]), mo.euler_m(x[f])) for f in range(1, n)), 0.15)
+        self.assertEqual([x[2], x[28]], ends)
+
     def test_free_foot_in_ground_bends_leg_instead_of_floating(self):
         from animgen.tools import motion_ops as mo
         from animgen.tools import pose_check as pc

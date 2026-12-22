@@ -55,6 +55,7 @@ def curves(cand: Candidate) -> dict[str, Any]:
     return {
         "fps": fps, "frames": n,
         "hand_speed": {h: [round(x, 3) for x in speed(pos[h])] for h in HANDS},
+        "foot_speed": {h: [round(x, 3) for x in speed(pos[h])] for h in ("LeftFoot", "RightFoot")},
         "hand_reach": {h: [round(_dist(pos[h][f], pos["UpperTorso"][f]), 3) for f in range(n)] for h in HANDS},
         "hand_above_head": {h: [round(pos[h][f][1] - pos["Head"][f][1], 3) for f in range(n)] for h in HANDS},
         "root_height": [round(pos["LowerTorso"][f][1] - pos["LowerTorso"][0][1], 3) for f in range(n)],
@@ -276,6 +277,12 @@ def plan_from_beats(clip: str, cand_id: str, beats: list[dict[str, Any]], c: dic
             solo = h if min(top.values()) < 0.6 * top[h] else None
             if rel["frame"] != strike_at:
                 rel = {**rel, "frame": strike_at, "t": round(strike_at / fps, 3), "joint": h, "from_beat": rel["frame"]}
+        fs = (c or {}).get("foot_speed")
+        if rel and fs and any(w in text.lower() for w in ("踢", "kick")):
+            # 踢腿：出招的是脚。命中取已知帧，没有就取脚最快那帧；特效挂脚上，手不去够目标
+            k = strike_at if strike_at is not None else max(range(frames), key=lambda i: max(v[i] for v in fs.values()))
+            solo = max(fs, key=lambda x: max(fs[x][max(0, k - 4):k + 3]))
+            rel = {**rel, "frame": k, "t": round(k / fps, 3), "joint": solo}
         if rel:
             att = solo or _hands_attach(rel, beats)
             wu = [b for b in beats if b["kind"] == "windup" and b["frame"] < rel["frame"] - 4]

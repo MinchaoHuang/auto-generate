@@ -61,6 +61,8 @@ description: 给选定的 R15 动作配特效和程序化修饰：在关键帧�
 - 程序化修饰（运行时代码 `studio/src/ProceduralLayers.luau`，游戏里用 `ProceduralLayers.bind` 挂到动作轨道上）：
   - `foot_plant` 基本都加：踩实的脚不滑；淡入淡出时站姿宽窄不同，脚被拖开超过 0.35 stud 就补一小步（不再直接滑过去）；
     脚不穿地；地面高低不平时脚落在实际地面上，地面比角色站的地低时骨盆下沉。参数一般不用改，见模块开头。
+  - 按体型对齐接触（`contact_fit`）不用写：`animgen vfx` 把每帧手相对胸和头的位置、手和膝离地的高度一起导出，
+    运行时换算到当前体型（拳头贴地、手贴胸口在高个子身上也对得上）。改过动作或换过候选要重新跑 `animgen vfx`。
   - `look_at`：头和上身转向目标，只在动作有朝向对象时加。目标偏到身后（超过 `max_angle`，默认 110°）自动淡出。
   - `hand_reach`：命中类动作在 `window`（`start` 起拉、`peak` 到位、`release` 开始松、`finish` 松完；marker 名或帧号）里
     把手拉到目标，打中游戏里的敌人。`peak` 放在命中 marker 上。
@@ -68,6 +70,9 @@ description: 给选定的 R15 动作配特效和程序化修饰：在关键帧�
     的点，只给预览和 playtest 检查用。hand_reach 的 offset 要放在动画手的位置附近（差 0.3–0.6 stud），检查时才看得出 IK 在拉。
   - `vfx-auto` 草稿会自动写：都有 foot_plant；出招类加 `look_at enemy` 和出手那只手的 `hand_reach enemy`
     （offset 是动画里命中帧的手位置）；手势类加 `look_at focus`。
+
+  - 审草稿时核对命中：`release` 要等于评审任务里的命中帧，`impact`、`swing` 只挂出招的那只手或脚（踢腿挂 `RightFoot`/`LeftFoot`）；
+    庆祝、跳跃的高潮在最高点，不是落地。命中帧整屏发白就降 `intensity`。
 
 ## 3. 运行
 `PYTHONPATH=src python3 -m animgen vfx <clip> --playtest`

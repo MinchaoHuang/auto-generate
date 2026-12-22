@@ -16,7 +16,8 @@ from mathutils import Matrix, Vector
 job = json.load(open(sys.argv[sys.argv.index("--") + 1]))
 sizes, ground = job["sizes"], job["ground"]
 BLUE, ORANGE, GREY = (0.25, 0.5, 0.95, 1), (0.95, 0.45, 0.2, 1), (0.8, 0.8, 0.75, 1)
-TRAIL = {"LeftHand": (0.0, 0.1, 0.6, 1), "RightHand": (0.75, 0.0, 0.0, 1), "LowerTorso": (0.0, 0.45, 0.1, 1)}
+TRAIL = {"LeftHand": (0.0, 0.1, 0.6, 1), "RightHand": (0.75, 0.0, 0.0, 1), "LowerTorso": (0.0, 0.45, 0.1, 1),
+         "LeftFoot": (0.6, 0.0, 0.6, 1), "RightFoot": (0.6, 0.0, 0.6, 1)}
 B = Matrix(((1, 0, 0), (0, 0, -1), (0, 1, 0)))  # Roblox (x, y, z) → Blender (x, -z, y)
 LABEL_PX, PAD = 44, 0.25  # 每格底部留给标签的高度（像素）；四周留白（stud）
 

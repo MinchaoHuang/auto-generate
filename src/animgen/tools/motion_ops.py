@@ -300,6 +300,7 @@ def conform(cand: Candidate, spec: MotionSpec, poses: dict[str, Any]) -> Candida
       blend_frames: 过渡的最少帧数，默认 8（约 0.27 秒）；离 idle 越远自动越长，最多 frames/4
       blend_max_deg_per_frame: 过渡段每帧允许的最大关节转角，默认 5°（也用来算建议 fadeTime）
       ground_fix: 脚穿地时抬高根节点，默认 true
+      soften_arms: [[起, 止], ...]，这些帧里两条手臂的关节做宽窗口平滑（收势时手突然挪一下），两端渐入渐出
       clear_arms: 手臂压进头、胸口、地面时转开，生成的动作默认 true
       loop: spec.loop 为真时的周期查找参数（min_s、max_s、skip_s、in_place……），见 tools/loop.py
     """
@@ -353,11 +354,16 @@ def conform(cand: Candidate, spec: MotionSpec, poses: dict[str, Any]) -> Candida
                 "out": round(b1 / spec.fps, 2) if poses.get("end") else 0.0}
         out.meta["fade"] = fade
         out.meta["conform"] += f"，不烘焙过渡，建议 fadeTime 进 {fade['in']}s / 出 {fade['out']}s"
+    for f0, f1 in opt.get("soften_arms") or []:
+        soften(out, [f"{s}{x}" for s in ("Left", "Right") for x in ("UpperArm", "LowerArm", "Hand")], int(f0), int(f1))
     out.foot_pos = compute_feet(out)
     if opt.get("ground_fix", True):
         if out.meta.get("anchored"):  # 目标点写法：支撑脚已经钉在地上，另一只脚戳进地里就弯那条腿
-            from animgen.tools.pose_goal import tuck_feet
+            from animgen.tools.pose_goal import late_landing, tuck_feet
 
+            landed = late_landing(out)
+            if landed:
+                out.meta["late_landing"] = landed
             tucked = tuck_feet(out)
             if tucked:
                 out.meta["feet_tucked"] = tucked
@@ -376,6 +382,24 @@ def _clear_arms(cand: Candidate, spec: MotionSpec) -> Candidate:
         if done:
             cand.meta["cleared_arms"] = done
     return cand
+
+
+def soften(cand: Candidate, joints: list[str], f0: int, f1: int, half: int = 6) -> None:
+    """把 joints 在 f0–f1 帧里的转动做宽窗口（前后 half 帧）平均；窗口往两端逐渐收窄到 0，和区间外接得上。"""
+    from animgen.tools import mixamo as mx
+
+    f1 = min(f1, cand.frames - 1)
+    for j in joints:
+        qs = [m_to_q(euler_m(e)) for e in cand.rotations[j]]
+        for f in range(f0 + 1, f1):
+            w = min(half, f - f0, f1 - f)
+            ref, acc = qs[f], [0.0] * 4
+            for i in range(f - w, f + w + 1):
+                q = qs[i]
+                k = (w + 1 - abs(i - f)) * (1 if sum(a * b for a, b in zip(ref, q)) >= 0 else -1)
+                acc = [a + k * b for a, b in zip(acc, q)]
+            n = math.sqrt(sum(a * a for a in acc))
+            cand.rotations[j][f] = [round(v, 5) for v in mx.euler_xyz(q_to_m(tuple(a / n for a in acc)))]
 
 
 def ground_fix(cand: Candidate, smooth: int = 2) -> float:

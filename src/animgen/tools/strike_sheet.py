@@ -112,18 +112,36 @@ def strike_frames(cand: Candidate, peak: int) -> list[int]:
     return [f for f in (first + i * step for i in range(count)) if f < cand.frames]
 
 
-def _cell(cand: Candidate, f: int, yaw: float, trail: list[int] = ()) -> dict[str, Any]:
+def _cell(cand: Candidate, f: int, yaw: float, trail: list[int] = (), foot: str | None = None) -> dict[str, Any]:
     parts = mo.fk_frame(cand, f)
     cell: dict[str, Any] = {"parts": parts, "yaw": yaw, "label": f"f{f}  {f / (cand.fps or 30):.2f}s"}
     if len(trail) > 1:
         tp = [mo.fk_frame(cand, t) for t in trail]
-        cell["trails"] = {j: [p[j][1] for p in tp] for j in ("LeftHand", "RightHand", "LowerTorso")}
+        cell["trails"] = {j: [p[j][1] for p in tp] for j in ("LeftHand", "RightHand", "LowerTorso", *([foot] if foot else []))}
     return cell
+
+
+def kick_foot(cand: Candidate) -> str | None:
+    """命中帧附近出招的是哪只脚：脚抬到膝盖以上、比手快才算踢。不是踢腿就返回 None。"""
+    at = cand.meta.get("strike_at")
+    if at is None:
+        return None
+    parts = [mo.fk_frame(cand, f) for f in range(max(0, int(at) - 4), min(cand.frames, int(at) + 4))]
+
+    def top(j: str) -> float:
+        return max(math.dist(a[j][1], b[j][1]) for a, b in zip(parts, parts[1:]))
+
+    foot = max(("LeftFoot", "RightFoot"), key=top)
+    high = max(p[foot][1][1] for p in parts) - mo.ground_y()
+    return foot if high > 1.2 and top(foot) > 0.7 * max(top("LeftHand"), top("RightHand")) else None
 
 
 def sheets(cand: Candidate, at: int | None = None) -> list[dict[str, Any]]:
     """这个候选要画的图（没有出手就只有总览）。at：人工指定窗口中心帧（连击要看另一拳、或自动找错时用）。"""
     strike = find_strike(cand)
+    foot = kick_foot(cand)
+    if at is None and foot:  # 踢腿：窗口对着踢出去的脚，不对着手
+        at = int(cand.meta["strike_at"])
     if at is not None:
         strike = {"hand": "RightHand", **(strike or {}), "peak": at}
     side = -1.0 if strike and strike["hand"] == "LeftHand" else 1.0
@@ -134,7 +152,7 @@ def sheets(cand: Candidate, at: int | None = None) -> list[dict[str, Any]]:
         cells = []
         for a in range(0, len(fr), 4):
             for yaw in (35.0 * side, 90.0 * side):
-                cells += [_cell(cand, f, yaw, fr[:a + k + 1]) for k, f in enumerate(fr[a:a + 4])]
+                cells += [_cell(cand, f, yaw, fr[:a + k + 1], foot) for k, f in enumerate(fr[a:a + 4])]
         out.append({"kind": "strike", "cols": 4, "cell": [520, 440], "cells": cells})
     return out
 

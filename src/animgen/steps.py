@@ -425,7 +425,16 @@ def rank_pairs(cfg: Config, clip: str) -> dict[str, Any]:
     state = json.loads((out / "preview.json").read_text(encoding="utf-8"))
     result = json.loads((out / "ranking.json").read_text(encoding="utf-8"))
     by = {r["candidate_id"]: r for r in result["ranking"]}
-    tie = {c: (float((state["candidates"][c].get("force") or {}).get("score", 0.0)), r["score"]) for c, r in by.items()}
+    from animgen.datatypes import Candidate
+    from animgen.tools.strike_sheet import kick_foot
+
+    def force(c: str) -> float:  # 力度卡算的是手，踢腿打平时只看评审分
+        f = out / "candidates" / f"{c}.json"
+        if f.exists() and kick_foot(Candidate(**json.loads(f.read_text(encoding="utf-8")))):
+            return 0.0
+        return float((state["candidates"][c].get("force") or {}).get("score", 0.0))
+
+    tie = {c: (force(c), r["score"]) for c, r in by.items()}
     res = pairwise.tally(out / "pairs", tie)
     gone = [c for c in res["order"] if c not in by]
     if gone:

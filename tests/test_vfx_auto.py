@@ -66,6 +66,18 @@ class BeatTest(unittest.TestCase):
         self.assertEqual(steps.validate_procedural(plan["procedural"], {m["name"] for m in plan["markers"]}, N), [])
 
 
+    def test_kick_effects_go_on_the_kicking_foot(self):
+        from animgen.vfx_auto import HANDS, plan_from_beats
+
+        n = 60
+        foot = {"LeftFoot": [0.2] * n, "RightFoot": [0.2] * 24 + [20.0] * 8 + [0.2] * (n - 32)}
+        c = {"hand_speed": {h: [3.0] * n for h in HANDS}, "hand_reach": {h: [1.0] * n for h in HANDS}, "foot_speed": foot,
+             "root_height": [0.0] * n, "hand_pos": {h: [[0.0, 0.0, -1.0]] * n for h in HANDS}, "head_pos": [[0.0, 1.5, 0.0]] * n}
+        p = plan_from_beats("t", "t_c0", [], c, "转身一记回旋踢", "combat", n, 30, strike_at=28)
+        self.assertEqual({m["name"]: m["frame"] for m in p["markers"]}["release"], 28)
+        self.assertEqual({e.get("attach") for e in p["effects"] if e["recipe"] in ("swing", "impact")}, {"RightFoot"})
+        self.assertEqual([x["layer"] for x in p["procedural"]], ["foot_plant"])
+
     def test_known_strike_wins_over_a_far_beat(self):
         """斜劈先把手举过头，那一下的速度峰会被当成 release；命中帧已知时要用命中帧。"""
         from animgen.vfx_auto import HANDS, plan_from_beats

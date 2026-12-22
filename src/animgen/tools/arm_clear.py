@@ -140,7 +140,10 @@ def clear_arms(cand: Candidate, cyclic: bool = False, ease: int = 5) -> dict[str
                 break
             for f in again:
                 turn[f] = _solve(fk[f], s, soft[f])
-        turn = smooth(turn, 1)
+        # 逐帧补解会让手一抽一抽的（待机里单帧 5 stud/s）：在不明显压进去的前提下取最宽的平滑
+        worst = max(excess(fk[f], s, turn[f]) for f in range(n))
+        turn = next((t for w in (6, 4, 3, 2) for t in [smooth(turn, w)]
+                     if max(excess(fk[f], s, t[f]) for f in range(n)) <= max(0.06, worst + 0.02)), None) or smooth(turn, 1)
         for f in range(n):
             if mx.dot(turn[f], turn[f]) < 0.01:
                 continue

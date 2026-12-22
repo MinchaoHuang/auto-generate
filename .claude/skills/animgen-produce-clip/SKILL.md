@@ -39,6 +39,7 @@ description: 为 Infinity Elements 做一个 R15 人形动作：输入只是一�
        例子：`library/specs/ms_punch_straight_seg4.json`。
    - **收尾处理默认都开**，一般不用写：
      - `conform.clear_arms`：逐帧把插进头、胸、地面的手臂绕肩转开。贴着身体才对的动作（比如叉腰）误伤时写 `false`。
+     - `conform.soften_arms`：`[[起, 止]]` 帧段里手臂做宽平滑。收势段手突然挪一下（评审报 `jitter`，出手段之外）时用，不要盖住出手。
      - `force`：右手单次直拳、上勾拳自动套力度层（顶替原候选）；目标点写的斜劈不套（2026-12-22 盲评套了更差）。
        不要就写 `{"mode": "off"}`；要指定就写 `{"preset": "straight_right", "mode": "both"}`，`both` 是两版都送评审。
      - `conform.loop.stretch`：待机循环嫌快就放慢几倍再找周期，比如 1.5。

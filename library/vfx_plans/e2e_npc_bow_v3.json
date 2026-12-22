@@ -1,0 +1,92 @@
+{
+  "candidate": "e2e_npc_bow_v3_r0_c0",
+  "note": "animgen vfx-auto 草稿，agent 审过（动作类型 gesture）。gesture@43 → sparkle：RightHand 运动量最大，第 43–96 帧举起 / 伸出到位",
+  "markers": [
+    {
+      "name": "gesture",
+      "frame": 43
+    }
+  ],
+  "effects": [
+    {
+      "marker": "gesture",
+      "recipe": "sparkle",
+      "attach": "RightHand",
+      "params": {
+        "trail_layers": {
+          "duration": 1.77
+        }
+      }
+    }
+  ],
+  "procedural": [
+    {
+      "layer": "foot_plant"
+    },
+    {
+      "layer": "look_at",
+      "params": {
+        "target": "focus",
+        "offset": [
+          0.0,
+          1.67,
+          -6.0
+        ],
+        "weight": 0.5
+      }
+    }
+  ],
+  "auto": {
+    "kind": "gesture",
+    "beats": [
+      {
+        "kind": "windup",
+        "frame": 17,
+        "t": 0.567,
+        "joint": "LeftHand",
+        "strength": 0.262
+      },
+      {
+        "kind": "release",
+        "frame": 32,
+        "t": 1.067,
+        "joint": "LeftHand",
+        "strength": 0.269,
+        "note": "from_rest"
+      },
+      {
+        "kind": "hold_start",
+        "frame": 43,
+        "t": 1.433,
+        "joint": "BothHands",
+        "strength": 0.767
+      },
+      {
+        "kind": "windup",
+        "frame": 61,
+        "t": 2.033,
+        "joint": "RightHand",
+        "strength": 0.387
+      },
+      {
+        "kind": "hold_end",
+        "frame": 65,
+        "t": 2.167,
+        "joint": "BothHands",
+        "strength": 0.767
+      },
+      {
+        "kind": "release",
+        "frame": 76,
+        "t": 2.533,
+        "joint": "RightHand",
+        "strength": 0.393
+      }
+    ],
+    "decisions": [
+      "gesture@43 → sparkle：RightHand 运动量最大，第 43–96 帧举起 / 伸出到位",
+      "程序化：看向 focus（对话对象 / 玩家）"
+    ],
+    "source": "selected.json"
+  }
+}
