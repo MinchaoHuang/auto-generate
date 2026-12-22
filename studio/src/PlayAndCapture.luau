@@ -17,7 +17,16 @@ type State = { animator: Animator?, track: AnimationTrack?, t: number }
 local state: State = (_G.AnimgenPlayState :: State?) or { t = 0 }
 _G.AnimgenPlayState = state
 
-function Module.setup(tempId: string, rig: Model)
+-- 每次 StepAnimations 之后按体型修根位移（ProceduralLayers.rootFit），截到的才是游戏里的样子。
+-- 编辑模式下改关节 Transform 不会带动部件（2026-12-22 实测），所以这里平移整个 rig，效果一样。
+function Module.fit()
+	local st = state :: any
+	if st.fit and state.track then
+		st.rig:PivotTo(st.base * CFrame.new(st.fit(state.track.TimePosition, 1)))
+	end
+end
+
+function Module.setup(tempId: string, rig: Model, fit: any)
 	local humanoid = rig:FindFirstChildOfClass("Humanoid") :: Humanoid
 	local animator = humanoid:FindFirstChildOfClass("Animator") or Instance.new("Animator", humanoid)
 	local anim = Instance.new("Animation")
@@ -27,6 +36,8 @@ function Module.setup(tempId: string, rig: Model)
 	state.animator = animator :: Animator
 	state.track = track
 	state.t = 0
+	local st = state :: any
+	st.fit, st.rig, st.base = fit, rig, rig:GetPivot()
 	-- TODO: 相机位置按体型和动作范围算好，传给 screen_capture 的 camera_position / look_at_position
 end
 
@@ -38,6 +49,7 @@ function Module.seek(t: number)
 		dt = t
 	end
 	state.animator:StepAnimations(dt)
+	Module.fit()
 	state.t = t
 end
 
@@ -46,6 +58,7 @@ function Module.stepAll(t1: number, fps: number)
 	assert(state.animator and state.track, "先调用 setup")
 	while state.track.TimePosition < t1 and state.track.IsPlaying do
 		state.animator:StepAnimations(1 / fps)
+		Module.fit()
 		task.wait()
 	end
 end

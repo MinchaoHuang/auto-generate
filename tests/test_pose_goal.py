@@ -65,6 +65,15 @@ class PoseGoalTest(unittest.TestCase):
         self.assertGreater(min(c.foot_pos[f][10][1] for f in r15.FEET), 1.3)
         self.assertEqual(c.meta.get("feet_locked"), None)
 
+    def test_kneeling_foot_steps_up_instead_of_dragging(self):
+        """跪姿起身：跪着的那只脚要抬起来迈回站位。"""
+        kneel = {"kneel": "Right", "pose": {"RightLeg": [0.0, -1.0, 0.0], "RightShin": [0.0, -0.1, -1.0]},
+                 "feet": {"Left": [0.5, 0.7]}}
+        kps = pg.compile_keyposes([{"frame": 0, "goal": kneel}, {"frame": 20, "goal": {}}])
+        frames = [pc.keypose_candidate(kps[0 if f < 10 else 1]["pose"]) for f in range(21)]
+        c = Candidate("t", "t", "R15", 30, 21, {j: [x.rotations[j][0] for x in frames] for j in r15.JOINTS}, [[0.0, 0.0, 0.0] for _ in range(21)])
+        self.assertGreater(pg.lock_feet(c, kps).get("Right", 0), 15)
+
 
 if __name__ == "__main__":
     unittest.main()

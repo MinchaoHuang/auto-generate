@@ -207,11 +207,9 @@ def _timeline_ref(c) -> dict[str, Any]:
             out["timing"] = timeline.timing(c, segs)
         out["hands_head"] = timeline.hands_near_head(c)
         out["reach"] = timeline.reach(c)
-        from animgen.tools import strike_sheet
+        from animgen.tools import force_card
 
-        st = strike_sheet.find_strike(c)
-        if st:
-            out["strike"] = {**st, "elbow_bend": strike_sheet.elbow_bend(c, st["hand"], st["contact"])}
+        out["force"] = force_card.card(c)
     except Exception:  # noqa: BLE001  参考信息，算不出来就不给
         pass
     return out
@@ -227,11 +225,10 @@ def _timeline_lines(c: dict[str, Any]) -> list[str]:
             per = "，".join(f"{x['label']} {x['mean_hand_speed']}" for x in t["segments"])
             lines.append(f"- 节奏（FK 参考）：手速峰在第 {t['peak_frame']} 帧，落在 {t['peak_segment']} 段；"
                          f"各段平均手速 {per} stud/s")
-    st = c.get("strike")
-    if st:
-        lines.append(f"- 出手瞬间（FK 参考，先看图下判断再来对）：{'右手' if st['hand'] == 'RightHand' else '左手'}"
-                     f"第 {st['peak']} 帧送得最快，第 {st['contact']} 帧到头，到头时肘弯 {st['elbow_bend']}°"
-                     "（0° 伸直，超过 70° 算没打出去；上勾拳本来就弯）")
+    if c.get("force"):
+        from animgen.tools import force_card
+
+        lines.append(force_card.line(c["force"]))
     rc = c.get("reach")
     if rc:
         lines.append("- 手的极限位置（FK 参考，联系表可能漏掉出拳那一瞬）：" + "；".join(
@@ -342,6 +339,60 @@ def rank(cfg: Config, clip: str, reviews_path: Path | None = None, reviewer: str
     return result
 
 
+def pair_candidates(cfg: Config, clip: str, min_score: float) -> list[str]:
+    """哪些候选要两两比较：攻击类动作里，评审分过线、没有 repair / reject 标签、有出手逐帧图、
+    而且分数和其中最高的差不到 pairwise.CLOSE 的，按分数取前几个。
+    不到 2 个就不用比（返回空列表）。"""
+    from animgen.tools import pairwise
+    from animgen.tools.autofix import load_tag_table
+
+    out = cfg.resolve("out_dir") / clip
+    state = json.loads((out / "preview.json").read_text(encoding="utf-8"))
+    if state["spec"].get("category") != "combat":
+        return []
+    known = load_tag_table(cfg.resolve("library_dir"))["tags"]
+    ranking = json.loads((out / "ranking.json").read_text(encoding="utf-8"))["ranking"]
+    ok = [r["candidate_id"] for r in sorted(ranking, key=lambda r: -r["score"])
+          if r["score"] >= min_score
+          and not any(known.get(t.get("tag"), {}).get("action") in ("repair", "reject") for t in r["tags"])
+          and (state["candidates"][r["candidate_id"]].get("strike_sheets") or {}).get("strike")]
+    score = {r["candidate_id"]: r["score"] for r in ranking}
+    ok = [c for c in ok if score[c] > score[ok[0]] - pairwise.CLOSE][:pairwise.MAX_CANDIDATES]
+    return ok if len(ok) > 1 else []
+
+
+def make_pairs(cfg: Config, clip: str, ids: list[str]) -> list[Path]:
+    from animgen.tools import pairwise
+
+    out = cfg.resolve("out_dir") / clip
+    state = json.loads((out / "preview.json").read_text(encoding="utf-8"))
+    return pairwise.make({c: state["candidates"][c]["strike_sheets"]["strike"] for c in ids}, state["spec"]["text"],
+                         out / "pairs", seed=int(state.get("seed") or 0))
+
+
+def rank_pairs(cfg: Config, clip: str) -> dict[str, Any]:
+    """汇总两两比较，把比过的候选按结果重排，写回 ranking.json（评审分不改）。投票没写完抛 ValueError。"""
+    from animgen.tools import pairwise
+
+    out = cfg.resolve("out_dir") / clip
+    state = json.loads((out / "preview.json").read_text(encoding="utf-8"))
+    result = json.loads((out / "ranking.json").read_text(encoding="utf-8"))
+    by = {r["candidate_id"]: r for r in result["ranking"]}
+    tie = {c: (float((state["candidates"][c].get("force") or {}).get("score", 0.0)), r["score"]) for c, r in by.items()}
+    res = pairwise.tally(out / "pairs", tie)
+    gone = [c for c in res["order"] if c not in by]
+    if gone:
+        raise ValueError(f"比较过的候选已经不在排名里，要重新出比较任务：{gone}")
+    rest = [r for r in result["ranking"] if r["candidate_id"] not in res["points"]]
+    ranking = [{**by[c], "pair_points": res["points"][c]} for c in res["order"]] + rest
+    result["ranking"] = [{**r, "rank": i + 1} for i, r in enumerate(ranking)]
+    result["pairwise"] = {k: res[k] for k in ("points", "agreement", "first_shown_wins")}
+    _dump(out / "pairs" / "result.json", res)
+    _dump(out / "ranking.json", result)
+    _write_review_page(out, result)
+    return result
+
+
 def _write_review_page(out: Path, result: dict[str, Any]) -> None:
     lines = [f"# {result['clip']}：请挑一个", "", f"动作：{result['text']}", "",
              f"来源：{result['generator']}；排序：{result['reviewer'] or 'agent'}", "",
@@ -406,6 +457,7 @@ VFX_FORMAT = """{
 }"""
 
 PROCEDURAL_LAYERS = {
+    "root_fit": {"clearance", "fps"},  # 导出时自动加，不用手写
     "foot_plant": {"snap", "release", "step", "step_time", "step_height", "fast", "blend", "hip", "hip_max"},
     "look_at": {"target", "offset", "weight", "smooth", "chain_root", "max_angle", "window"},
     "hand_reach": {"side", "target", "offset", "window", "weight", "smooth", "pole"},
@@ -534,6 +586,11 @@ def vfx(cfg: Config, clip: str, elements: list[str] | None = None, bodies: list[
     errs = validate_vfx_plan(plan, cand.frames, templates)
     if errs:
         raise SystemExit("vfx.json 有问题：\n- " + "\n- ".join(errs))
+
+    # 按体型贴地：每个动作都要，自动加在最前面
+    from animgen.tools.motion_ops import clearance
+    plan["procedural"] = [{"layer": "root_fit", "params": {"fps": cand.fps, "clearance": clearance(cand)}},
+                          *(x for x in plan.get("procedural", []) if x.get("layer") != "root_fit")]
 
     spec = json.loads((out / "preview.json").read_text(encoding="utf-8"))["spec"]
     elements = elements or ["fire", "water"]

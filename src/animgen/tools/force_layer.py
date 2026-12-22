@@ -325,7 +325,8 @@ def arm_ik(side: str, chest, Ru, Rl, Rh, target: V3):
 
     d = math.dist(S, target)
     lo, hi = 0.0, min(2.5, math.radians(150) / max(0.2, mo.angle_between(mo.I3, El)))
-    if d < math.hypot(*pose(0.0)[2]):
+    # 留 0.01：手臂刚过全直时，弯 20° 左右也有同样的伸展距离，二分会找到那个弯的解
+    if d < math.hypot(*pose(0.0)[2]) - 0.01:
         for _ in range(24):
             mid = (lo + hi) / 2
             lo, hi = (mid, hi) if math.hypot(*pose(mid)[2]) > d else (lo, mid)

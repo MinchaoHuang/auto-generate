@@ -6,6 +6,7 @@ reviews.json → `animgen auto next` → ……直到每个 clip 是 done 或 fa
 
 每个 clip 的状态写在 out/<clip>/auto.json：
   needs_review  候选已截帧，out/<clip>/critic_task.md 列出还要评审的候选（修复轮只列新候选）
+  needs_pairs   攻击类动作有 2 个以上候选过线且分数接近，等两个评审匿名两两比较（out/<clip>/pairs/judge1、judge2）
   needs_vfx     第一名已自动选定（picked.json），交接文件 out/<clip>/selected.json 已写好，等配特效
   done          out/<clip>/export/<clip>.vfx.luau 已导出，特效计划的 candidate 就是选定的候选
   failed        候选全被淘汰或最高分太低，reason 写原因；agent 改写 spec 换 seed 重来（最多 2 次）
@@ -27,7 +28,7 @@ from animgen.config import Config
 from animgen.datatypes import Candidate, MotionSpec
 
 MAX_REVIEW_ROUNDS = 3  # 评审标签触发的修复最多几轮
-MIN_SCORE = 0.5  # 第一名低于这个分数就算失败
+MIN_SCORE = 0.7  # 自动选定线（Max 2026-12-22 定）：低于这个分数不自动选定，带标签的退路也用这条线
 FIX_ACTIONS = ("repair", "reject")
 AUTO_NOTE = "agent 自动选定"
 
@@ -263,7 +264,29 @@ def _advance_review(cfg: Config, st: dict[str, Any]) -> None:
         if not res["candidates"]:
             return _fail(cfg, st, "所有候选都被淘汰（评审标签修不好或是 reject）")
         ranked = steps.rank(cfg, clip, reviewer="animgen-auto")  # 淘汰后重排
+    # 及格线由评审分定；过线且分数接近的有两个以上时，谁排第一由匿名两两比较定
+    ids = steps.pair_candidates(cfg, clip, MIN_SCORE)
+    if ids:
+        tasks = steps.make_pairs(cfg, clip, ids)
+        st["pairs"] = {"candidates": ids, "tasks": [str(t) for t in tasks]}
+        _set_state(st, "needs_pairs", candidates=ids)
+        _save_auto(cfg, st)
+        return
     _select(cfg, st, ranked["ranking"], table)
+
+
+def _advance_pairs(cfg: Config, st: dict[str, Any]) -> None:
+    from animgen.tools.autofix import load_tag_table
+
+    try:
+        ranked = steps.rank_pairs(cfg, st["clip"])
+    except ValueError as e:
+        st["pairs"]["waiting"] = str(e)
+        _save_auto(cfg, st)
+        return
+    st["pairs"].pop("waiting", None)
+    st["history"].append({"t": _now(), "event": "pairwise", **ranked["pairwise"]})
+    _select(cfg, st, ranked["ranking"], load_tag_table(cfg.resolve("library_dir")))
 
 
 def _report(cfg: Config, st: dict[str, Any]) -> dict[str, Any]:
@@ -279,6 +302,12 @@ def _report(cfg: Config, st: dict[str, Any]) -> dict[str, Any]:
             nxt = f"派 animgen-critic 子代理按 critic_task.md 评审 {len(st['waiting_for'])} 个候选，写完后 animgen auto next {clip}"
         else:
             nxt = f"派 animgen-critic 子代理按 critic_task.md 评审，写完后 animgen auto next {clip}"
+    elif s == "needs_pairs":
+        files = st["pairs"]["tasks"]
+        nxt = (f"派两个没看过这批候选的子代理，各做一份 task.md（不要给它们看评审分和 key.json），"
+               f"都写完 votes.json 后 animgen auto next {clip}")
+        if st["pairs"].get("waiting"):
+            nxt += f"。现在还差：{st['pairs']['waiting']}"
     elif s == "needs_vfx":
         files = [str(out / "selected.json"), str(out / "picked.json")]
         nxt = (f"配特效：animgen vfx-auto {clip}，按 animgen-vfx 审草稿（candidate={st['selected']}），"
@@ -299,7 +328,8 @@ def _report(cfg: Config, st: dict[str, Any]) -> dict[str, Any]:
 def advance(cfg: Config, clips: list[str]) -> list[dict[str, Any]]:
     """推进每个 clip 一步（可以反复运行，结果不变）：
     needs_review 且评审覆盖了全部当前候选 → rank → 有 repair/reject 标签且没满 3 轮就 autofix（有新候选回到
-    needs_review，只评审新的）→ 否则取第一名（< 0.5 分算失败）→ needs_vfx；needs_vfx 且特效已导出 → done。"""
+    needs_review，只评审新的）→ 否则攻击类有 2 个以上过线且分数接近就
+    needs_pairs（等匿名两两比较）→ 取第一名（低于 MIN_SCORE 算失败）→ needs_vfx；needs_vfx 且特效已导出 → done。"""
     res = []
     for clip in clips:
         st = _load_auto(cfg, clip)
@@ -309,6 +339,8 @@ def advance(cfg: Config, clips: list[str]) -> list[dict[str, Any]]:
             continue
         if st["state"] == "needs_review":
             _advance_review(cfg, st)
+        elif st["state"] == "needs_pairs":
+            _advance_pairs(cfg, st)
         if st["state"] == "needs_vfx" and _vfx_done(cfg, clip, st.get("selected")):
             _set_state(st, "done", selected=st["selected"])
             _save_auto(cfg, st)

@@ -111,6 +111,27 @@ def compute_feet(cand: Candidate) -> dict[str, list[V3]]:
 
 
 # ---------------------------------------------------------------- 裁剪 / 变速 / 接姿势
+BODY_PARTS = ("LowerTorso", "UpperTorso", "Head", "LeftUpperLeg", "LeftLowerLeg", "LeftFoot",
+              "RightUpperLeg", "RightLowerLeg", "RightFoot")
+
+
+def _capsule_lowest_y(rot: M3, pos: V3, size: list[float]) -> float:
+    """腿按胶囊算：方块小腿一斜，盒子的角会比脚底还低。和 ProceduralLayers.luau 的 capsuleLowestY 一致。"""
+    r = min(size) / 2
+    return pos[1] - abs(rot[1][1]) * (size[1] / 2 - r) - r
+
+
+def clearance(cand: Candidate) -> list[float]:
+    """每帧身体（不算手臂）最低点离地多高，参考体型。运行时用它把任何体型放到地上（ProceduralLayers.rootFit）。"""
+    g = ground_y()
+    out = []
+    for f in range(cand.frames):
+        parts = fk_frame(cand, f)
+        low = min((_capsule_lowest_y if "Leg" in p else part_lowest_y)(*parts[p], r15.PART_SIZES[p]) for p in BODY_PARTS) - g
+        out.append(round(low, 3) if low > 0.03 else 0.0)
+    return out
+
+
 def _resample(cand: Candidate, start: float, length: float, n: int) -> tuple[dict[str, list[V3]], list[V3]]:
     """在源帧区间 [start, start+length] 上均匀取 n 帧（四元数插值）。"""
     rots: dict[str, list[V3]] = {j: [] for j in cand.rotations}

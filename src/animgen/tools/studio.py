@@ -24,6 +24,7 @@ from typing import Any
 
 from animgen.config import REPO_ROOT
 from animgen.datatypes import Candidate, Capture, VfxPlan
+from animgen.tools.motion_ops import clearance
 
 LUAU_DIR = REPO_ROOT / "studio" / "src"
 
@@ -218,7 +219,7 @@ class MCPStudio(StudioClient):
         data = {"id": cand.id, "fps": cand.fps, "frames": cand.frames, "loop": looped,
                 "priority": cand.meta.get("priority") or ("Movement" if looped and lp.get("speed", 0) > 0.5 else
                                                           "Idle" if looped else "Action"),
-                "rotations": cand.rotations, "root": cand.root, "markers": markers or []}
+                "rotations": cand.rotations, "root": cand.root, "markers": markers or [], "clearance": clearance(cand)}
         payload = _json.dumps(data, separators=(",", ":"))
         code = (
             "local __R15Hierarchy = " + self._module("R15Hierarchy") + "\n"
@@ -229,6 +230,8 @@ class MCPStudio(StudioClient):
             "folder.Name = 'AnimgenKS'\n"
             "local old = folder:FindFirstChild(data.id); if old then old:Destroy() end\n"
             "local kfs, tempId = build(data)\n"
+            "_G.AnimgenClear = _G.AnimgenClear or {}\n"
+            "_G.AnimgenClear[tempId] = {clear = data.clearance, fps = data.fps}\n"
             "kfs.Parent = folder\n"
             "return tempId"
         )
@@ -244,6 +247,10 @@ stage.Name = 'AnimgenStage'
 local tmpl = workspace:FindFirstChild('AnimgenTestRigs') and workspace.AnimgenTestRigs:FindFirstChild('{body}')
 local name = (tmpl and 'Test_' or 'Proxy_') .. '{body}'
 local rig = stage:FindFirstChild(name)
+for _, o in stage:GetChildren() do -- 别的体型顺序留下的 rig 可能站在同一个位置（2026-12-22 踩过），挪开
+	if o ~= rig and o:IsA('Model') and math.abs(o:GetPivot().Position.X - {x}) < 1 then o:PivotTo(CFrame.new({x}, o:GetPivot().Position.Y, 600)) end
+end
+if rig and not rig:GetAttribute('AnimgenY') then rig:Destroy() rig = nil end -- 旧版留下的，高度可能被挪过
 if not rig then
 	if tmpl then
 		rig = tmpl:Clone()
@@ -261,19 +268,22 @@ if not rig then
 	local hit = workspace:Raycast(cf.Position, Vector3.new(0, -200, 0), rp)
 	local groundY = hit and hit.Position.Y or 0
 	rig:PivotTo(rig:GetPivot() + Vector3.new(0, groundY - (cf.Position.Y - size.Y / 2), 0))
+	rig:SetAttribute('AnimgenY', rig:GetPivot().Position.Y)
 end
 -- 每次都摆回本体型的位置：复用上一次留下的 rig 时，相机位置可能已经变了（2026-12-17 踩过：截出空画面）
-rig:PivotTo(CFrame.new({x}, rig:GetPivot().Position.Y, 0))
+rig:PivotTo(CFrame.new({x}, rig:GetAttribute('AnimgenY'), 0))
 local P = {self._module("PlayAndCapture")}
 local animator = rig.Humanoid:FindFirstChildOfClass('Animator') or Instance.new('Animator', rig.Humanoid)
 for _, t in animator:GetPlayingAnimationTracks() do t:Stop(0) end
-P.setup('{temp_id}', rig)
+local clr = (_G.AnimgenClear or {{}})['{temp_id}'] or {{}}
+local fit = {self._module("ProceduralLayers")}.rootFit(rig, clr.clear, clr.fps)
+P.setup("{temp_id}", rig, fit)
 _G.AnimgenP = P
 local st = _G.AnimgenPlayState
 -- 刚注册的临时 ID 要异步加载，Length 为 0 时还没加载好（2026-12-17 实测：不等的话第一个体型全是第 0 帧）
 local t0 = os.clock()
 while st.track.Length == 0 and os.clock() - t0 < 10 do task.wait() end
-animator:StepAnimations(0)
+animator:StepAnimations(0) P.fit()
 local _, size = rig:GetBoundingBox()
 return string.format('%f %f %f %f', st.track.Length, rig.HumanoidRootPart.Position.Y, size.Y, math.max(size.X, size.Z))
 """
@@ -365,7 +375,7 @@ _G.AnimgenVfxConns = V.R.bind(st.track, rig, V.plan, {{element = '{el}', timeSca
 	table.insert(_G.AnimgenFired, {{marker = m, time = t, clock = os.clock()}})
 end, V.K)
 st.track.TimePosition = 0
-st.animator:StepAnimations(0)
+st.animator:StepAnimations(0) _G.AnimgenP.fit()
 return 'ok'
 """
                 self.mcp.luau(bind)
@@ -378,7 +388,7 @@ return 'ok'
                     self.mcp.luau(
                         "local st = _G.AnimgenPlayState "
                         f"while st.track.TimePosition < {t1} - 1e-4 and st.track.IsPlaying do "
-                        f"st.animator:StepAnimations(1/{fps}) task.wait() end "
+                        f"st.animator:StepAnimations(1/{fps}) _G.AnimgenP.fit() task.wait() end "
                         "task.wait() task.wait() "
                         "local last = _G.AnimgenFired[#_G.AnimgenFired] "
                         f"if last then local due = last.clock + ({t1} - last.time) / {ts} "
