@@ -70,6 +70,37 @@ def _png_1x1(path: Path, rgb=(128, 128, 128)) -> None:
     path.write_bytes(png)
 
 
+# 截帧相机：(位置, 看向)，以 HumanoidRootPart 为原点，按体型大小 k 等比放大。capture 和 sheet_crop 共用
+CAPTURE_CAM = {"clip": ((4.0, 1.0, -7.5), (0.0, -0.5, 0.0)), "loop": ((8.0, 0.6, -1.0), (0.0, -0.5, 0.0))}
+CAPTURE_FOV_DEG = 70.0  # Studio 编辑相机默认竖直 FOV
+
+
+def sheet_crop(cand: Candidate, loop: bool = False, margin: float = 0.75) -> list[float]:
+    """整段动作里角色在截帧画面上的范围（FK 投影，四周留 margin stud），给联系表裁剪用。
+    返回 [x0, y0, x1, y1]：以画面中心为原点、画面高为单位，x 向右、y 向下。所有帧共用一个范围，位移和腾空仍看得出来。"""
+    import math
+
+    from animgen.tools.motion_ops import fk_frame
+
+    cam, look = CAPTURE_CAM["loop" if loop else "clip"]
+    unit = lambda v: [c / math.sqrt(sum(x * x for x in v)) for c in v]  # noqa: E731
+    cross = lambda a, b: [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]  # noqa: E731
+    fwd = unit([look[i] - cam[i] for i in range(3)])
+    right = unit(cross(fwd, [0.0, 1.0, 0.0]))
+    up = cross(right, fwd)
+    scale = 0.5 / math.tan(math.radians(CAPTURE_FOV_DEG) / 2)
+    xs, ys = [], []
+    for f in range(cand.frames):
+        for _, pos in fk_frame(cand, f).values():
+            d = [pos[i] - cam[i] for i in range(3)]
+            z = max(1.0, sum(a * b for a, b in zip(d, fwd)))
+            px, py, m = (sum(a * b for a, b in zip(d, right)) * scale / z,
+                         -sum(a * b for a, b in zip(d, up)) * scale / z, margin * scale / z)
+            xs += [px - m, px + m]
+            ys += [py - m, py + m]
+    return [round(v, 4) for v in (min(xs), min(ys), max(xs), max(ys))]
+
+
 class FakeStudio(StudioClient):
     def __init__(self, settings: dict[str, Any] | None = None):
         self.settings = settings or {}

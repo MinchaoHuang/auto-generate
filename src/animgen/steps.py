@@ -38,8 +38,9 @@ def _dump(p: Path, obj: Any) -> None:
     p.write_text(json.dumps(obj, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
-def contact_sheet(rows: list[list[str]], out: Path, cell_w: int = 240) -> Path | None:
-    """用 Blender 自带的 numpy 把截帧拼成一张图（行 = 体型，列 = 时间）。没有 Blender 时返回 None。"""
+def contact_sheet(rows: list[list[str]], out: Path, cell_w: int = 240, crop: list[float] | None = None) -> Path | None:
+    """用 Blender 自带的 numpy 把截帧拼成一张图（行 = 体型，列 = 时间）。没有 Blender 时返回 None。
+    crop：每帧先裁到这个范围（见 studio.sheet_crop），不裁时角色只有约 50 像素高，评审看不清。"""
     from animgen.tools.mixamo import find_blender
 
     try:
@@ -47,7 +48,8 @@ def contact_sheet(rows: list[list[str]], out: Path, cell_w: int = 240) -> Path |
     except RuntimeError:
         return None
     cmd = [blender, "-b", "--factory-startup", "-P", str(REPO_ROOT / "scripts" / "contact_sheet.py"), "--",
-           str(out), str(cell_w), *[",".join(r) for r in rows]]
+           str(out), str(cell_w), *([f"--crop={','.join(map(str, crop))}"] if crop else []),
+           *[",".join(r) for r in rows]]
     subprocess.run(cmd, capture_output=True, text=True)
     return out if out.exists() else None
 
@@ -156,7 +158,11 @@ def preview(cfg: Config, spec_path: Path, seed: int = 0, verbose: bool = True, a
 def _capture_one(studio, c, spec: MotionSpec, out: Path, n_frames: int, chk) -> dict[str, Any]:
     tid = studio.build_keyframe_sequence(c)
     frames = studio.capture(tid, spec.test_bodies, out / "captures" / c.id, n_frames=n_frames)
-    sheet = contact_sheet(list(frames.values()), out / "captures" / c.id / "sheet.png")
+    from animgen.tools.studio import sheet_crop
+
+    # 图宽控制在约 2560 像素以内：再宽，看图时会被缩小
+    sheet = contact_sheet(list(frames.values()), out / "captures" / c.id / "sheet.png",
+                          cell_w=min(320, 2560 // max(1, n_frames) - 4), crop=sheet_crop(c))
     return {"temp_anim_id": tid, "frames": frames, "sheet": str(sheet) if sheet else None,
             "duration_s": round(c.frames / c.fps, 2), "source": c.source,
             "source_file": c.meta.get("mixamo_file") or c.meta.get("source_file"), "conform": c.meta.get("conform"),
