@@ -1,7 +1,12 @@
 {
-  "state": "running",
+  "state": "done",
   "error": "",
-  "elapsed_s": 0.0,
-  "files": [],
-  "started": "2026-12-22T05:07:31+00:00"
+  "files": [
+    "library/kimodo_runs/e2e_rare_shock_cheer_v2/r0/repair_sample_04_40_89/repair_sample_02_70_119/constraints.json",
+    "library/kimodo_runs/e2e_rare_shock_cheer_v2/r0/repair_sample_04_40_89/repair_sample_02_70_119/meta.json",
+    "library/kimodo_runs/e2e_rare_shock_cheer_v2/r0/repair_sample_04_40_89/repair_sample_02_70_119/sample_00.json",
+    "library/kimodo_runs/e2e_rare_shock_cheer_v2/r0/repair_sample_04_40_89/repair_sample_02_70_119/sample_01.json",
+    "library/kimodo_runs/e2e_rare_shock_cheer_v2/r0/repair_sample_04_40_89/repair_sample_02_70_119/sample_02.json"
+  ],
+  "elapsed_s": 29.6
 }
