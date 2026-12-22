@@ -1,0 +1,43 @@
+{
+  "kind": "gen",
+  "created": "2026-12-22T23:52:19+00:00",
+  "payload": {
+    "spec": {
+      "clip": "examc_x11",
+      "category": "reaction",
+      "text": "被雷电击中，全身抽搐几下，然后跪倒在地",
+      "router_hint": "kimodo",
+      "rig": "R15",
+      "fps": 30,
+      "frames": 120,
+      "loop": false,
+      "priority": "Action",
+      "start_pose": null,
+      "end_pose": null,
+      "keyframes": [],
+      "contacts": {},
+      "test_bodies": [
+        "Masculine",
+        "Feminine",
+        "Block"
+      ],
+      "n_candidates": 6,
+      "vfx": [],
+      "procedural": [],
+      "kimodo": {
+        "prompt": "A person is struck by lightning, the whole body stiffens and convulses violently with jerking arms and shaking shoulders, then the legs give out and they drop to both knees, slumping forward.",
+        "duration": 4.0
+      },
+      "force": {
+        "mode": "off"
+      },
+      "conform": {
+        "clear_arms": false,
+        "ground_fix": false,
+        "smooth_flips": false
+      }
+    },
+    "seed": 0,
+    "n": 6
+  }
+}
