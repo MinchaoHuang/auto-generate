@@ -12,12 +12,13 @@ Kimodo 原生支持（2026-12-21 读源码确认，github.com/nv-tlabs/kimodo �
 spec 写法（每段 prompt 都要是完整的一句英文，写这一段身体在做什么）：
   "kimodo": {
     "segments": [
-      {"label": "windup", "duration": 0.6, "prompt": "A person draws the right arm back ..."},
-      {"label": "strike", "duration": 0.4, "prompt": "A person drives the right arm straight forward ..."},
-      {"label": "recover", "duration": 0.8, "prompt": "A person lowers the arm and stands relaxed."}
+      {"label": "windup", "duration": 0.5, "prompt": "A person draws the right arm back ..."},
+      {"label": "strike", "duration": 0.8, "prompt": "A person drives the right arm straight forward ..."},
+      {"label": "recover", "duration": 0.7, "prompt": "A person lowers the arm and stands relaxed."}
     ],
     "variants": [{"label": "seg_a", "segments": [...]}, {"label": "single", "prompt": "..."}]
   }
+第 2 段起每段的前 5 帧被过渡约束占掉、基本不动，所以出手段要写 0.7–0.9 秒（实测 0.4 秒时出手段几乎不动）。
 variant 写了 segments 就按分段生成，只写 prompt 就是一句话（两者可以在同一个 spec 里对比）。
 """
 
