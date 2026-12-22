@@ -1,0 +1,154 @@
+{
+  "kind": "gen",
+  "created": "2026-12-22T04:05:35+00:00",
+  "payload": {
+    "spec": {
+      "clip": "e2e_ground_slam",
+      "category": "combat",
+      "text": "跃起砸地：屈膝蓄力后高高跳起、右臂在空中举高，落地时右膝跪地、左脚踩实，右手同时向下砸到身前地面，定住片刻后起身站好",
+      "router_hint": "kimodo",
+      "rig": "R15",
+      "fps": 30,
+      "frames": 108,
+      "loop": false,
+      "priority": "Action",
+      "start_pose": "idle_default",
+      "end_pose": "idle_default",
+      "keyframes": [],
+      "contacts": {},
+      "test_bodies": [
+        "Masculine",
+        "Feminine",
+        "Block"
+      ],
+      "n_candidates": 6,
+      "vfx": [],
+      "procedural": [],
+      "kimodo": {
+        "keyposes": [
+          {
+            "frame": 0,
+            "pose": "idle"
+          },
+          {
+            "frame": 107,
+            "pose": "idle"
+          }
+        ],
+        "variants": [
+          {
+            "label": "one_leap_start_end",
+            "n": 2,
+            "keyposes": [
+              {
+                "frame": 0,
+                "pose": "idle"
+              },
+              {
+                "frame": 107,
+                "pose": "idle"
+              }
+            ],
+            "segments": [
+              {
+                "label": "windup",
+                "duration": 0.6,
+                "prompt": "A person bends the knees deeply and swings both arms back."
+              },
+              {
+                "label": "leap_slam",
+                "duration": 1.6,
+                "prompt": "A person jumps high straight up with the right arm raised overhead, then lands on the same spot on one knee and strikes the ground in front with the closed right hand."
+              },
+              {
+                "label": "recover",
+                "duration": 1.4,
+                "prompt": "A person kneels still on one knee with the right hand on the ground, then rises and stands relaxed."
+              }
+            ]
+          },
+          {
+            "label": "apex_split_start",
+            "n": 2,
+            "keyposes": [
+              {
+                "frame": 0,
+                "pose": "idle"
+              }
+            ],
+            "segments": [
+              {
+                "label": "windup",
+                "duration": 0.6,
+                "prompt": "A person crouches low, loading the legs for a big jump."
+              },
+              {
+                "label": "leap",
+                "duration": 0.7,
+                "prompt": "A person springs off the ground into a high vertical jump, lifting the right arm above the head."
+              },
+              {
+                "label": "slam",
+                "duration": 0.9,
+                "prompt": "A person drops down hard into a kneeling landing on the right knee, driving the right arm straight down until the hand hits the floor."
+              },
+              {
+                "label": "recover",
+                "duration": 1.4,
+                "prompt": "A person stays low on one knee for a moment, then pushes up with the legs and returns to standing."
+              }
+            ]
+          },
+          {
+            "label": "hero_landing_loose",
+            "n": 2,
+            "keyposes": [
+              {
+                "frame": 0,
+                "pose": "idle",
+                "mode": "hands"
+              }
+            ],
+            "segments": [
+              {
+                "label": "leap_land",
+                "duration": 1.9,
+                "prompt": "A person squats, leaps high into the air and comes down in a superhero landing, on one knee with the left foot flat and the right hand pounding the ground."
+              },
+              {
+                "label": "hold",
+                "duration": 0.6,
+                "prompt": "A person holds a low kneeling pose, one knee and the right hand on the ground, with the torso leaning forward."
+              },
+              {
+                "label": "recover",
+                "duration": 1.1,
+                "prompt": "A person lifts the right hand off the ground, stands up from the knee and settles into a neutral stance."
+              }
+            ]
+          }
+        ],
+        "segments": [
+          {
+            "label": "windup",
+            "duration": 0.6,
+            "prompt": "A person bends the knees deeply and swings both arms back."
+          },
+          {
+            "label": "leap_slam",
+            "duration": 1.6,
+            "prompt": "A person jumps high straight up with the right arm raised overhead, then lands on the same spot on one knee and strikes the ground in front with the closed right hand."
+          },
+          {
+            "label": "recover",
+            "duration": 1.4,
+            "prompt": "A person kneels still on one knee with the right hand on the ground, then rises and stands relaxed."
+          }
+        ]
+      },
+      "conform": {}
+    },
+    "seed": 0,
+    "n": 6
+  }
+}
