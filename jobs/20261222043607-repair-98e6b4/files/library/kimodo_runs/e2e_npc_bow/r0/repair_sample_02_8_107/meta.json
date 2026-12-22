@@ -1,0 +1,175 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "repaired_from": {
+  "run": "/mnt/e/GitHub/auto-generate-worker-out/library/kimodo_runs/e2e_npc_bow/r0",
+  "sample": "sample_02",
+  "npz": "/mnt/e/GitHub/auto-generate-worker-out/library/kimodo_runs/e2e_npc_bow/r0/kimodo_v1/kimodo_v1_00.npz"
+ },
+ "frames": [
+  8,
+  107
+ ],
+ "n": 3,
+ "seed": 1008,
+ "prompt": "A person bends the right elbow and lays the right palm over the heart, standing with both feet together. | A person leans the whole upper body far forward and down in a respectful deep bow, looking at the ground, right palm still over the heart and legs straight. | A person lifts the upper body back up until standing straight, looks ahead, and lets the right arm drop to a relaxed position. The key pose is reached clearly and fully, and held for a moment.",
+ "duration": 3.6,
+ "cfg_weight": null,
+ "spliced": true,
+ "stride": 3,
+ "margin": 8,
+ "constraint_frames": 8,
+ "constraint_frame_list": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7
+ ],
+ "gen_seconds": 36.8,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "npz": "kimodo/kimodo_00_spliced.npz",
+   "raw_npz": "kimodo/kimodo_00.npz",
+   "seed": 1008,
+   "prompt": "A person bends the right elbow and lays the right palm over the heart, standing with both feet together. | A person leans the whole upper body far forward and down in a respectful deep bow, looking at the ground, right palm still over the heart and legs straight. | A person lifts the upper body back up until standing straight, looks ahead, and lets the right arm drop to a relaxed position. The key pose is reached clearly and fully, and held for a moment.",
+   "variant": "repair",
+   "metrics": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.0
+    },
+    "inside_diff_cm": {
+     "mean": 10.27,
+     "max": 41.19
+    },
+    "seam_jerk_deg": {
+     "8": {
+      "new": 4.22,
+      "orig": 1.66
+     }
+    },
+    "max_ang_vel_deg": {
+     "new": 28.7,
+     "orig": 28.3
+    },
+    "jerk_p95_deg": 6.19
+   },
+   "metrics_raw": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.0
+    },
+    "seam_jerk_deg": {
+     "8": {
+      "new": 4.22,
+      "orig": 1.66
+     }
+    }
+   }
+  },
+  {
+   "sample": "sample_01.json",
+   "npz": "kimodo/kimodo_01_spliced.npz",
+   "raw_npz": "kimodo/kimodo_01.npz",
+   "seed": 1008,
+   "prompt": "A person bends the right elbow and lays the right palm over the heart, standing with both feet together. | A person leans the whole upper body far forward and down in a respectful deep bow, looking at the ground, right palm still over the heart and legs straight. | A person lifts the upper body back up until standing straight, looks ahead, and lets the right arm drop to a relaxed position. The key pose is reached clearly and fully, and held for a moment.",
+   "variant": "repair",
+   "metrics": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.0
+    },
+    "inside_diff_cm": {
+     "mean": 11.81,
+     "max": 53.04
+    },
+    "seam_jerk_deg": {
+     "8": {
+      "new": 3.67,
+      "orig": 1.66
+     }
+    },
+    "max_ang_vel_deg": {
+     "new": 21.3,
+     "orig": 28.3
+    },
+    "jerk_p95_deg": 3.11
+   },
+   "metrics_raw": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.0
+    },
+    "seam_jerk_deg": {
+     "8": {
+      "new": 3.67,
+      "orig": 1.66
+     }
+    }
+   }
+  },
+  {
+   "sample": "sample_02.json",
+   "npz": "kimodo/kimodo_02_spliced.npz",
+   "raw_npz": "kimodo/kimodo_02.npz",
+   "seed": 1008,
+   "prompt": "A person bends the right elbow and lays the right palm over the heart, standing with both feet together. | A person leans the whole upper body far forward and down in a respectful deep bow, looking at the ground, right palm still over the heart and legs straight. | A person lifts the upper body back up until standing straight, looks ahead, and lets the right arm drop to a relaxed position. The key pose is reached clearly and fully, and held for a moment.",
+   "variant": "repair",
+   "metrics": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.0
+    },
+    "inside_diff_cm": {
+     "mean": 10.73,
+     "max": 52.27
+    },
+    "seam_jerk_deg": {
+     "8": {
+      "new": 4.31,
+      "orig": 1.66
+     }
+    },
+    "max_ang_vel_deg": {
+     "new": 22.7,
+     "orig": 28.3
+    },
+    "jerk_p95_deg": 3.4
+   },
+   "metrics_raw": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.0
+    },
+    "seam_jerk_deg": {
+     "8": {
+      "new": 4.31,
+      "orig": 1.66
+     }
+    }
+   }
+  }
+ ]
+}
