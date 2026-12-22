@@ -278,6 +278,7 @@ def anchor(cand: Candidate, keyposes: list[dict[str, Any]], smooth: int = 2) -> 
         w = pin[max(0, f - smooth):f + smooth + 1]
         d = [sum(x[i] for x in w) / len(w) for i in range(2)]
         cand.root[f] = [round(cand.root[f][0] - d[0], 4), cand.root[f][1], round(cand.root[f][2] - d[1], 4)]
+    sweep_kicks(cand, kps)
     held = settle_holds(cand, kps)
     if held:
         cand.meta["moving_holds"] = held
@@ -353,6 +354,35 @@ def settle_holds(cand: Candidate, kps: list[dict[str, Any]], min_len: int = 6) -
                 _pin_hand(cand, f, s, [wrist[s][i] + (at[i] - (gap if i == 1 else 0.0) - wrist[s][i]) * k for i in range(3)])
         out.append([a, b])
     return out
+
+
+def sweep_kicks(cand: Candidate, kps: list[dict[str, Any]], before: float = 14.0, after: float = 22.0, out: int = 7) -> None:
+    """转身踢的命中帧连写两遍，腿会停在正前方不动（评审说没有横扫）。让伸直的腿顺着转身方向扫过目标再收：
+    命中前落后 before 度，定格结束时扫过 after 度，之后 out 帧里还回去。只对转身（骨盆转过 60° 以上）的踢腿生效。"""
+    for (p, k0, k1) in zip(kps, kps[1:], kps[2:]):
+        g = k0.get("goal")
+        if not g or g != k1.get("goal"):
+            continue
+        turn = float((g.get("yaw") or {}).get("Hips", 0)) - float(((p.get("goal") or {}).get("yaw") or {}).get("Hips", 0))
+        if abs(turn) < 60:
+            continue
+        a, b = k0["frame"] - 2, k1["frame"] + 1
+        for s in SIDES:
+            leg = (g.get("pose") or {}).get(f"{s}Leg")
+            if not leg or leg[1] < -0.5:
+                continue
+            lead = 4  # 进来时先慢慢落后
+            for f in range(max(1, a - lead), min(cand.frames - 1, b + out) + 1):
+                if f < a:
+                    ang = -before * (f - a + lead) / lead
+                elif f <= b:
+                    ang = -before + (before + after) * (f - a) / (b - a)
+                else:
+                    t = (f - b) / out
+                    ang = after * (1 - t * t * (3 - 2 * t))
+                parts = mo.fk_frame(cand, f)
+                R = mx.mul(pc._yaw(math.copysign(ang, turn) if ang >= 0 else -math.copysign(-ang, turn)), parts[f"{s}UpperLeg"][0])
+                cand.rotations[f"{s}UpperLeg"][f] = [round(x, 5) for x in mx.euler_xyz(mx.mul(mx.tr(parts["LowerTorso"][0]), R))]
 
 
 def _pin_hand(cand: Candidate, f: int, s: str, wrist: V3) -> None:

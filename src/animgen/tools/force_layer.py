@@ -73,11 +73,11 @@ PRESETS: dict[str, dict[str, Any]] = {
     # 右上勾拳：沉下去、右胯后收，再蹬起来，胯和胸一起往左上送
     "uppercut_right": {
         "hip_yaw": [-28, 36], "chest_yaw": [-45, 48], "head_yaw": [0, 0], "chest_pitch": [8, -8],
-        "shift": [[0.15, -0.25, -0.12], [-0.05, 0.0, 0.42]],
+        "shift": [[0.15, -0.25, -0.12], [-0.05, 0.1, 0.36]],
         "step": {"LeftFoot": [0.0, 0.5], "RightFoot": [0.1, -0.3]}, "pivot": {"RightFoot": [28, 30]},
         "strike_frames": 5, "own_feet": True, "wrist_max": 20,
-        # 拳从右胯外侧直着送到下巴前上方停住；蓄力写得太靠里，方块人的手会陷进身体（剩下的由 clear_arms 转开）
-        "hands": {"RightHand": {"windup": [1.75, 2.0, 0.4], "strike": [0.15, 4.25, 1.75]}},
+        # 拳从右胯外侧直着送到脸前偏上停住（只到下巴高时两位评审都说勾得不够高）；蓄力写得太靠里，方块人的手会陷进身体（剩下的由 clear_arms 转开）
+        "hands": {"RightHand": {"windup": [1.6, 2.3, 0.6], "strike": [0.3, 5.1, 1.6]}},
     },
     # 双手往上掀：不转胯，靠下沉、前倾再蹬直
     "lift_both": {
