@@ -28,13 +28,16 @@ description: 为 Infinity Elements 做一个 R15 人形动作：输入只是一�
      **prompt 别写 fist、chin 这类词**：Kimodo 看到它们常生成双手抱头、捂脸的动作（batch1 直拳、auto2 上勾拳都踩过）。出拳类改写成手臂的轨迹和方向，例如 “drives the right arm up from the hip in a short rising arc, ending above the shoulder” 代替 “uppercut to the chin with the fist”；需要握拳时只写 “closed hand”。
    - **多段描述时间轴**（`kimodo.segments`，2026-12-21 起）：有明确先后节奏的动作（出招、连招、蓄力后释放、起跳落地）
      **由你把这句话拆成 2–4 段**，人不用写分段。每段 `{"label", "duration", "prompt"}`，例如直拳拆成
-     windup 0.6 秒（抬手、重心后移）→ strike 0.4 秒（手臂沿直线打出、急停）→ recover 1.0 秒（收回、站好）。规则：
+     windup 0.5 秒（抬手、重心后移）→ strike 0.8 秒（手臂沿直线打出、急停）→ recover 0.7 秒（收回、站好）。规则：
      - 每段 prompt 是完整的一句英文，只写这一段身体在做什么，不写“然后”；各段主语一致（都写 A person）。
      - 从第 2 段起，每段前 5 帧被用来接上一段的末尾（Kimodo 的过渡约束），这几帧基本不动。所以**出手段要 0.7–0.9 秒**，
        不能按真实出拳时长写 0.4 秒：2026-12-22 实测出手段 0.4–0.5 秒时一半以上候选的手速峰落在蓄力段，出手段几乎不动；
        拉长到 0.8–0.9 秒后上勾拳 83% 的峰落在出手段。蓄力 0.5–0.6 秒，收招 0.7–1.0 秒，任何一段不短于 0.3 秒。
      - 各段时长加起来等于 `frames / fps`（`animgen` 会检查），总长不超过 10 秒。写了 segments 就不用写 `prompt`/`duration`。
-     - `keyposes` 的帧号是整段的全局帧号，照旧只放第 0 帧 idle 和站立的帧。
+     - `keyposes` 的帧号是整段的全局帧号。出招类除了第 0 帧 idle，可以在出手段放一帧出招姿势（比如手臂打直），
+       在收招段放一帧双手胸前的护架：2026-12-22 直拳实测护架约束让收招双手停在脸前从 4/12 降到 0/12。
+       例子：`library/specs/ms_punch_straight_seg4.json`。
+     - 不要在 prompt 里写转胯、拧身（twist the hips）：实测 Kimodo 会把它当成准备动作，手速峰提前到蓄力段。
      - variant 里可以各自写 `segments`（不同说法、不同段长都算多样性），也可以混一个只写 `prompt` 的一句话 variant。
      - 待机、走跑循环、单一姿态的展示这类没有先后阶段的动作，继续用一句话。
      例子：`library/specs/ms_uppercut_seg2.json`。生成后评审任务里会列出每个候选的分段、手速峰落在哪段，以及双手贴头的帧占比。
