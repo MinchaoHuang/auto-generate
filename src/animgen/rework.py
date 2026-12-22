@@ -146,7 +146,7 @@ def write_round(cfg: Config, st: dict[str, Any], ids: list[str]) -> list[Path]:
         if c.get("sheet"):
             c["sheet"] = shutil.copy(c["sheet"], d / f"{letter}_sheet.png")
         (d / "frames").mkdir(exist_ok=True)  # 单帧原图，看不清时放大看
-        c["frames"] = {b: [shutil.copy(p, d / "frames" / f"{letter}_{Path(p).name}") for p in ps] for b, ps in c["frames"].items()}
+        c["frames"] = {b: [str(shutil.copy(p, d / "frames" / f"{letter}_{Path(p).name}")) for p in ps] for b, ps in c["frames"].items()}
         c["strike_sheets"] = {n: shutil.copy(p, d / f"{letter}_{n}.png") for n, p in (c.get("strike_sheets") or {}).items()}
         c.update(source="generated", source_file=None)
         blind[letter] = c
