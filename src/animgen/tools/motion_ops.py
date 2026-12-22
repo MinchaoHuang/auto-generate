@@ -181,7 +181,8 @@ def contact_track(cand: Candidate) -> dict[str, Any] | None:
                     w = _ramp(gap, 0.4, 1.3) * _ramp(abs(c[1]) / half[1], 1.4, 2.2)
                 row += [*(round(v, 3) for v in c), round(w, 3)]
             low = part_lowest_y(rot, pos, size) - g
-            row += [round(low, 3), round(_ramp(low, 0.15, 0.7), 3)]
+            hip = parts["LowerTorso"][1]
+            row += [round(low, 3), round(_ramp(low, 0.2, 0.8), 3), round(pos[0] - hip[0], 3), round(pos[2] - hip[2], 3)]
             rows["hands"][side].append(row)
             rot, pos = parts[side + "LowerLeg"]
             size = r15.PART_SIZES[side + "LowerLeg"]

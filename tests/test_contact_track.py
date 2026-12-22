@@ -24,7 +24,7 @@ class ContactTrack(unittest.TestCase):
         self.assertNotIn("knees", t)
         tr = t["hands"]["Right"]
         self.assertEqual((tr["start"], len(tr["rows"])), (2, 6))
-        self.assertTrue(all(len(r) == 10 for r in tr["rows"]))
+        self.assertTrue(all(len(r) == 12 for r in tr["rows"]))
         self.assertGreater(tr["rows"][2][3], 0.3)
 
 

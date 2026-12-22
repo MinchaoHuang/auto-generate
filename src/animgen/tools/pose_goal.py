@@ -320,6 +320,12 @@ def settle_holds(cand: Candidate, kps: list[dict[str, Any]], min_len: int = 6) -
             step[j] = (mo.m_to_q(d), min(k, cap / ang) if ang > 1.0 else 0.0)
         still = (1.0, 0.0, 0.0, 0.0)
         planted = [s for s in SIDES if low[s]]
+        # 砸到最低的那一帧手在哪，整个定格就撑在哪（生成的手会慢慢飘起来）
+        spot = {}
+        for s in planted:
+            m0 = min(range(a, min(b, a + 5) + 1), key=lambda f: _low(mo.fk_frame(cand, f), f"{s}Hand"))
+            p0 = mo.fk_frame(cand, m0)
+            spot[s] = (m0, _joint(p0, f"{s}Hand"), max(0.0, _low(p0, f"{s}Hand") - g_y))
         for f in range(a, min(cand.frames - 1, b + 8) + 1):
             t = f - a
             end = max(0.0, min(1.0, (b + 2 - f) / 5))
@@ -334,15 +340,17 @@ def settle_holds(cand: Candidate, kps: list[dict[str, Any]], min_len: int = 6) -
                 else:
                     m = mo.euler_m(cand.rotations[j][f])
                 if j == "UpperTorso":
-                    # 手撑地时：砸完胸口震两下，再慢慢抬起来；没撑地时慢慢往前压
-                    lean = 3.0 * sink if not planted else 7.0 * math.exp(-t / 6) * math.sin(2 * math.pi * t / 11) * end - 8.0 * sink
+                    # 手撑地时：砸完胸口往下压一下再弹回来，不往上抬（手臂是直的，一抬手就离地）；没撑地时慢慢往前压
+                    lean = 3.0 * sink if not planted else 6.0 * math.exp(-t / 6) * (1 - math.cos(2 * math.pi * t / 11)) * end + 6.0 * min(1.0, t / 5) * back
                     p = -math.radians(lean)
                     m = mx.mul([[1.0, 0.0, 0.0], [0.0, math.cos(p), -math.sin(p)], [0.0, math.sin(p), math.cos(p)]], m)
                 cand.rotations[j][f] = [round(x, 5) for x in mx.euler_xyz(m)]
             if not kneel:
                 cand.root[f][1] = round(cand.root[f][1] - 0.06 * sink - 0.05 * over, 4)
             for s in planted:
-                _pin_hand(cand, f, s, wrist[s])
+                m0, at, gap = spot[s]
+                k = 0.0 if f < m0 else back * back * (3 - 2 * back)
+                _pin_hand(cand, f, s, [wrist[s][i] + (at[i] - (gap if i == 1 else 0.0) - wrist[s][i]) * k for i in range(3)])
         out.append([a, b])
     return out
 

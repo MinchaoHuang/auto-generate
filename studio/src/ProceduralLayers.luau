@@ -355,7 +355,7 @@ end
 -- 动画只存关节角。同一套角度换到肩窄、腿长、手臂细的体型上，参考体型里“手按胸口、抱臂、拳头停在下巴前、单膝跪地、
 -- 拳头砸地”都会错位：手悬在身前或伸过头，膝盖和拳头悬空（2026-12-22 三种体型盲评里最常见的扣分点）。
 -- 这里按导出时记下的参考位置，用两段骨骼的解析 IK 把手、膝盖放回同样的接触关系。不用 IKControl，编辑模式截图也能看到。
---   data.hands[side].rows[i] = { 手在胸坐标系 xyz, 权重, 手在头坐标系 xyz, 权重, 手底离地, 权重 }，帧号从 data.hands[side].start 起
+--   data.hands[side].rows[i] = { 手在胸坐标系 xyz, 权重, 手在头坐标系 xyz, 权重, 手底离地, 权重, 手相对骨盆的 x, z }，帧号从 data.hands[side].start 起
 --   data.knees[side].rows[i] = { 膝盖离地, 权重 }
 -- 参考体型（Block）上映射是恒等的，不会改动原动作。
 local REF_SIZE = { UpperTorso = Vector3.new(1.9432, 1.698, 1.004), Head = Vector3.new(1.159, 1.182, 1.1606) }
@@ -455,6 +455,33 @@ function ProceduralLayers.contactFit(character: Model, data: any): (number, numb
 		put(names[2], A2, B2)
 		put(names[3], B2, CFrame.new(W2 - W) * C)
 	end
+	local legRatio = (info.LeftUpperLeg.c1.Y - info.LeftLowerLeg.c0.Y + info.LeftLowerLeg.c1.Y - info.LeftFoot.c0.Y) / REF_LEG
+	-- 手撑地够不着时上身往下俯，头保持原来的朝向
+	local function lean(side: string, goal: Vector3, w: number)
+		local arm, hand = info[side .. "UpperArm"], cf(side .. "Hand")
+		local S = (cf(side .. "UpperArm") * arm.c1).Position
+		local E = (cf(side .. "LowerArm") * info[side .. "LowerArm"].c1).Position
+		local wrist = (hand * info[side .. "Hand"].c1).Position
+		local W2 = wrist + goal - hand.Position
+		local short = (W2 - S).Magnitude - ((E - S).Magnitude + (wrist - E).Magnitude) * 0.995
+		if short <= 0 then
+			return
+		end
+		local e = info.UpperTorso
+		local T, H, P = cf("UpperTorso"), cf("Head"), cf(e.parent)
+		local waist = (T * e.c1).Position
+		local axis = (S - waist):Cross((W2 - S).Unit)
+		if axis.Magnitude < 0.05 then
+			return
+		end
+		local R = CFrame.fromAxisAngle(axis.Unit, math.min(short / axis.Magnitude, math.rad(30)) * w)
+		local T2 = CFrame.new(waist) * R * CFrame.new(-waist) * T
+		put("UpperTorso", P, T2)
+		local h = info.Head
+		local neck = (T2 * h.c0).Position
+		local H2 = H.Rotation
+		put("Head", T2, CFrame.new(neck - H2 * h.c1.Position) * H2)
+	end
 	-- 地面：没有动作时最低的脚底
 	local ground = math.huge
 	for _, side in { "Left", "Right" } do
@@ -533,7 +560,10 @@ function ProceduralLayers.contactFit(character: Model, data: any): (number, numb
 					end
 				end
 				if r[10] > 0 then
-					acc += r[10] * (H.Position + Vector3.new(0, ground + r[9] - lowestY(H, size), 0))
+					local hip = cf("LowerTorso").Position
+					local goal = Vector3.new(hip.X + r[11] * legRatio, H.Y + ground + r[9] - lowestY(H, size), hip.Z + r[12] * legRatio)
+					lean(side, goal, r[10] * w)
+					acc += r[10] * goal
 					sum += r[10]
 				end
 				if sum > 1e-3 then
