@@ -1,0 +1,222 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "seed": 0,
+ "n": 6,
+ "duration": 3.6,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "variant": "one_leap_start_end",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_00.npz",
+   "prompt": "A person bends the knees deeply and swings both arms back. | A person jumps high straight up with the right arm raised overhead, then lands on the same spot on one knee and strikes the ground in front with the closed right hand. | A person kneels still on one knee with the right hand on the ground, then rises and stands relaxed.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A person bends the knees deeply and swings both arms back.",
+     "duration": 0.6,
+     "start": 0,
+     "end": 18
+    },
+    {
+     "label": "leap_slam",
+     "prompt": "A person jumps high straight up with the right arm raised overhead, then lands on the same spot on one knee and strikes the ground in front with the closed right hand.",
+     "duration": 1.6,
+     "start": 18,
+     "end": 66
+    },
+    {
+     "label": "recover",
+     "prompt": "A person kneels still on one knee with the right hand on the ground, then rises and stands relaxed.",
+     "duration": 1.4,
+     "start": 66,
+     "end": 108
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:idle@107"
+   ]
+  },
+  {
+   "sample": "sample_01.json",
+   "variant": "one_leap_start_end",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_01.npz",
+   "prompt": "A person bends the knees deeply and swings both arms back. | A person jumps high straight up with the right arm raised overhead, then lands on the same spot on one knee and strikes the ground in front with the closed right hand. | A person kneels still on one knee with the right hand on the ground, then rises and stands relaxed.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A person bends the knees deeply and swings both arms back.",
+     "duration": 0.6,
+     "start": 0,
+     "end": 18
+    },
+    {
+     "label": "leap_slam",
+     "prompt": "A person jumps high straight up with the right arm raised overhead, then lands on the same spot on one knee and strikes the ground in front with the closed right hand.",
+     "duration": 1.6,
+     "start": 18,
+     "end": 66
+    },
+    {
+     "label": "recover",
+     "prompt": "A person kneels still on one knee with the right hand on the ground, then rises and stands relaxed.",
+     "duration": 1.4,
+     "start": 66,
+     "end": 108
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:idle@107"
+   ]
+  },
+  {
+   "sample": "sample_02.json",
+   "variant": "apex_split_start",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_00.npz",
+   "prompt": "A person crouches low, loading the legs for a big jump. | A person springs off the ground into a high vertical jump, lifting the right arm above the head. | A person drops down hard into a kneeling landing on the right knee, driving the right arm straight down until the hand hits the floor. | A person stays low on one knee for a moment, then pushes up with the legs and returns to standing.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A person crouches low, loading the legs for a big jump.",
+     "duration": 0.6,
+     "start": 0,
+     "end": 18
+    },
+    {
+     "label": "leap",
+     "prompt": "A person springs off the ground into a high vertical jump, lifting the right arm above the head.",
+     "duration": 0.7,
+     "start": 18,
+     "end": 39
+    },
+    {
+     "label": "slam",
+     "prompt": "A person drops down hard into a kneeling landing on the right knee, driving the right arm straight down until the hand hits the floor.",
+     "duration": 0.9,
+     "start": 39,
+     "end": 66
+    },
+    {
+     "label": "recover",
+     "prompt": "A person stays low on one knee for a moment, then pushes up with the legs and returns to standing.",
+     "duration": 1.4,
+     "start": 66,
+     "end": 108
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0"
+   ]
+  },
+  {
+   "sample": "sample_03.json",
+   "variant": "apex_split_start",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_01.npz",
+   "prompt": "A person crouches low, loading the legs for a big jump. | A person springs off the ground into a high vertical jump, lifting the right arm above the head. | A person drops down hard into a kneeling landing on the right knee, driving the right arm straight down until the hand hits the floor. | A person stays low on one knee for a moment, then pushes up with the legs and returns to standing.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A person crouches low, loading the legs for a big jump.",
+     "duration": 0.6,
+     "start": 0,
+     "end": 18
+    },
+    {
+     "label": "leap",
+     "prompt": "A person springs off the ground into a high vertical jump, lifting the right arm above the head.",
+     "duration": 0.7,
+     "start": 18,
+     "end": 39
+    },
+    {
+     "label": "slam",
+     "prompt": "A person drops down hard into a kneeling landing on the right knee, driving the right arm straight down until the hand hits the floor.",
+     "duration": 0.9,
+     "start": 39,
+     "end": 66
+    },
+    {
+     "label": "recover",
+     "prompt": "A person stays low on one knee for a moment, then pushes up with the legs and returns to standing.",
+     "duration": 1.4,
+     "start": 66,
+     "end": 108
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0"
+   ]
+  },
+  {
+   "sample": "sample_04.json",
+   "variant": "hero_landing_loose",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_00.npz",
+   "prompt": "A person squats, leaps high into the air and comes down in a superhero landing, on one knee with the left foot flat and the right hand pounding the ground. | A person holds a low kneeling pose, one knee and the right hand on the ground, with the torso leaning forward. | A person lifts the right hand off the ground, stands up from the knee and settles into a neutral stance.",
+   "segments": [
+    {
+     "label": "leap_land",
+     "prompt": "A person squats, leaps high into the air and comes down in a superhero landing, on one knee with the left foot flat and the right hand pounding the ground.",
+     "duration": 1.9,
+     "start": 0,
+     "end": 57
+    },
+    {
+     "label": "hold",
+     "prompt": "A person holds a low kneeling pose, one knee and the right hand on the ground, with the torso leaning forward.",
+     "duration": 0.6,
+     "start": 57,
+     "end": 75
+    },
+    {
+     "label": "recover",
+     "prompt": "A person lifts the right hand off the ground, stands up from the knee and settles into a neutral stance.",
+     "duration": 1.1,
+     "start": 75,
+     "end": 108
+    }
+   ],
+   "constraints": [
+    "hands:idle@0"
+   ]
+  },
+  {
+   "sample": "sample_05.json",
+   "variant": "hero_landing_loose",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_01.npz",
+   "prompt": "A person squats, leaps high into the air and comes down in a superhero landing, on one knee with the left foot flat and the right hand pounding the ground. | A person holds a low kneeling pose, one knee and the right hand on the ground, with the torso leaning forward. | A person lifts the right hand off the ground, stands up from the knee and settles into a neutral stance.",
+   "segments": [
+    {
+     "label": "leap_land",
+     "prompt": "A person squats, leaps high into the air and comes down in a superhero landing, on one knee with the left foot flat and the right hand pounding the ground.",
+     "duration": 1.9,
+     "start": 0,
+     "end": 57
+    },
+    {
+     "label": "hold",
+     "prompt": "A person holds a low kneeling pose, one knee and the right hand on the ground, with the torso leaning forward.",
+     "duration": 0.6,
+     "start": 57,
+     "end": 75
+    },
+    {
+     "label": "recover",
+     "prompt": "A person lifts the right hand off the ground, stands up from the knee and settles into a neutral stance.",
+     "duration": 1.1,
+     "start": 75,
+     "end": 108
+    }
+   ],
+   "constraints": [
+    "hands:idle@0"
+   ]
+  }
+ ]
+}
