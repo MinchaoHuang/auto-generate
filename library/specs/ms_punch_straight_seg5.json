@@ -1,0 +1,534 @@
+{
+  "clip": "ms_punch_straight_seg5",
+  "category": "combat",
+  "request": "右手一记有力的直拳，打完收回",
+  "text": "右手直拳：抬手准备、重心后移，右手沿直线快速打出到手臂伸直、急停，然后收回放下站好",
+  "router_hint": "kimodo",
+  "fps": 30,
+  "frames": 60,
+  "start_pose": "idle_default",
+  "end_pose": "idle_default",
+  "n_candidates": 6,
+  "test_bodies": [
+    "Masculine",
+    "Feminine",
+    "Block"
+  ],
+  "kimodo": {
+    "keyposes": [
+      {
+        "frame": 0,
+        "pose": "idle"
+      },
+      {
+        "frame": 24,
+        "pose": {
+          "Chest": [
+            0,
+            1,
+            -0.05
+          ],
+          "RightArm": [
+            -0.2,
+            -0.8,
+            0.15
+          ],
+          "RightForeArm": [
+            0.15,
+            0.75,
+            0.55
+          ],
+          "LeftArm": [
+            0.25,
+            -0.8,
+            0.3
+          ],
+          "LeftForeArm": [
+            -0.2,
+            0.7,
+            0.6
+          ]
+        },
+        "yaw": {
+          "Hips": -15,
+          "Chest": -15,
+          "Head": 30
+        },
+        "mode": "fullbody"
+      },
+      {
+        "frame": 30,
+        "pose": {
+          "Chest": [
+            0,
+            1,
+            0.12
+          ],
+          "RightArm": [
+            0.1,
+            0.05,
+            1.0
+          ],
+          "RightForeArm": [
+            0.1,
+            0.05,
+            1.0
+          ],
+          "LeftArm": [
+            0.2,
+            -0.8,
+            0.2
+          ],
+          "LeftForeArm": [
+            -0.25,
+            0.75,
+            0.5
+          ]
+        },
+        "yaw": {
+          "Hips": 20,
+          "Chest": 15,
+          "Head": -35
+        },
+        "mode": "fullbody"
+      },
+      {
+        "frame": 44,
+        "pose": {
+          "Chest": [
+            0.0,
+            1.0,
+            0.05
+          ],
+          "RightArm": [
+            -0.3,
+            -0.8,
+            0.5
+          ],
+          "RightForeArm": [
+            0.25,
+            0.45,
+            0.85
+          ],
+          "LeftArm": [
+            0.3,
+            -0.8,
+            0.5
+          ],
+          "LeftForeArm": [
+            -0.25,
+            0.45,
+            0.85
+          ]
+        }
+      }
+    ],
+    "variants": [
+      {
+        "label": "seg5_full_6f",
+        "n": 2,
+        "segments": [
+          {
+            "label": "windup",
+            "duration": 0.5,
+            "prompt": "A fighter raises both fists into a guard and shifts the weight onto the back foot."
+          },
+          {
+            "label": "strike",
+            "duration": 0.8,
+            "prompt": "A fighter punches straight ahead with the right hand, rotating the hips and shoulders into the punch."
+          },
+          {
+            "label": "recover",
+            "duration": 0.7,
+            "prompt": "A fighter pulls the right hand back into a guard with both hands in front of the chest, then lowers the hands and stands."
+          }
+        ],
+        "keyposes": [
+          {
+            "frame": 0,
+            "pose": "idle"
+          },
+          {
+            "frame": 24,
+            "pose": {
+              "Chest": [
+                0,
+                1,
+                -0.05
+              ],
+              "RightArm": [
+                -0.2,
+                -0.8,
+                0.15
+              ],
+              "RightForeArm": [
+                0.15,
+                0.75,
+                0.55
+              ],
+              "LeftArm": [
+                0.25,
+                -0.8,
+                0.3
+              ],
+              "LeftForeArm": [
+                -0.2,
+                0.7,
+                0.6
+              ]
+            },
+            "yaw": {
+              "Hips": -15,
+              "Chest": -15,
+              "Head": 30
+            },
+            "mode": "fullbody"
+          },
+          {
+            "frame": 30,
+            "pose": {
+              "Chest": [
+                0,
+                1,
+                0.12
+              ],
+              "RightArm": [
+                0.1,
+                0.05,
+                1.0
+              ],
+              "RightForeArm": [
+                0.1,
+                0.05,
+                1.0
+              ],
+              "LeftArm": [
+                0.2,
+                -0.8,
+                0.2
+              ],
+              "LeftForeArm": [
+                -0.25,
+                0.75,
+                0.5
+              ]
+            },
+            "yaw": {
+              "Hips": 20,
+              "Chest": 15,
+              "Head": -35
+            },
+            "mode": "fullbody"
+          },
+          {
+            "frame": 44,
+            "pose": {
+              "Chest": [
+                0.0,
+                1.0,
+                0.05
+              ],
+              "RightArm": [
+                -0.3,
+                -0.8,
+                0.5
+              ],
+              "RightForeArm": [
+                0.25,
+                0.45,
+                0.85
+              ],
+              "LeftArm": [
+                0.3,
+                -0.8,
+                0.5
+              ],
+              "LeftForeArm": [
+                -0.25,
+                0.45,
+                0.85
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "label": "seg5_full_4f",
+        "n": 2,
+        "segments": [
+          {
+            "label": "windup",
+            "duration": 0.5,
+            "prompt": "A fighter raises both fists into a guard and shifts the weight onto the back foot."
+          },
+          {
+            "label": "strike",
+            "duration": 0.8,
+            "prompt": "A fighter punches straight ahead with the right hand, rotating the hips and shoulders into the punch."
+          },
+          {
+            "label": "recover",
+            "duration": 0.7,
+            "prompt": "A fighter pulls the right hand back into a guard with both hands in front of the chest, then lowers the hands and stands."
+          }
+        ],
+        "keyposes": [
+          {
+            "frame": 0,
+            "pose": "idle"
+          },
+          {
+            "frame": 24,
+            "pose": {
+              "Chest": [
+                0,
+                1,
+                -0.05
+              ],
+              "RightArm": [
+                -0.2,
+                -0.8,
+                0.15
+              ],
+              "RightForeArm": [
+                0.15,
+                0.75,
+                0.55
+              ],
+              "LeftArm": [
+                0.25,
+                -0.8,
+                0.3
+              ],
+              "LeftForeArm": [
+                -0.2,
+                0.7,
+                0.6
+              ]
+            },
+            "yaw": {
+              "Hips": -15,
+              "Chest": -15,
+              "Head": 30
+            },
+            "mode": "fullbody"
+          },
+          {
+            "frame": 28,
+            "pose": {
+              "Chest": [
+                0,
+                1,
+                0.12
+              ],
+              "RightArm": [
+                0.1,
+                0.05,
+                1.0
+              ],
+              "RightForeArm": [
+                0.1,
+                0.05,
+                1.0
+              ],
+              "LeftArm": [
+                0.2,
+                -0.8,
+                0.2
+              ],
+              "LeftForeArm": [
+                -0.25,
+                0.75,
+                0.5
+              ]
+            },
+            "yaw": {
+              "Hips": 20,
+              "Chest": 15,
+              "Head": -35
+            },
+            "mode": "fullbody"
+          },
+          {
+            "frame": 44,
+            "pose": {
+              "Chest": [
+                0.0,
+                1.0,
+                0.05
+              ],
+              "RightArm": [
+                -0.3,
+                -0.8,
+                0.5
+              ],
+              "RightForeArm": [
+                0.25,
+                0.45,
+                0.85
+              ],
+              "LeftArm": [
+                0.3,
+                -0.8,
+                0.5
+              ],
+              "LeftForeArm": [
+                -0.25,
+                0.45,
+                0.85
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "label": "seg5_hands_6f",
+        "n": 2,
+        "segments": [
+          {
+            "label": "windup",
+            "duration": 0.5,
+            "prompt": "A fighter raises both fists into a guard and shifts the weight onto the back foot."
+          },
+          {
+            "label": "strike",
+            "duration": 0.8,
+            "prompt": "A fighter punches straight ahead with the right hand, rotating the hips and shoulders into the punch."
+          },
+          {
+            "label": "recover",
+            "duration": 0.7,
+            "prompt": "A fighter pulls the right hand back into a guard with both hands in front of the chest, then lowers the hands and stands."
+          }
+        ],
+        "keyposes": [
+          {
+            "frame": 0,
+            "pose": "idle"
+          },
+          {
+            "frame": 24,
+            "pose": {
+              "Chest": [
+                0,
+                1,
+                -0.05
+              ],
+              "RightArm": [
+                -0.2,
+                -0.8,
+                0.15
+              ],
+              "RightForeArm": [
+                0.15,
+                0.75,
+                0.55
+              ],
+              "LeftArm": [
+                0.25,
+                -0.8,
+                0.3
+              ],
+              "LeftForeArm": [
+                -0.2,
+                0.7,
+                0.6
+              ]
+            },
+            "yaw": {
+              "Hips": -15,
+              "Chest": -15,
+              "Head": 30
+            },
+            "mode": "hands"
+          },
+          {
+            "frame": 30,
+            "pose": {
+              "Chest": [
+                0,
+                1,
+                0.12
+              ],
+              "RightArm": [
+                0.1,
+                0.05,
+                1.0
+              ],
+              "RightForeArm": [
+                0.1,
+                0.05,
+                1.0
+              ],
+              "LeftArm": [
+                0.2,
+                -0.8,
+                0.2
+              ],
+              "LeftForeArm": [
+                -0.25,
+                0.75,
+                0.5
+              ]
+            },
+            "yaw": {
+              "Hips": 20,
+              "Chest": 15,
+              "Head": -35
+            },
+            "mode": "hands"
+          },
+          {
+            "frame": 44,
+            "pose": {
+              "Chest": [
+                0.0,
+                1.0,
+                0.05
+              ],
+              "RightArm": [
+                -0.3,
+                -0.8,
+                0.5
+              ],
+              "RightForeArm": [
+                0.25,
+                0.45,
+                0.85
+              ],
+              "LeftArm": [
+                0.3,
+                -0.8,
+                0.5
+              ],
+              "LeftForeArm": [
+                -0.25,
+                0.45,
+                0.85
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "segments": [
+      {
+        "label": "windup",
+        "duration": 0.5,
+        "prompt": "A fighter raises both fists into a guard and shifts the weight onto the back foot."
+      },
+      {
+        "label": "strike",
+        "duration": 0.8,
+        "prompt": "A fighter punches straight ahead with the right hand, rotating the hips and shoulders into the punch."
+      },
+      {
+        "label": "recover",
+        "duration": 0.7,
+        "prompt": "A fighter pulls the right hand back into a guard with both hands in front of the chest, then lowers the hands and stands."
+      }
+    ]
+  },
+  "note": "多段时间轴第 5 版（2026-12-22）：出手段两帧约束（第 24 帧拳收下巴、胯胸后转；第 30 或 28 帧右臂打直、胯胸前转），收招第 44 帧护胸；用 keypose 的 yaw 约束胯和胸朝向，prompt 不写 twist"
+}

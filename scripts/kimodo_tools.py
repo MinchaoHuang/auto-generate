@@ -14,7 +14,10 @@ spec["kimodo"] 字段：
   prompt      英文描述（Kimodo 的文本编码器是英文的）
   duration    秒，最长 10
   model       默认 Kimodo-SOMA-RP-v1.2（NVIDIA Open Model License，可以商用）。不要用 SMPLX-RP（只许非商用）
-  keyposes    [{"frame": 帧号, "pose": "姿势名" 或 {骨骼: [左, 上, 前]}, "mode": "fullbody" | "hands"}]
+  keyposes    [{"frame": 帧号, "pose": "姿势名" 或 {骨骼: [左, 上, 前]}, "mode": "fullbody" | "hands", "yaw"?: {骨骼: 度}}]
+              yaw 可选：绕竖直轴转这节骨骼（和它带着的子骨骼），正值 = 右半身往前转（右手出拳时转胯的方向）。
+              在父骨骼已有的转角上叠加，所以 Chest 写 15、Hips 写 20 时胸一共转 35°；Head 写负值可以让头保持朝前。
+              写了朝向的骨骼（比如手臂）仍按写的方向，不跟着转。
               fullbody（默认）约束全身关节位置；hands 只约束双手位置和朝向（加髋），身体其余部分由模型自由发挥
   cfg_weight  可选，[文本权重, 约束权重]
   segments    可选，多段描述时间轴：[{"label", "prompt", "duration"}]，按顺序一段一段生成（Kimodo 的 multi_prompt，
@@ -124,8 +127,18 @@ def rest_positions(skel) -> np.ndarray:
 
 
 # ---------------------------------------------------------------- 姿势 → fullbody 约束
-def pose_local_rots(skel, rest: np.ndarray, pose: dict[str, list[float]]) -> np.ndarray:
-    """按骨骼朝向算 77 个关节的局部旋转（相对 T-pose）。角色坐标 [左, 上, 前] = 世界 [+X, +Y, +Z]。"""
+def yaw_mat(deg: float) -> np.ndarray:
+    """绕世界 Y 轴转 deg 度；正值把右侧（-X）转向前方（+Z）。"""
+    t = np.radians(deg)
+    c, s = np.cos(t), np.sin(t)
+    return np.array([[c, 0.0, s], [0.0, 1.0, 0.0], [-s, 0.0, c]])
+
+
+def pose_local_rots(skel, rest: np.ndarray, pose: dict[str, list[float]],
+                    yaw: dict[str, float] | None = None) -> np.ndarray:
+    """按骨骼朝向算 77 个关节的局部旋转（相对 T-pose）。角色坐标 [左, 上, 前] = 世界 [+X, +Y, +Z]。
+    yaw：{骨骼: 度}，在父骨骼的转角上再绕竖直轴转（见模块说明）。"""
+    yaw = yaw or {}
     names = skel.bone_order_names
     idx = skel.bone_index
     parents = skel.bone_parents
@@ -144,6 +157,8 @@ def pose_local_rots(skel, rest: np.ndarray, pose: dict[str, list[float]]) -> np.
         if n in pose and n in child_of:
             d_rest = rest[idx[child_of[n]]] - rest[idx[n]]
             Gn = align(Gp @ d_rest, pose[n]) @ Gp
+        if n in yaw:
+            Gn = yaw_mat(float(yaw[n])) @ Gn
         G[n] = Gn
         local[idx[n]] = Gp.T @ Gn
     return local
@@ -168,10 +183,11 @@ def build_constraints(kspec: dict) -> list[dict]:
     for kp in kspec.get("keyposes", []):
         pose = kp["pose"]
         pose = POSES[pose] if isinstance(pose, str) else pose
-        bad = [b for b in pose if b not in skel.bone_index]
+        yaw = kp.get("yaw") or {}
+        bad = [b for b in [*pose, *yaw] if b not in skel.bone_index]
         if bad:
             raise ValueError(f"未知 SOMA 骨骼：{bad}")
-        local = pose_local_rots(skel, rest, pose)
+        local = pose_local_rots(skel, rest, pose, yaw)
         y = standing_root_y(skel, rest, local) + float(kp.get("root_dy", 0.0))
         mode = kp.get("mode", "fullbody")
         if mode not in ("fullbody", "hands"):
@@ -413,7 +429,7 @@ def gen(spec_path: Path, out_dir: Path, seed: int, n: int) -> list[Path]:
                                 "npz": str(npz.relative_to(out_dir)),
                                 "prompt": " | ".join(prompts),
                                 **({"segments": segs} if segs else {}),
-                                "constraints": [f"{kp.get('mode', 'fullbody')}:{kp['pose'] if isinstance(kp['pose'], str) else 'custom'}@{kp['frame']}"
+                                "constraints": [f"{kp.get('mode', 'fullbody')}:{kp['pose'] if isinstance(kp['pose'], str) else 'custom'}@{kp['frame']}{'+yaw' if kp.get('yaw') else ''}"
                                                 for kp in kv.get("keyposes", [])]})
     meta = {"model": model, "seed": seed, "n": len(outs),
             "duration": (sum(segment_plan(k)[1]) / 30) if k.get("segments") else k.get("duration", 3.0),
