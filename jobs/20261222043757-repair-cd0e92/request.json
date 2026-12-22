@@ -1,0 +1,15 @@
+{
+  "kind": "repair",
+  "created": "2026-12-22T04:38:00+00:00",
+  "payload": {
+    "clip": "e2e_npc_bow",
+    "run": "library/kimodo_runs/e2e_npc_bow/r0",
+    "sample": "sample_03",
+    "frames": [
+      15,
+      107
+    ],
+    "prompt": "A person bends the right elbow and lays the right palm over the heart, standing with both feet together. | A person leans the whole upper body far forward and down in a respectful deep bow, looking at the ground, right palm still over the heart and legs straight. | A person lifts the upper body back up until standing straight, looks ahead, and lets the right arm drop to a relaxed position. The key pose is reached clearly and fully, and held for a moment.",
+    "force": false
+  }
+}
