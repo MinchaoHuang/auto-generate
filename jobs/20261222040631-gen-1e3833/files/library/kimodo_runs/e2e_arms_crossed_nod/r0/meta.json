@@ -1,0 +1,170 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "seed": 0,
+ "n": 6,
+ "duration": 3.0,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "variant": "firm_fullbody",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_00.npz",
+   "prompt": "A person stands tall and folds both arms across the chest, the right forearm resting over the left. | A person stands still with the arms folded across the chest and gives one slow, firm nod, dipping the head down and lifting it back up. | A person keeps the arms folded across the chest and stands proudly still, head high, looking straight ahead.",
+   "segments": [
+    {
+     "label": "fold",
+     "prompt": "A person stands tall and folds both arms across the chest, the right forearm resting over the left.",
+     "duration": 1.0,
+     "start": 0,
+     "end": 30
+    },
+    {
+     "label": "nod",
+     "prompt": "A person stands still with the arms folded across the chest and gives one slow, firm nod, dipping the head down and lifting it back up.",
+     "duration": 1.1,
+     "start": 30,
+     "end": 63
+    },
+    {
+     "label": "hold",
+     "prompt": "A person keeps the arms folded across the chest and stands proudly still, head high, looking straight ahead.",
+     "duration": 0.9,
+     "start": 63,
+     "end": 90
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@27",
+    "fullbody:custom@47",
+    "fullbody:custom@62"
+   ]
+  },
+  {
+   "sample": "sample_01.json",
+   "variant": "firm_fullbody",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_01.npz",
+   "prompt": "A person stands tall and folds both arms across the chest, the right forearm resting over the left. | A person stands still with the arms folded across the chest and gives one slow, firm nod, dipping the head down and lifting it back up. | A person keeps the arms folded across the chest and stands proudly still, head high, looking straight ahead.",
+   "segments": [
+    {
+     "label": "fold",
+     "prompt": "A person stands tall and folds both arms across the chest, the right forearm resting over the left.",
+     "duration": 1.0,
+     "start": 0,
+     "end": 30
+    },
+    {
+     "label": "nod",
+     "prompt": "A person stands still with the arms folded across the chest and gives one slow, firm nod, dipping the head down and lifting it back up.",
+     "duration": 1.1,
+     "start": 30,
+     "end": 63
+    },
+    {
+     "label": "hold",
+     "prompt": "A person keeps the arms folded across the chest and stands proudly still, head high, looking straight ahead.",
+     "duration": 0.9,
+     "start": 63,
+     "end": 90
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@27",
+    "fullbody:custom@47",
+    "fullbody:custom@62"
+   ]
+  },
+  {
+   "sample": "sample_02.json",
+   "variant": "approve_hands",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_00.npz",
+   "prompt": "A person crosses the arms in front of the chest, tucking the hands against the upper arms, and settles into an upright stance. | A person with crossed arms nods the head clearly in approval while the body and arms stay still. | A person remains standing upright with crossed arms, calm and self-assured, facing forward.",
+   "segments": [
+    {
+     "label": "fold",
+     "prompt": "A person crosses the arms in front of the chest, tucking the hands against the upper arms, and settles into an upright stance.",
+     "duration": 1.0,
+     "start": 0,
+     "end": 30
+    },
+    {
+     "label": "nod",
+     "prompt": "A person with crossed arms nods the head clearly in approval while the body and arms stay still.",
+     "duration": 1.1,
+     "start": 30,
+     "end": 63
+    },
+    {
+     "label": "hold",
+     "prompt": "A person remains standing upright with crossed arms, calm and self-assured, facing forward.",
+     "duration": 0.9,
+     "start": 63,
+     "end": 90
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "hands:custom@27",
+    "hands:custom@75"
+   ]
+  },
+  {
+   "sample": "sample_03.json",
+   "variant": "approve_hands",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_01.npz",
+   "prompt": "A person crosses the arms in front of the chest, tucking the hands against the upper arms, and settles into an upright stance. | A person with crossed arms nods the head clearly in approval while the body and arms stay still. | A person remains standing upright with crossed arms, calm and self-assured, facing forward.",
+   "segments": [
+    {
+     "label": "fold",
+     "prompt": "A person crosses the arms in front of the chest, tucking the hands against the upper arms, and settles into an upright stance.",
+     "duration": 1.0,
+     "start": 0,
+     "end": 30
+    },
+    {
+     "label": "nod",
+     "prompt": "A person with crossed arms nods the head clearly in approval while the body and arms stay still.",
+     "duration": 1.1,
+     "start": 30,
+     "end": 63
+    },
+    {
+     "label": "hold",
+     "prompt": "A person remains standing upright with crossed arms, calm and self-assured, facing forward.",
+     "duration": 0.9,
+     "start": 63,
+     "end": 90
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "hands:custom@27",
+    "hands:custom@75"
+   ]
+  },
+  {
+   "sample": "sample_04.json",
+   "variant": "single_text",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_00.npz",
+   "prompt": "A confident person crosses both arms over the chest, stands firmly in place, and nods the head up and down with assurance, keeping the arms crossed the whole time.",
+   "constraints": [
+    "fullbody:idle@0"
+   ]
+  },
+  {
+   "sample": "sample_05.json",
+   "variant": "single_text",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_01.npz",
+   "prompt": "A confident person crosses both arms over the chest, stands firmly in place, and nods the head up and down with assurance, keeping the arms crossed the whole time.",
+   "constraints": [
+    "fullbody:idle@0"
+   ]
+  }
+ ]
+}
