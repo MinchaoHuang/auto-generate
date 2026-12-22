@@ -1,0 +1,15 @@
+{
+  "kind": "repair",
+  "created": "2026-12-22T16:23:50+00:00",
+  "payload": {
+    "clip": "e2e_wind_kick_v5",
+    "run": "library/kimodo_runs/e2e_wind_kick_v5/r0/repair_sample_01_10_59/repair_sample_02_26_75",
+    "sample": "sample_02",
+    "frames": [
+      2,
+      51
+    ],
+    "prompt": "A person stands facing forward and lifts both hands in front of the chest, getting ready to kick. | A person spins quickly all the way around on the left foot and whips the straight right leg around at waist height in a fast spinning kick. | A person sets the right foot down on the floor, regains balance facing forward, and stands still with the arms lowering to the sides. The motion is smooth and continuous with no sudden twists.",
+    "force": false
+  }
+}
