@@ -1,0 +1,15 @@
+{
+  "kind": "repair",
+  "created": "2026-12-22T05:04:05+00:00",
+  "payload": {
+    "clip": "e2e_ground_slam_v2",
+    "run": "library/kimodo_runs/e2e_ground_slam_v2/r0",
+    "sample": "sample_00",
+    "frames": [
+      0,
+      49
+    ],
+    "prompt": "A person bends the knees deeply and swings both arms back. | A person jumps high straight up with the right arm raised overhead, then lands on the same spot on one knee and strikes the ground in front with the closed right hand. | A person kneels still on one knee with the right hand on the ground, then rises and stands relaxed. The motion is smooth and continuous with no sudden twists.",
+    "force": false
+  }
+}
