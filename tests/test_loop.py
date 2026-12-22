@@ -58,6 +58,19 @@ class TestFindCycle(unittest.TestCase):
         with self.assertRaises(ValueError):
             lp.find_cycle(walkish(frames=40), {"min_s": 0.8, "max_s": 1.5})
 
+    def test_skips_the_stopped_tail(self):
+        # 走 4 秒后停下站着：站立那段首尾完全一样（代价 0），不按巡航速度筛会被选成周期
+        c = walkish(frames=240)
+        stop = 120
+        for tr in c.rotations.values():
+            for f in range(stop, c.frames):
+                tr[f] = [0.0, 0.0, 0.0]
+        for f in range(stop, c.frames):
+            c.root[f] = list(c.root[stop])
+        cyc = lp.find_cycle(c, {"min_s": 0.8, "max_s": 1.5})
+        self.assertLess(cyc["b"], stop)
+        self.assertGreater(cyc["cruise_speed"], 3.0)
+
 
 class TestMakeLoop(unittest.TestCase):
     def setUp(self):
@@ -126,3 +139,13 @@ class TestFootRoll(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestLevel(unittest.TestCase):
+    def test_heading_stable_when_toe_points_down(self):
+        # 脚尖几乎朝下（绕 x 轴转 88°），朝向 -Z：脚尖投影很短，放平目标仍应朝 -Z
+        a = math.radians(88)
+        rot = [[1.0, 0.0, 0.0], [0.0, math.cos(a), -math.sin(a)], [0.0, math.sin(a), math.cos(a)]]
+        lv = mo._level(rot)
+        self.assertAlmostEqual(lv[0][2], 0.0, places=6)   # 前方 = -第 3 列
+        self.assertAlmostEqual(-lv[2][2], -1.0, places=6)

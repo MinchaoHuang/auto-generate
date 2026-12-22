@@ -30,6 +30,8 @@ DEFAULTS: dict[str, Any] = {
     "w_root_y": 2.0,     # 根高度差（stud）的权重，和关节角差（弧度）相加
     "w_root_v": 20.0,    # 根水平速度差（stud/帧）的权重
     "w_max_joint": 0.5,  # 差得最多的那个关节的权重：只看平均的话，一只脚对不上会被其它关节平均掉，接缝处脚会抽一下
+    "steady_frac": 0.75,  # 走跑：周期的平均速度和首尾速度都要到巡航速度的这个比例，免得切到起步加速或最后停下来的那段
+    "moving_speed": 0.5,  # 巡航速度（stud/s）超过这个才算在移动；待机不做速度筛选
     "in_place": True,
 }
 
@@ -88,6 +90,7 @@ def find_cycle(cand: Candidate, opts: dict[str, Any] | None = None) -> dict[str,
     root = cand.root or [[0.0, 0.0, 0.0]] * n
     vel = [[root[min(f + 1, n - 1)][k] - root[f][k] for k in (0, 2)] for f in range(n)]
     # 根水平速度只比大小和相对朝向会更稳，但走跑都是直线，直接比向量就够了
+    cruise, speed_ok = steady_filter(root, fps, o)
 
     # 帧对的单帧距离要用很多次，按需缓存
     cache: dict[tuple[int, int], float] = {}
@@ -106,12 +109,13 @@ def find_cycle(cand: Candidate, opts: dict[str, Any] | None = None) -> dict[str,
     for a in range(first, last - lo_len + 1):
         for b in range(a + lo_len, min(a + hi_len, last) + 1):
             # 先用单帧快速剪枝，单帧都差很多的不用算窗口
-            if frame_d(a, b) > 1.0:
+            if frame_d(a, b) > 1.0 or not speed_ok(a, b):
                 continue
             c = sum(frame_d(a + k, b + k) for k in range(-w, w + 1)) / (2 * w + 1)
             scored.append((c, a, b))
     if not scored:
-        raise ValueError("没有找到首尾对得上的周期（所有候选区间首尾都差太多），动作可能不是周期性的")
+        raise ValueError("没有找到首尾对得上的周期（所有候选区间首尾都差太多），动作可能不是周期性的"
+                         + (f"；或者没有一段稳定在巡航速度 {cruise:.1f} stud/s 附近" if cruise else ""))
     scored.sort()
     c, a, b = scored[0]
     pose = sum(_qangle(qs[jt][a], qs[jt][b]) for jt in joints) / len(joints)
@@ -121,7 +125,29 @@ def find_cycle(cand: Candidate, opts: dict[str, Any] | None = None) -> dict[str,
             top.append({"a": s[1], "b": s[2], "cost": round(s[0], 4)})
         if len(top) == 5:
             break
-    return {"a": a, "b": b, "cost": round(c, 4), "pose_rad": round(pose, 4), "candidates": top}
+    return {"a": a, "b": b, "cost": round(c, 4), "pose_rad": round(pose, 4), "candidates": top,
+            "cruise_speed": round(cruise, 3)}
+
+
+def steady_filter(root: list[list[float]], fps: float, o: dict[str, Any]):
+    """Kimodo 的走跑常常是“起步加速 → 匀速 → 减速停下”。停下来那段首尾也对得上（都几乎不动），
+    不筛的话会被选成周期，做出来是原地踏步。巡航速度取 1 秒平滑速度的 80 百分位。
+    返回 (巡航速度，0 表示没在移动；speed_ok(a, b))。"""
+    n = len(root)
+    h = max(1, round(fps / 2))
+    sm = []
+    for f in range(n):
+        i, j = max(0, f - h), min(n - 1, f + h)
+        sm.append(math.hypot(root[j][0] - root[i][0], root[j][2] - root[i][2]) * fps / max(1, j - i))
+    cruise = sorted(sm)[int(0.8 * (n - 1))] if n else 0.0
+    if cruise < o["moving_speed"]:
+        return 0.0, lambda a, b: True
+    need = o["steady_frac"] * cruise
+
+    def ok(a: int, b: int) -> bool:
+        mean = math.hypot(root[b][0] - root[a][0], root[b][2] - root[a][2]) * fps / (b - a)
+        return mean >= need and sm[a] >= need and sm[b] >= need
+    return cruise, ok
 
 
 # ---------------------------------------------------------------- 切出来做成无缝循环

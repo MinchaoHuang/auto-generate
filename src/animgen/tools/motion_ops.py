@@ -316,7 +316,9 @@ def foot_roll_clamp(cand: Candidate, margin: float = 0.0, smooth: int = 2, cycli
 
 def _level(rot):
     """只保留绕竖直轴的朝向、脚底放平的旋转（R15 部件的 -Z 是脚尖方向）。"""
-    fx, fz = -rot[0][2], -rot[2][2]
+    # 朝向取“脚尖方向的水平投影”和“由右轴推出的前方”之和：跑步摆腿时脚尖几乎朝下，单看脚尖投影
+    # 朝向会乱跳，放平目标跟着跳，哪怕插值比例很小也会让脚一抽
+    fx, fz = -rot[0][2] + rot[2][0], -rot[2][2] - rot[0][0]
     n = math.hypot(fx, fz)
     if n < 1e-6:
         return [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]]
