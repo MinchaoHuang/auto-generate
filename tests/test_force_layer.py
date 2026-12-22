@@ -43,6 +43,16 @@ class TestWarp(unittest.TestCase):
         self.assertEqual(out["procedural"][0]["params"], {"window": {"start": 24, "peak": 28}, "weight": 0.5})
 
 
+class TestKeys(unittest.TestCase):
+    def test_faster_retraction_is_not_the_strike(self):
+        c = punch()
+        for j in ("RightUpperArm", "RightLowerArm"):  # 收拳改成 4 帧，比 8 帧的出拳快
+            c.rotations[j][34:] = [c.rotations[j][min(59, 34 + round((f - 34) * 14 / 4))] for f in range(34, 60)]
+        k = fl.find_keys(c)
+        self.assertLessEqual(abs(k.impact - 28), 2)
+        self.assertLess(k.launch, 26)
+
+
 class TestLayer(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

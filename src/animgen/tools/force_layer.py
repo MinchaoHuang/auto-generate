@@ -132,6 +132,24 @@ class Keys:
     end: float
 
 
+def _strike_before(cand: Candidate, f: int, gap: int = 14) -> tuple[int, int] | None:
+    """手速峰 f 其实是收拳时，返回前面那次出手的 (launch, impact)，否则 None。收拳常常比出拳快，只看手速会选错。
+    收拳：f 前后伸得最远的那只手正在往回走，而且 gap 帧内刚往前送过（另一只手往前往后只是配重，不看）。"""
+    parts = [mo.fk_frame(cand, x) for x in range(cand.frames)]
+    a, z, b = max(0, f - 2), min(cand.frames - 1, f + 2), max(0, f - gap)
+    exts = [[p["UpperTorso"][1][2] - p[h][1][2] for p in parts] for h in ("RightHand", "LeftHand")]  # 手在胸前多远
+    ext = max(exts, key=lambda e: max(e[b:f + gap + 1]))
+    top = max(ext[b:f + 1])
+    if ext[z] - ext[a] > -0.3:
+        return None
+    impact = next(x for x in range(b, f + 1) if ext[x] >= top - 0.05)
+    c = max(0, impact - gap)
+    low = min(ext[c:impact + 1])
+    if top - low < 0.5:
+        return None
+    return max(x for x in range(c, impact) if ext[x] <= low + 0.1 * (top - low)), impact
+
+
 def find_keys(cand: Candidate, impact: int | None = None, launch: int | None = None, start: int | None = None) -> Keys:
     """用 beats 的手速找最强的一次出手；找不准时三个帧号都可以手动给。"""
     from animgen.tools.beats import detect_beats
@@ -141,7 +159,12 @@ def find_keys(cand: Candidate, impact: int | None = None, launch: int | None = N
         rel = [b for b in bs if b["kind"] == "release"]
         if not rel:
             raise ValueError(f"{cand.id} 没有检出出手，请手动给 impact 和 launch")
-        r = max(rel, key=lambda b: b["strength"])["frame"]
+        best = max(rel, key=lambda b: b["strength"])
+        r = best["frame"]
+        before = _strike_before(cand, r)
+        if before:
+            launch = before[0] if launch is None else launch
+            impact = before[1] if impact is None else impact
         if launch is None:
             launch = max((b["frame"] for b in bs if b["kind"] == "windup" and b["frame"] < r), default=max(1, r - 5))
         if impact is None:
