@@ -190,7 +190,7 @@ def _add_force(cands: list, spec: MotionSpec, checks: dict[str, Any], check, out
             continue
         try:
             new, _, chk, n = fl.apply_checked((raw or {}).get(c.id, c), plan, check)
-            if mode == "both":  # 斩击横过头和胸，套完再把手臂转开
+            if mode == "both" or plan["preset"] == "uppercut_right":  # 斩击横过头和胸，上勾拳蓄力贴着身体，套完再把手臂转开
                 from animgen.tools.arm_clear import clear_arms
 
                 cleared = clear_arms(new)

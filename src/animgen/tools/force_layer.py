@@ -76,8 +76,8 @@ PRESETS: dict[str, dict[str, Any]] = {
         "shift": [[0.15, -0.25, -0.12], [-0.05, 0.0, 0.42]],
         "step": {"LeftFoot": [0.0, 0.5], "RightFoot": [0.1, -0.3]}, "pivot": {"RightFoot": [28, 30]},
         "strike_frames": 5, "own_feet": True, "wrist_max": 20,
-        # 拳从右腰直着送到下巴前上方停住；原动作的路线最后退到头侧，像举手
-        "hands": {"RightHand": {"windup": [0.75, 2.3, -0.1], "strike": [0.2, 4.2, 1.55]}},
+        # 拳从右胯外侧直着送到下巴前上方停住；蓄力写得太靠里，方块人的手会陷进身体（剩下的由 clear_arms 转开）
+        "hands": {"RightHand": {"windup": [1.75, 2.0, 0.4], "strike": [0.15, 4.25, 1.75]}},
     },
     # 双手往上掀：不转胯，靠下沉、前倾再蹬直
     "lift_both": {
