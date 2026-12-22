@@ -21,6 +21,9 @@
   animgen repair <clip> <candidate> --frames A B [--prompt ...]
                                              局部修复：只重生成 A–B 帧，其余帧不变（Kimodo 在 PC 上生成）
   animgen autofix <clip>... [--include-warn] 按错误标签（评审 + 硬指标）自动局部修复，最多 3 轮，不过就淘汰
+  animgen force <clip> <candidate> --preset straight_right [--opts JSON] [--launch N --impact N]
+                                             给攻击动作补力度：锁脚、转胯、重心前移、压缩出手时间，存成新候选 <id>_force；
+                                             特效 marker 跟着换帧号（不需要 Studio、不重新生成）
   animgen vfx-auto <clip>                    从选定动作找节拍（蓄力、出手、受击、高潮、落地……），按规则选特效配方，
                                              写特效计划草稿 library/vfx_plans/<clip>.json（不需要 Studio）
   animgen vfx <clip> [--element fire] [--playtest [--ground step]]
@@ -114,6 +117,18 @@ def main(argv: list[str] | None = None) -> int:
     af.add_argument("clip", nargs="+")
     af.add_argument("--include-warn", action="store_true", help="硬指标的 warn 也当标签")
     af.add_argument("--max-rounds", type=int)
+
+    fo = sub.add_parser("force", help="给攻击动作补力度：转胯、重心前移、压缩出手时间")
+    fo.add_argument("clip")
+    fo.add_argument("candidate")
+    fo.add_argument("--preset", default="", help="straight_right / slash_right / uppercut_right / lift_both")
+    fo.add_argument("--opts", default="{}", help="覆盖预设的 JSON，字段见 tools/force_layer.py 的 DEFAULTS")
+    fo.add_argument("--launch", type=int, help="开始出手的帧，默认自动找")
+    fo.add_argument("--impact", type=int, help="命中帧，默认自动找")
+    fo.add_argument("--start", type=int, help="开始蓄力的帧，默认 launch 前 14 帧")
+    fo.add_argument("--no-layer", action="store_true", help="只变速")
+    fo.add_argument("--no-retime", action="store_true", help="只补力度，不变速")
+    fo.add_argument("--suffix", default="_force")
 
     va = sub.add_parser("vfx-auto", help="找节拍、选配方，写特效计划草稿（不需要 Studio）")
     va.add_argument("clip", nargs="+")
@@ -221,6 +236,10 @@ def main(argv: list[str] | None = None) -> int:
     elif a.cmd == "autofix":
         res = [steps.autofix(cfg, c, a.include_warn, a.max_rounds) for c in a.clip]
         _print(res[0] if len(res) == 1 else res)
+    elif a.cmd == "force":
+        opts = {**json.loads(a.opts), **({"preset": a.preset} if a.preset else {})}
+        _print(steps.force(cfg, a.clip, a.candidate, opts, not a.no_layer, not a.no_retime, a.suffix,
+                           launch=a.launch, impact=a.impact, start=a.start))
     elif a.cmd == "vfx-auto":
         from animgen.vfx_auto import vfx_auto
 

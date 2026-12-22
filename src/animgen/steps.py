@@ -869,3 +869,37 @@ def loco_check(cfg: Config, clip: str, repeats: int = 3, body: str = "Masculine"
                 print(f"[animgen] {name} {k}: 站立脚速度 左 {ls.get('min')}–{ls.get('max')}（均 {ls.get('mean')}），"
                       f"右 {rs.get('min')}–{rs.get('max')}（均 {rs.get('mean')}） stud/s，{res['rounds']} 轮", flush=True)
     return res
+
+
+def force(cfg: Config, clip: str, candidate: str, opts: dict[str, Any], do_layer: bool = True, do_retime: bool = True,
+          suffix: str = "_force", **keys: int | None) -> dict[str, Any]:
+    """给已有候选补力度（tools/force_layer.py），存成新候选，报前后对比和硬指标。有这个候选的特效计划时，
+    把 marker 换成新帧号写到 out/<clip>/vfx<后缀>.json，不覆盖原计划。"""
+    from animgen.datatypes import Candidate
+    from animgen.tools import force_layer as fl
+
+    out, lib = cfg.resolve("out_dir") / clip, cfg.resolve("library_dir")
+    cand = Candidate(**json.loads((out / "candidates" / f"{candidate}.json").read_text(encoding="utf-8")))
+    spec = MotionSpec.from_dict(json.loads((lib / "specs" / f"{clip}.json").read_text(encoding="utf-8")))
+    if spec.loop:
+        raise SystemExit("循环动作不做力度处理：变速和迈步会破坏首尾衔接")
+    new, warp, chk, used = fl.apply_checked(cand, opts, lambda c: hard_check(c, spec, cfg.hard_check, lib),
+                                            suffix=suffix, do_layer=do_layer, do_retime=do_retime, **keys)
+    _dump(out / "candidates" / f"{new.id}.json", new.to_dict())
+    k = fl.find_keys(cand, **keys)
+    k2 = fl.Keys(**{**k.__dict__, "launch": k.impact - used}) if do_retime else k
+    res: dict[str, Any] = {"candidate": new.id, "hard_check_ok": chk.ok, "keys": k.__dict__, "strike_frames": used,
+                           "issues": [i.__dict__ for i in chk.issues if i.check not in ("start_pose", "end_pose")],
+                           "before": fl.measure(cand, k), "after": fl.measure(new, k2)}
+    short = new.meta.get("force_layer", {}).get("leg_short", 0)
+    if short > 0.02:
+        res["warning"] = f"有帧腿够不到脚的锁定位置，差 {short} stud：减小 shift / step，或关掉 own_feet"
+    for p in (out / "vfx.json", lib / "vfx_plans" / f"{clip}.json"):
+        if warp and p.exists():
+            plan = json.loads(p.read_text(encoding="utf-8"))
+            if plan.get("candidate") in (None, candidate):
+                plan = {**fl.remap(plan, warp), "candidate": new.id}
+                _dump(out / f"vfx{suffix}.json", plan)
+                res["vfx_plan"] = str(out / f"vfx{suffix}.json")
+                break
+    return res

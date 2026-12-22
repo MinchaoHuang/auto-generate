@@ -127,6 +127,15 @@ description: 为 Infinity Elements 做一个 R15 人形动作：输入只是一�
 - 问题集中在少数帧、想手动指定：`animgen repair <clip> <候选> --frames A B [--prompt "..."]` 只重生成这一段，段外逐帧不变
   （Kimodo 的修复在 PC 上用 `--config config/animgen.pc.toml` 生成，结果在 run 目录的 `repair_*` 里，进 git 后 Mac 直接读）。
   修复段短于约 50 帧时模型几乎重出原样，要改得明显就把段放长并换说法。修复结果是新候选（id 带 `_fix<A>_<B>`），照常截帧评审。
+- 手臂动作对、但下半身不动、看着没力（人形单次出手）：`animgen force <clip> <候选> --preset <预设>` 用代码补蓄力、转胯、
+  重心前移和蹬地，再压缩出手时间，不重新生成。预设有 `straight_right`、`slash_right`、`uppercut_right`、`lift_both`。
+  - 结果是新候选 `<候选>_force`，不覆盖原候选；硬检查和前后数字会打印出来，`hard_check_ok` 为 false 的不要用。
+  - 自动找不准出手帧时手动给：`--start` 开始蓄力、`--launch` 蓄力最低点、`--impact` 命中。斩击和上勾拳一般要手动给。
+  - 有 `vfx.json` 时会写一份换算过帧号的 `vfx_force.json`，选定后用它替换。
+  - 前后对比用 `animgen strike-sheet <前>.json <后>.json`，斩击这类往下的出手加 `--at <命中前 3 帧>`，否则会截错段。
+  - 先看 `before` 里的 `pelvis_forward`：已经有约 0.4 stud 以上前移、上身也转够的候选（例如用目标点约束生成的）一般不用再加，叠上去容易过头。
+  - 不改结尾：源候选停在护架上，结果也停在护架上，所以优先挑结尾放松站好的候选。
+  - 不要用在：循环、走位、跳跃、踢腿、连击；左手出手目前没有预设。同一预设套出来的几条直拳会很像，不要当成多样性候选。
 - 同一个 spec 连续 3 轮不达标：停下，把前三名和原因交给人。
 
 ## 5. 自动选定
