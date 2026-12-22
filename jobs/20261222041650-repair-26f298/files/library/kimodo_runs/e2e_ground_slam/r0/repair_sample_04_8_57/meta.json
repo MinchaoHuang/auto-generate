@@ -1,0 +1,222 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "repaired_from": {
+  "run": "/mnt/e/GitHub/auto-generate-worker-out/library/kimodo_runs/e2e_ground_slam/r0",
+  "sample": "sample_04",
+  "npz": "/mnt/e/GitHub/auto-generate-worker-out/library/kimodo_runs/e2e_ground_slam/r0/kimodo_v2/kimodo_v2_00.npz"
+ },
+ "frames": [
+  8,
+  57
+ ],
+ "n": 3,
+ "seed": 2008,
+ "prompt": "A person squats, leaps high into the air and comes down in a superhero landing, on one knee with the left foot flat and the right hand pounding the ground. | A person holds a low kneeling pose, one knee and the right hand on the ground, with the torso leaning forward. | A person lifts the right hand off the ground, stands up from the knee and settles into a neutral stance. The motion is smooth and continuous with no sudden twists.",
+ "duration": 3.6,
+ "cfg_weight": null,
+ "spliced": true,
+ "stride": 3,
+ "margin": 8,
+ "constraint_frames": 31,
+ "constraint_frame_list": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  58,
+  59,
+  60,
+  61,
+  62,
+  63,
+  64,
+  65,
+  66,
+  69,
+  72,
+  75,
+  78,
+  81,
+  84,
+  87,
+  90,
+  93,
+  96,
+  99,
+  102,
+  105,
+  107
+ ],
+ "gen_seconds": 35.2,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "npz": "kimodo/kimodo_00_spliced.npz",
+   "raw_npz": "kimodo/kimodo_00.npz",
+   "seed": 2008,
+   "prompt": "A person squats, leaps high into the air and comes down in a superhero landing, on one knee with the left foot flat and the right hand pounding the ground. | A person holds a low kneeling pose, one knee and the right hand on the ground, with the torso leaning forward. | A person lifts the right hand off the ground, stands up from the knee and settles into a neutral stance. The motion is smooth and continuous with no sudden twists.",
+   "variant": "repair",
+   "metrics": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.0
+    },
+    "inside_diff_cm": {
+     "mean": 39.39,
+     "max": 136.71
+    },
+    "seam_jerk_deg": {
+     "8": {
+      "new": 3.12,
+      "orig": 1.4
+     },
+     "58": {
+      "new": 2.22,
+      "orig": 1.55
+     }
+    },
+    "max_ang_vel_deg": {
+     "new": 21.9,
+     "orig": 76.4
+    },
+    "jerk_p95_deg": 3.3
+   },
+   "metrics_raw": {
+    "constraint_err_cm": {
+     "mean": 1.33,
+     "max": 1.33
+    },
+    "outside_err_cm": {
+     "mean": 1.33
+    },
+    "seam_jerk_deg": {
+     "8": {
+      "new": 3.12,
+      "orig": 1.4
+     },
+     "58": {
+      "new": 2.22,
+      "orig": 1.55
+     }
+    }
+   }
+  },
+  {
+   "sample": "sample_01.json",
+   "npz": "kimodo/kimodo_01_spliced.npz",
+   "raw_npz": "kimodo/kimodo_01.npz",
+   "seed": 2008,
+   "prompt": "A person squats, leaps high into the air and comes down in a superhero landing, on one knee with the left foot flat and the right hand pounding the ground. | A person holds a low kneeling pose, one knee and the right hand on the ground, with the torso leaning forward. | A person lifts the right hand off the ground, stands up from the knee and settles into a neutral stance. The motion is smooth and continuous with no sudden twists.",
+   "variant": "repair",
+   "metrics": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.0
+    },
+    "inside_diff_cm": {
+     "mean": 43.21,
+     "max": 203.46
+    },
+    "seam_jerk_deg": {
+     "8": {
+      "new": 5.64,
+      "orig": 1.4
+     },
+     "58": {
+      "new": 2.4,
+      "orig": 1.55
+     }
+    },
+    "max_ang_vel_deg": {
+     "new": 21.8,
+     "orig": 76.4
+    },
+    "jerk_p95_deg": 3.95
+   },
+   "metrics_raw": {
+    "constraint_err_cm": {
+     "mean": 1.33,
+     "max": 1.33
+    },
+    "outside_err_cm": {
+     "mean": 1.34
+    },
+    "seam_jerk_deg": {
+     "8": {
+      "new": 5.64,
+      "orig": 1.4
+     },
+     "58": {
+      "new": 2.39,
+      "orig": 1.55
+     }
+    }
+   }
+  },
+  {
+   "sample": "sample_02.json",
+   "npz": "kimodo/kimodo_02_spliced.npz",
+   "raw_npz": "kimodo/kimodo_02.npz",
+   "seed": 2008,
+   "prompt": "A person squats, leaps high into the air and comes down in a superhero landing, on one knee with the left foot flat and the right hand pounding the ground. | A person holds a low kneeling pose, one knee and the right hand on the ground, with the torso leaning forward. | A person lifts the right hand off the ground, stands up from the knee and settles into a neutral stance. The motion is smooth and continuous with no sudden twists.",
+   "variant": "repair",
+   "metrics": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.0
+    },
+    "inside_diff_cm": {
+     "mean": 37.16,
+     "max": 131.62
+    },
+    "seam_jerk_deg": {
+     "8": {
+      "new": 4.6,
+      "orig": 1.4
+     },
+     "58": {
+      "new": 2.13,
+      "orig": 1.55
+     }
+    },
+    "max_ang_vel_deg": {
+     "new": 21.1,
+     "orig": 76.4
+    },
+    "jerk_p95_deg": 3.09
+   },
+   "metrics_raw": {
+    "constraint_err_cm": {
+     "mean": 1.33,
+     "max": 1.33
+    },
+    "outside_err_cm": {
+     "mean": 1.34
+    },
+    "seam_jerk_deg": {
+     "8": {
+      "new": 4.6,
+      "orig": 1.4
+     },
+     "58": {
+      "new": 2.13,
+      "orig": 1.55
+     }
+    }
+   }
+  }
+ ]
+}
