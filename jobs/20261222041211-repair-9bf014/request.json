@@ -1,0 +1,15 @@
+{
+  "kind": "repair",
+  "created": "2026-12-22T04:12:11+00:00",
+  "payload": {
+    "clip": "e2e_sneak_walk",
+    "run": "library/kimodo_runs/e2e_sneak_walk/r0",
+    "sample": "sample_00",
+    "frames": [
+      148,
+      206
+    ],
+    "prompt": "A person sneaks forward in a straight line at a slow steady pace, hunched over with bent knees, placing each foot down softly on the toes. The motion ends in the same pose it started in.",
+    "force": false
+  }
+}
