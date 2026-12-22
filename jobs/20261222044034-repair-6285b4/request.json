@@ -1,0 +1,15 @@
+{
+  "kind": "repair",
+  "created": "2026-12-22T04:40:34+00:00",
+  "payload": {
+    "clip": "e2e_lightning_slash",
+    "run": "library/kimodo_runs/e2e_lightning_slash/r0",
+    "sample": "sample_03",
+    "frames": [
+      0,
+      68
+    ],
+    "prompt": "A swordsman lifts the right arm over to the left side, with the right hand high above the left shoulder. | A swordsman cuts hard from the upper left to the lower right with the right arm, the hand sweeping past the front of the chest and finishing low on the right side. | A swordsman holds the finish briefly, then lowers the arm and stands at ease. Both feet stay firmly planted on the ground without sliding. The key pose is reached clearly and fully, and held for a moment.",
+    "force": false
+  }
+}
