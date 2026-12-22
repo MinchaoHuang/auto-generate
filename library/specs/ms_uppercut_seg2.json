@@ -1,0 +1,126 @@
+{
+  "clip": "ms_uppercut_seg2",
+  "category": "combat",
+  "request": "向前跨一步，右手猛地打出一记上勾拳",
+  "text": "右手上勾拳：屈膝下沉、右手放低蓄力，右臂从髋部向上猛力勾起过头、急停，然后放下站好",
+  "router_hint": "kimodo",
+  "fps": 30,
+  "frames": 75,
+  "start_pose": "idle_default",
+  "end_pose": "idle_default",
+  "n_candidates": 6,
+  "test_bodies": [
+    "Masculine",
+    "Feminine",
+    "Block"
+  ],
+  "kimodo": {
+    "keyposes": [
+      {
+        "frame": 0,
+        "pose": "idle"
+      }
+    ],
+    "variants": [
+      {
+        "label": "seg2_a_traj",
+        "n": 2,
+        "keyposes": [
+          {
+            "frame": 0,
+            "pose": "idle"
+          }
+        ],
+        "segments": [
+          {
+            "label": "windup",
+            "duration": 0.6,
+            "prompt": "A person bends the knees and dips the body, lowering the right hand beside the right hip."
+          },
+          {
+            "label": "strike",
+            "duration": 0.9,
+            "prompt": "A person drives the right arm up from the hip in a fast rising arc, extending upward until the hand is above the head, and stops sharply."
+          },
+          {
+            "label": "recover",
+            "duration": 1.0,
+            "prompt": "A person lowers the right arm and straightens up into a relaxed standing pose."
+          }
+        ]
+      },
+      {
+        "label": "seg2_b_boxing",
+        "n": 2,
+        "keyposes": [
+          {
+            "frame": 0,
+            "pose": "idle"
+          }
+        ],
+        "segments": [
+          {
+            "label": "windup",
+            "duration": 0.6,
+            "prompt": "A boxer crouches slightly and drops the right fist low."
+          },
+          {
+            "label": "strike",
+            "duration": 0.9,
+            "prompt": "A boxer throws a powerful right uppercut to the opponent's chin with the fist."
+          },
+          {
+            "label": "recover",
+            "duration": 1.0,
+            "prompt": "A boxer returns the fist to the guard, then relaxes and stands normally."
+          }
+        ]
+      },
+      {
+        "label": "seg2_c_body",
+        "n": 2,
+        "keyposes": [
+          {
+            "frame": 0,
+            "pose": "idle"
+          }
+        ],
+        "segments": [
+          {
+            "label": "windup",
+            "duration": 0.6,
+            "prompt": "A person steps forward with the left foot and sinks the weight down, the right arm hanging low."
+          },
+          {
+            "label": "strike",
+            "duration": 0.9,
+            "prompt": "A person swings the right arm upward hard from low to high, like hitting a ball upward, stopping at head height."
+          },
+          {
+            "label": "recover",
+            "duration": 1.0,
+            "prompt": "A person lowers the arm and returns to a neutral standing pose."
+          }
+        ]
+      }
+    ],
+    "segments": [
+      {
+        "label": "windup",
+        "duration": 0.6,
+        "prompt": "A person bends the knees and dips the body, lowering the right hand beside the right hip."
+      },
+      {
+        "label": "strike",
+        "duration": 0.9,
+        "prompt": "A person drives the right arm up from the hip in a fast rising arc, extending upward until the hand is above the head, and stops sharply."
+      },
+      {
+        "label": "recover",
+        "duration": 1.0,
+        "prompt": "A person lowers the right arm and straightens up into a relaxed standing pose."
+      }
+    ]
+  },
+  "note": "多段时间轴第 2 版（2026-12-22）：第 1 版出手段只有 0.4–0.5 秒，前 5 帧被段间过渡约束占掉，出手段几乎不动、手速峰落在蓄力段；这版把出手段拉长到 0.8–0.9 秒，蓄力段缩短。说法和第 1 版相同"
+}

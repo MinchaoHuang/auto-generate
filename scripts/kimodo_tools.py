@@ -14,10 +14,16 @@ spec["kimodo"] 字段：
   prompt      英文描述（Kimodo 的文本编码器是英文的）
   duration    秒，最长 10
   model       默认 Kimodo-SOMA-RP-v1.2（NVIDIA Open Model License，可以商用）。不要用 SMPLX-RP（只许非商用）
-  keyposes    [{"frame": 帧号, "pose": "姿势名" 或 {骨骼: [左, 上, 前]}, "mode": "fullbody" | "hands"}]
+  keyposes    [{"frame": 帧号, "pose": "姿势名" 或 {骨骼: [左, 上, 前]}, "mode": "fullbody" | "hands", "yaw"?: {骨骼: 度}}]
+              yaw 可选：绕竖直轴转这节骨骼（和它带着的子骨骼），正值 = 右半身往前转（右手出拳时转胯的方向）。
+              在父骨骼已有的转角上叠加，所以 Chest 写 15、Hips 写 20 时胸一共转 35°；Head 写负值可以让头保持朝前。
+              写了朝向的骨骼（比如手臂）仍按写的方向，不跟着转。
               fullbody（默认）约束全身关节位置；hands 只约束双手位置和朝向（加髋），身体其余部分由模型自由发挥
   cfg_weight  可选，[文本权重, 约束权重]
-  variants    可选，提高候选多样性：[{"label", "prompt"?, "keyposes"?, "cfg_weight"?, "n"?}]
+  segments    可选，多段描述时间轴：[{"label", "prompt", "duration"}]，按顺序一段一段生成（Kimodo 的 multi_prompt，
+              段间 5 帧混合），总长 = 各段之和，keyposes 的帧号是整段的全局帧号。写了 segments 就不用 prompt/duration。
+              见 src/animgen/tools/timeline.py。
+  variants    可选，提高候选多样性：[{"label", "prompt"?, "segments"?, "keyposes"?, "cfg_weight"?, "n"?}]
               每个 variant 是一次独立的 kimodo_gen（自己的说法、约束和 seed），没写的字段沿用上面的默认值；
               n 是这个 variant 出几个样本，默认把 --n 平均分。样本按 variant 顺序编号，meta.json 记录每个样本来自哪个 variant。
 
@@ -121,8 +127,18 @@ def rest_positions(skel) -> np.ndarray:
 
 
 # ---------------------------------------------------------------- 姿势 → fullbody 约束
-def pose_local_rots(skel, rest: np.ndarray, pose: dict[str, list[float]]) -> np.ndarray:
-    """按骨骼朝向算 77 个关节的局部旋转（相对 T-pose）。角色坐标 [左, 上, 前] = 世界 [+X, +Y, +Z]。"""
+def yaw_mat(deg: float) -> np.ndarray:
+    """绕世界 Y 轴转 deg 度；正值把右侧（-X）转向前方（+Z）。"""
+    t = np.radians(deg)
+    c, s = np.cos(t), np.sin(t)
+    return np.array([[c, 0.0, s], [0.0, 1.0, 0.0], [-s, 0.0, c]])
+
+
+def pose_local_rots(skel, rest: np.ndarray, pose: dict[str, list[float]],
+                    yaw: dict[str, float] | None = None) -> np.ndarray:
+    """按骨骼朝向算 77 个关节的局部旋转（相对 T-pose）。角色坐标 [左, 上, 前] = 世界 [+X, +Y, +Z]。
+    yaw：{骨骼: 度}，在父骨骼的转角上再绕竖直轴转（见模块说明）。"""
+    yaw = yaw or {}
     names = skel.bone_order_names
     idx = skel.bone_index
     parents = skel.bone_parents
@@ -141,6 +157,8 @@ def pose_local_rots(skel, rest: np.ndarray, pose: dict[str, list[float]]) -> np.
         if n in pose and n in child_of:
             d_rest = rest[idx[child_of[n]]] - rest[idx[n]]
             Gn = align(Gp @ d_rest, pose[n]) @ Gp
+        if n in yaw:
+            Gn = yaw_mat(float(yaw[n])) @ Gn
         G[n] = Gn
         local[idx[n]] = Gp.T @ Gn
     return local
@@ -165,10 +183,11 @@ def build_constraints(kspec: dict) -> list[dict]:
     for kp in kspec.get("keyposes", []):
         pose = kp["pose"]
         pose = POSES[pose] if isinstance(pose, str) else pose
-        bad = [b for b in pose if b not in skel.bone_index]
+        yaw = kp.get("yaw") or {}
+        bad = [b for b in [*pose, *yaw] if b not in skel.bone_index]
         if bad:
             raise ValueError(f"未知 SOMA 骨骼：{bad}")
-        local = pose_local_rots(skel, rest, pose)
+        local = pose_local_rots(skel, rest, pose, yaw)
         y = standing_root_y(skel, rest, local) + float(kp.get("root_dy", 0.0))
         mode = kp.get("mode", "fullbody")
         if mode not in ("fullbody", "hands"):
@@ -223,32 +242,118 @@ def _load(model: str):
         os.environ.setdefault("HF_HUB_OFFLINE", "1")
         dev = "cuda" if torch.cuda.is_available() else "cpu"
         _MODELS[model] = load_model(model, device=dev, default_family="Kimodo")
+        _skip_empty_constraints(_MODELS[model])
     return _MODELS[model]
 
 
-def _run_kimodo(prompt: str, model: str, duration: float, n: int, seed: int, cons: list, cfg_weight,
-                out_dir: Path, tag: str) -> list[Path]:
+def _skip_empty_constraints(m) -> None:
+    """多段生成时 Kimodo 把全局约束按段裁剪（crop_move），落不进某段的约束会变成 0 帧的约束集，
+    create_conditions 对 0 帧 reshape 报错（2026-12-21 实测，kimodo/motion_rep/conditioning.py write_frames）。
+    这里在建条件前把 0 帧的约束集去掉；一段时约束都有帧，不受影响。"""
+    rep = getattr(m, "motion_rep", None)
+    if rep is None or getattr(rep, "_animgen_skip_empty", False):
+        return
+    orig = rep.create_conditions_from_constraints
+
+    def filtered(constraints_lst, *args, **kwargs):
+        keep = [c for c in constraints_lst if getattr(c, "frame_indices", None) is None or len(c.frame_indices) > 0]
+        return orig(keep, *args, **kwargs)
+
+    rep.create_conditions_from_constraints = filtered
+    rep._animgen_skip_empty = True
+
+    # 后处理（post_processing=True）每段也拿裁剪后的约束，同样去掉 0 帧的
+    try:
+        import kimodo.model.kimodo_model as km
+    except ImportError:
+        return
+    if getattr(km, "_animgen_skip_empty", False) or not hasattr(km, "post_process_motion"):
+        return
+    orig_pp = km.post_process_motion
+
+    def _nonempty(c) -> bool:
+        return getattr(c, "frame_indices", None) is None or len(c.frame_indices) > 0
+
+    def pp(*args, **kwargs):
+        args = list(args)
+        cons = kwargs.get("constraint_lst", args[4] if len(args) > 4 else None)
+        if isinstance(cons, list):
+            cons = [[c for c in x if _nonempty(c)] if isinstance(x, list) else x for x in cons]
+            cons = [x for x in cons if not hasattr(x, "frame_indices") or _nonempty(x)]
+            if "constraint_lst" in kwargs:
+                kwargs["constraint_lst"] = cons
+            else:
+                args[4] = cons
+        return orig_pp(*args, **kwargs)
+
+    km.post_process_motion = pp
+    km._animgen_skip_empty = True
+
+
+def segment_plan(kv: dict, fps: int = 30) -> tuple[list[str], list[int]]:
+    """prompt 列表和每段帧数。没有 segments 时是一段：[prompt], [duration * fps]。"""
+    segs = kv.get("segments")
+    if not segs:
+        return [kv["prompt"]], [int(round(float(kv.get("duration", 3.0)) * fps))]
+    prompts, frames = [], []
+    for i, s in enumerate(segs):
+        n = int(round(float(s["duration"]) * fps))
+        if n < 9:
+            raise ValueError(f"第 {i + 1} 段只有 {n} 帧，至少 9 帧（0.3 秒）")
+        prompts.append(str(s["prompt"]).strip())
+        frames.append(n)
+    if sum(frames) > 10 * fps:
+        raise ValueError(f"分段总长 {sum(frames) / fps:.2f} 秒，超过 10 秒")
+    return prompts, frames
+
+
+def segment_meta(kv: dict, fps: int = 30) -> list[dict] | None:
+    """meta.json 里记的分段（全局起止帧，含起不含止）。"""
+    if not kv.get("segments"):
+        return None
+    out, cur = [], 0
+    for i, s in enumerate(kv["segments"]):
+        n = int(round(float(s["duration"]) * fps))
+        out.append({"label": s.get("label") or f"seg{i + 1}", "prompt": str(s["prompt"]).strip(),
+                    "duration": round(n / fps, 4), "start": cur, "end": cur + n})
+        cur += n
+    return out
+
+
+def _run_kimodo(prompt, model: str, duration: float, n: int, seed: int, cons: list, cfg_weight,
+                out_dir: Path, tag: str, seg_frames: list[int] | None = None) -> list[Path]:
     """生成 n 个样本，存成 <out_dir>/kimodo<tag>/kimodo<tag>_XX.npz（和 kimodo_gen 命令行同样的命名）。
+    prompt 是字符串（一段）或列表（多段时间轴，seg_frames 给每段帧数）。
     默认进程内调用（模型常驻）；环境变量 KIMODO_SUBPROCESS=1 时退回调用 kimodo_gen 命令。"""
+    prompts = [prompt] if isinstance(prompt, str) else list(prompt)
     cpath = out_dir / f"constraints{tag}.json"
     cpath.write_text(json.dumps(cons))
     stem = out_dir / f"kimodo{tag}"
     if os.environ.get("KIMODO_SUBPROCESS") == "1":
-        return _run_kimodo_cli(prompt, model, duration, n, seed, cpath if cons else None, cfg_weight, stem, out_dir, tag)
+        if len(prompts) > 1:
+            # 命令行用句号分隔多段、--duration 给空格分隔的各段秒数；段内的句号会被当成分段，先去掉
+            joined = ". ".join(p.replace(".", ",").rstrip(", ") for p in prompts) + "."
+            dur = " ".join(f"{f / 30:.4f}" for f in seg_frames)
+            return _run_kimodo_cli(joined, model, dur, n, seed, cpath if cons else None, cfg_weight, stem, out_dir, tag)
+        return _run_kimodo_cli(prompts[0], model, duration, n, seed, cpath if cons else None, cfg_weight, stem, out_dir, tag)
     from kimodo.constraints import load_constraints_lst
     from kimodo.exports.motion_io import save_kimodo_npz
     from kimodo.tools import seed_everything
 
     m = _load(model)
-    num_frames = int(round(duration * m.fps))
+    num_frames = list(seg_frames) if seg_frames else [int(round(duration * m.fps))]
+    if len(num_frames) != len(prompts):
+        raise ValueError(f"{len(prompts)} 段 prompt 对 {len(num_frames)} 个段长")
     cl = load_constraints_lst(str(cpath), m.skeleton) if cons else []
     seed_everything(seed)
     kw = {}
     if cfg_weight:
         kw = {"cfg_type": "separated" if len(cfg_weight) == 2 else "regular",
               "cfg_weight": list(cfg_weight) if len(cfg_weight) == 2 else float(cfg_weight[0])}
-    print(f"[kimodo_tools] 生成 {n} 个，{num_frames} 帧，seed {seed}，约束 {len(cl)} 组：{prompt[:80]}", flush=True)
-    out = m([prompt], [num_frames], constraint_lst=cl, num_denoising_steps=100, num_samples=n,
+    print(f"[kimodo_tools] 生成 {n} 个，{sum(num_frames)} 帧（{len(prompts)} 段 {num_frames}），seed {seed}，"
+          f"约束 {len(cl)} 组：{' | '.join(p[:50] for p in prompts)}", flush=True)
+    # 多段时 Kimodo 每段一次扩散，从第 2 段起前 5 帧接上一段末尾；num_frames 必须是列表、num_samples 必须是整数
+    out = m(prompts, num_frames, constraint_lst=cl, num_denoising_steps=100, num_samples=n,
             multi_prompt=True, num_transition_frames=5, post_processing=True, return_numpy=True, **kw)
     stem.mkdir(parents=True, exist_ok=True)
     k = int(out["posed_joints"].shape[0])
@@ -304,21 +409,30 @@ def gen(spec_path: Path, out_dir: Path, seed: int, n: int) -> list[Path]:
         if cnt <= 0:
             continue
         kv = {**k, **{f: v[f] for f in ("prompt", "keyposes", "cfg_weight", "duration") if f in v}}
+        # variant 自己写 prompt 没写 segments：按一句话生成（不继承顶层的 segments），反之亦然
+        if "segments" in v:
+            kv["segments"] = v["segments"]
+        elif "prompt" in v:
+            kv.pop("segments", None)
         cons = build_constraints(kv)
         tag = "" if len(variants) == 1 else f"_v{vi}"
         vseed = seed * 100 + vi  # 每个 variant 自己的 seed，换一批（seed+1）时也全部换掉
-        npzs = _run_kimodo(kv["prompt"], model, float(kv.get("duration", 3.0)), cnt, vseed, cons,
-                           kv.get("cfg_weight"), out_dir, tag)
+        prompts, seg_frames = segment_plan(kv)
+        segs = segment_meta(kv)
+        npzs = _run_kimodo(prompts if segs else prompts[0], model, sum(seg_frames) / 30, cnt, vseed, cons,
+                           kv.get("cfg_weight"), out_dir, tag, seg_frames if segs else None)
         for npz in npzs:
             o = out_dir / f"sample_{len(outs):02d}.json"
             dump_npz(npz, o, skel, rest)
             outs.append(o)
             sample_meta.append({"sample": o.name, "variant": v.get("label", f"v{vi}"), "seed": vseed,
                                 "npz": str(npz.relative_to(out_dir)),
-                                "prompt": kv["prompt"],
-                                "constraints": [f"{kp.get('mode', 'fullbody')}:{kp['pose'] if isinstance(kp['pose'], str) else 'custom'}@{kp['frame']}"
+                                "prompt": " | ".join(prompts),
+                                **({"segments": segs} if segs else {}),
+                                "constraints": [f"{kp.get('mode', 'fullbody')}:{kp['pose'] if isinstance(kp['pose'], str) else 'custom'}@{kp['frame']}{'+yaw' if kp.get('yaw') else ''}"
                                                 for kp in kv.get("keyposes", [])]})
-    meta = {"model": model, "seed": seed, "n": len(outs), "duration": k.get("duration", 3.0),
+    meta = {"model": model, "seed": seed, "n": len(outs),
+            "duration": (sum(segment_plan(k)[1]) / 30) if k.get("segments") else k.get("duration", 3.0),
             "samples": sample_meta}
     (out_dir / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1))
     print("[kimodo_tools] 写出", [str(o) for o in outs], flush=True)

@@ -93,6 +93,24 @@ class TestJobQueue(QueueTestBase):
         jobqueue.worker_loop(self.pc, {"gen": handle_gen}, once=True, say=logs.append)
         self.assertEqual(len(seen), 1)
 
+    def test_outputs_outside_checkout(self):
+        """PC 产出写在仓库外的 files_root：回传路径仍是仓库相对路径，PC 检出里不留未跟踪文件。"""
+        job = jobqueue.submit(self.mac, "gen", {"spec": {"clip": "c2"}, "seed": 1, "n": 1})
+        work = self.tmp / "pc-worker-out"
+
+        def handle_gen(payload):
+            d = work / "library" / "kimodo_runs" / "c2" / "r1"
+            d.mkdir(parents=True)
+            p = d / "sample_00.json"
+            p.write_text('{"i": 0}', encoding="utf-8")
+            return [p]
+
+        jobqueue.worker_loop(self.pc, {"gen": handle_gen}, once=True, say=lambda s: None, files_root=work)
+        status = jobqueue.wait(self.mac, job, timeout_s=5, poll_s=0.1)
+        self.assertEqual(status["files"], ["library/kimodo_runs/c2/r1/sample_00.json"])
+        self.assertTrue((self.mac / "library/kimodo_runs/c2/r1/sample_00.json").exists())
+        self.assertFalse((self.pc / "library").exists())
+
     def test_error_propagates(self):
         job = jobqueue.submit(self.mac, "repair", {"run": "library/kimodo_runs/x/r0", "sample": "sample_00",
                                                    "frames": [3, 9], "prompt": None})

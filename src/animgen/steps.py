@@ -166,7 +166,47 @@ def _capture_one(studio, c, spec: MotionSpec, out: Path, n_frames: int, chk) -> 
             "hard_check": [i.__dict__ for i in chk.issues], "metrics": chk.metrics,
             "repaired_from": c.meta.get("repaired_from"),
             **({"loop": {k: lp.get(k) for k in ("period_s", "speed", "heading_deg", "match_pose_rad", "seam_extra_deg",
-                                                 "footsteps", "window")}} if looped else {"power": _power(c)})}
+                                                 "footsteps", "window")}} if looped else {"power": _power(c), **_timeline_ref(c)})}
+
+
+def _timeline_ref(c) -> dict[str, Any]:
+    """多段时间轴的参考（给评审看，FK 测的）：分段、手速峰落在哪段；以及双手靠近头部的帧占比。"""
+    from animgen.tools import timeline
+
+    out: dict[str, Any] = {}
+    try:
+        segs = timeline.candidate_segments(c)
+        if segs:
+            out["segments"] = [{k: s[k] for k in ("label", "prompt", "start", "end")} for s in segs]
+            out["timing"] = timeline.timing(c, segs)
+        out["hands_head"] = timeline.hands_near_head(c)
+        out["reach"] = timeline.reach(c)
+    except Exception:  # noqa: BLE001  参考信息，算不出来就不给
+        pass
+    return out
+
+
+def _timeline_lines(c: dict[str, Any]) -> list[str]:
+    lines = []
+    if c.get("segments"):
+        segs = "；".join(f"{s['label']} 第 {s['start']}–{s['end'] - 1} 帧" for s in c["segments"])
+        lines.append(f"- 分段（多段描述时间轴）：{segs}")
+        t = c.get("timing")
+        if t:
+            per = "，".join(f"{x['label']} {x['mean_hand_speed']}" for x in t["segments"])
+            lines.append(f"- 节奏（FK 参考）：手速峰在第 {t['peak_frame']} 帧，落在 {t['peak_segment']} 段；"
+                         f"各段平均手速 {per} stud/s")
+    rc = c.get("reach")
+    if rc:
+        lines.append("- 手的极限位置（FK 参考，联系表可能漏掉出拳那一瞬）：" + "；".join(
+            f"{'右手' if h == 'RightHand' else '左手'}肩高最远前伸 {v['forward']} stud（第 {v['forward_frame']} 帧），"
+            f"最高比头中心高 {v['up']} stud（第 {v['up_frame']} 帧）" for h, v in rc.items())
+            + "。手臂水平伸直时前伸约 1.7 stud，≥ 1.5 算打直")
+    hh = c.get("hands_head")
+    if hh and hh["ratio"] >= 0.1:
+        lines.append(f"- 注意：双手同时靠近头部的帧占 {round(hh['ratio'] * 100)}%（最长连续 {hh['longest']} 帧），"
+                     f"看是不是抱头、捂脸")
+    return lines
 
 
 def _power(c) -> dict[str, Any] | None:
@@ -208,7 +248,7 @@ def _write_critic_task(out: Path, spec: MotionSpec, state: dict[str, Any], lib: 
     for cid, c in state["candidates"].items():
         img = c["sheet"] or ", ".join(p for ps in c["frames"].values() for p in ps)
         lines += [f"## {cid}", f"- 时长 {c['duration_s']} 秒；来源 {c['source']} {c['source_file'] or ''}",
-                  f"- 硬指标：{c['hard_check'] or '无问题'}", *_power_line(c), f"- 图：{img}", ""]
+                  f"- 硬指标：{c['hard_check'] or '无问题'}", *_power_line(c), *_timeline_lines(c), f"- 图：{img}", ""]
     from animgen.tools.autofix import load_tag_table
 
     act = {"repair": "自动局部修复", "reject": "淘汰", "ignore": "只记录"}
@@ -217,6 +257,10 @@ def _write_critic_task(out: Path, spec: MotionSpec, state: dict[str, Any], lib: 
               "## 错误标签（只能从这里选，写进 tags，带帧段）", "",
               *[f"- `{k}`：{v['label']}（{act[v['action']]}）" for k, v in tags.items() if v["source"] != "auto"],
               "", "硬指标的标签（joint_flip、foot_slide 等）会自动加上，不用重复写。", "",
+              *(["带“分段”的候选是按多段描述时间轴生成的：对着联系表的时间位置检查每段有没有做它那段描述的动作，"
+                 "出手（手速峰）应落在出手那段。段界处的停顿、跳变也要看。某段没做到用 `pose_not_reached`（带那段的帧），"
+                 "整体节奏错位用 `timing_off`。", ""]
+                if any(c.get("segments") for c in state["candidates"].values()) else []),
               "## 输出", "", f"把下面格式的 JSON 写进 `{out / 'reviews.json'}`，然后运行 `animgen rank {spec.clip}`：",
               "", REVIEW_FORMAT, ""]
     p = out / "critic_task.md"

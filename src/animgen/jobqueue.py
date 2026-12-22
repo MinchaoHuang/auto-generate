@@ -15,8 +15,12 @@ job_id = <UTC yyyymmddHHMMSS>-<kind>-<6 位随机十六进制>。
   ensure_worktree(repo_root, remote, branch) -> Path
   submit(repo_root, kind, payload, ...) -> job_id
   wait(repo_root, job_id, timeout_s, poll_s, ...) -> status dict
-  worker_loop(repo_root, handlers, poll_s, once, say, ...)
-  make_kimodo_handlers(cfg) -> {"gen": ..., "repair": ...}
+  worker_loop(repo_root, handlers, poll_s, once, say, ..., files_root=None)
+  make_kimodo_handlers(cfg, work_root) -> {"gen": ..., "repair": ...}
+
+PC 上的产出不写进 PC 的仓库检出，而是写到仓库外的 work_root（默认和仓库同级的 `<仓库名>-worker-out/`，
+可用 [generators.kimodo] worker_dir 改），目录布局和仓库一样（library/kimodo_runs/...）。否则 Mac 把同一批
+文件提交进分支后，PC 上 git pull 会因为这些未跟踪文件同名而失败。
   worker(cfg, poll_s, once)                     `animgen worker` 调这个（PC 上，配 config/animgen.pc.toml）
 
 git 一律用 subprocess 调用、显式 cwd，Windows（git-bash / cmd）和 macOS 都能用。提交身份沿用仓库配置；
@@ -278,13 +282,14 @@ def _rel_to_repo(repo_root: Path, p: str | os.PathLike) -> str:
     if not p.is_absolute():
         p = repo_root / p
     try:
-        return p.resolve().relative_to(repo_root).as_posix()
+        return p.resolve().relative_to(repo_root.resolve()).as_posix()
     except ValueError:
         raise RuntimeError(f"handler 返回了仓库外的文件：{p}") from None
 
 
 def _run_job(repo_root: Path, wt: Path, job_id: str, handlers: dict[str, Callable[[dict], list]],
-             remote: str, branch: str, say: Callable[[str], None]) -> dict:
+             remote: str, branch: str, say: Callable[[str], None], files_root: Path | None = None) -> dict:
+    files_root = files_root or repo_root
     job = wt / "jobs" / job_id
     req = _read_json(job / "request.json") or {}
     kind = req.get("kind")
@@ -298,7 +303,7 @@ def _run_job(repo_root: Path, wt: Path, job_id: str, handlers: dict[str, Callabl
     try:
         if kind not in handlers:
             raise ValueError(f"worker 不认识任务类型 {kind!r}（可处理：{', '.join(handlers)}）")
-        files = [_rel_to_repo(repo_root, f) for f in handlers[kind](req.get("payload") or {})]
+        files = [_rel_to_repo(files_root, f) for f in handlers[kind](req.get("payload") or {})]
         files = sorted(dict.fromkeys(files))
         status = {"state": "done", "error": "", "files": files}
     except Exception as e:  # noqa: BLE001  handler 出什么错都不能让循环退出
@@ -313,7 +318,7 @@ def _run_job(repo_root: Path, wt: Path, job_id: str, handlers: dict[str, Callabl
         for rel in files:
             dst = out / rel
             dst.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(repo_root / rel, dst)
+            shutil.copyfile(files_root / rel, dst)
         _write_json(job / "status.json", status)
         _commit_push(wt, [f"jobs/{job_id}"], f"queue: {status['state']} {job_id}", remote, branch)
     say(f"[worker] {job_id}: {status['state']} in {status['elapsed_s']}s"
@@ -323,10 +328,13 @@ def _run_job(repo_root: Path, wt: Path, job_id: str, handlers: dict[str, Callabl
 
 def worker_loop(repo_root: str | os.PathLike, handlers: dict[str, Callable[[dict], list]], poll_s: float = 10,
                 once: bool = False, say: Callable[[str], None] = print,
-                remote: str = DEFAULT_REMOTE, branch: str = DEFAULT_BRANCH) -> None:
+                remote: str = DEFAULT_REMOTE, branch: str = DEFAULT_BRANCH,
+                files_root: str | os.PathLike | None = None) -> None:
     """拉队列、按从旧到新执行待办任务，回传结果。once=True 时把当前待办做完就返回。
-    handler 抛错只记成该任务的 error，git 出错只打印后等下一轮，循环本身不退出。"""
+    handler 抛错只记成该任务的 error，git 出错只打印后等下一轮，循环本身不退出。
+    files_root：handler 返回的文件按它算相对路径（默认 repo_root）；PC 上传 work_root，产出不留在仓库检出里。"""
     repo_root = Path(repo_root).resolve()
+    files_root = Path(files_root).resolve() if files_root else repo_root
     wt = ensure_worktree(repo_root, remote, branch)
     say(f"[worker] watching {remote}/{branch} in {wt} (kinds: {', '.join(handlers)})")
     while True:
@@ -335,7 +343,7 @@ def worker_loop(repo_root: str | os.PathLike, handlers: dict[str, Callable[[dict
                 _sync(wt, remote, branch)
                 pending = _pending_jobs(wt)
             for job_id in pending:
-                _run_job(repo_root, wt, job_id, handlers, remote, branch, say)
+                _run_job(repo_root, wt, job_id, handlers, remote, branch, say, files_root)
         except GitError as e:
             if once:
                 raise
@@ -358,20 +366,40 @@ def _committable(root: Path, recursive: bool) -> list[Path]:
     return sorted(out)
 
 
-def make_kimodo_handlers(cfg) -> dict[str, Callable[[dict], list[Path]]]:
-    """PC 端的任务处理：用 cfg 里的 [generators.kimodo] 设置建一个 mode = "wsl" 的 KimodoGenerator。"""
+def default_work_root(repo_root: Path, settings: dict | None = None) -> Path:
+    """PC 产出的落盘目录：[generators.kimodo] worker_dir，默认和仓库同级的 <仓库名>-worker-out/。"""
+    w = (settings or {}).get("worker_dir")
+    if w:
+        p = Path(w).expanduser()
+        return p if p.is_absolute() else (repo_root / p).resolve()
+    return repo_root.resolve().parent / f"{repo_root.resolve().name}-worker-out"
+
+
+def make_kimodo_handlers(cfg, work_root: Path | None = None) -> dict[str, Callable[[dict], list[Path]]]:
+    """PC 端的任务处理：用 cfg 里的 [generators.kimodo] 设置建一个 mode = "wsl" 的 KimodoGenerator。
+    产出写到 work_root/library/kimodo_runs/...（仓库外），返回的路径要按 work_root 算相对路径。"""
+    from animgen.config import REPO_ROOT
     from animgen.datatypes import MotionSpec
     from animgen.tools.generators import KimodoGenerator
 
     settings = dict(cfg.generators.get("kimodo", {}))
     settings["mode"] = "wsl"
+    work_root = Path(work_root or default_work_root(REPO_ROOT, settings)).resolve()
+    runs = Path(settings.get("runs_dir", "library/kimodo_runs"))
+    if runs.is_absolute():
+        raise ValueError("worker 的 runs_dir 要写仓库相对路径，产出会放到 work_root 下的同一位置")
+    settings["runs_dir"] = str(work_root / runs)
+    (work_root / runs).mkdir(parents=True, exist_ok=True)
     gen = KimodoGenerator(settings)
 
     def handle_gen(payload: dict) -> list[Path]:
         spec = MotionSpec.from_dict(payload["spec"])
         seed, n = int(payload.get("seed", 0)), int(payload.get("n", 1))
-        if not (spec.kimodo or {}).get("prompt"):
-            raise ValueError("spec.kimodo.prompt 为空")
+        from animgen.tools.timeline import validate_spec
+
+        errs = validate_spec(spec)
+        if errs:
+            raise ValueError("kimodo spec 有问题：" + "；".join(errs))
         d = gen.run_dir(spec, seed)
         if len(list(d.glob("sample_*.json"))) < n:  # 已有足够样本就不重跑（和 generate 的逻辑一致）
             gen._gen_wsl(spec, d, seed, n)
@@ -384,8 +412,13 @@ def make_kimodo_handlers(cfg) -> dict[str, Callable[[dict], list[Path]]]:
         run = Path(payload["run"])
         if run.is_absolute() or ".." in run.parts:
             raise ValueError(f"run 要是仓库内的相对路径：{payload['run']}")
-        run_dir = gen.repo / run
+        run_dir = work_root / run
         sample = payload["sample"]
+        if not (run_dir / f"{sample}.json").exists() and (gen.repo / run / f"{sample}.json").exists():
+            # run 是改目录之前生成、已经进了 git 的：把它顶层的 json 复制到 work_root 再修
+            run_dir.mkdir(parents=True, exist_ok=True)
+            for f in (gen.repo / run).glob("*.json"):
+                shutil.copyfile(f, run_dir / f.name)
         a, b = (int(x) for x in payload["frames"])
         prompt = payload.get("prompt") or None
         if not (run_dir / f"{sample}.json").exists():
@@ -406,5 +439,8 @@ def worker(cfg, poll_s: float = 10, once: bool = False) -> None:
     from animgen.config import REPO_ROOT
 
     k = cfg.generators.get("kimodo", {})
-    worker_loop(REPO_ROOT, make_kimodo_handlers(cfg), poll_s=poll_s, once=once,
-                remote=k.get("queue_remote", DEFAULT_REMOTE), branch=k.get("queue_branch", DEFAULT_BRANCH))
+    work_root = default_work_root(REPO_ROOT, k)
+    print(f"[worker] 产出写到 {work_root}（仓库外，避免挡住 git pull）", flush=True)
+    worker_loop(REPO_ROOT, make_kimodo_handlers(cfg, work_root), poll_s=poll_s, once=once,
+                remote=k.get("queue_remote", DEFAULT_REMOTE), branch=k.get("queue_branch", DEFAULT_BRANCH),
+                files_root=work_root)

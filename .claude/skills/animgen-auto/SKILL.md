@@ -28,6 +28,7 @@ description: 全自动做动作（主入口）：用户给一句或几句自然�
 ## 1. 写 spec
 每句话一个 spec，写 `library/specs/<clip>.json`。怎么写（字段、`kimodo.variants` 的多样性、约束放哪、候选数）
 **照 `animgen-produce-clip` 第 1 步**，这里不重复。原句记在 `request` 字段。批量时 clip 名用同一个前缀。
+**出招、连招这类有先后阶段的动作写成多段描述时间轴**（`kimodo.segments`，你自己按这句话拆段，规则见 `animgen-produce-clip` 第 1 步）。
 **prompt 别写 fist、chin 这类词**：Kimodo 看到它们常生成双手抱头、捂脸的动作（batch1 直拳、auto2 上勾拳都踩过）。出拳类改写成手臂的轨迹和方向，例如 “drives the right arm up from the hip in a short rising arc, ending above the shoulder” 代替 “uppercut to the chin with the fist”；需要握拳时只写 “closed hand”。
 
 ## 2. 出候选

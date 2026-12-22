@@ -26,6 +26,21 @@ description: 为 Infinity Elements 做一个 R15 人形动作：输入只是一�
      也可以直接写 `{SOMA 骨骼: [左, 上, 前]}` 朝向）。起止帧放 `idle`，高潮帧放目标姿势，节奏会跟着约束走。
      例子：`library/specs/mvp4_aura_power_showcase.json`。
      **prompt 别写 fist、chin 这类词**：Kimodo 看到它们常生成双手抱头、捂脸的动作（batch1 直拳、auto2 上勾拳都踩过）。出拳类改写成手臂的轨迹和方向，例如 “drives the right arm up from the hip in a short rising arc, ending above the shoulder” 代替 “uppercut to the chin with the fist”；需要握拳时只写 “closed hand”。
+   - **多段描述时间轴**（`kimodo.segments`，2026-12-21 起）：有明确先后节奏的动作（出招、连招、蓄力后释放、起跳落地）
+     **由你把这句话拆成 2–4 段**，人不用写分段。每段 `{"label", "duration", "prompt"}`，例如直拳拆成
+     windup 0.5 秒（抬手、重心后移）→ strike 0.8 秒（手臂沿直线打出、急停）→ recover 0.7 秒（收回、站好）。规则：
+     - 每段 prompt 是完整的一句英文，只写这一段身体在做什么，不写“然后”；各段主语一致（都写 A person）。
+     - 从第 2 段起，每段前 5 帧被用来接上一段的末尾（Kimodo 的过渡约束），这几帧基本不动。所以**出手段要 0.7–0.9 秒**，
+       不能按真实出拳时长写 0.4 秒：2026-12-22 实测出手段 0.4–0.5 秒时一半以上候选的手速峰落在蓄力段，出手段几乎不动；
+       拉长到 0.8–0.9 秒后上勾拳 83% 的峰落在出手段。蓄力 0.5–0.6 秒，收招 0.7–1.0 秒，任何一段不短于 0.3 秒。
+     - 各段时长加起来等于 `frames / fps`（`animgen` 会检查），总长不超过 10 秒。写了 segments 就不用写 `prompt`/`duration`。
+     - `keyposes` 的帧号是整段的全局帧号。出招类除了第 0 帧 idle，可以在出手段放一帧出招姿势（比如手臂打直），
+       在收招段放一帧双手胸前的护架：2026-12-22 直拳实测护架约束让收招双手停在脸前从 4/12 降到 0/12。
+       例子：`library/specs/ms_punch_straight_seg4.json`。
+     - 不要在 prompt 里写转胯、拧身（twist the hips）：实测 Kimodo 会把它当成准备动作，手速峰提前到蓄力段。
+     - variant 里可以各自写 `segments`（不同说法、不同段长都算多样性），也可以混一个只写 `prompt` 的一句话 variant。
+     - 待机、走跑循环、单一姿态的展示这类没有先后阶段的动作，继续用一句话。
+     例子：`library/specs/ms_uppercut_seg2.json`。生成后评审任务里会列出每个候选的分段、手速峰落在哪段，以及双手贴头的帧占比。
    - **kimodo 候选要有差别**：同一句 prompt 加多帧全身约束，出来的候选几乎一样（Max 2026-12-20 反馈）。写 `kimodo.variants`：
      2–3 种说法（你来改写，动作含义不变、措辞和细节不同），约束松紧也错开：一个只约束起始 idle 和高潮帧全身，
      一个高潮帧只约束手（`"mode": "hands"`），一个不加约束只靠文字。每个 variant 自己一个 seed。
@@ -36,6 +51,22 @@ description: 为 Infinity Elements 做一个 R15 人形动作：输入只是一�
    - 起止默认接 `idle_default`，但 clip 里不烘焙过渡（Max 2026-12-17 决定），游戏播放时用 `fadeTime` 淡入淡出；`animgen preview` 会按离 idle 的远近给出建议 fadeTime（写在候选的 `meta.fade`）。需要烘焙时在 spec 里写 `"conform": {"bake_transitions": true}`。
    - `contacts` 写每只脚着地的帧段，硬指标据此查脚滑；特效不写在 spec 里，动作选定后另写 `out/<clip>/vfx.json`（见 `animgen-vfx`）。
    - `n_candidates`：mixamo 一般 3 到 4；kimodo 写 6（3 个 variant × 2）。
+
+### 循环动作（走、跑、待机）
+走、跑、慢跑、冲刺、各种待机这类要循环播放的动作，spec 写 `"loop": true`，系统自动在生成的长动作里找最顺的一个周期、
+切出来做成首尾无缝的循环（`src/animgen/tools/loop.py`，2026-12-21）。例子：`library/specs/loop_walk.json`、`loop_run.json`、`loop_idle.json`。
+- `start_pose` / `end_pose` 写 `null`（循环不接 idle）；`priority` 走跑写 `Movement`、待机写 `Idle`；`category` 走跑写 `locomotion`、待机写 `idle`（各有 rubric）。
+- `kimodo.duration` 写长一点：走 6 秒、跑 6 秒、待机 8 秒。开头约 0.6 秒是从站立起步，会被跳过；要能放下好几个周期。
+- 走跑**不要加姿势约束**（约束会把髋钉在原点，人走不出去）；待机可以在第 0 帧放 `idle`。prompt 写 “in a straight line, at a steady pace”，让模型匀速直线走。
+- `conform.loop` 给周期范围（秒）：走 `{"min_s": 0.8, "max_s": 2.6}`，跑 `{"min_s": 0.5, "max_s": 1.8}`，待机 `{"min_s": 1.5, "max_s": 4.0}`。
+  默认 `in_place: true`：去掉根的水平位移，游戏里由 Humanoid 推着走；去掉的平均速度记成“自然速度”。
+- 候选的 `meta.loop` 里有：周期、自然速度（stud/s）、方向偏差、找到的源帧段、首尾差、接缝多出的角加速度、落脚帧（用 Kimodo 自带的触地标记）。
+  硬指标：首尾差大于 `loop_seam_tol`、接缝比原动作多出的角加速度大于 `loop_seam_jerk_deg` 报 `loop_seam`；
+  按自然速度推着走时站立脚在世界里滑超过 `loop_foot_slide_tol` 报 `foot_slide`；斜着走报 warn。
+  周期里动得最多的关节转不到 `loop_min_motion_deg`（3°）报 `stiff` warn（待机像雕像）。
+  走跑只在“巡航速度”段里找周期：Kimodo 常常最后一秒减速停下，停下那段首尾也对得上，不筛会切出原地踏步。
+- 截帧对循环动作改成从正侧面拍，6 帧均匀取在一圈里。
+- 游戏里：`track.Looped = true`，移动时 `track:AdjustSpeed(当前速度 / 自然速度)`，脚才不滑；导出的 `<clip>.vfx.luau` 开头有说明。
 
 ## 2. 出候选并截帧
 `animgen preview library/specs/<clip>.json`。约 20 到 30 秒；输出里有 `critic_task`（评审任务文件）和每个候选的联系表。

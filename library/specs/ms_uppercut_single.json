@@ -1,0 +1,66 @@
+{
+  "clip": "ms_uppercut_single",
+  "category": "combat",
+  "request": "向前跨一步，右手猛地打出一记上勾拳",
+  "text": "右手上勾拳：屈膝下沉、右手放低蓄力，右臂从髋部向上猛力勾起过头、急停，然后放下站好",
+  "router_hint": "kimodo",
+  "fps": 30,
+  "frames": 75,
+  "start_pose": "idle_default",
+  "end_pose": "idle_default",
+  "n_candidates": 6,
+  "test_bodies": [
+    "Masculine",
+    "Feminine",
+    "Block"
+  ],
+  "kimodo": {
+    "keyposes": [
+      {
+        "frame": 0,
+        "pose": "idle"
+      }
+    ],
+    "variants": [
+      {
+        "label": "single_a_traj",
+        "n": 2,
+        "keyposes": [
+          {
+            "frame": 0,
+            "pose": "idle"
+          }
+        ],
+        "prompt": "A person bends the knees and dips the body, lowering the right hand beside the right hip, then drives the right arm up from the hip in a fast rising arc, extending upward until the hand is above the head, and stops sharply, then lowers the right arm and straightens up into a relaxed standing pose.",
+        "duration": 2.5
+      },
+      {
+        "label": "single_b_boxing",
+        "n": 2,
+        "keyposes": [
+          {
+            "frame": 0,
+            "pose": "idle"
+          }
+        ],
+        "prompt": "A boxer crouches slightly and drops the right fist low, then throws a powerful right uppercut to the opponent's chin with the fist, then returns the fist to the guard, then relaxes and stands normally.",
+        "duration": 2.5
+      },
+      {
+        "label": "single_c_body",
+        "n": 2,
+        "keyposes": [
+          {
+            "frame": 0,
+            "pose": "idle"
+          }
+        ],
+        "prompt": "A person steps forward with the left foot and sinks the weight down, the right arm hanging low, then swings the right arm upward hard from low to high, like hitting a ball upward, stopping at head height, then lowers the arm and returns to a neutral standing pose.",
+        "duration": 2.5
+      }
+    ],
+    "prompt": "A person bends the knees and dips the body, lowering the right hand beside the right hip, then drives the right arm up from the hip in a fast rising arc, extending upward until the hand is above the head, and stops sharply, then lowers the right arm and straightens up into a relaxed standing pose.",
+    "duration": 2.5
+  },
+  "note": "多段时间轴对比实验（2026-12-21）：seg 和 single 两个 spec 的三种说法内容相同，single 把三段用 then 连成一句；b_boxing 故意用 fist、chin、guard 这类容易出双手抱头的词"
+}
