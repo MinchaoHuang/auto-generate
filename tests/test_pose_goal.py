@@ -47,10 +47,11 @@ class PoseGoalTest(unittest.TestCase):
         goals = [{"feet": LUNGE["feet"], "weight": w, "drop": 0.35} for w in (0.2, 0.5, 0.8)]
         kps = pg.compile_keyposes([{"frame": 10 * i, "goal": g} for i, g in enumerate(goals)])
         frames = [pc.keypose_candidate(kps[min(2, round(f / 10))]["pose"], kps[min(2, round(f / 10))]["yaw"]) for f in range(21)]
-        c = Candidate("t", "t", "R15", 30, 21, {j: [x.rotations[j][0] for x in frames] for j in r15.JOINTS}, [[0.0, 0.0, 0.0] for _ in range(21)])
+        c = Candidate("t", "t", "R15", 30, 21, {j: [x.rotations[j][0] for x in frames] for j in r15.JOINTS}, [[0.0, -kps[1]["solved"]["drop"], 0.0] for _ in range(21)])
         pg.anchor(c, kps, smooth=0)
-        f = [mo.fk_frame(c, i)["RightFoot"][1] for i in range(21)]
-        self.assertLess(max(math.dist(f[0][::2], x[::2]) for x in f), 0.08)
+        for foot in ("LeftFoot", "RightFoot"):  # 两只脚都踩在原处
+            f = [mo.fk_frame(c, i)[foot][1] for i in range(21)]
+            self.assertLess(max(math.dist(f[0], x) for x in f), 0.12)
         self.assertAlmostEqual(-c.root[20][2] + c.root[0][2], 0.6 * 1.5, delta=0.06)
 
 

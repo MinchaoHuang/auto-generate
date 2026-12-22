@@ -12,7 +12,8 @@ keypose 里用 "goal" 代替 "pose"（单位 stud；水平坐标 [左, 前]，�
 手够不到而且没写 Chest 时，会自动加一点前倾和转胸（写在结果的 notes 里）。
 
 骨盆位移怎么到成品里：PC 现在的代码把每个约束帧的骨盆水平位置钉在原点，所以发过去的是“脚相对骨盆”的正确姿势；
-生成回来后 `anchor` 按踩地脚的目标点把整个人平移回去，重心就真的往前走了，踩地脚也不滑。
+生成回来后 `anchor` 按踩地脚的目标点把整个人平移回去，重心就真的往前走了，踩地脚用腿 IK 钉住（`lock_feet`），
+迈步时会抬脚。
 PC 更新到支持 root_dz 之后，也不用改 spec。
 """
 
@@ -283,7 +284,102 @@ def anchor(cand: Candidate, keyposes: list[dict[str, Any]], smooth: int = 2) -> 
         w = pin[max(0, f - smooth):f + smooth + 1]
         d = [sum(x[i] for x in w) / len(w) for i in range(2)]
         cand.root[f] = [round(cand.root[f][0] - d[0], 4), cand.root[f][1], round(cand.root[f][2] - d[1], 4)]
+    locked = lock_feet(cand, kps)
+    if locked:
+        cand.meta["feet_locked"] = locked
     cand.foot_pos = mo.compute_feet(cand)
     xs = [[-r[0], -r[2]] for r in cand.root]
     cand.meta["anchored"] = {"pelvis_forward_max": round(max(x[1] for x in xs), 2), "pelvis_forward_min": round(min(x[1] for x in xs), 2)}
     return cand
+
+
+def _foot_rot(yaw: float, heel: float) -> mx.M3:
+    """脚块的世界旋转（Roblox 坐标）：先抬脚跟，再转脚尖。"""
+    a = -math.radians(heel)
+    pitch = [[1.0, 0.0, 0.0], [0.0, math.cos(a), -math.sin(a)], [0.0, math.sin(a), math.cos(a)]]
+    return mx.mul(pc._yaw(yaw), pitch)
+
+
+def lock_feet(cand: Candidate, kps: list[dict[str, Any]], ease: int = 4) -> dict[str, int]:
+    """相邻关键帧里都踩地的脚用腿 IK 钉在目标点上（位置和朝向）；落点变了就在中间走一步：
+    什么时候迈看模型自己的脚走到一半的时刻，迈步时抬脚，免得贴着地面滑。腾空或直接写腿朝向的区间不管，边上 ease 帧内放开。
+    返回每只脚钉住的帧数。原地改腿的关节，不动骨盆和上身。"""
+    st = stand()["feet"]
+    n = cand.frames
+    out: dict[str, int] = {}
+    g_y = mo.ground_y()
+    for s in SIDES:
+        w = [0.0] * n
+        aim: list[tuple[list[float], float, float, float]] = [([0.0, 0.0], 0.0, 0.0, 0.0)] * n  # 落点、脚尖朝向、脚跟抬起、离地
+        keys = []
+        for k in kps:
+            g = k.get("goal") or {}
+            plant = (k.get("solved") or {}).get("plant", st).get(s)
+            keys.append((k["frame"], plant, float((g.get("foot_yaw") or {}).get(s, 0.0)), float((g.get("heel") or {}).get(s, 0.0))))
+        for (f0, p0, y0, h0), (f1, p1, y1, h1) in zip(keys, keys[1:]):
+            if not p0 or not p1:
+                continue
+            dist = math.dist(p0, p1)
+            a, b = float(f0), float(f1)
+            if dist >= 0.05:
+                half = min((f1 - f0) / 2, max(3.0, 3.0 + 2.5 * dist))
+                mid = _crossing(cand, s, f0, f1, p0, p1)
+                mid = min(max(mid, f0 + half), f1 - half)
+                a, b = mid - half, mid + half
+            for f in range(f0, f1 + 1):
+                u = min(1.0, max(0.0, (f - a) / max(1e-6, b - a)))
+                t = u * u * (3 - 2 * u)
+                lift = min(0.35, 0.25 * dist) * math.sin(math.pi * u) if dist >= 0.05 else 0.0
+                w[f] = 1.0
+                aim[f] = ([p0[i] + (p1[i] - p0[i]) * t for i in range(2)], y0 + (y1 - y0) * t, h0 + (h1 - h0) * t, lift)
+        full = [f for f in range(n) if w[f] == 1.0]
+        if not full:
+            continue
+        for f in range(n):
+            if w[f] < 1.0:
+                near = min(full, key=lambda x: abs(x - f))
+                if abs(near - f) <= ease:
+                    t = 1 - abs(near - f) / (ease + 1)
+                    w[f], aim[f] = t * t * (3 - 2 * t), aim[near]
+        for f in range(n):
+            if w[f] > 0:
+                _pin_leg(cand, f, s, aim[f], w[f], g_y)
+        out[s] = len(full)
+    return out
+
+
+def _crossing(cand: Candidate, s: str, f0: int, f1: int, p0: list[float], p1: list[float]) -> float:
+    """模型自己的脚从 p0 走到 p1 一半的帧。"""
+    d = [p1[i] - p0[i] for i in range(2)]
+    dd = d[0] ** 2 + d[1] ** 2
+    for f in range(f0, f1 + 1):
+        p = mo.fk_frame(cand, f)[f"{s}Foot"][1]
+        if ((-p[0] - p0[0]) * d[0] + (-p[2] - p0[1]) * d[1]) / dd >= 0.5:
+            return float(f)
+    return (f0 + f1) / 2
+
+
+def _pin_leg(cand: Candidate, f: int, s: str, aim: tuple[list[float], float, float, float], w: float, g_y: float) -> None:
+    parts = mo.fk_frame(cand, f)
+    up, lo, ft = f"{s}UpperLeg", f"{s}LowerLeg", f"{s}Foot"
+    Rf, pf = parts[ft]
+    Rt = _foot_rot(aim[1], aim[2])
+    low = mo.part_lowest_y(Rt, [0.0, 0.0, 0.0], r15.PART_SIZES[ft])
+    target = [-aim[0][0], g_y - low + aim[3], -aim[0][1]]
+    pos = [pf[i] + w * (target[i] - pf[i]) for i in range(3)]
+    R = mo.q_to_m(mo.slerp(mo.m_to_q(Rf), mo.m_to_q(Rt), w))
+    a1 = mx.mv(R, r15.JOINT_OFFSETS[ft][1])
+    ankle = [pos[i] + a1[i] for i in range(3)]
+    hip, knee = _joint(parts, up), _joint(parts, lo)
+    old_thigh = mx.norm(mx.sub(knee, hip))
+    old_shin = mx.norm(mx.sub(_joint(parts, ft), knee))
+    axis = mx.norm(mx.sub(ankle, hip))
+    bend = mx.sub(knee, [hip[i] + axis[i] * mx.dot(mx.sub(knee, hip), axis) for i in range(3)])
+    fwd = mx.mv(R, [0.0, 0.0, -1.0])
+    bend = [bend[i] + 0.15 * fwd[i] for i in range(3)]  # 腿快伸直时膝盖方向不稳，用脚尖方向托底
+    thigh, shin, _ = _two_bone(mx.sub(ankle, hip), bend)
+    Ru = mx.mul(mx.align(old_thigh, thigh), parts[up][0])
+    Rl = mx.mul(mx.align(old_shin, shin), parts[lo][0])
+    parent = parts["LowerTorso"][0]
+    for part, a, b in ((up, parent, Ru), (lo, Ru, Rl), (ft, Rl, R)):
+        cand.rotations[part][f] = [round(x, 5) for x in mx.euler_xyz(mx.mul(mx.tr(a), b))]
