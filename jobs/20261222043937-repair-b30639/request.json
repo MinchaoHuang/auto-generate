@@ -1,0 +1,15 @@
+{
+  "kind": "repair",
+  "created": "2026-12-22T04:39:38+00:00",
+  "payload": {
+    "clip": "e2e_npc_bow",
+    "run": "library/kimodo_runs/e2e_npc_bow/r0",
+    "sample": "sample_04",
+    "frames": [
+      15,
+      80
+    ],
+    "prompt": "A courteous host places the right hand on the chest, takes a slow deep bow toward a guest by folding forward at the waist, pauses at the lowest point, then rises back to an upright stance and relaxes the arm. The key pose is reached clearly and fully, and held for a moment. The arms and hands stay clear of the body and head.",
+    "force": false
+  }
+}
