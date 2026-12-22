@@ -1,0 +1,497 @@
+{
+  "kind": "gen",
+  "created": "2026-12-22T04:39:32+00:00",
+  "payload": {
+    "spec": {
+      "clip": "e2e_npc_bow_v2",
+      "category": "npc",
+      "text": "NPC 鞠躬致意：站定，右手抬到胸前轻按胸口，从髋部前折、背打直、低头深深鞠一躬，低点略停，再慢慢直起身，右手放下回到站立；左臂自然下垂，双脚不动",
+      "router_hint": "kimodo",
+      "rig": "R15",
+      "fps": 30,
+      "frames": 108,
+      "loop": false,
+      "priority": "Action",
+      "start_pose": "idle_default",
+      "end_pose": "idle_default",
+      "keyframes": [],
+      "contacts": {
+        "LeftFoot": [
+          [
+            0,
+            107
+          ]
+        ],
+        "RightFoot": [
+          [
+            0,
+            107
+          ]
+        ]
+      },
+      "test_bodies": [
+        "Masculine",
+        "Feminine",
+        "Block"
+      ],
+      "n_candidates": 6,
+      "vfx": [],
+      "procedural": [],
+      "kimodo": {
+        "variants": [
+          {
+            "label": "bow_full",
+            "n": 2,
+            "segments": [
+              {
+                "label": "hand_to_chest",
+                "duration": 0.9,
+                "prompt": "A person stands upright and brings the right hand up to rest flat on the chest, while the left arm hangs at the side."
+              },
+              {
+                "label": "bow",
+                "duration": 1.3,
+                "prompt": "A person keeps the right hand on the chest and bows deeply, bending forward from the hips with a straight back and lowered head until the upper body is nearly level."
+              },
+              {
+                "label": "rise",
+                "duration": 1.4,
+                "prompt": "A person slowly straightens the back up to a tall standing position, then lowers the right hand from the chest down to the side."
+              }
+            ],
+            "keyposes": [
+              {
+                "frame": 0,
+                "pose": "idle"
+              },
+              {
+                "frame": 24,
+                "pose": {
+                  "Chest": [
+                    0.0,
+                    1.0,
+                    0.03
+                  ],
+                  "LeftArm": [
+                    0.18,
+                    -1.0,
+                    0.02
+                  ],
+                  "RightArm": [
+                    0.55,
+                    -0.64,
+                    0.53
+                  ],
+                  "LeftForeArm": [
+                    0.1,
+                    -1.0,
+                    0.12
+                  ],
+                  "RightForeArm": [
+                    0.96,
+                    0.12,
+                    0.25
+                  ],
+                  "Head": [
+                    0.0,
+                    1.0,
+                    0.05
+                  ]
+                }
+              },
+              {
+                "frame": 52,
+                "pose": {
+                  "Chest": [
+                    0.0,
+                    0.4,
+                    0.92
+                  ],
+                  "LeftArm": [
+                    0.15,
+                    -1,
+                    0.0
+                  ],
+                  "RightArm": [
+                    0.46,
+                    -0.89,
+                    0.02
+                  ],
+                  "LeftForeArm": [
+                    0.1,
+                    -1.0,
+                    0.12
+                  ],
+                  "RightForeArm": [
+                    0.87,
+                    -0.34,
+                    -0.35
+                  ],
+                  "LeftLeg": [
+                    0.0,
+                    -1.0,
+                    0.0
+                  ],
+                  "RightLeg": [
+                    0.0,
+                    -1.0,
+                    0.0
+                  ],
+                  "Hips": [
+                    0.0,
+                    0.8,
+                    0.6
+                  ],
+                  "Head": [
+                    0.0,
+                    0.45,
+                    0.89
+                  ]
+                }
+              },
+              {
+                "frame": 64,
+                "pose": {
+                  "Chest": [
+                    0.0,
+                    0.4,
+                    0.92
+                  ],
+                  "LeftArm": [
+                    0.15,
+                    -1,
+                    0.0
+                  ],
+                  "RightArm": [
+                    0.46,
+                    -0.89,
+                    0.02
+                  ],
+                  "LeftForeArm": [
+                    0.1,
+                    -1.0,
+                    0.12
+                  ],
+                  "RightForeArm": [
+                    0.87,
+                    -0.34,
+                    -0.35
+                  ],
+                  "LeftLeg": [
+                    0.0,
+                    -1.0,
+                    0.0
+                  ],
+                  "RightLeg": [
+                    0.0,
+                    -1.0,
+                    0.0
+                  ],
+                  "Hips": [
+                    0.0,
+                    0.8,
+                    0.6
+                  ],
+                  "Head": [
+                    0.0,
+                    0.45,
+                    0.89
+                  ]
+                }
+              },
+              {
+                "frame": 88,
+                "pose": {
+                  "Chest": [
+                    0.0,
+                    1.0,
+                    0.03
+                  ],
+                  "LeftArm": [
+                    0.18,
+                    -1.0,
+                    0.02
+                  ],
+                  "RightArm": [
+                    0.55,
+                    -0.64,
+                    0.53
+                  ],
+                  "LeftForeArm": [
+                    0.1,
+                    -1.0,
+                    0.12
+                  ],
+                  "RightForeArm": [
+                    0.96,
+                    0.12,
+                    0.25
+                  ],
+                  "Head": [
+                    0.0,
+                    1.0,
+                    0.05
+                  ]
+                }
+              },
+              {
+                "frame": 107,
+                "pose": "idle"
+              }
+            ]
+          },
+          {
+            "label": "bow_deep",
+            "n": 2,
+            "segments": [
+              {
+                "label": "hand_to_chest",
+                "duration": 0.9,
+                "prompt": "A person bends the right elbow and lays the right palm over the heart, standing with both feet together."
+              },
+              {
+                "label": "bow",
+                "duration": 1.3,
+                "prompt": "A person leans the whole upper body far forward and down in a respectful deep bow, looking at the ground, right palm still over the heart and legs straight."
+              },
+              {
+                "label": "rise",
+                "duration": 1.4,
+                "prompt": "A person lifts the upper body back up until standing straight, looks ahead, and lets the right arm drop to a relaxed position."
+              }
+            ],
+            "keyposes": [
+              {
+                "frame": 0,
+                "pose": "idle"
+              },
+              {
+                "frame": 22,
+                "pose": {
+                  "Chest": [
+                    0.0,
+                    1.0,
+                    0.03
+                  ],
+                  "LeftArm": [
+                    0.18,
+                    -1.0,
+                    0.02
+                  ],
+                  "RightArm": [
+                    0.55,
+                    -0.64,
+                    0.53
+                  ],
+                  "LeftForeArm": [
+                    0.1,
+                    -1.0,
+                    0.12
+                  ],
+                  "RightForeArm": [
+                    0.96,
+                    0.12,
+                    0.25
+                  ],
+                  "Head": [
+                    0.0,
+                    1.0,
+                    0.05
+                  ]
+                }
+              },
+              {
+                "frame": 54,
+                "pose": {
+                  "Chest": [
+                    0.0,
+                    0.25,
+                    0.97
+                  ],
+                  "LeftArm": [
+                    0.18,
+                    -1.0,
+                    0.02
+                  ],
+                  "RightArm": [
+                    0.45,
+                    -0.88,
+                    -0.14
+                  ],
+                  "LeftForeArm": [
+                    0.1,
+                    -1.0,
+                    0.12
+                  ],
+                  "RightForeArm": [
+                    0.89,
+                    -0.26,
+                    -0.38
+                  ],
+                  "LeftLeg": [
+                    0.0,
+                    -1.0,
+                    0.0
+                  ],
+                  "RightLeg": [
+                    0.0,
+                    -1.0,
+                    0.0
+                  ],
+                  "Hips": [
+                    0.0,
+                    0.7,
+                    0.7
+                  ],
+                  "Head": [
+                    0.0,
+                    0.25,
+                    0.97
+                  ]
+                }
+              },
+              {
+                "frame": 62,
+                "pose": {
+                  "Chest": [
+                    0.0,
+                    0.25,
+                    0.97
+                  ],
+                  "LeftArm": [
+                    0.18,
+                    -1.0,
+                    0.02
+                  ],
+                  "RightArm": [
+                    0.45,
+                    -0.88,
+                    -0.14
+                  ],
+                  "LeftForeArm": [
+                    0.1,
+                    -1.0,
+                    0.12
+                  ],
+                  "RightForeArm": [
+                    0.89,
+                    -0.26,
+                    -0.38
+                  ],
+                  "LeftLeg": [
+                    0.0,
+                    -1.0,
+                    0.0
+                  ],
+                  "RightLeg": [
+                    0.0,
+                    -1.0,
+                    0.0
+                  ],
+                  "Hips": [
+                    0.0,
+                    0.7,
+                    0.7
+                  ],
+                  "Head": [
+                    0.0,
+                    0.25,
+                    0.97
+                  ]
+                }
+              },
+              {
+                "frame": 107,
+                "pose": "idle"
+              }
+            ]
+          },
+          {
+            "label": "bow_low_only",
+            "n": 2,
+            "segments": [
+              {
+                "label": "hand_to_chest",
+                "duration": 0.9,
+                "prompt": "A person bends the right elbow and lays the right palm over the heart, standing with both feet together."
+              },
+              {
+                "label": "bow",
+                "duration": 1.3,
+                "prompt": "A person leans the whole upper body far forward and down in a respectful deep bow, looking at the ground, right palm still over the heart and legs straight."
+              },
+              {
+                "label": "rise",
+                "duration": 1.4,
+                "prompt": "A person lifts the upper body back up until standing straight, looks ahead, and lets the right arm drop to a relaxed position."
+              }
+            ],
+            "keyposes": [
+              {
+                "frame": 0,
+                "pose": "idle"
+              },
+              {
+                "frame": 56,
+                "pose": {
+                  "Chest": [
+                    0.0,
+                    0.4,
+                    0.92
+                  ],
+                  "LeftArm": [
+                    0.15,
+                    -1,
+                    0.0
+                  ],
+                  "RightArm": [
+                    0.46,
+                    -0.89,
+                    0.02
+                  ],
+                  "LeftForeArm": [
+                    0.1,
+                    -1.0,
+                    0.12
+                  ],
+                  "RightForeArm": [
+                    0.87,
+                    -0.34,
+                    -0.35
+                  ],
+                  "LeftLeg": [
+                    0.0,
+                    -1.0,
+                    0.0
+                  ],
+                  "RightLeg": [
+                    0.0,
+                    -1.0,
+                    0.0
+                  ],
+                  "Hips": [
+                    0.0,
+                    0.8,
+                    0.6
+                  ],
+                  "Head": [
+                    0.0,
+                    0.45,
+                    0.89
+                  ]
+                }
+              },
+              {
+                "frame": 107,
+                "pose": "idle"
+              }
+            ]
+          }
+        ]
+      },
+      "conform": {}
+    },
+    "seed": 0,
+    "n": 6
+  }
+}
