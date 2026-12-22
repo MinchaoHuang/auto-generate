@@ -37,6 +37,11 @@ description: 为 Infinity Elements 做一个 R15 人形动作：输入只是一�
      - `keyposes` 的帧号是整段的全局帧号。出招类除了第 0 帧 idle，可以在出手段放一帧出招姿势（比如手臂打直），
        在收招段放一帧双手胸前的护架：2026-12-22 直拳实测护架约束让收招双手停在脸前从 4/12 降到 0/12。
        例子：`library/specs/ms_punch_straight_seg4.json`。
+   - **收尾处理默认都开**，一般不用写：
+     - `conform.clear_arms`：逐帧把插进头、胸、地面的手臂绕肩转开。贴着身体才对的动作（比如叉腰）误伤时写 `false`。
+     - `force`：右手单次直拳、上勾拳自动套力度层（顶替原候选）；目标点写的斜劈不套（2026-12-22 盲评套了更差）。
+       不要就写 `{"mode": "off"}`；要指定就写 `{"preset": "straight_right", "mode": "both"}`，`both` 是两版都送评审。
+     - `conform.loop.stretch`：待机循环嫌快就放慢几倍再找周期，比如 1.5。
      - 不要在 prompt 里写转胯、拧身（twist the hips）：实测 Kimodo 会把它当成准备动作，手速峰提前到蓄力段。
      - variant 里可以各自写 `segments`（不同说法、不同段长都算多样性），也可以混一个只写 `prompt` 的一句话 variant。
      - 待机、走跑循环、单一姿态的展示这类没有先后阶段的动作，继续用一句话。

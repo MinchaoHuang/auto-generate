@@ -47,6 +47,12 @@ class BeatTest(unittest.TestCase):
         self.assertIn("swing", recipes)
         impact = next(e for e in plan["effects"] if e["recipe"] == "impact")
         self.assertEqual(impact["attach"], "RightHand")
+        # 知道命中帧时以它为准；蓄力离得太近就提前，不把命中往后推
+        hit = rel[0]["frame"] + 1
+        near = [{"kind": "windup", "frame": hit - 6, "joint": "RightHand", "strength": 0.6}, rel[0]]
+        p2 = plan_from_beats("t", "t_c0", near, c, "右手一记直拳", "combat", N, FPS, strike_at=hit)
+        at = {m["name"]: m["frame"] for m in p2["markers"]}
+        self.assertEqual((at["windup"], at["release"]), (hit - 9, hit))
         # 没有手位置曲线（老的 selected.json）时只加锁脚
         self.assertEqual(plan["procedural"], [{"layer": "foot_plant"}])
         c["hand_pos"] = {h: [[0.5, 1.0, -2.0]] * N for h in ("RightHand", "LeftHand")}

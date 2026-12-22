@@ -25,6 +25,7 @@ class ForceAutoTest(unittest.TestCase):
             self.assertEqual(fl.auto_plan(s), {})
         goal = {"keyposes": [{"frame": 5, "goal": {"drop": 0.1}}]}
         self.assertEqual(fl.auto_plan(spec("p", "右手直拳", kimodo=goal))["mode"], "both")
+        self.assertEqual(fl.auto_plan(spec("s", "右手斜劈", kimodo=goal)), {})
 
     def _run(self, text, ok=True):
         c = SimpleNamespace(id="a")

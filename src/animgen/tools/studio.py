@@ -16,6 +16,7 @@
 
 from __future__ import annotations
 
+import math
 import struct
 import zlib
 from abc import ABC, abstractmethod
@@ -487,8 +488,14 @@ local function run(withLayers)
 		handle = PL.bind(clip, rig, layers, o)
 	end
 	clip:Play({fade_in})
-	local samples = {{}}
+	local samples, fired, conns = {{}}, {{}}, {{}}
 	local t0 = os.clock()
+	-- 实时播放时 marker 什么时候真的触发：记真实时间和当时播到哪
+	for _, m in opts.markers or {{}} do
+		table.insert(conns, clip:GetMarkerReachedSignal(m.name):Connect(function()
+			table.insert(fired, {{name = m.name, frame = m.frame, wall = os.clock() - t0, ct = clip.TimePosition}})
+		end))
+	end
 	local len = clip.Length
 	local stopped = false
 	while os.clock() - t0 < len + 0.1 do -- 动作在 len - fade_out 开始淡出，len 时淡完；之后修饰松开，回到不带修饰的 idle
@@ -498,6 +505,9 @@ local function run(withLayers)
 		for _, side in {{'Left', 'Right'}} do
 			local f = rig:FindFirstChild(side .. 'Foot')
 			s[side] = {{f.Position.X, lowest(f) - groundAt(f.Position), f.Position.Z}}
+			local h, k = rig:FindFirstChild(side .. 'Hand'), rig:FindFirstChild(side .. 'LowerLeg')
+			s[side .. 'Hand'] = {{h.Position.X, h.Position.Y, h.Position.Z, lowest(h) - groundY}}
+			s[side .. 'Knee'] = lowest(k) - groundY
 		end
 		for i, L in layers do
 			local a = probes[i]
@@ -514,7 +524,8 @@ local function run(withLayers)
 	local steps = handle and handle.stats.steps or 0
 	if handle then handle.destroy() end
 	for _, a in probes do a:Destroy() end
-	return {{samples = samples, steps = steps}}
+	for _, c in conns do c:Disconnect() end
+	return {{samples = samples, steps = steps, fired = fired}}
 end
 local res = {{without = run(false), with = run(true)}}
 if block then block:Destroy() end
@@ -530,6 +541,7 @@ return HS:JSONEncode(res)
         if "error" in data:
             raise RuntimeError(data["error"])
         return {"layers": [p["layer"] for p in layers], "ground": ground,
+                "markers": marker_timing(data["with"], fps, plan.get("markers", [])),
                 **{k: {**_summarize_samples(v["samples"]), "steps": v["steps"]} for k, v in data.items()}}
 
 
@@ -746,6 +758,30 @@ return HS:JSONEncode(out)
             "return game:GetService('HttpService'):JSONEncode({installed = true, missing = missing})",
         ])
         return _json.loads(self.mcp.luau(code, timeout=120))
+
+
+def marker_timing(run: dict[str, Any], fps: int, markers: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """实时播放（原速、从 idle 淡入）时每个 marker 触发得准不准：frame 是计划帧，late_frames 是比计划晚几帧（按动作自己的时间轴），
+    hand 是那一刻两只手的速度（stud/s）、离地高度和膝盖离地高度，用来看是不是正好在命中那一下。没触发的 fired 为 False。"""
+    fired = {x["name"]: x for x in run.get("fired") or []}
+    ss = run["samples"]
+    out = []
+    for m in markers:
+        f = fired.get(m["name"])
+        if not f:
+            out.append({"name": m["name"], "frame": m["frame"], "fired": False})
+            continue
+        i = min(range(1, len(ss)), key=lambda j: abs(ss[j]["t"] - f["wall"])) if len(ss) > 1 else 0
+        row = {"name": m["name"], "frame": m["frame"], "fired": True, "late_frames": round(f["ct"] * fps - m["frame"], 1),
+               "wall_s": round(f["wall"], 3)}
+        if i and "RightHand" in ss[i]:
+            dt = max(1e-3, ss[i]["t"] - ss[i - 1]["t"])
+            for side in ("Left", "Right"):
+                a, b = ss[i - 1][side + "Hand"], ss[i][side + "Hand"]
+                row[side.lower() + "_hand"] = {"speed": round(math.dist(a[:3], b[:3]) / dt, 1), "height": round(b[3], 2),
+                                               "knee_height": round(ss[i][side + "Knee"], 2)}
+        out.append(row)
+    return out
 
 
 def _summarize_samples(samples: list[dict[str, Any]], contact_h: float = 0.1, planted_h: float = 0.04) -> dict[str, Any]:

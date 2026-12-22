@@ -362,6 +362,7 @@ end
 --   blend 0.08     权重渐变秒数
 --   contacts       { fps, Left = {{起, 止}, ...}, Right = ... }：参考体型上脚踩着地的帧段（导出时自动加）。
 --                  在这些帧里脚离地 0.35 以内都拉回地面，拖开不到 0.8 不补步；腿够不着就让骨盆下沉（和 hip 共用上限）
+--                  contacts.knees = { Left = {{起, 止}} }：膝盖跪地的帧段，骨盆降到膝盖着地
 --   hip true       地面低于动画的落脚高度时骨盆下沉（最多 hip_max 0.6 stud），让脚够得着地
 local function footPlant(character: Model, humanoid: Humanoid, p: any, made: { any }, stats: any)
 	local snap, release = p.snap or 0.1, p.release or 0.15
@@ -376,8 +377,9 @@ local function footPlant(character: Model, humanoid: Humanoid, p: any, made: { a
 	rayParams.FilterType = Enum.RaycastFilterType.Exclude
 	rayParams.RespectCanCollide = true
 	local contacts = p.contacts
-	local function scheduled(side: string, t: number): boolean
-		local spans = contacts and contacts[side]
+	local function scheduled(side: string, t: number, knee: boolean?): boolean
+		local set = contacts and (if knee then contacts.knees else contacts)
+		local spans = set and set[side]
 		if spans then
 			local f = t * (contacts.fps or 30)
 			for _, s in spans do
@@ -413,7 +415,7 @@ local function footPlant(character: Model, humanoid: Humanoid, p: any, made: { a
 		local kneeC0 = jointPair(chain[#chain - 1])
 		local ankleC0 = jointPair(chain[#chain])
 		local reach = (inPart[1] - kneeC0.Position).Magnitude + (inPart[2] - ankleC0.Position).Magnitude
-		table.insert(legs, { side = side, foot = foot, chain = chain, hipIn = inPart[1], ankleIn = inPart[3], reach = reach, target = target, ik = ik, pole = pole,
+		table.insert(legs, { side = side, foot = foot, shin = character:FindFirstChild(side .. "LowerLeg") :: BasePart, chain = chain, hipIn = inPart[1], ankleIn = inPart[3], reach = reach, target = target, ik = ik, pole = pole,
 			mode = "free", lock = Vector3.zero, groundY = 0, w = 0, prev = nil :: Vector3?,
 			from = Vector3.zero, s = 0 })
 	end
@@ -472,6 +474,12 @@ local function footPlant(character: Model, humanoid: Humanoid, p: any, made: { a
 						leg.mode, leg.lock = "locked", planted
 					end
 				end
+			end
+			-- 参考体型上这一刻膝盖跪在地上：骨盆降到膝盖着地（只看小腿靠膝盖的那一头）
+			if ctx.alive and refHit and scheduled(leg.side, ctx.t, true) then
+				local size = leg.shin.Size
+				local r = math.min(size.X, size.Y, size.Z) / 2
+				wantDrop = math.max(wantDrop, (cfs[#cfs - 1] * Vector3.new(0, size.Y / 2 - r, 0)).Y - r - refY)
 			end
 			local goal = 0
 			local tgt = pos

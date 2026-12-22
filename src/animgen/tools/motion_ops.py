@@ -149,6 +149,29 @@ def planted_spans(cand: Candidate, height: float = 0.02, min_frames: int = 3) ->
     return out
 
 
+def knee_spans(cand: Candidate, height: float = 0.15, min_frames: int = 3) -> dict[str, list[list[int]]]:
+    """每条腿膝盖跪在地上的帧段（含两端，参考体型）。只看小腿靠膝盖的那一头，弓步时脚踝低不算。
+    腿长的体型用同样的角度膝盖会悬空，运行时按它把骨盆降到膝盖着地（ProceduralLayers.foot_plant 的 contacts.knees）。"""
+    g = ground_y()
+    out: dict[str, list[list[int]]] = {}
+    for side in ("Left", "Right"):
+        size = r15.PART_SIZES[side + "LowerLeg"]
+        rad = min(size) / 2
+        spans: list[list[int]] = []
+        for f in range(cand.frames):
+            rot, pos = fk_frame(cand, f)[side + "LowerLeg"]
+            if pos[1] + rot[1][1] * (size[1] / 2 - rad) - rad - g > height:
+                continue
+            if spans and spans[-1][1] == f - 1:
+                spans[-1][1] = f
+            else:
+                spans.append([f, f])
+        spans = [s for s in spans if s[1] - s[0] + 1 >= min_frames]
+        if spans:
+            out[side] = spans
+    return out
+
+
 def _resample(cand: Candidate, start: float, length: float, n: int) -> tuple[dict[str, list[V3]], list[V3]]:
     """在源帧区间 [start, start+length] 上均匀取 n 帧（四元数插值）。"""
     rots: dict[str, list[V3]] = {j: [] for j in cand.rotations}

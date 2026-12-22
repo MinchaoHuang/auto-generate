@@ -632,6 +632,8 @@ def auto_plan(spec: Any) -> dict[str, Any]:
         if any(w in t for w in words):
             from animgen.tools.pose_goal import has_goals
 
+            if has_goals(spec.kimodo) and preset == "slash_right":
+                return {}  # 2026-12-22 Studio 盲评：目标点写的斜劈 0.70 / 0.65，套了之后 0.32 / 0.30（手到不了左肩、右腿塌）
             if has_goals(spec.kimodo):  # 目标点写法自己已经写了重心前移，再套一层不一定更好，两版都看
                 mode = "both"
             return {**f, "preset": preset, "mode": mode}
