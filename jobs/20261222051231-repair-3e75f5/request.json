@@ -1,0 +1,15 @@
+{
+  "kind": "repair",
+  "created": "2026-12-22T05:12:31+00:00",
+  "payload": {
+    "clip": "e2e_ground_slam_v2",
+    "run": "library/kimodo_runs/e2e_ground_slam_v2/r0",
+    "sample": "sample_04",
+    "frames": [
+      8,
+      57
+    ],
+    "prompt": "A person squats, leaps high into the air and comes down in a superhero landing, on one knee with the left foot flat and the right hand pounding the ground. | A person holds a low kneeling pose, one knee and the right hand on the ground, with the torso leaning forward. | A person lifts the right hand off the ground, stands up from the knee and settles into a neutral stance. The motion is smooth and continuous with no sudden twists.",
+    "force": false
+  }
+}
