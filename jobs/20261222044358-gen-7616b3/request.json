@@ -1,0 +1,907 @@
+{
+  "kind": "gen",
+  "created": "2026-12-22T04:43:58+00:00",
+  "payload": {
+    "spec": {
+      "clip": "e2e_wind_kick_v2",
+      "category": "combat",
+      "text": "转身回旋踢：双手抬到胸前准备，以左脚为轴整个人转一圈，右腿伸直在腰高横扫出去，右脚落地后面朝前站稳",
+      "router_hint": "kimodo",
+      "rig": "R15",
+      "fps": 30,
+      "frames": 84,
+      "loop": false,
+      "priority": "Action",
+      "start_pose": "idle_default",
+      "end_pose": "idle_default",
+      "keyframes": [],
+      "contacts": {},
+      "test_bodies": [
+        "Masculine",
+        "Feminine",
+        "Block"
+      ],
+      "n_candidates": 6,
+      "vfx": [],
+      "procedural": [],
+      "kimodo": {
+        "variants": [
+          {
+            "label": "kick_full",
+            "n": 2,
+            "segments": [
+              {
+                "label": "ready",
+                "duration": 0.5,
+                "prompt": "A person stands facing forward and lifts both hands in front of the chest, getting ready to kick."
+              },
+              {
+                "label": "spin_kick",
+                "duration": 1.2,
+                "prompt": "A person spins quickly all the way around on the left foot and whips the straight right leg around at waist height in a fast spinning kick."
+              },
+              {
+                "label": "settle",
+                "duration": 1.1,
+                "prompt": "A person sets the right foot down on the floor, regains balance facing forward, and stands still with the arms lowering to the sides."
+              }
+            ],
+            "keyposes": [
+              {
+                "frame": 0,
+                "pose": "idle"
+              },
+              {
+                "frame": 11,
+                "pose": {
+                  "Chest": [
+                    -0.017,
+                    1.0,
+                    0.047
+                  ],
+                  "LeftArm": [
+                    -0.08,
+                    -0.84,
+                    0.53
+                  ],
+                  "RightArm": [
+                    -0.23,
+                    -0.87,
+                    0.44
+                  ],
+                  "LeftForeArm": [
+                    -0.96,
+                    0.01,
+                    0.27
+                  ],
+                  "RightForeArm": [
+                    0.53,
+                    0.06,
+                    0.84
+                  ],
+                  "Head": [
+                    -0.01,
+                    1.0,
+                    0.028
+                  ],
+                  "LeftLeg": [
+                    0.043,
+                    -1.0,
+                    0.175
+                  ],
+                  "LeftShin": [
+                    0.051,
+                    -1.0,
+                    -0.141
+                  ],
+                  "LeftFoot": [
+                    -0.325,
+                    -0.31,
+                    0.893
+                  ],
+                  "RightLeg": [
+                    -0.175,
+                    -1.0,
+                    0.043
+                  ],
+                  "RightShin": [
+                    0.068,
+                    -1.0,
+                    -0.188
+                  ],
+                  "RightFoot": [
+                    -0.325,
+                    -0.31,
+                    0.893
+                  ]
+                },
+                "yaw": {
+                  "Hips": -20
+                }
+              },
+              {
+                "frame": 19,
+                "pose": {
+                  "Chest": [
+                    -0.113,
+                    1.0,
+                    -0.041
+                  ],
+                  "LeftArm": [
+                    -0.0,
+                    -0.87,
+                    -0.49
+                  ],
+                  "RightArm": [
+                    -0.33,
+                    -0.94,
+                    0.09
+                  ],
+                  "LeftForeArm": [
+                    -0.69,
+                    0.34,
+                    -0.63
+                  ],
+                  "RightForeArm": [
+                    -0.92,
+                    0.24,
+                    0.31
+                  ],
+                  "Head": [
+                    -0.047,
+                    1.0,
+                    -0.017
+                  ],
+                  "LeftLeg": [
+                    -0.195,
+                    -1.0,
+                    -0.05
+                  ],
+                  "LeftShin": [
+                    0.235,
+                    -1.0,
+                    0.086
+                  ],
+                  "LeftFoot": [
+                    -0.893,
+                    -0.31,
+                    -0.325
+                  ],
+                  "RightLeg": [
+                    0.135,
+                    -1.0,
+                    -0.079
+                  ],
+                  "RightShin": [
+                    0.282,
+                    -0.95,
+                    0.103
+                  ],
+                  "RightFoot": [
+                    -0.893,
+                    -0.31,
+                    -0.325
+                  ]
+                },
+                "yaw": {
+                  "Hips": -110
+                }
+              },
+              {
+                "frame": 29,
+                "pose": {
+                  "Chest": [
+                    0.0,
+                    0.85,
+                    -0.55
+                  ],
+                  "LeftArm": [
+                    -0.16,
+                    -0.97,
+                    0.18
+                  ],
+                  "RightArm": [
+                    0.16,
+                    -0.98,
+                    -0.12
+                  ],
+                  "LeftForeArm": [
+                    0.93,
+                    0.34,
+                    0.1
+                  ],
+                  "RightForeArm": [
+                    0.85,
+                    0.25,
+                    -0.46
+                  ],
+                  "Hips": [
+                    0.0,
+                    0.95,
+                    -0.3
+                  ],
+                  "Head": [
+                    0.0,
+                    0.95,
+                    -0.25
+                  ],
+                  "LeftLeg": [
+                    0.0,
+                    -1.0,
+                    0.1
+                  ],
+                  "LeftShin": [
+                    0.0,
+                    -1.0,
+                    -0.05
+                  ],
+                  "LeftFoot": [
+                    0.861,
+                    -0.31,
+                    -0.401
+                  ],
+                  "RightLeg": [
+                    -0.05,
+                    0.05,
+                    1.0
+                  ],
+                  "RightShin": [
+                    -0.05,
+                    0.08,
+                    1.0
+                  ],
+                  "RightFoot": [
+                    -0.6,
+                    0.35,
+                    0.7
+                  ]
+                },
+                "yaw": {
+                  "Hips": -260
+                }
+              },
+              {
+                "frame": 41,
+                "pose": {
+                  "Chest": [
+                    0.103,
+                    0.95,
+                    0.282
+                  ],
+                  "LeftArm": [
+                    0.43,
+                    -0.89,
+                    0.16
+                  ],
+                  "RightArm": [
+                    -0.18,
+                    -0.96,
+                    0.2
+                  ],
+                  "LeftForeArm": [
+                    -0.58,
+                    -0.47,
+                    0.67
+                  ],
+                  "RightForeArm": [
+                    0.89,
+                    -0.31,
+                    0.33
+                  ],
+                  "Hips": [
+                    0.051,
+                    0.98,
+                    0.141
+                  ],
+                  "Head": [
+                    0.034,
+                    1.0,
+                    0.094
+                  ],
+                  "LeftLeg": [
+                    0.308,
+                    -0.9,
+                    0.26
+                  ],
+                  "LeftShin": [
+                    -0.073,
+                    -0.95,
+                    -0.346
+                  ],
+                  "LeftFoot": [
+                    0.325,
+                    -0.31,
+                    0.893
+                  ],
+                  "RightLeg": [
+                    -0.214,
+                    -0.92,
+                    0.291
+                  ],
+                  "RightShin": [
+                    -0.231,
+                    -0.9,
+                    -0.342
+                  ],
+                  "RightFoot": [
+                    0.325,
+                    -0.31,
+                    0.893
+                  ]
+                },
+                "yaw": {
+                  "Hips": -340
+                }
+              },
+              {
+                "frame": 83,
+                "pose": "idle"
+              }
+            ]
+          },
+          {
+            "label": "kick_slow",
+            "n": 2,
+            "segments": [
+              {
+                "label": "ready",
+                "duration": 0.6,
+                "prompt": "A martial artist stands upright and brings both hands up to chest height, eyes on the target ahead."
+              },
+              {
+                "label": "spin_kick",
+                "duration": 1.2,
+                "prompt": "A martial artist performs a powerful turning roundhouse kick, the body whirling in a full circle while the right leg sweeps a wide horizontal arc through the air."
+              },
+              {
+                "label": "settle",
+                "duration": 1.0,
+                "prompt": "A martial artist lands the kicking foot, plants both feet apart, and holds a steady upright stance."
+              }
+            ],
+            "keyposes": [
+              {
+                "frame": 0,
+                "pose": "idle"
+              },
+              {
+                "frame": 11,
+                "pose": {
+                  "Chest": [
+                    -0.017,
+                    1.0,
+                    0.047
+                  ],
+                  "LeftArm": [
+                    -0.08,
+                    -0.84,
+                    0.53
+                  ],
+                  "RightArm": [
+                    -0.23,
+                    -0.87,
+                    0.44
+                  ],
+                  "LeftForeArm": [
+                    -0.96,
+                    0.01,
+                    0.27
+                  ],
+                  "RightForeArm": [
+                    0.53,
+                    0.06,
+                    0.84
+                  ],
+                  "Head": [
+                    -0.01,
+                    1.0,
+                    0.028
+                  ],
+                  "LeftLeg": [
+                    0.043,
+                    -1.0,
+                    0.175
+                  ],
+                  "LeftShin": [
+                    0.051,
+                    -1.0,
+                    -0.141
+                  ],
+                  "LeftFoot": [
+                    -0.325,
+                    -0.31,
+                    0.893
+                  ],
+                  "RightLeg": [
+                    -0.175,
+                    -1.0,
+                    0.043
+                  ],
+                  "RightShin": [
+                    0.068,
+                    -1.0,
+                    -0.188
+                  ],
+                  "RightFoot": [
+                    -0.325,
+                    -0.31,
+                    0.893
+                  ]
+                },
+                "yaw": {
+                  "Hips": -20
+                }
+              },
+              {
+                "frame": 22,
+                "pose": {
+                  "Chest": [
+                    -0.113,
+                    1.0,
+                    -0.041
+                  ],
+                  "LeftArm": [
+                    -0.0,
+                    -0.87,
+                    -0.49
+                  ],
+                  "RightArm": [
+                    -0.33,
+                    -0.94,
+                    0.09
+                  ],
+                  "LeftForeArm": [
+                    -0.69,
+                    0.34,
+                    -0.63
+                  ],
+                  "RightForeArm": [
+                    -0.92,
+                    0.24,
+                    0.31
+                  ],
+                  "Head": [
+                    -0.047,
+                    1.0,
+                    -0.017
+                  ],
+                  "LeftLeg": [
+                    -0.195,
+                    -1.0,
+                    -0.05
+                  ],
+                  "LeftShin": [
+                    0.235,
+                    -1.0,
+                    0.086
+                  ],
+                  "LeftFoot": [
+                    -0.893,
+                    -0.31,
+                    -0.325
+                  ],
+                  "RightLeg": [
+                    0.135,
+                    -1.0,
+                    -0.079
+                  ],
+                  "RightShin": [
+                    0.282,
+                    -0.95,
+                    0.103
+                  ],
+                  "RightFoot": [
+                    -0.893,
+                    -0.31,
+                    -0.325
+                  ]
+                },
+                "yaw": {
+                  "Hips": -110
+                }
+              },
+              {
+                "frame": 32,
+                "pose": {
+                  "Chest": [
+                    0.0,
+                    0.85,
+                    -0.55
+                  ],
+                  "LeftArm": [
+                    -0.16,
+                    -0.97,
+                    0.18
+                  ],
+                  "RightArm": [
+                    0.16,
+                    -0.98,
+                    -0.12
+                  ],
+                  "LeftForeArm": [
+                    0.93,
+                    0.34,
+                    0.1
+                  ],
+                  "RightForeArm": [
+                    0.85,
+                    0.25,
+                    -0.46
+                  ],
+                  "Hips": [
+                    0.0,
+                    0.95,
+                    -0.3
+                  ],
+                  "Head": [
+                    0.0,
+                    0.95,
+                    -0.25
+                  ],
+                  "LeftLeg": [
+                    0.0,
+                    -1.0,
+                    0.1
+                  ],
+                  "LeftShin": [
+                    0.0,
+                    -1.0,
+                    -0.05
+                  ],
+                  "LeftFoot": [
+                    0.861,
+                    -0.31,
+                    -0.401
+                  ],
+                  "RightLeg": [
+                    -0.05,
+                    0.05,
+                    1.0
+                  ],
+                  "RightShin": [
+                    -0.05,
+                    0.08,
+                    1.0
+                  ],
+                  "RightFoot": [
+                    -0.6,
+                    0.35,
+                    0.7
+                  ]
+                },
+                "yaw": {
+                  "Hips": -260
+                }
+              },
+              {
+                "frame": 44,
+                "pose": {
+                  "Chest": [
+                    0.103,
+                    0.95,
+                    0.282
+                  ],
+                  "LeftArm": [
+                    0.43,
+                    -0.89,
+                    0.16
+                  ],
+                  "RightArm": [
+                    -0.18,
+                    -0.96,
+                    0.2
+                  ],
+                  "LeftForeArm": [
+                    -0.58,
+                    -0.47,
+                    0.67
+                  ],
+                  "RightForeArm": [
+                    0.89,
+                    -0.31,
+                    0.33
+                  ],
+                  "Hips": [
+                    0.051,
+                    0.98,
+                    0.141
+                  ],
+                  "Head": [
+                    0.034,
+                    1.0,
+                    0.094
+                  ],
+                  "LeftLeg": [
+                    0.308,
+                    -0.9,
+                    0.26
+                  ],
+                  "LeftShin": [
+                    -0.073,
+                    -0.95,
+                    -0.346
+                  ],
+                  "LeftFoot": [
+                    0.325,
+                    -0.31,
+                    0.893
+                  ],
+                  "RightLeg": [
+                    -0.214,
+                    -0.92,
+                    0.291
+                  ],
+                  "RightShin": [
+                    -0.231,
+                    -0.9,
+                    -0.342
+                  ],
+                  "RightFoot": [
+                    0.325,
+                    -0.31,
+                    0.893
+                  ]
+                },
+                "yaw": {
+                  "Hips": -340
+                }
+              },
+              {
+                "frame": 83,
+                "pose": "idle"
+              }
+            ]
+          },
+          {
+            "label": "kick_no_turn",
+            "n": 2,
+            "segments": [
+              {
+                "label": "ready",
+                "duration": 0.5,
+                "prompt": "A person stands facing forward and lifts both hands in front of the chest, getting ready to kick."
+              },
+              {
+                "label": "spin_kick",
+                "duration": 1.2,
+                "prompt": "A person spins quickly all the way around on the left foot and whips the straight right leg around at waist height in a fast spinning kick."
+              },
+              {
+                "label": "settle",
+                "duration": 1.1,
+                "prompt": "A person sets the right foot down on the floor, regains balance facing forward, and stands still with the arms lowering to the sides."
+              }
+            ],
+            "keyposes": [
+              {
+                "frame": 0,
+                "pose": "idle"
+              },
+              {
+                "frame": 11,
+                "pose": {
+                  "Chest": [
+                    -0.017,
+                    1.0,
+                    0.047
+                  ],
+                  "LeftArm": [
+                    -0.08,
+                    -0.84,
+                    0.53
+                  ],
+                  "RightArm": [
+                    -0.23,
+                    -0.87,
+                    0.44
+                  ],
+                  "LeftForeArm": [
+                    -0.96,
+                    0.01,
+                    0.27
+                  ],
+                  "RightForeArm": [
+                    0.53,
+                    0.06,
+                    0.84
+                  ],
+                  "Head": [
+                    -0.01,
+                    1.0,
+                    0.028
+                  ],
+                  "LeftLeg": [
+                    0.043,
+                    -1.0,
+                    0.175
+                  ],
+                  "LeftShin": [
+                    0.051,
+                    -1.0,
+                    -0.141
+                  ],
+                  "LeftFoot": [
+                    -0.325,
+                    -0.31,
+                    0.893
+                  ],
+                  "RightLeg": [
+                    -0.175,
+                    -1.0,
+                    0.043
+                  ],
+                  "RightShin": [
+                    0.068,
+                    -1.0,
+                    -0.188
+                  ],
+                  "RightFoot": [
+                    -0.325,
+                    -0.31,
+                    0.893
+                  ]
+                },
+                "yaw": {
+                  "Hips": -20
+                }
+              },
+              {
+                "frame": 30,
+                "pose": {
+                  "Chest": [
+                    0.0,
+                    0.85,
+                    -0.55
+                  ],
+                  "LeftArm": [
+                    -0.16,
+                    -0.97,
+                    0.18
+                  ],
+                  "RightArm": [
+                    0.16,
+                    -0.98,
+                    -0.12
+                  ],
+                  "LeftForeArm": [
+                    0.93,
+                    0.34,
+                    0.1
+                  ],
+                  "RightForeArm": [
+                    0.85,
+                    0.25,
+                    -0.46
+                  ],
+                  "Hips": [
+                    0.0,
+                    0.95,
+                    -0.3
+                  ],
+                  "Head": [
+                    0.0,
+                    0.95,
+                    -0.25
+                  ],
+                  "LeftLeg": [
+                    0.0,
+                    -1.0,
+                    0.1
+                  ],
+                  "LeftShin": [
+                    0.0,
+                    -1.0,
+                    -0.05
+                  ],
+                  "LeftFoot": [
+                    0.861,
+                    -0.31,
+                    -0.401
+                  ],
+                  "RightLeg": [
+                    -0.05,
+                    0.05,
+                    1.0
+                  ],
+                  "RightShin": [
+                    -0.05,
+                    0.08,
+                    1.0
+                  ],
+                  "RightFoot": [
+                    -0.6,
+                    0.35,
+                    0.7
+                  ]
+                },
+                "yaw": {
+                  "Hips": -260
+                }
+              },
+              {
+                "frame": 42,
+                "pose": {
+                  "Chest": [
+                    0.103,
+                    0.95,
+                    0.282
+                  ],
+                  "LeftArm": [
+                    0.43,
+                    -0.89,
+                    0.16
+                  ],
+                  "RightArm": [
+                    -0.18,
+                    -0.96,
+                    0.2
+                  ],
+                  "LeftForeArm": [
+                    -0.58,
+                    -0.47,
+                    0.67
+                  ],
+                  "RightForeArm": [
+                    0.89,
+                    -0.31,
+                    0.33
+                  ],
+                  "Hips": [
+                    0.051,
+                    0.98,
+                    0.141
+                  ],
+                  "Head": [
+                    0.034,
+                    1.0,
+                    0.094
+                  ],
+                  "LeftLeg": [
+                    0.308,
+                    -0.9,
+                    0.26
+                  ],
+                  "LeftShin": [
+                    -0.073,
+                    -0.95,
+                    -0.346
+                  ],
+                  "LeftFoot": [
+                    0.325,
+                    -0.31,
+                    0.893
+                  ],
+                  "RightLeg": [
+                    -0.214,
+                    -0.92,
+                    0.291
+                  ],
+                  "RightShin": [
+                    -0.231,
+                    -0.9,
+                    -0.342
+                  ],
+                  "RightFoot": [
+                    0.325,
+                    -0.31,
+                    0.893
+                  ]
+                },
+                "yaw": {
+                  "Hips": -340
+                }
+              },
+              {
+                "frame": 83,
+                "pose": "idle"
+              }
+            ]
+          }
+        ]
+      },
+      "conform": {}
+    },
+    "seed": 0,
+    "n": 6
+  }
+}
