@@ -72,13 +72,17 @@ class TestLayer(unittest.TestCase):
         before = fl.measure(self.src, k)
         after = fl.measure(self.out, fl.Keys(6, 17, 24, 28, 32, 46))
         self.assertLess(before["pelvis_forward"], 0.01)
-        self.assertGreater(after["pelvis_forward"], 0.6)
-        self.assertGreater(after["hip_vs_feet_deg"], 45)
+        self.assertGreater(after["pelvis_forward"], 0.5)
+        self.assertGreater(after["hip_vs_feet_deg"], 30)
         self.assertGreater(after["support_margin"], 0)  # 重心没有冲出前脚
 
     def test_front_foot_planted_during_strike(self):
         feet = [mo.fk_frame(self.out, f)["LeftFoot"][1] for f in range(20, 33)]
         self.assertLess(max(math.dist(a, feet[0]) for a in feet), 0.02)
+
+    def test_elbow_straight_at_impact(self):
+        fr = mo.fk_frame(self.out, 28)
+        self.assertLess(math.degrees(mo.angle_between(fr["RightUpperArm"][0], fr["RightLowerArm"][0])), 5)
 
     def test_fist_ahead_and_checks_pass(self):
         fist = mo.fk_frame(self.out, 28)["RightHand"][1]

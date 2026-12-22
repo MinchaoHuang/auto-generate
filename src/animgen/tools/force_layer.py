@@ -51,11 +51,12 @@ DEFAULTS: dict[str, Any] = {
 }
 
 PRESETS: dict[str, dict[str, Any]] = {
-    # 右手直拳：左脚在前。后手拳靠后脚蹬、胯先转、重心压到前脚
+    # 右手直拳：左脚在前。后手拳靠后脚蹬、胯先转、重心压到前脚。
+    # 幅度再大（胯 38°、前倾 10°、骨盆前移 0.5）评审会说前倾过头、后膝太低
     "straight_right": {
-        "hip_yaw": [-28, 38], "chest_yaw": [-42, 52], "head_yaw": [0, 0], "chest_pitch": [-3, 10],
-        "shift": [[0.08, -0.22, -0.28], [-0.08, -0.2, 0.5]],
-        "step": {"LeftFoot": [0.0, 0.65], "RightFoot": [0.1, -0.4]}, "pivot": {"RightFoot": [32, 24]}, "own_feet": True,
+        "hip_yaw": [-18, 26], "chest_yaw": [-32, 44], "head_yaw": [0, 0], "chest_pitch": [-2, 5],
+        "shift": [[0.06, -0.15, -0.22], [-0.06, -0.13, 0.42]],
+        "step": {"LeftFoot": [0.0, 0.65], "RightFoot": [0.1, -0.4]}, "pivot": {"RightFoot": [26, 20]}, "own_feet": True,
         "hands": {"RightHand": {"windup": [0.85, 4.0, 0.55], "strike": [-0.05, 4.1, 99]},
                   "LeftHand": {"windup": [-0.55, 4.0, 1.45], "strike": [-0.75, 3.95, 0.85], "elbow_down": True}},
     },
