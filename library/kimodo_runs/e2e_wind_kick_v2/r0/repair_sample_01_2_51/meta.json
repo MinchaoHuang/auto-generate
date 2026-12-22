@@ -1,0 +1,210 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "repaired_from": {
+  "run": "/mnt/e/GitHub/auto-generate-worker-out/library/kimodo_runs/e2e_wind_kick_v2/r0",
+  "sample": "sample_01",
+  "npz": "/mnt/e/GitHub/auto-generate-worker-out/library/kimodo_runs/e2e_wind_kick_v2/r0/kimodo_v0/kimodo_v0_01.npz"
+ },
+ "frames": [
+  2,
+  51
+ ],
+ "n": 3,
+ "seed": 2,
+ "prompt": "A person stands facing forward and lifts both hands in front of the chest, getting ready to kick. | A person spins quickly all the way around on the left foot and whips the straight right leg around at waist height in a fast spinning kick. | A person sets the right foot down on the floor, regains balance facing forward, and stands still with the arms lowering to the sides. The motion is smooth and continuous with no sudden twists.",
+ "duration": 2.8,
+ "cfg_weight": null,
+ "spliced": true,
+ "stride": 3,
+ "margin": 8,
+ "constraint_frames": 19,
+ "constraint_frame_list": [
+  0,
+  1,
+  52,
+  53,
+  54,
+  55,
+  56,
+  57,
+  58,
+  59,
+  60,
+  63,
+  66,
+  69,
+  72,
+  75,
+  78,
+  81,
+  83
+ ],
+ "gen_seconds": 26.7,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "npz": "kimodo/kimodo_00_spliced.npz",
+   "raw_npz": "kimodo/kimodo_00.npz",
+   "seed": 2,
+   "prompt": "A person stands facing forward and lifts both hands in front of the chest, getting ready to kick. | A person spins quickly all the way around on the left foot and whips the straight right leg around at waist height in a fast spinning kick. | A person sets the right foot down on the floor, regains balance facing forward, and stands still with the arms lowering to the sides. The motion is smooth and continuous with no sudden twists.",
+   "variant": "repair",
+   "metrics": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.0
+    },
+    "inside_diff_cm": {
+     "mean": 16.38,
+     "max": 127.41
+    },
+    "seam_jerk_deg": {
+     "2": {
+      "new": 1.25,
+      "orig": 1.29
+     },
+     "52": {
+      "new": 1.69,
+      "orig": 0.86
+     }
+    },
+    "max_ang_vel_deg": {
+     "new": 20.6,
+     "orig": 90.1
+    },
+    "jerk_p95_deg": 6.32
+   },
+   "metrics_raw": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.08
+    },
+    "seam_jerk_deg": {
+     "2": {
+      "new": 1.25,
+      "orig": 1.29
+     },
+     "52": {
+      "new": 1.69,
+      "orig": 0.86
+     }
+    }
+   }
+  },
+  {
+   "sample": "sample_01.json",
+   "npz": "kimodo/kimodo_01_spliced.npz",
+   "raw_npz": "kimodo/kimodo_01.npz",
+   "seed": 2,
+   "prompt": "A person stands facing forward and lifts both hands in front of the chest, getting ready to kick. | A person spins quickly all the way around on the left foot and whips the straight right leg around at waist height in a fast spinning kick. | A person sets the right foot down on the floor, regains balance facing forward, and stands still with the arms lowering to the sides. The motion is smooth and continuous with no sudden twists.",
+   "variant": "repair",
+   "metrics": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.0
+    },
+    "inside_diff_cm": {
+     "mean": 17.17,
+     "max": 135.83
+    },
+    "seam_jerk_deg": {
+     "2": {
+      "new": 3.07,
+      "orig": 1.29
+     },
+     "52": {
+      "new": 1.53,
+      "orig": 0.86
+     }
+    },
+    "max_ang_vel_deg": {
+     "new": 19.4,
+     "orig": 90.1
+    },
+    "jerk_p95_deg": 3.81
+   },
+   "metrics_raw": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.09
+    },
+    "seam_jerk_deg": {
+     "2": {
+      "new": 3.07,
+      "orig": 1.29
+     },
+     "52": {
+      "new": 1.53,
+      "orig": 0.86
+     }
+    }
+   }
+  },
+  {
+   "sample": "sample_02.json",
+   "npz": "kimodo/kimodo_02_spliced.npz",
+   "raw_npz": "kimodo/kimodo_02.npz",
+   "seed": 2,
+   "prompt": "A person stands facing forward and lifts both hands in front of the chest, getting ready to kick. | A person spins quickly all the way around on the left foot and whips the straight right leg around at waist height in a fast spinning kick. | A person sets the right foot down on the floor, regains balance facing forward, and stands still with the arms lowering to the sides. The motion is smooth and continuous with no sudden twists.",
+   "variant": "repair",
+   "metrics": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.0
+    },
+    "inside_diff_cm": {
+     "mean": 17.7,
+     "max": 131.97
+    },
+    "seam_jerk_deg": {
+     "2": {
+      "new": 5.67,
+      "orig": 1.29
+     },
+     "52": {
+      "new": 0.91,
+      "orig": 0.86
+     }
+    },
+    "max_ang_vel_deg": {
+     "new": 17.3,
+     "orig": 90.1
+    },
+    "jerk_p95_deg": 3.79
+   },
+   "metrics_raw": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.11
+    },
+    "seam_jerk_deg": {
+     "2": {
+      "new": 5.67,
+      "orig": 1.29
+     },
+     "52": {
+      "new": 0.9,
+      "orig": 0.86
+     }
+    }
+   }
+  }
+ ]
+}

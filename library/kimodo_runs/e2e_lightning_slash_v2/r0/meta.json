@@ -1,0 +1,226 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "seed": 0,
+ "n": 6,
+ "duration": 3.0,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "variant": "slash_full",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_00.npz",
+   "prompt": "A person stands upright and raises the right hand across the body to a point above the left shoulder. | A person slashes the right arm down diagonally from above the left shoulder to outside the right hip in one very fast stroke, and stops sharply with the arm straight. | A person relaxes the right arm to the side and stands still.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A person stands upright and raises the right hand across the body to a point above the left shoulder.",
+     "duration": 0.6,
+     "start": 0,
+     "end": 18
+    },
+    {
+     "label": "slash",
+     "prompt": "A person slashes the right arm down diagonally from above the left shoulder to outside the right hip in one very fast stroke, and stops sharply with the arm straight.",
+     "duration": 0.8,
+     "start": 18,
+     "end": 42
+    },
+    {
+     "label": "recover",
+     "prompt": "A person relaxes the right arm to the side and stands still.",
+     "duration": 0.9,
+     "start": 42,
+     "end": 69
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@17+yaw",
+    "fullbody:custom@27+yaw",
+    "fullbody:custom@38+yaw",
+    "fullbody:idle@68"
+   ]
+  },
+  {
+   "sample": "sample_01.json",
+   "variant": "slash_full",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_01.npz",
+   "prompt": "A person stands upright and raises the right hand across the body to a point above the left shoulder. | A person slashes the right arm down diagonally from above the left shoulder to outside the right hip in one very fast stroke, and stops sharply with the arm straight. | A person relaxes the right arm to the side and stands still.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A person stands upright and raises the right hand across the body to a point above the left shoulder.",
+     "duration": 0.6,
+     "start": 0,
+     "end": 18
+    },
+    {
+     "label": "slash",
+     "prompt": "A person slashes the right arm down diagonally from above the left shoulder to outside the right hip in one very fast stroke, and stops sharply with the arm straight.",
+     "duration": 0.8,
+     "start": 18,
+     "end": 42
+    },
+    {
+     "label": "recover",
+     "prompt": "A person relaxes the right arm to the side and stands still.",
+     "duration": 0.9,
+     "start": 42,
+     "end": 69
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@17+yaw",
+    "fullbody:custom@27+yaw",
+    "fullbody:custom@38+yaw",
+    "fullbody:idle@68"
+   ]
+  },
+  {
+   "sample": "sample_02.json",
+   "variant": "slash_late",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_00.npz",
+   "prompt": "A swordsman lifts the right arm over to the left side, with the right hand high above the left shoulder. | A swordsman cuts hard from the upper left to the lower right with the right arm, the hand sweeping past the front of the chest and finishing low on the right side. | A swordsman holds the finish briefly, then lowers the arm and stands at ease.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A swordsman lifts the right arm over to the left side, with the right hand high above the left shoulder.",
+     "duration": 0.6,
+     "start": 0,
+     "end": 18
+    },
+    {
+     "label": "slash",
+     "prompt": "A swordsman cuts hard from the upper left to the lower right with the right arm, the hand sweeping past the front of the chest and finishing low on the right side.",
+     "duration": 0.8,
+     "start": 18,
+     "end": 42
+    },
+    {
+     "label": "recover",
+     "prompt": "A swordsman holds the finish briefly, then lowers the arm and stands at ease.",
+     "duration": 0.9,
+     "start": 42,
+     "end": 69
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@19+yaw",
+    "fullbody:custom@30+yaw",
+    "fullbody:idle@68"
+   ]
+  },
+  {
+   "sample": "sample_03.json",
+   "variant": "slash_late",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_01.npz",
+   "prompt": "A swordsman lifts the right arm over to the left side, with the right hand high above the left shoulder. | A swordsman cuts hard from the upper left to the lower right with the right arm, the hand sweeping past the front of the chest and finishing low on the right side. | A swordsman holds the finish briefly, then lowers the arm and stands at ease.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A swordsman lifts the right arm over to the left side, with the right hand high above the left shoulder.",
+     "duration": 0.6,
+     "start": 0,
+     "end": 18
+    },
+    {
+     "label": "slash",
+     "prompt": "A swordsman cuts hard from the upper left to the lower right with the right arm, the hand sweeping past the front of the chest and finishing low on the right side.",
+     "duration": 0.8,
+     "start": 18,
+     "end": 42
+    },
+    {
+     "label": "recover",
+     "prompt": "A swordsman holds the finish briefly, then lowers the arm and stands at ease.",
+     "duration": 0.9,
+     "start": 42,
+     "end": 69
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@19+yaw",
+    "fullbody:custom@30+yaw",
+    "fullbody:idle@68"
+   ]
+  },
+  {
+   "sample": "sample_04.json",
+   "variant": "slash_hands",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_00.npz",
+   "prompt": "A person stands upright and raises the right hand across the body to a point above the left shoulder. | A person slashes the right arm down diagonally from above the left shoulder to outside the right hip in one very fast stroke, and stops sharply with the arm straight. | A person relaxes the right arm to the side and stands still.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A person stands upright and raises the right hand across the body to a point above the left shoulder.",
+     "duration": 0.6,
+     "start": 0,
+     "end": 18
+    },
+    {
+     "label": "slash",
+     "prompt": "A person slashes the right arm down diagonally from above the left shoulder to outside the right hip in one very fast stroke, and stops sharply with the arm straight.",
+     "duration": 0.8,
+     "start": 18,
+     "end": 42
+    },
+    {
+     "label": "recover",
+     "prompt": "A person relaxes the right arm to the side and stands still.",
+     "duration": 0.9,
+     "start": 42,
+     "end": 69
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "hands:custom@18+yaw",
+    "hands:custom@28+yaw",
+    "fullbody:idle@68"
+   ]
+  },
+  {
+   "sample": "sample_05.json",
+   "variant": "slash_hands",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_01.npz",
+   "prompt": "A person stands upright and raises the right hand across the body to a point above the left shoulder. | A person slashes the right arm down diagonally from above the left shoulder to outside the right hip in one very fast stroke, and stops sharply with the arm straight. | A person relaxes the right arm to the side and stands still.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A person stands upright and raises the right hand across the body to a point above the left shoulder.",
+     "duration": 0.6,
+     "start": 0,
+     "end": 18
+    },
+    {
+     "label": "slash",
+     "prompt": "A person slashes the right arm down diagonally from above the left shoulder to outside the right hip in one very fast stroke, and stops sharply with the arm straight.",
+     "duration": 0.8,
+     "start": 18,
+     "end": 42
+    },
+    {
+     "label": "recover",
+     "prompt": "A person relaxes the right arm to the side and stands still.",
+     "duration": 0.9,
+     "start": 42,
+     "end": 69
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "hands:custom@18+yaw",
+    "hands:custom@28+yaw",
+    "fullbody:idle@68"
+   ]
+  }
+ ]
+}

@@ -9,6 +9,7 @@
   animgen pose check <spec.json>...          出候选前离线查 keypose：手落在哪、有没有插进头或躯干、膝和脚的离地高度
   animgen pose solve '<姿势 JSON>' [--right L U F] [--left L U F] [--space torso|ground]
                                              给手的目标位置，算上臂和前臂朝向，写进 keypose（不要凭感觉猜方向）
+  animgen boxes <clip>...                    不开 Studio 的方块人联系表（Blender，每个 clip 约 2 秒），截帧前先筛一遍
   animgen preview <spec.json>... [--seed N]  出候选 → 硬指标 → Studio 截帧 → 联系表 → 评审任务
   animgen rank <clip> [--reviews FILE]       读 agent 写的 reviews.json，出 ranking.json 和 review.md
   animgen pick <clip> <candidate_id>         记录人挑的结果
@@ -59,6 +60,7 @@ def main(argv: list[str] | None = None) -> int:
     au.add_argument("action", choices=["start", "next", "status"])
     au.add_argument("items", nargs="*", help="start：spec 文件；next/status：clip 名")
     au.add_argument("--seed", type=int, default=0)
+    au.add_argument("--only", help="start：只截这几个候选，比如 0,1,4（先用 animgen boxes 筛过）")
     wk = sub.add_parser("worker", help="PC 端队列 worker")
     wk.add_argument("--once", action="store_true")
     wk.add_argument("--poll", type=float, default=10)
@@ -73,6 +75,9 @@ def main(argv: list[str] | None = None) -> int:
                     help="torso：相对躯干中心；ground：上 = 手底离地高度，左/前相对髋")
     ps.add_argument("--elbow", nargs=3, type=float, metavar=("L", "U", "F"), help="肘朝哪边，默认向下略向外")
     ps.add_argument("--yaw", default="{}", help="转向 JSON，比如 '{\"Chest\": 30}'")
+    bx = sub.add_parser("boxes", help="不开 Studio 的方块人联系表")
+    bx.add_argument("clip", nargs="+")
+    bx.add_argument("--frames", type=int, default=12)
     p = sub.add_parser("preview", help="出候选并在 Studio 截帧")
     p.add_argument("spec", nargs="+", help="可以给多个 spec，依次跑（批量）")
     p.add_argument("--seed", type=int, default=0, help="换一批候选时加 1")
@@ -144,6 +149,13 @@ def main(argv: list[str] | None = None) -> int:
     elif a.cmd == "preview":
         res = [steps.preview(cfg, Path(sp), seed=a.seed, verbose=not a.quiet, autofix=a.autofix) for sp in a.spec]
         _print(res[0] if len(res) == 1 else res)
+    elif a.cmd == "boxes":
+        from animgen.datatypes import Candidate
+        from animgen.tools import box_sheet
+        for clip in a.clip:
+            d = cfg.resolve("out_dir") / clip
+            cs = [Candidate(**json.loads(f.read_text(encoding="utf-8"))) for f in sorted((d / "candidates").glob("*.json"))]
+            _print({k: str(v) for k, v in box_sheet.render(cs, d / "boxes", a.frames).items()})
     elif a.cmd == "pose":
         from animgen.tools import pose_check
         if a.action == "check":
@@ -164,7 +176,8 @@ def main(argv: list[str] | None = None) -> int:
         if a.action == "start":
             if not a.items:
                 ap.error("auto start 要给 spec 文件")
-            _print(auto.start(cfg, [Path(s) for s in a.items], a.seed))
+            _print(auto.start(cfg, [Path(s) for s in a.items], a.seed,
+                              only=[int(x) for x in a.only.split(",")] if a.only else None))
         elif a.action == "next":
             if not a.items:
                 ap.error("auto next 要给 clip 名")

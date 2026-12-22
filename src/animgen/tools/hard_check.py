@@ -16,6 +16,9 @@ from animgen import r15
 from animgen.datatypes import Candidate, CheckResult, Issue, MotionSpec
 
 
+HINGE_JOINTS = ("LeftLowerArm", "RightLowerArm", "LeftLowerLeg", "RightLowerLeg")
+
+
 def _twist_share(m0, m1) -> float:
     """m0 → m1 的相对旋转里，转轴沿骨骼方向（R15 肢体的局部 Y）的分量 |axis_y|，0 = 纯铰链，1 = 纯扭转。"""
     r = [[sum(m0[k][i] * m1[k][j] for k in range(3)) for j in range(3)] for i in range(3)]  # m0^T m1
@@ -140,6 +143,9 @@ def hard_check(cand: Candidate, spec: MotionSpec, th: dict[str, Any], library_di
 
         cand.foot_pos = compute_feet(cand)
 
+    from animgen.tools.motion_ops import fk_frame, ground_y, part_lowest_y
+
+    frames_fk = [fk_frame(cand, f) for f in range(cand.frames)]
     pen_tol = th.get("ground_penetration_tol", 0.05)
     for foot, pos in cand.foot_pos.items():
         bad_f = [f for f, p in enumerate(pos) if p[1] < -pen_tol]
@@ -148,6 +154,16 @@ def hard_check(cand: Candidate, spec: MotionSpec, th: dict[str, Any], library_di
         if bad_f:
             issues.append(Issue("ground_penetration", [bad_f[0], bad_f[-1]],
                                 f"{foot} 有 {len(bad_f)} 帧穿地，最深 {-lowest:.3f} stud"))
+
+    # 手、头穿地（跪地撑手、倒地时容易发生）：只提醒。ground_fix 只看脚，抬根节点会让脚悬空
+    limb_tol = th.get("limb_penetration_tol", 0.25)
+    ground = ground_y()
+    for part in ("LeftHand", "RightHand", "Head"):
+        low = [part_lowest_y(*fr[part], r15.PART_SIZES[part]) - ground for fr in frames_fk]
+        bad_f = [f for f, y in enumerate(low) if y < -limb_tol]
+        if bad_f:
+            issues.append(Issue("limb_penetration", [bad_f[0], bad_f[-1]],
+                                f"{part} 有 {len(bad_f)} 帧穿地，最深 {-min(low):.2f} stud（定格段把同一 keypose 每 5 帧重复一次）", "warn"))
 
     slide_tol = th.get("foot_slide_tol", 0.05)
     contact_h = th.get("contact_height", 0.08)
@@ -194,7 +210,6 @@ def hard_check(cand: Candidate, spec: MotionSpec, th: dict[str, Any], library_di
     #  https://repositorio.comillas.edu/xmlui/handle/11531/16610）。转轴和骨骼（R15 肢体沿局部 Y）基本垂直时
     # 用 joint_flip_hinge_deg（默认 75°）；绕骨骼自身的扭转仍按 joint_flip_deg。
     hinge_tol = math.radians(th.get("joint_flip_hinge_deg", 75))
-    hinge_joints = ("LeftLowerArm", "RightLowerArm", "LeftLowerLeg", "RightLowerLeg")
     worst_flip = (0.0, "", 0)
     over = None  # 超出各自阈值、按超出比例最严重的一帧
     for j, tr in cand.rotations.items():
@@ -206,7 +221,7 @@ def hard_check(cand: Candidate, spec: MotionSpec, th: dict[str, Any], library_di
             if d <= flip_tol:
                 continue
             tol = flip_tol
-            if j in hinge_joints and _twist_share(m0, m1) < 0.3:
+            if j in HINGE_JOINTS and _twist_share(m0, m1) < 0.3:
                 tol = hinge_tol
             if d > tol and (over is None or d / tol > over[0]):
                 over = (d / tol, d, j, f)

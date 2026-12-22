@@ -104,7 +104,8 @@ def _write_task(cfg: Config, clip: str, only: list[str] | None, round_no: int) -
 
 
 # ---------------------------------------------------------------------------
-def start(cfg: Config, spec_paths: list[Path], seed: int = 0, verbose: bool = True) -> list[dict[str, Any]]:
+def start(cfg: Config, spec_paths: list[Path], seed: int = 0, verbose: bool = True,
+          only: list[int] | None = None) -> list[dict[str, Any]]:
     """每个 spec：出候选（硬指标不过的自动修复）→ 截帧 → 写评审任务，状态 needs_review。
     同一个 clip 再 start（换 seed 重来）时保留 history，attempt 加 1，旧的 reviews.json 改名存档。"""
     res = []
@@ -121,7 +122,7 @@ def start(cfg: Config, spec_paths: list[Path], seed: int = 0, verbose: bool = Tr
             if f.exists():
                 f.replace(out / f"{f.stem}.seed{old.get('seed', 'x') if old else 'x'}.{int(time.time())}.json")
         try:
-            steps.preview(cfg, sp, seed=seed, verbose=verbose, autofix=True)
+            steps.preview(cfg, sp, seed=seed, verbose=verbose, autofix=True, only=only)
         except StopIteration:
             pass  # 候选全被硬指标淘汰时 _write_critic_task 没有东西可写；下面按 preview.json 判断
         except Exception as e:  # noqa: BLE001  一个 clip 出错不影响整批

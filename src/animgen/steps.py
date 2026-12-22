@@ -74,7 +74,9 @@ def context(cfg: Config, request: str) -> dict[str, Any]:
     return out
 
 
-def preview(cfg: Config, spec_path: Path, seed: int = 0, verbose: bool = True, autofix: bool = False) -> dict[str, Any]:
+def preview(cfg: Config, spec_path: Path, seed: int = 0, verbose: bool = True, autofix: bool = False,
+            only: list[int] | None = None) -> dict[str, Any]:
+    """only：只截这几个候选（序号），先用方块人预览筛过时用；其余候选照样存盘，不截帧。"""
     def say(*a):
         if verbose:
             print("[animgen]", *a, flush=True)
@@ -116,6 +118,9 @@ def preview(cfg: Config, spec_path: Path, seed: int = 0, verbose: bool = True, a
     if div["summary"]:
         say("候选差异：手轨迹平均差 {mean} stud（最像的一对 {min}）".format(**div["summary"]["hand_stud"]),
             "| 关节平均差 {mean}°（最小 {min}°）".format(**div["summary"]["joint_deg"]))
+    if only is not None:
+        cands = [c for i, c in enumerate(cands) if i in only]
+        say("只截帧：", "、".join(c.id for c in cands))
     fix_log: list[dict[str, Any]] = []
     if autofix:
         # 硬指标不过的候选按错误标签表局部修复，最多 3 轮；修好的顶替原候选去截帧

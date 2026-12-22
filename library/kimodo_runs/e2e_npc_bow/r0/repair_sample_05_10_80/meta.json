@@ -1,0 +1,216 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "repaired_from": {
+  "run": "/mnt/e/GitHub/auto-generate-worker-out/library/kimodo_runs/e2e_npc_bow/r0",
+  "sample": "sample_05",
+  "npz": "/mnt/e/GitHub/auto-generate-worker-out/library/kimodo_runs/e2e_npc_bow/r0/kimodo_v2/kimodo_v2_01.npz"
+ },
+ "frames": [
+  10,
+  80
+ ],
+ "n": 3,
+ "seed": 2010,
+ "prompt": "A courteous host places the right hand on the chest, takes a slow deep bow toward a guest by folding forward at the waist, pauses at the lowest point, then rises back to an upright stance and relaxes the arm. The key pose is reached clearly and fully, and held for a moment.",
+ "duration": 3.6,
+ "cfg_weight": null,
+ "spliced": true,
+ "stride": 3,
+ "margin": 8,
+ "constraint_frames": 25,
+ "constraint_frame_list": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  81,
+  82,
+  83,
+  84,
+  85,
+  86,
+  87,
+  88,
+  89,
+  92,
+  95,
+  98,
+  101,
+  104,
+  107
+ ],
+ "gen_seconds": 28.5,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "npz": "kimodo/kimodo_00_spliced.npz",
+   "raw_npz": "kimodo/kimodo_00.npz",
+   "seed": 2010,
+   "prompt": "A courteous host places the right hand on the chest, takes a slow deep bow toward a guest by folding forward at the waist, pauses at the lowest point, then rises back to an upright stance and relaxes the arm. The key pose is reached clearly and fully, and held for a moment.",
+   "variant": "repair",
+   "metrics": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.0
+    },
+    "inside_diff_cm": {
+     "mean": 2.9,
+     "max": 13.23
+    },
+    "seam_jerk_deg": {
+     "10": {
+      "new": 1.36,
+      "orig": 1.1
+     },
+     "81": {
+      "new": 0.64,
+      "orig": 0.84
+     }
+    },
+    "max_ang_vel_deg": {
+     "new": 9.7,
+     "orig": 13.6
+    },
+    "jerk_p95_deg": 1.47
+   },
+   "metrics_raw": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.02
+    },
+    "seam_jerk_deg": {
+     "10": {
+      "new": 1.36,
+      "orig": 1.1
+     },
+     "81": {
+      "new": 0.64,
+      "orig": 0.84
+     }
+    }
+   }
+  },
+  {
+   "sample": "sample_01.json",
+   "npz": "kimodo/kimodo_01_spliced.npz",
+   "raw_npz": "kimodo/kimodo_01.npz",
+   "seed": 2010,
+   "prompt": "A courteous host places the right hand on the chest, takes a slow deep bow toward a guest by folding forward at the waist, pauses at the lowest point, then rises back to an upright stance and relaxes the arm. The key pose is reached clearly and fully, and held for a moment.",
+   "variant": "repair",
+   "metrics": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.0
+    },
+    "inside_diff_cm": {
+     "mean": 3.39,
+     "max": 15.86
+    },
+    "seam_jerk_deg": {
+     "10": {
+      "new": 3.56,
+      "orig": 1.1
+     },
+     "81": {
+      "new": 1.26,
+      "orig": 0.84
+     }
+    },
+    "max_ang_vel_deg": {
+     "new": 10.2,
+     "orig": 13.6
+    },
+    "jerk_p95_deg": 1.6
+   },
+   "metrics_raw": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.02
+    },
+    "seam_jerk_deg": {
+     "10": {
+      "new": 3.56,
+      "orig": 1.1
+     },
+     "81": {
+      "new": 1.26,
+      "orig": 0.84
+     }
+    }
+   }
+  },
+  {
+   "sample": "sample_02.json",
+   "npz": "kimodo/kimodo_02_spliced.npz",
+   "raw_npz": "kimodo/kimodo_02.npz",
+   "seed": 2010,
+   "prompt": "A courteous host places the right hand on the chest, takes a slow deep bow toward a guest by folding forward at the waist, pauses at the lowest point, then rises back to an upright stance and relaxes the arm. The key pose is reached clearly and fully, and held for a moment.",
+   "variant": "repair",
+   "metrics": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.0
+    },
+    "inside_diff_cm": {
+     "mean": 3.49,
+     "max": 13.98
+    },
+    "seam_jerk_deg": {
+     "10": {
+      "new": 1.77,
+      "orig": 1.1
+     },
+     "81": {
+      "new": 0.67,
+      "orig": 0.84
+     }
+    },
+    "max_ang_vel_deg": {
+     "new": 9.5,
+     "orig": 13.6
+    },
+    "jerk_p95_deg": 1.5
+   },
+   "metrics_raw": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.02
+    },
+    "seam_jerk_deg": {
+     "10": {
+      "new": 1.77,
+      "orig": 1.1
+     },
+     "81": {
+      "new": 0.67,
+      "orig": 0.84
+     }
+    }
+   }
+  }
+ ]
+}
