@@ -1,0 +1,306 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "seed": 1,
+ "n": 6,
+ "duration": 4.2,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "variant": "full",
+   "seed": 100,
+   "npz": "kimodo_v0/kimodo_v0_00.npz",
+   "prompt": "A person steps the feet wide apart, sinks into bent knees, and lifts both closed hands in front of the chest with the elbows out. | A person pounds their chest like a gorilla with the right and left closed hands in fast alternation, elbows wide, chest pushed out. | A person throws the head back and roars at the sky, the chest thrust up and both arms spread low and wide, holding the pose. | A person lowers the head, relaxes the arms to the sides, and brings the feet back to a normal upright stance.",
+   "segments": [
+    {
+     "label": "ready",
+     "prompt": "A person steps the feet wide apart, sinks into bent knees, and lifts both closed hands in front of the chest with the elbows out.",
+     "duration": 0.6,
+     "start": 0,
+     "end": 18
+    },
+    {
+     "label": "beat",
+     "prompt": "A person pounds their chest like a gorilla with the right and left closed hands in fast alternation, elbows wide, chest pushed out.",
+     "duration": 1.6,
+     "start": 18,
+     "end": 66
+    },
+    {
+     "label": "roar",
+     "prompt": "A person throws the head back and roars at the sky, the chest thrust up and both arms spread low and wide, holding the pose.",
+     "duration": 1.2,
+     "start": 66,
+     "end": 102
+    },
+    {
+     "label": "return",
+     "prompt": "A person lowers the head, relaxes the arms to the sides, and brings the feet back to a normal upright stance.",
+     "duration": 0.8,
+     "start": 102,
+     "end": 126
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@12",
+    "fullbody:custom@25+yaw",
+    "fullbody:custom@32+yaw",
+    "fullbody:custom@39+yaw",
+    "fullbody:custom@46+yaw",
+    "fullbody:custom@53+yaw",
+    "fullbody:custom@60+yaw",
+    "fullbody:custom@78",
+    "fullbody:custom@83",
+    "fullbody:custom@88",
+    "fullbody:custom@93",
+    "fullbody:idle@118",
+    "fullbody:idle@125"
+   ]
+  },
+  {
+   "sample": "sample_01.json",
+   "variant": "full",
+   "seed": 100,
+   "npz": "kimodo_v0/kimodo_v0_01.npz",
+   "prompt": "A person steps the feet wide apart, sinks into bent knees, and lifts both closed hands in front of the chest with the elbows out. | A person pounds their chest like a gorilla with the right and left closed hands in fast alternation, elbows wide, chest pushed out. | A person throws the head back and roars at the sky, the chest thrust up and both arms spread low and wide, holding the pose. | A person lowers the head, relaxes the arms to the sides, and brings the feet back to a normal upright stance.",
+   "segments": [
+    {
+     "label": "ready",
+     "prompt": "A person steps the feet wide apart, sinks into bent knees, and lifts both closed hands in front of the chest with the elbows out.",
+     "duration": 0.6,
+     "start": 0,
+     "end": 18
+    },
+    {
+     "label": "beat",
+     "prompt": "A person pounds their chest like a gorilla with the right and left closed hands in fast alternation, elbows wide, chest pushed out.",
+     "duration": 1.6,
+     "start": 18,
+     "end": 66
+    },
+    {
+     "label": "roar",
+     "prompt": "A person throws the head back and roars at the sky, the chest thrust up and both arms spread low and wide, holding the pose.",
+     "duration": 1.2,
+     "start": 66,
+     "end": 102
+    },
+    {
+     "label": "return",
+     "prompt": "A person lowers the head, relaxes the arms to the sides, and brings the feet back to a normal upright stance.",
+     "duration": 0.8,
+     "start": 102,
+     "end": 126
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@12",
+    "fullbody:custom@25+yaw",
+    "fullbody:custom@32+yaw",
+    "fullbody:custom@39+yaw",
+    "fullbody:custom@46+yaw",
+    "fullbody:custom@53+yaw",
+    "fullbody:custom@60+yaw",
+    "fullbody:custom@78",
+    "fullbody:custom@83",
+    "fullbody:custom@88",
+    "fullbody:custom@93",
+    "fullbody:idle@118",
+    "fullbody:idle@125"
+   ]
+  },
+  {
+   "sample": "sample_02.json",
+   "variant": "hands_beat",
+   "seed": 101,
+   "npz": "kimodo_v1/kimodo_v1_00.npz",
+   "prompt": "A person widens their stance and raises both arms with bent elbows, puffing up the chest. | A person drums on the upper chest with alternating heavy hits, right hand, left hand, right hand, left hand, like an angry gorilla. | A person arches back with the face turned up to the sky and lets out a long powerful roar, arms flung open at the sides. | A person settles down and returns to standing upright with relaxed arms.",
+   "segments": [
+    {
+     "label": "ready",
+     "prompt": "A person widens their stance and raises both arms with bent elbows, puffing up the chest.",
+     "duration": 0.6,
+     "start": 0,
+     "end": 18
+    },
+    {
+     "label": "beat",
+     "prompt": "A person drums on the upper chest with alternating heavy hits, right hand, left hand, right hand, left hand, like an angry gorilla.",
+     "duration": 1.6,
+     "start": 18,
+     "end": 66
+    },
+    {
+     "label": "roar",
+     "prompt": "A person arches back with the face turned up to the sky and lets out a long powerful roar, arms flung open at the sides.",
+     "duration": 1.2,
+     "start": 66,
+     "end": 102
+    },
+    {
+     "label": "return",
+     "prompt": "A person settles down and returns to standing upright with relaxed arms.",
+     "duration": 0.8,
+     "start": 102,
+     "end": 126
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "hands:custom@25+yaw",
+    "hands:custom@32+yaw",
+    "hands:custom@39+yaw",
+    "hands:custom@46+yaw",
+    "hands:custom@53+yaw",
+    "hands:custom@60+yaw",
+    "fullbody:custom@78",
+    "fullbody:custom@83",
+    "fullbody:custom@88",
+    "fullbody:custom@93",
+    "fullbody:idle@125"
+   ]
+  },
+  {
+   "sample": "sample_03.json",
+   "variant": "hands_beat",
+   "seed": 101,
+   "npz": "kimodo_v1/kimodo_v1_01.npz",
+   "prompt": "A person widens their stance and raises both arms with bent elbows, puffing up the chest. | A person drums on the upper chest with alternating heavy hits, right hand, left hand, right hand, left hand, like an angry gorilla. | A person arches back with the face turned up to the sky and lets out a long powerful roar, arms flung open at the sides. | A person settles down and returns to standing upright with relaxed arms.",
+   "segments": [
+    {
+     "label": "ready",
+     "prompt": "A person widens their stance and raises both arms with bent elbows, puffing up the chest.",
+     "duration": 0.6,
+     "start": 0,
+     "end": 18
+    },
+    {
+     "label": "beat",
+     "prompt": "A person drums on the upper chest with alternating heavy hits, right hand, left hand, right hand, left hand, like an angry gorilla.",
+     "duration": 1.6,
+     "start": 18,
+     "end": 66
+    },
+    {
+     "label": "roar",
+     "prompt": "A person arches back with the face turned up to the sky and lets out a long powerful roar, arms flung open at the sides.",
+     "duration": 1.2,
+     "start": 66,
+     "end": 102
+    },
+    {
+     "label": "return",
+     "prompt": "A person settles down and returns to standing upright with relaxed arms.",
+     "duration": 0.8,
+     "start": 102,
+     "end": 126
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "hands:custom@25+yaw",
+    "hands:custom@32+yaw",
+    "hands:custom@39+yaw",
+    "hands:custom@46+yaw",
+    "hands:custom@53+yaw",
+    "hands:custom@60+yaw",
+    "fullbody:custom@78",
+    "fullbody:custom@83",
+    "fullbody:custom@88",
+    "fullbody:custom@93",
+    "fullbody:idle@125"
+   ]
+  },
+  {
+   "sample": "sample_04.json",
+   "variant": "roar_only",
+   "seed": 102,
+   "npz": "kimodo_v2/kimodo_v2_00.npz",
+   "prompt": "A person steps the feet wide apart, sinks into bent knees, and lifts both closed hands in front of the chest with the elbows out. | A person drums on the upper chest with alternating heavy hits, right hand, left hand, right hand, left hand, like an angry gorilla. | A person throws the head back and roars at the sky, the chest thrust up and both arms spread low and wide, holding the pose. | A person lowers the head, relaxes the arms to the sides, and brings the feet back to a normal upright stance.",
+   "segments": [
+    {
+     "label": "ready",
+     "prompt": "A person steps the feet wide apart, sinks into bent knees, and lifts both closed hands in front of the chest with the elbows out.",
+     "duration": 0.6,
+     "start": 0,
+     "end": 18
+    },
+    {
+     "label": "beat",
+     "prompt": "A person drums on the upper chest with alternating heavy hits, right hand, left hand, right hand, left hand, like an angry gorilla.",
+     "duration": 1.6,
+     "start": 18,
+     "end": 66
+    },
+    {
+     "label": "roar",
+     "prompt": "A person throws the head back and roars at the sky, the chest thrust up and both arms spread low and wide, holding the pose.",
+     "duration": 1.2,
+     "start": 66,
+     "end": 102
+    },
+    {
+     "label": "return",
+     "prompt": "A person lowers the head, relaxes the arms to the sides, and brings the feet back to a normal upright stance.",
+     "duration": 0.8,
+     "start": 102,
+     "end": 126
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@78",
+    "fullbody:custom@83",
+    "fullbody:custom@88",
+    "fullbody:custom@93",
+    "fullbody:idle@125"
+   ]
+  },
+  {
+   "sample": "sample_05.json",
+   "variant": "roar_only",
+   "seed": 102,
+   "npz": "kimodo_v2/kimodo_v2_01.npz",
+   "prompt": "A person steps the feet wide apart, sinks into bent knees, and lifts both closed hands in front of the chest with the elbows out. | A person drums on the upper chest with alternating heavy hits, right hand, left hand, right hand, left hand, like an angry gorilla. | A person throws the head back and roars at the sky, the chest thrust up and both arms spread low and wide, holding the pose. | A person lowers the head, relaxes the arms to the sides, and brings the feet back to a normal upright stance.",
+   "segments": [
+    {
+     "label": "ready",
+     "prompt": "A person steps the feet wide apart, sinks into bent knees, and lifts both closed hands in front of the chest with the elbows out.",
+     "duration": 0.6,
+     "start": 0,
+     "end": 18
+    },
+    {
+     "label": "beat",
+     "prompt": "A person drums on the upper chest with alternating heavy hits, right hand, left hand, right hand, left hand, like an angry gorilla.",
+     "duration": 1.6,
+     "start": 18,
+     "end": 66
+    },
+    {
+     "label": "roar",
+     "prompt": "A person throws the head back and roars at the sky, the chest thrust up and both arms spread low and wide, holding the pose.",
+     "duration": 1.2,
+     "start": 66,
+     "end": 102
+    },
+    {
+     "label": "return",
+     "prompt": "A person lowers the head, relaxes the arms to the sides, and brings the feet back to a normal upright stance.",
+     "duration": 0.8,
+     "start": 102,
+     "end": 126
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@78",
+    "fullbody:custom@83",
+    "fullbody:custom@88",
+    "fullbody:custom@93",
+    "fullbody:idle@125"
+   ]
+  }
+ ]
+}
