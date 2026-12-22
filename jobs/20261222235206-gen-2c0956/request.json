@@ -1,0 +1,43 @@
+{
+  "kind": "gen",
+  "created": "2026-12-22T23:52:10+00:00",
+  "payload": {
+    "spec": {
+      "clip": "examc_x04",
+      "category": "monster",
+      "text": "石头巨人仰天怒吼，然后双拳轮流捶打胸口",
+      "router_hint": "kimodo",
+      "rig": "R15",
+      "fps": 30,
+      "frames": 165,
+      "loop": false,
+      "priority": "Action",
+      "start_pose": null,
+      "end_pose": null,
+      "keyframes": [],
+      "contacts": {},
+      "test_bodies": [
+        "Masculine",
+        "Feminine",
+        "Block"
+      ],
+      "n_candidates": 6,
+      "vfx": [],
+      "procedural": [],
+      "kimodo": {
+        "prompt": "A heavy giant stands with feet wide apart, throws the head back and roars at the sky with arms spread, then pounds the chest with alternating left and right fists like a gorilla.",
+        "duration": 5.5
+      },
+      "force": {
+        "mode": "off"
+      },
+      "conform": {
+        "clear_arms": false,
+        "ground_fix": false,
+        "smooth_flips": false
+      }
+    },
+    "seed": 0,
+    "n": 6
+  }
+}
