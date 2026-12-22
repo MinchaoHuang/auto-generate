@@ -471,13 +471,16 @@ return HS:JSONEncode(res)
 
 
     # 默认三种情况：速度对上（WalkSpeed = 自然速度）、游戏默认 16 并按比例调播放速度、16 但忘了调播放速度
-    LOCO_CASES = (("matched", None, 1.0), ("ws16_scaled", 16.0, None), ("ws16_unscaled", 16.0, 1.0))
+    # "actual"：每帧按角色实际水平速度 / 自然速度调播放速度（导出说明里推荐游戏这么做）
+    LOCO_CASES = (("matched", None, 1.0), ("matched_actual", None, "actual"),
+                  ("ws16_scaled", 16.0, None), ("ws16_unscaled", 16.0, 1.0))
 
     def locomotion_check(self, plan, body, natural_speed, cases=None, seconds=3.0):
         """playtest 里让测试角色真的走起来（Humanoid:Move 往前，循环播放走跑动作），每种情况跑两遍（不加 / 用
         ProceduralLayers.bind 加 foot_plant），逐帧量两只脚在世界里的位置：踩实（离地不超过本次最低 + 0.04 stud）时
         每秒滑多少 stud、脚底最低最高、补了几步、角色实际速度。会启动并停止 playtest。
-        cases：[(名字, WalkSpeed（None = 自然速度）, 播放速度倍数（None = WalkSpeed / 自然速度）)]。"""
+        cases：[(名字, WalkSpeed（None = 自然速度）, 播放速度倍数（None = WalkSpeed / 自然速度；
+        "actual" = 每帧按实际水平速度 / 自然速度）)]。"""
         import json as _json
         import time as _time
 
@@ -486,7 +489,9 @@ return HS:JSONEncode(res)
         runs = []
         for name, ws, rate in cases or self.LOCO_CASES:
             ws = float(ws if ws is not None else natural_speed)
-            runs.append({"name": name, "ws": ws, "rate": float(rate if rate is not None else ws / natural_speed)})
+            adaptive = rate == "actual"
+            r = 1.0 if adaptive else float(rate if rate is not None else ws / natural_speed)
+            runs.append({"name": name, "ws": ws, "rate": r, "adaptive": adaptive})
         code = f"""
 local HS = game:GetService('HttpService')
 local RunService = game:GetService('RunService')
@@ -534,6 +539,13 @@ local function one(run, withLayers)
 	if withLayers then handle = PL.bind(tr, rig, layers, {{fadeOut = 0.2}}) end
 	tr:Play(0.1)
 	tr:AdjustSpeed(run.rate)
+	local follow
+	if run.adaptive then
+		follow = RunService.PostSimulation:Connect(function()
+			local v = (root.AssemblyLinearVelocity * Vector3.new(1, 0, 1)).Magnitude
+			tr:AdjustSpeed(math.max(0.2, v / {natural_speed}))
+		end)
+	end
 	hum:Move(Vector3.new(0, 0, -1))
 	task.wait(0.6) -- 起步加速和淡入不算
 	-- 结果超过 10 万字符会被 MCP 截断：每帧压成一行 "t,Lx,Ly,Lz,Rx,Ry,Rz"，保留 3 位小数
@@ -547,6 +559,7 @@ local function one(run, withLayers)
 		RunService.PostSimulation:Wait()
 	end
 	local dist = (root.Position - p0) * Vector3.new(1, 0, 1)
+	if follow then follow:Disconnect() end
 	hum:Move(Vector3.zero)
 	tr:Stop(0.2)
 	task.wait(0.4)
@@ -558,7 +571,7 @@ end
 one(runs[1], false)
 local out = {{}}
 for _, run in runs do
-	out[run.name] = {{ws = run.ws, rate = run.rate, without = one(run, false), with = one(run, true)}}
+	out[run.name] = {{ws = run.ws, rate = run.rate, adaptive = run.adaptive, without = one(run, false), with = one(run, true)}}
 end
 rig:Destroy()
 return HS:JSONEncode(out)
@@ -574,7 +587,7 @@ return HS:JSONEncode(out)
             raise RuntimeError(data["error"])
         res = {}
         for name, d in data.items():
-            res[name] = {"walk_speed": d["ws"], "anim_rate": round(d["rate"], 3)}
+            res[name] = {"walk_speed": d["ws"], "anim_rate": "actual" if d.get("adaptive") else round(d["rate"], 3)}
             for k in ("without", "with"):
                 v = d[k]
                 if "error" in v:
