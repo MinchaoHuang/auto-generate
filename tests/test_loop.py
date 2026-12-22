@@ -149,3 +149,27 @@ class TestLevel(unittest.TestCase):
         lv = mo._level(rot)
         self.assertAlmostEqual(lv[0][2], 0.0, places=6)   # 前方 = -第 3 列
         self.assertAlmostEqual(-lv[2][2], -1.0, places=6)
+
+
+class TestPinFeet(unittest.TestCase):
+    def test_pinning_reduces_world_slide(self):
+        def slide(out):
+            lpm = out.meta["loop"]
+            wf = lp.world_feet(out)
+            tot = 0.0
+            for foot, c in lpm["contacts"].items():
+                for s, e in lp.contact_spans(c):
+                    tot += math.hypot(wf[foot][e][0] - wf[foot][s][0], wf[foot][e][2] - wf[foot][s][2])
+            return tot
+
+        src = walkish()
+        # 合成数据没有触地标记：脚在本地往后移（支撑相）的帧当触地
+        feet = mo.compute_feet(src)
+        src.meta["foot_contacts"] = {
+            f: "".join("1" if 0 < i < src.frames - 1 and feet[f][i + 1][2] - feet[f][i - 1][2] > 0.05 else "0"
+                       for i in range(src.frames)) for f in r15.FEET}
+        plain = mo.conform(src, loop_spec(), {})
+        pinned = mo.conform(src, loop_spec(pin_feet=True), {})
+        self.assertGreater(sum(v["frames"] for v in pinned.meta["loop"]["pin_feet"].values()), 10)
+        self.assertGreater(slide(plain), 0.05)
+        self.assertLess(slide(pinned), 0.5 * slide(plain) + 1e-3)

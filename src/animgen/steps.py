@@ -487,7 +487,9 @@ def vfx(cfg: Config, clip: str, elements: list[str] | None = None, bodies: list[
     moving_loop = bool(lp) and "error" not in lp and lp.get("speed", 0) > 0.5
     if playtest and moving_loop:
         # 走跑循环：让角色真的走起来量锁脚（原地 fade 进出的检查对它没意义）
-        proc = studio.locomotion_check({**plan, "_ks_name": cand.id}, bodies[0], float(lp["speed"]))
+        duty = [v.count("1") / len(v) for v in (lp.get("contacts") or {}).values() if v]
+        frac = max(0.08, min(0.3, 0.8 * min(duty))) if duty else 0.3  # 不超过一只脚的触地占比
+        proc = studio.locomotion_check({**plan, "_ks_name": cand.id}, bodies[0], float(lp["speed"]), stance_frac=frac)
         say("走跑锁脚检查：", proc)
     elif playtest and plan.get("procedural"):
         fade = cand.meta.get("fade", {})

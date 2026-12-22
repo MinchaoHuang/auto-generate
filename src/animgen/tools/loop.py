@@ -33,6 +33,8 @@ DEFAULTS: dict[str, Any] = {
     "steady_frac": 0.75,  # 走跑：周期的平均速度和首尾速度都要到巡航速度的这个比例，免得切到起步加速或最后停下来的那段
     "moving_speed": 0.5,  # 巡航速度（stud/s）超过这个才算在移动；待机不做速度筛选
     "in_place": True,
+    "pin_feet": False,    # 走跑：按触地标记把站立脚在世界里钉住（离线两段 IK，只改腿）。2026-12-22 实测走路的膝盖
+                          # 单帧变化变大、2 个候选接缝变差，跑步本身的滑动又很小，默认关
 }
 
 
@@ -337,6 +339,11 @@ def conform_loop(cand: Candidate, spec: MotionSpec) -> Candidate:
     # 最后一帧和第 0 帧相同，按循环处理时只看前 L 帧，再把第 0 帧抄到最后
     body = Candidate(out.id, out.source, out.rig, out.fps, out.frames - 1,
                      {j: tr[:-1] for j, tr in out.rotations.items()}, out.root[:-1])
+    fc0 = src.meta.get("foot_contacts")
+    if (o.get("pin_feet") and fc0 and lp.get("in_place") and lp.get("speed", 0) > 0.5
+            and all(len(v) >= cyc["b"] for v in fc0.values())):
+        # 生成的跑步站立脚本身会滑（每次着地约 0.2 stud），游戏里的 foot_plant 着地太短来不及锁：这里先离线钉住
+        lp["pin_feet"] = pin_feet(body, {k: v[cyc["a"]:cyc["b"]] for k, v in fc0.items()}, tuple(lp["drift"]))
     lp["foot_roll_fixed"] = foot_roll_clamp(body, cyclic=True)
     for j, tr in out.rotations.items():
         out.rotations[j] = body.rotations[j] + [list(body.rotations[j][0])]
@@ -360,3 +367,140 @@ def conform_loop(cand: Candidate, spec: MotionSpec) -> Candidate:
         how += f"，脚穿地处抬高根节点（最多 {lifted:.2f} stud）"
     out.meta["conform"] = how
     return out
+
+
+# ---------------------------------------------------------------- 站立脚钉住（离线两段 IK）
+def _cyc_spans(c: str) -> list[list[int]]:
+    """循环触地串 → 触地段 [起, 止]（止可以 ≥ len(c)，表示跨过首尾接回来）。"""
+    n = len(c)
+    spans = contact_spans(c)
+    if len(spans) > 1 and spans[0][0] == 0 and spans[-1][1] == n - 1:
+        first = spans.pop(0)
+        spans[-1][1] = n + first[1]
+    elif len(spans) == 1 and spans[0] == [0, n - 1]:
+        return []  # 整圈都触地（待机）：不钉
+    return spans
+
+
+def _arc(u: list[float], v: list[float]):
+    """把方向 u 转到方向 v 的最短旋转（3×3）。"""
+    from animgen.tools.motion_ops import q_to_m
+
+    nu, nv = math.sqrt(sum(x * x for x in u)), math.sqrt(sum(x * x for x in v))
+    u, v = [x / nu for x in u], [x / nv for x in v]
+    c = sum(a * b for a, b in zip(u, v))
+    ax = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]
+    w = 1.0 + c
+    if w < 1e-8:
+        return [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]]
+    q = (w, ax[0], ax[1], ax[2])
+    n = math.sqrt(sum(x * x for x in q))
+    return q_to_m(tuple(x / n for x in q))
+
+
+def pin_feet(cand: Candidate, contacts: dict[str, str], drift: tuple[float, float], blend: int = 2,
+             reach: float = 0.995) -> dict[str, Any]:
+    """原地循环（cand 是前 L 帧，不含补的最后一帧）：按生成模型的触地标记，把每个触地段里的脚踝在“世界”里钉在一点
+    （世界 = 本地 + 匀速平移 drift·f/L，等于游戏里以自然速度推着走）。只改大腿、小腿的旋转（两段 IK，膝盖保持在原来的
+    弯曲平面里），脚保持原来的世界朝向，根和上身不动；只钉水平方向，高度沿用原来的。段前段后各 blend 帧渐入渐出。
+    腿够不着时按 reach 截到腿长以内。原地修改，返回每只脚改了几帧、最大挪动量和膝盖角度的最大单帧变化。"""
+    from animgen.tools.mixamo import euler_xyz, mul, mv, tr
+    from animgen.tools.motion_ops import compute_feet, euler_m, fk_frame
+
+    L = cand.frames
+    dx, dz = drift
+    frames = [fk_frame(cand, f) for f in range(L)]
+
+    def jpos(parts, j):
+        rot, pos = parts[j]
+        a1 = r15.JOINT_OFFSETS[j][1]
+        return [pos[i] + mv(rot, a1)[i] for i in range(3)]
+
+    report: dict[str, Any] = {}
+    for foot in r15.FEET:
+        side = foot[: -len("Foot")]
+        up, low = side + "UpperLeg", side + "LowerLeg"
+        c = contacts.get(foot)
+        if not c or len(c) != L or not all(j in cand.rotations for j in (up, low, foot)):
+            continue
+        ankle = [jpos(frames[f], foot) for f in range(L)]
+        delta: dict[int, list[float]] = {}
+        for s, e in _cyc_spans(c):
+            if e - s < 1:
+                continue
+            us = list(range(s, e + 1))
+            world = [[ankle[u % L][0] + dx * u / L, ankle[u % L][2] + dz * u / L] for u in us]
+            tx = sum(p[0] for p in world) / len(world)
+            tz = sum(p[1] for p in world) / len(world)
+
+            def off(u):
+                return [tx - dx * u / L - ankle[u % L][0], tz - dz * u / L - ankle[u % L][2]]
+
+            for u in us:
+                delta[u % L] = off(u)
+            for k in range(1, blend + 1):
+                w = 1.0 - k / (blend + 1)
+                for u, edge in ((s - k, s), (e + k, e)):
+                    if u % L not in delta:
+                        d = off(edge)
+                        delta[u % L] = [d[0] * w, d[1] * w]
+        moved, knee_before, knee_after = 0.0, [], []
+        for f in range(L):
+            parts = frames[f]
+            H, K, A = jpos(parts, up), jpos(parts, low), ankle[f]
+            l1 = math.dist(H, K)
+            l2 = math.dist(K, A)
+            knee_before.append(math.degrees(math.acos(max(-1.0, min(1.0, sum(
+                (K[i] - H[i]) * (A[i] - K[i]) for i in range(3)) / (l1 * l2))))))
+            d = delta.get(f)
+            if not d or abs(d[0]) + abs(d[1]) < 1e-5:
+                knee_after.append(knee_before[-1])
+                continue
+            T = [A[0] + d[0], A[1], A[2] + d[1]]
+            ht = [T[i] - H[i] for i in range(3)]
+            dist = math.sqrt(sum(x * x for x in ht))
+            lim = reach * (l1 + l2)
+            if dist > lim:
+                T = [H[i] + ht[i] * lim / dist for i in range(3)]
+                ht = [T[i] - H[i] for i in range(3)]
+                dist = lim
+            moved = max(moved, math.hypot(T[0] - A[0], T[2] - A[2]))
+            # 膝盖：在 (髋, 目标, 原膝盖) 平面里，按余弦定理放
+            dirv = [x / dist for x in ht]
+            hk = [K[i] - H[i] for i in range(3)]
+            proj = sum(hk[i] * dirv[i] for i in range(3))
+            pole = [hk[i] - proj * dirv[i] for i in range(3)]
+            pn = math.sqrt(sum(x * x for x in pole))
+            if pn < 1e-6:  # 腿是直的：用大腿的“前”方向（R15 部件 -Z）当膝盖朝向
+                rot_up = parts[up][0]
+                pole = [-rot_up[i][2] for i in range(3)]
+                pp = sum(pole[i] * dirv[i] for i in range(3))
+                pole = [pole[i] - pp * dirv[i] for i in range(3)]
+                pn = math.sqrt(sum(x * x for x in pole)) or 1.0
+            pole = [x / pn for x in pole]
+            a = (l1 * l1 - l2 * l2 + dist * dist) / (2 * dist)
+            h = math.sqrt(max(0.0, l1 * l1 - a * a))
+            K2 = [H[i] + dirv[i] * a + pole[i] * h for i in range(3)]
+            r_lt = parts["LowerTorso"][0]
+            r_up, r_low, r_foot = parts[up][0], parts[low][0], parts[foot][0]
+            r_up2 = mul(_arc(hk, [K2[i] - H[i] for i in range(3)]), r_up)
+            r_low_cur = mul(r_up2, mul(tr(r_up), r_low))  # 小腿跟着大腿转过来
+            ka_true = [A[i] - K[i] for i in range(3)]
+            ka_cur = mv(mul(r_up2, tr(r_up)), ka_true)
+            r_low2 = mul(_arc(ka_cur, [T[i] - K2[i] for i in range(3)]), r_low_cur)
+            cand.rotations[up][f] = [round(v, 5) for v in euler_xyz(mul(tr(r_lt), r_up2))]
+            cand.rotations[low][f] = [round(v, 5) for v in euler_xyz(mul(tr(r_up2), r_low2))]
+            cand.rotations[foot][f] = [round(v, 5) for v in euler_xyz(mul(tr(r_low2), r_foot))]
+            kv = [K2[i] - H[i] for i in range(3)]
+            av = [T[i] - K2[i] for i in range(3)]
+            knee_after.append(math.degrees(math.acos(max(-1.0, min(1.0, sum(kv[i] * av[i] for i in range(3))
+                                                                   / (l1 * l2))))))
+
+        def jump(seq):
+            return max(abs(seq[(f + 1) % L] - seq[f]) for f in range(L)) if seq else 0.0
+        report[foot] = {"frames": sum(1 for v in delta.values() if abs(v[0]) + abs(v[1]) >= 1e-5),
+                        "max_move": round(moved, 3), "knee_step_before": round(jump(knee_before), 2),
+                        "knee_step_after": round(jump(knee_after), 2)}
+        frames = [fk_frame(cand, f) for f in range(L)]
+    cand.foot_pos = compute_feet(cand)
+    return report

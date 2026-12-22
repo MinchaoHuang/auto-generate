@@ -114,7 +114,7 @@ class FakeStudio(StudioClient):
     def procedural_check(self, temp_id, plan, body, fade_in, fps, frames, fade_out=0.3, ground="flat"):
         return {"layers": [p["layer"] for p in plan.get("procedural", [])], "without": {}, "with": {}}
 
-    def locomotion_check(self, plan, body, natural_speed, cases=None, seconds=3.0):
+    def locomotion_check(self, plan, body, natural_speed, cases=None, seconds=3.0, stance_frac=0.3):
         return {"natural_speed": natural_speed, "cases": {}, "fake": True}
 
     def install_viewer(self, clip, config_luau, plan_luau, ks_names):
@@ -475,12 +475,13 @@ return HS:JSONEncode(res)
     LOCO_CASES = (("matched", None, 1.0), ("matched_actual", None, "actual"),
                   ("ws16_scaled", 16.0, None), ("ws16_unscaled", 16.0, 1.0))
 
-    def locomotion_check(self, plan, body, natural_speed, cases=None, seconds=3.0):
+    def locomotion_check(self, plan, body, natural_speed, cases=None, seconds=3.0, stance_frac=0.3):
         """playtest 里让测试角色真的走起来（Humanoid:Move 往前，循环播放走跑动作），每种情况跑两遍（不加 / 用
         ProceduralLayers.bind 加 foot_plant），逐帧量两只脚在世界里的位置：踩实（离地不超过本次最低 + 0.04 stud）时
         每秒滑多少 stud、脚底最低最高、补了几步、角色实际速度。会启动并停止 playtest。
         cases：[(名字, WalkSpeed（None = 自然速度）, 播放速度倍数（None = WalkSpeed / 自然速度；
-        "actual" = 每帧按实际水平速度 / 自然速度）)]。"""
+        "actual" = 每帧按实际水平速度 / 自然速度）)]。
+        stance_frac：站立脚速度取每只脚最慢的多少比例的帧，应不超过这条动作一只脚的触地占比（走约 0.4、跑约 0.17）。"""
         import json as _json
         import time as _time
 
@@ -595,7 +596,7 @@ return HS:JSONEncode(out)
                     continue
                 rows = [[float(x) for x in r.split(",")] for r in v["samples"].split(";") if r]
                 smp = [{"t": r[0], "Left": r[1:4], "Right": r[4:7]} for r in rows]
-                res[name][k] = {**_planted_rate(smp), "steps": v["steps"], "speed": round(v["speed"], 2)}
+                res[name][k] = {**_planted_rate(smp, frac=stance_frac), "steps": v["steps"], "speed": round(v["speed"], 2)}
         return {"natural_speed": natural_speed, "body": body, "cases": res}
 
     def install_viewer(self, clip, config_luau, plan_luau, ks_names):
@@ -676,9 +677,10 @@ def _summarize_samples(samples: list[dict[str, Any]], contact_h: float = 0.1, pl
     return out
 
 
-def _planted_rate(samples: list[dict[str, Any]], slow: float = 1.0) -> dict[str, Any]:
+def _planted_rate(samples: list[dict[str, Any]], slow: float = 1.0, frac: float = 0.3) -> dict[str, Any]:
     """移动中的锁脚口径：每只脚在世界里的水平速度（stud/s）。走路时总有一段时间这只脚应该踩在地上不动，
-    所以看“最慢的 30% 帧”的平均速度（stance_speed，脚踩实就接近 0，滑脚时等于滑的速度）和速度低于 slow 的时间占比
+    所以看“最慢的 frac 帧”（默认 30%）的平均速度。frac 不能超过一只脚的触地占比：跑步一只脚只有约 17% 的时间着地，
+    按 30% 算会把摆腿的帧也算进去（2026-12-22 跑步测出约 1 stud/s 的“滑动”主要是这个原因）。平均速度（stance_speed，脚踩实就接近 0，滑脚时等于滑的速度）和速度低于 slow 的时间占比
     （planted_frac）。不按离地高度判断踩实：R15 的脚是一整块，摆动腿的脚尖也几乎擦地（2026-12-21 实测）。
     另报脚底最低、最高（离地）。"""
     import math
@@ -691,7 +693,7 @@ def _planted_rate(samples: list[dict[str, Any]], slow: float = 1.0) -> dict[str,
             if dt > 1e-4:
                 sp.append(math.hypot(b[side][0] - a[side][0], b[side][2] - a[side][2]) / dt)
         sp.sort()
-        k = max(1, int(0.3 * len(sp)))
+        k = max(1, int(frac * len(sp)))
         ys = [s[side][1] for s in samples]
         out[f"{side}_stance_speed"] = round(sum(sp[:k]) / k, 3) if sp else None
         out[f"{side}_planted_frac"] = round(sum(1 for v in sp if v < slow) / len(sp), 2) if sp else 0.0
