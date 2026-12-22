@@ -1,0 +1,43 @@
+{
+  "kind": "gen",
+  "created": "2026-12-22T23:52:21+00:00",
+  "payload": {
+    "spec": {
+      "clip": "examc_x09",
+      "category": "emote",
+      "text": "无奈地耸耸肩，两手一摊",
+      "router_hint": "kimodo",
+      "rig": "R15",
+      "fps": 30,
+      "frames": 90,
+      "loop": false,
+      "priority": "Action",
+      "start_pose": null,
+      "end_pose": null,
+      "keyframes": [],
+      "contacts": {},
+      "test_bodies": [
+        "Masculine",
+        "Feminine",
+        "Block"
+      ],
+      "n_candidates": 6,
+      "vfx": [],
+      "procedural": [],
+      "kimodo": {
+        "prompt": "A person stands and shrugs helplessly, raising both shoulders and spreading both hands out to the sides with palms up, tilting the head, then lowers the arms with a sigh.",
+        "duration": 3.0
+      },
+      "force": {
+        "mode": "off"
+      },
+      "conform": {
+        "clear_arms": false,
+        "ground_fix": false,
+        "smooth_flips": false
+      }
+    },
+    "seed": 0,
+    "n": 6
+  }
+}
