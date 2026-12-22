@@ -143,6 +143,7 @@ def preview(cfg: Config, spec_path: Path, seed: int = 0, verbose: bool = True, a
             else:
                 new.append(c)
         cands = new
+    cands = _add_force(cands, spec, checks, lambda x: hard_check(x, spec, cfg.hard_check, lib.root), out, say)
     rejected = {c.id: [i.__dict__ for i in checks[c.id].issues] for c in cands if not checks[c.id].ok}
     t0 = time.time()
     caps: dict[str, dict[str, Any]] = {}
@@ -163,6 +164,37 @@ def preview(cfg: Config, spec_path: Path, seed: int = 0, verbose: bool = True, a
             "rejected_by_hard_check": list(rejected), "autofix": [(x["candidate"], x["status"]) for x in fix_log],
             "candidates": {cid: c["sheet"] or c["frames"] for cid, c in caps.items()}, "timing": timing,
             "diversity": div["summary"]}
+
+
+def _add_force(cands: list, spec: MotionSpec, checks: dict[str, Any], check, out: Path, say) -> list:
+    """直拳、上勾拳套力度层后顶替原候选，斩击两版都留（见 force_layer.auto_plan）。套完硬指标不过、或找不到出手帧，就用原候选。
+    分数线不变：套了力度层的候选照样要评审过 MIN_SCORE 才会选定。"""
+    from animgen.tools import force_layer as fl
+
+    plan = fl.auto_plan(spec)
+    if not plan:
+        return cands
+    mode = plan.pop("mode")
+    res = []
+    for c in cands:
+        if not checks[c.id].ok:
+            res.append(c)
+            continue
+        try:
+            new, _, chk, n = fl.apply_checked(c, plan, check)
+        except (ValueError, ZeroDivisionError, IndexError) as e:
+            say(c.id, f"没套力度层：{e}")
+            res.append(c)
+            continue
+        if not chk.ok:
+            say(c.id, "套力度层后硬指标不过，用原候选：", [i.check for i in chk.issues if i.severity == "error"])
+            res.append(c)
+            continue
+        checks[new.id] = chk
+        _dump(out / "candidates" / f"{new.id}.json", new.to_dict())
+        say(new.id, f"套了力度层（{plan['preset']}，出手 {n} 帧）", "顶替原候选" if mode == "replace" else "和原候选一起送评审")
+        res += [new] if mode == "replace" else [c, new]
+    return res
 
 
 def _capture_one(studio, c, spec: MotionSpec, out: Path, n_frames: int, chk) -> dict[str, Any]:

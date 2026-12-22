@@ -612,6 +612,32 @@ def _hand_end(k: Keys, back: float) -> float:
     return k.release + back * (k.end - k.release)
 
 
+def auto_plan(spec: Any) -> dict[str, Any]:
+    """自动流程要不要套力度层：返回 {"preset", "mode", ...}，不套返回 {}。
+    直拳和上勾拳在 Studio 三种体型的盲评里都过了 0.7，套上顶替原候选；斩击只差在 Block（0.67），原版和套了的都送评审。
+    只认右手单次出手；连招、左手、双手和循环动作不套。spec.force 写了 preset 就按写的来，mode = "off" 关掉。"""
+    f = dict(spec.force or {})
+    if f.get("mode") == "off" or spec.loop:
+        return {}
+    if f.get("preset"):
+        return {"mode": "both", **f}
+    if spec.category != "combat":
+        return {}
+    t = f"{spec.clip} {spec.text}".lower()
+    if any(w in t for w in ("连招", "连击", "连环", "combo", "左直拳", "左拳", "左勾", "双手", "双拳", "踢", "kick", "跃起", "跳")):
+        return {}
+    for preset, mode, words in (("uppercut_right", "replace", ("上勾拳", "uppercut")),
+                                ("straight_right", "replace", ("直拳", "punch_straight", "straight punch", "cross punch")),
+                                ("slash_right", "both", ("斜劈", "斜斩", "lightning_slash"))):
+        if any(w in t for w in words):
+            from animgen.tools.pose_goal import has_goals
+
+            if has_goals(spec.kimodo):  # 目标点写法自己已经写了重心前移，再套一层不一定更好，两版都看
+                mode = "both"
+            return {**f, "preset": preset, "mode": mode}
+    return {}
+
+
 def _root_for(hip) -> V3:
     """让 LowerTorso 落在给定位置的根位移（fk_frame 的反解）。"""
     R, p = hip
@@ -635,6 +661,8 @@ def apply(cand: Candidate, opts: dict[str, Any], suffix: str = "_force", do_laye
         out.meta["retime"] = {"knots": [list(x) for x in zip(warp.new, warp.old)]}
         if out.meta.get("segments"):
             out.meta["segments"] = remap(out.meta["segments"], warp)
+        if out.meta.get("strike_at") is not None:
+            out.meta["strike_at"] = int(round(warp.to_new(out.meta["strike_at"])))
     out.meta["force_from"] = cand.id
     out.foot_pos = mo.compute_feet(out)
     return out, warp
