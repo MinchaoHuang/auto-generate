@@ -1,0 +1,43 @@
+{
+  "kind": "gen",
+  "created": "2026-12-22T23:55:36+00:00",
+  "payload": {
+    "spec": {
+      "clip": "examc_x15",
+      "category": "attack",
+      "text": "双手举过头顶，猛地向下一劈，放出一道落雷",
+      "router_hint": "kimodo",
+      "rig": "R15",
+      "fps": 30,
+      "frames": 75,
+      "loop": false,
+      "priority": "Action",
+      "start_pose": null,
+      "end_pose": null,
+      "keyframes": [],
+      "contacts": {},
+      "test_bodies": [
+        "Masculine",
+        "Feminine",
+        "Block"
+      ],
+      "n_candidates": 6,
+      "vfx": [],
+      "procedural": [],
+      "kimodo": {
+        "prompt": "A person raises both hands together high above the head, stretching upward, then violently slams both arms straight down in front of the body, bending the knees and leaning forward with the impact.",
+        "duration": 2.5
+      },
+      "force": {
+        "mode": "off"
+      },
+      "conform": {
+        "clear_arms": false,
+        "ground_fix": false,
+        "smooth_flips": false
+      }
+    },
+    "seed": 0,
+    "n": 6
+  }
+}
