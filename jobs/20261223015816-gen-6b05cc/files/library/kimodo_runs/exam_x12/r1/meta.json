@@ -1,0 +1,246 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "seed": 1,
+ "n": 6,
+ "duration": 2.1,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "variant": "full",
+   "seed": 100,
+   "npz": "kimodo_v0/kimodo_v0_00.npz",
+   "prompt": "A person drops straight down into a deep low crouch with both feet planted on the floor, shifting the weight onto the left leg. | A person stays very low on the bent left leg with the left foot planted and sweeps the straight right leg fast just above the ground in a wide arc from the right side across the front to the left. | A person sets the right foot down beside the left foot and stands straight up at once, upright and balanced.",
+   "segments": [
+    {
+     "label": "crouch",
+     "prompt": "A person drops straight down into a deep low crouch with both feet planted on the floor, shifting the weight onto the left leg.",
+     "duration": 0.6,
+     "start": 0,
+     "end": 18
+    },
+    {
+     "label": "sweep",
+     "prompt": "A person stays very low on the bent left leg with the left foot planted and sweeps the straight right leg fast just above the ground in a wide arc from the right side across the front to the left.",
+     "duration": 0.7,
+     "start": 18,
+     "end": 39
+    },
+    {
+     "label": "rise",
+     "prompt": "A person sets the right foot down beside the left foot and stands straight up at once, upright and balanced.",
+     "duration": 0.8,
+     "start": 39,
+     "end": 63
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@11+yaw",
+    "fullbody:custom@24+yaw",
+    "fullbody:custom@28+yaw",
+    "fullbody:custom@32+yaw",
+    "fullbody:custom@46+yaw",
+    "fullbody:custom@54",
+    "fullbody:idle@62"
+   ]
+  },
+  {
+   "sample": "sample_01.json",
+   "variant": "full",
+   "seed": 100,
+   "npz": "kimodo_v0/kimodo_v0_01.npz",
+   "prompt": "A person drops straight down into a deep low crouch with both feet planted on the floor, shifting the weight onto the left leg. | A person stays very low on the bent left leg with the left foot planted and sweeps the straight right leg fast just above the ground in a wide arc from the right side across the front to the left. | A person sets the right foot down beside the left foot and stands straight up at once, upright and balanced.",
+   "segments": [
+    {
+     "label": "crouch",
+     "prompt": "A person drops straight down into a deep low crouch with both feet planted on the floor, shifting the weight onto the left leg.",
+     "duration": 0.6,
+     "start": 0,
+     "end": 18
+    },
+    {
+     "label": "sweep",
+     "prompt": "A person stays very low on the bent left leg with the left foot planted and sweeps the straight right leg fast just above the ground in a wide arc from the right side across the front to the left.",
+     "duration": 0.7,
+     "start": 18,
+     "end": 39
+    },
+    {
+     "label": "rise",
+     "prompt": "A person sets the right foot down beside the left foot and stands straight up at once, upright and balanced.",
+     "duration": 0.8,
+     "start": 39,
+     "end": 63
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@11+yaw",
+    "fullbody:custom@24+yaw",
+    "fullbody:custom@28+yaw",
+    "fullbody:custom@32+yaw",
+    "fullbody:custom@46+yaw",
+    "fullbody:custom@54",
+    "fullbody:idle@62"
+   ]
+  },
+  {
+   "sample": "sample_02.json",
+   "variant": "late_snap",
+   "seed": 101,
+   "npz": "kimodo_v1/kimodo_v1_00.npz",
+   "prompt": "A person sinks fast into a deep squat on both planted feet with most of the weight on the left foot. | A person whips the extended right leg around just above the floor in a fast circular sweep while squatting low on the left foot. | A person pulls the right leg back in, places the right foot next to the left foot and immediately stands up tall.",
+   "segments": [
+    {
+     "label": "crouch",
+     "prompt": "A person sinks fast into a deep squat on both planted feet with most of the weight on the left foot.",
+     "duration": 0.6,
+     "start": 0,
+     "end": 18
+    },
+    {
+     "label": "sweep",
+     "prompt": "A person whips the extended right leg around just above the floor in a fast circular sweep while squatting low on the left foot.",
+     "duration": 0.7,
+     "start": 18,
+     "end": 39
+    },
+    {
+     "label": "rise",
+     "prompt": "A person pulls the right leg back in, places the right foot next to the left foot and immediately stands up tall.",
+     "duration": 0.8,
+     "start": 39,
+     "end": 63
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@10+yaw",
+    "fullbody:custom@25+yaw",
+    "fullbody:custom@28+yaw",
+    "fullbody:custom@31+yaw",
+    "fullbody:custom@45+yaw",
+    "fullbody:custom@52",
+    "fullbody:idle@62"
+   ]
+  },
+  {
+   "sample": "sample_03.json",
+   "variant": "late_snap",
+   "seed": 101,
+   "npz": "kimodo_v1/kimodo_v1_01.npz",
+   "prompt": "A person sinks fast into a deep squat on both planted feet with most of the weight on the left foot. | A person whips the extended right leg around just above the floor in a fast circular sweep while squatting low on the left foot. | A person pulls the right leg back in, places the right foot next to the left foot and immediately stands up tall.",
+   "segments": [
+    {
+     "label": "crouch",
+     "prompt": "A person sinks fast into a deep squat on both planted feet with most of the weight on the left foot.",
+     "duration": 0.6,
+     "start": 0,
+     "end": 18
+    },
+    {
+     "label": "sweep",
+     "prompt": "A person whips the extended right leg around just above the floor in a fast circular sweep while squatting low on the left foot.",
+     "duration": 0.7,
+     "start": 18,
+     "end": 39
+    },
+    {
+     "label": "rise",
+     "prompt": "A person pulls the right leg back in, places the right foot next to the left foot and immediately stands up tall.",
+     "duration": 0.8,
+     "start": 39,
+     "end": 63
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@10+yaw",
+    "fullbody:custom@25+yaw",
+    "fullbody:custom@28+yaw",
+    "fullbody:custom@31+yaw",
+    "fullbody:custom@45+yaw",
+    "fullbody:custom@52",
+    "fullbody:idle@62"
+   ]
+  },
+  {
+   "sample": "sample_04.json",
+   "variant": "free_rise",
+   "seed": 102,
+   "npz": "kimodo_v2/kimodo_v2_00.npz",
+   "prompt": "A person drops straight down into a deep low crouch with both feet planted on the floor, shifting the weight onto the left leg. | A person stays very low on the bent left leg with the left foot planted and sweeps the straight right leg fast just above the ground in a wide arc from the right side across the front to the left. | A person sets the right foot down beside the left foot and stands straight up at once, upright and balanced.",
+   "segments": [
+    {
+     "label": "crouch",
+     "prompt": "A person drops straight down into a deep low crouch with both feet planted on the floor, shifting the weight onto the left leg.",
+     "duration": 0.6,
+     "start": 0,
+     "end": 18
+    },
+    {
+     "label": "sweep",
+     "prompt": "A person stays very low on the bent left leg with the left foot planted and sweeps the straight right leg fast just above the ground in a wide arc from the right side across the front to the left.",
+     "duration": 0.7,
+     "start": 18,
+     "end": 39
+    },
+    {
+     "label": "rise",
+     "prompt": "A person sets the right foot down beside the left foot and stands straight up at once, upright and balanced.",
+     "duration": 0.8,
+     "start": 39,
+     "end": 63
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@12+yaw",
+    "fullbody:custom@24+yaw",
+    "fullbody:custom@28+yaw",
+    "fullbody:custom@32+yaw",
+    "fullbody:custom@47+yaw",
+    "fullbody:idle@62"
+   ]
+  },
+  {
+   "sample": "sample_05.json",
+   "variant": "free_rise",
+   "seed": 102,
+   "npz": "kimodo_v2/kimodo_v2_01.npz",
+   "prompt": "A person drops straight down into a deep low crouch with both feet planted on the floor, shifting the weight onto the left leg. | A person stays very low on the bent left leg with the left foot planted and sweeps the straight right leg fast just above the ground in a wide arc from the right side across the front to the left. | A person sets the right foot down beside the left foot and stands straight up at once, upright and balanced.",
+   "segments": [
+    {
+     "label": "crouch",
+     "prompt": "A person drops straight down into a deep low crouch with both feet planted on the floor, shifting the weight onto the left leg.",
+     "duration": 0.6,
+     "start": 0,
+     "end": 18
+    },
+    {
+     "label": "sweep",
+     "prompt": "A person stays very low on the bent left leg with the left foot planted and sweeps the straight right leg fast just above the ground in a wide arc from the right side across the front to the left.",
+     "duration": 0.7,
+     "start": 18,
+     "end": 39
+    },
+    {
+     "label": "rise",
+     "prompt": "A person sets the right foot down beside the left foot and stands straight up at once, upright and balanced.",
+     "duration": 0.8,
+     "start": 39,
+     "end": 63
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@12+yaw",
+    "fullbody:custom@24+yaw",
+    "fullbody:custom@28+yaw",
+    "fullbody:custom@32+yaw",
+    "fullbody:custom@47+yaw",
+    "fullbody:idle@62"
+   ]
+  }
+ ]
+}
