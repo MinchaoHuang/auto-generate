@@ -1,0 +1,243 @@
+{
+ "total": 20,
+ "waiting": [],
+ "line": 0.7,
+ "pass": {
+  "plain_one": 0,
+  "plain_best": 1,
+  "full_first": 9,
+  "full_final": 14
+ },
+ "mean": {
+  "plain_one": 0.428,
+  "plain_best": 0.495,
+  "full_first": 0.578,
+  "full_final": 0.707
+ },
+ "gap": {
+  "整套流程（full_final - plain_one）": {
+   "mean": 0.279,
+   "ci95": [
+    0.225,
+    0.324
+   ],
+   "better": 19,
+   "worse": 1
+  },
+  "只多抽签（plain_best - plain_one）": {
+   "mean": 0.067,
+   "ci95": [
+    0.038,
+    0.097
+   ],
+   "better": 13,
+   "worse": 1
+  },
+  "策划和修饰，抽签次数相同（full_first - plain_best）": {
+   "mean": 0.083,
+   "ci95": [
+    -0.024,
+    0.181
+   ],
+   "better": 14,
+   "worse": 5
+  },
+  "自动返工（full_final - full_first）": {
+   "mean": 0.129,
+   "ci95": [
+    0.039,
+    0.235
+   ],
+   "better": 9,
+   "worse": 1
+  }
+ },
+ "candidates": {
+  "plain_one": 1,
+  "plain_best": 6,
+  "full_first": 6,
+  "full_final": 11.3
+ },
+ "rows": [
+  {
+   "id": "x01",
+   "category": "emote",
+   "candidates_full": 26,
+   "plain_one": 0.4,
+   "plain_best": 0.525,
+   "full_first": 0.645,
+   "full_final": 0.7
+  },
+  {
+   "id": "x02",
+   "category": "movement",
+   "candidates_full": 6,
+   "plain_one": 0.49,
+   "plain_best": 0.585,
+   "full_first": 0.735,
+   "full_final": 0.735
+  },
+  {
+   "id": "x03",
+   "category": "movement",
+   "candidates_full": 23,
+   "plain_one": 0.48,
+   "plain_best": 0.565,
+   "full_first": 0.545,
+   "full_final": 0.69
+  },
+  {
+   "id": "x04",
+   "category": "monster",
+   "candidates_full": 18,
+   "plain_one": 0.26,
+   "plain_best": 0.355,
+   "full_first": 0.61,
+   "full_final": 0.73
+  },
+  {
+   "id": "x05",
+   "category": "movement",
+   "candidates_full": 6,
+   "plain_one": 0.365,
+   "plain_best": 0.475,
+   "full_first": 0.75,
+   "full_final": 0.75
+  },
+  {
+   "id": "x06",
+   "category": "reaction",
+   "candidates_full": 6,
+   "plain_one": 0.445,
+   "plain_best": 0.5,
+   "full_first": 0.725,
+   "full_final": 0.725
+  },
+  {
+   "id": "x07",
+   "category": "emote",
+   "candidates_full": 18,
+   "plain_one": 0.4,
+   "plain_best": 0.34,
+   "full_first": 0.59,
+   "full_final": 0.775
+  },
+  {
+   "id": "x08",
+   "category": "attack",
+   "candidates_full": 6,
+   "plain_one": 0.42,
+   "plain_best": 0.425,
+   "full_first": 0.725,
+   "full_final": 0.725
+  },
+  {
+   "id": "x09",
+   "category": "emote",
+   "candidates_full": 10,
+   "plain_one": 0.695,
+   "plain_best": 0.755,
+   "full_first": 0.51,
+   "full_final": 0.62
+  },
+  {
+   "id": "x10",
+   "category": "attack",
+   "candidates_full": 6,
+   "plain_one": 0.49,
+   "plain_best": 0.535,
+   "full_first": 0.71,
+   "full_final": 0.71
+  },
+  {
+   "id": "x11",
+   "category": "reaction",
+   "candidates_full": 6,
+   "plain_one": 0.39,
+   "plain_best": 0.5,
+   "full_first": 0.72,
+   "full_final": 0.72
+  },
+  {
+   "id": "x12",
+   "category": "attack",
+   "candidates_full": 17,
+   "plain_one": 0.3,
+   "plain_best": 0.3,
+   "full_first": 0.0,
+   "full_final": 0.69
+  },
+  {
+   "id": "x13",
+   "category": "attack",
+   "candidates_full": 6,
+   "plain_one": 0.415,
+   "plain_best": 0.415,
+   "full_first": 0.71,
+   "full_final": 0.71
+  },
+  {
+   "id": "x14",
+   "category": "idle",
+   "candidates_full": 17,
+   "plain_one": 0.42,
+   "plain_best": 0.51,
+   "full_first": 0.25,
+   "full_final": 0.75
+  },
+  {
+   "id": "x15",
+   "category": "attack",
+   "candidates_full": 12,
+   "plain_one": 0.535,
+   "plain_best": 0.52,
+   "full_first": 0.0,
+   "full_final": 0.73
+  },
+  {
+   "id": "x16",
+   "category": "attack",
+   "candidates_full": 6,
+   "plain_one": 0.435,
+   "plain_best": 0.45,
+   "full_first": 0.79,
+   "full_final": 0.79
+  },
+  {
+   "id": "x17",
+   "category": "attack",
+   "candidates_full": 9,
+   "plain_one": 0.36,
+   "plain_best": 0.5,
+   "full_first": 0.695,
+   "full_final": 0.655
+  },
+  {
+   "id": "x18",
+   "category": "reaction",
+   "candidates_full": 12,
+   "plain_one": 0.375,
+   "plain_best": 0.375,
+   "full_first": 0.6,
+   "full_final": 0.69
+  },
+  {
+   "id": "x19",
+   "category": "idle",
+   "candidates_full": 6,
+   "plain_one": 0.475,
+   "plain_best": 0.645,
+   "full_first": 0.74,
+   "full_final": 0.74
+  },
+  {
+   "id": "x20",
+   "category": "monster",
+   "candidates_full": 10,
+   "plain_one": 0.42,
+   "plain_best": 0.63,
+   "full_first": 0.515,
+   "full_final": 0.51
+  }
+ ]
+}
