@@ -32,9 +32,14 @@ def validate_tags(tags: list[dict[str, Any]], table: dict[str, Any]) -> list[str
 
 
 def plan_repair(tags: list[dict[str, Any]], table: dict[str, Any], n_frames: int) -> dict[str, Any]:
-    """按标签决定这一轮做什么：reject / repair（合并成一个帧段，补到至少 min_len 帧）/ ok。"""
+    """按标签决定这一轮做什么：local / reject / repair（合并成一个帧段，补到至少 min_len 帧）/ ok。"""
     known = table["tags"]
     acts = [(t, known[t["tag"]]) for t in tags if t.get("tag") in known]
+    active = [(t, k) for t, k in acts if k["action"] != "ignore"]
+    if len(active) == 1:
+        tag, rule = active[0]
+        if rule.get("local_tool") and "event" in tag and tag.get("source") != "auto":
+            return {"action": "local", "tool": rule["local_tool"], "tag": tag}
     rejects = [t for t, k in acts if k["action"] == "reject"]
     if rejects:
         return {"action": "reject", "because": [t["tag"] for t in rejects]}
@@ -60,7 +65,7 @@ def plan_repair(tags: list[dict[str, Any]], table: dict[str, Any], n_frames: int
 
 def autofix(cand: Candidate, spec: MotionSpec, gen, check_fn, conform_fn, table: dict[str, Any],
             critic_tags: list[dict[str, Any]] | None = None, include_warn: bool = False,
-            max_rounds: int | None = None, say=print) -> tuple[Candidate | None, dict[str, Any]]:
+            max_rounds: int | None = None, say=print, contact_height: float = .08) -> tuple[Candidate | None, dict[str, Any]]:
     """对一个候选跑修复循环。check_fn(cand) -> CheckResult；conform_fn(cand) -> Candidate。
     返回 (最终候选或 None（淘汰）, 日志)。日志 status：passed（没问题）/ fixed / needs_review（修过，评审标签要重看）/
     rejected / gave_up（修满轮数还不过）/ error。"""
@@ -82,6 +87,19 @@ def autofix(cand: Candidate, spec: MotionSpec, gen, check_fn, conform_fn, table:
             return None, log
         if rnd == max_rounds:
             break
+        if plan["action"] == "local":
+            from animgen.tools.tempo import repair
+
+            fixed, report = repair(cur, spec, plan["tag"], plan["tool"], chk, check_fn, contact_height)
+            log["rounds"].append({"round": rnd + 1, "tags": [plan["tag"]["tag"]], **report})
+            if fixed is None:
+                log.update(status="rejected", because=[report["reason"]])
+                return None, log
+            log.update(status="needs_review", final=fixed.id)
+            return fixed, log
+        if "retime" in cur.meta:
+            log.update(status="rejected", because=["源动作与重排后的帧号不同，请从原候选重修"])
+            return None, log
         prompt = (base_prompt.rstrip() + " " + " ".join(plan["hints"])).strip()
         say(f"{cur.id} 第 {rnd + 1} 轮：{plan['tags']} → 修复第 {plan['frames'][0]}–{plan['frames'][1]} 帧")
         rspec = MotionSpec.from_dict({**spec.to_dict(), "kimodo": {**(spec.kimodo or {}), "repair_prompt": prompt}})

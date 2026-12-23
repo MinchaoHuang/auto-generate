@@ -1,0 +1,209 @@
+{
+  "build": {
+    "file": "EmberfallLab.rbxlx",
+    "build": "196bfc1c30f60e61",
+    "style": "eclipse",
+    "clips": {
+      "Q": {
+        "candidate": "batch1_fireball_cast_r0_c1",
+        "start": 10,
+        "marker": "release",
+        "frame": 33
+      },
+      "F": {
+        "candidate": "auto2_fire_uppercut_r2_c2",
+        "start": 6,
+        "marker": "release",
+        "frame": 29
+      },
+      "X": {
+        "candidate": "mvp4_aura_power_showcase_r1_c2",
+        "start": 0,
+        "marker": "peak",
+        "frame": 27
+      }
+    },
+    "sha256": "1e6897b1c66ffcf7174b8b8d927c3eb13c8bf8b9c632b2fb2429575591051261"
+  },
+  "models": {
+    "spawn": {
+      "gear": {
+        "mounts": 12,
+        "lights": 0,
+        "bracers": 2,
+        "invalid": 0,
+        "wedges": 44,
+        "welds": 124,
+        "colliders": 0,
+        "parts": 124
+      },
+      "stage": {
+        "lights": 5,
+        "bracers": 0,
+        "invalid": 0,
+        "welds": 0,
+        "mounts": 0,
+        "bottom": -7,
+        "size": [
+          380,
+          33,
+          380
+        ],
+        "wedges": 364,
+        "colliders": 33,
+        "parts": 1406
+      },
+      "warden": {
+        "lights": 1,
+        "bracers": 0,
+        "invalid": 0,
+        "welds": 0,
+        "mounts": 0,
+        "bottom": 0.5380640029907227,
+        "size": [
+          6.7838945388793945,
+          6.1264238357543945,
+          3.0170235633850098
+        ],
+        "wedges": 74,
+        "colliders": 0,
+        "parts": 187
+      }
+    },
+    "loot": {
+      "gear": {
+        "mounts": 12,
+        "lights": 0,
+        "bracers": 2,
+        "invalid": 0,
+        "wedges": 44,
+        "welds": 124,
+        "colliders": 0,
+        "parts": 124
+      },
+      "shard": {
+        "lights": 1,
+        "bracers": 0,
+        "invalid": 0,
+        "welds": 0,
+        "mounts": 0,
+        "bottom": 0.155897855758667,
+        "size": [
+          2.488924026489258,
+          2.374267578125,
+          1.5804792642593384
+        ],
+        "wedges": 16,
+        "colliders": 0,
+        "parts": 56
+      },
+      "stage": {
+        "lights": 5,
+        "bracers": 0,
+        "invalid": 0,
+        "welds": 0,
+        "mounts": 0,
+        "bottom": -7,
+        "size": [
+          380,
+          33,
+          380
+        ],
+        "wedges": 364,
+        "colliders": 33,
+        "parts": 1406
+      }
+    },
+    "respawn": {
+      "gear": {
+        "mounts": 12,
+        "lights": 0,
+        "bracers": 2,
+        "invalid": 0,
+        "wedges": 44,
+        "welds": 124,
+        "colliders": 0,
+        "parts": 124
+      },
+      "stage": {
+        "lights": 5,
+        "bracers": 0,
+        "invalid": 0,
+        "welds": 0,
+        "mounts": 0,
+        "bottom": -7,
+        "size": [
+          380,
+          33,
+          380
+        ],
+        "wedges": 364,
+        "colliders": 33,
+        "parts": 1406
+      },
+      "warden": {
+        "lights": 1,
+        "bracers": 0,
+        "invalid": 0,
+        "welds": 0,
+        "mounts": 0,
+        "bottom": 0.6425509452819824,
+        "size": [
+          6.7838945388793945,
+          6.1264238357543945,
+          3.0170235633850098
+        ],
+        "wedges": 74,
+        "colliders": 0,
+        "parts": 187
+      }
+    }
+  },
+  "export": {
+    "Warden": {
+      "meshes": 186,
+      "bounds": [
+        -3.391951322555542,
+        -1.759665608406067,
+        -2.309999942779541,
+        3.391951322555542,
+        1.2373520135879517,
+        3.714189052581787
+      ],
+      "max_bounds_error": 0.0,
+      "triangles": 7044
+    },
+    "SunShard": {
+      "meshes": 55,
+      "bounds": [
+        -1.2444627285003662,
+        -0.7902398109436035,
+        -1.187132716178894,
+        1.244462490081787,
+        0.7902397513389587,
+        1.1871328353881836
+      ],
+      "max_bounds_error": 1.1920928955078125e-07,
+      "triangles": 804
+    },
+    "Armor": {
+      "meshes": 124,
+      "bounds": [
+        -2.2137908935546875,
+        -1.242835283279419,
+        -2.992398262023926,
+        2.201108932495117,
+        0.8911744356155396,
+        1.1204166412353516
+      ],
+      "max_bounds_error": 3.5762786865234375e-07,
+      "triangles": 2736
+    }
+  },
+  "marker_minus_hit_ms": {
+    "Q": -16.27,
+    "F": 0.99,
+    "X": 16.54
+  },
+  "passed": true
+}

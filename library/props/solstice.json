@@ -1,0 +1,10 @@
+{
+  "id": "Solstice",
+  "style": "eclipse",
+  "shaft": 2.2,
+  "span": 1.13,
+  "crown": 1.42,
+  "tips": 0.32,
+  "rays": 12,
+  "triangle_budget": 12000
+}

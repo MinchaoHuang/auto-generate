@@ -21,6 +21,7 @@ from typing import Any
 
 from animgen.config import REPO_ROOT, Config
 from animgen.datatypes import Capture, MotionSpec
+from animgen.tools import delivery, evidence
 from animgen.tools.generators import make_generators
 from animgen.tools.hard_check import hard_check
 from animgen.vfx_recipes import expand as expand_recipes
@@ -84,6 +85,8 @@ def preview(cfg: Config, spec_path: Path, seed: int = 0, verbose: bool = True, a
     gens = make_generators(cfg.generators, studio)
     gen = gens.get(spec.router_hint) or next(iter(gens.values()))
     n_frames = int(cfg.pipeline.get("frames_per_body", 6))
+    sampling = cfg.pipeline.get("sampling", "uniform")
+    side = cfg.pipeline.get("side", False)
     timing: dict[str, float] = {}
 
     t0 = time.time()
@@ -139,12 +142,12 @@ def preview(cfg: Config, spec_path: Path, seed: int = 0, verbose: bool = True, a
     for c in cands:
         if c.id in rejected:
             continue
-        caps[c.id] = _capture_one(studio, c, spec, out, n_frames, checks[c.id])
+        caps[c.id] = _capture_one(studio, c, spec, out, n_frames, checks[c.id], sampling, side)
         say("截帧", c.id)
     timing["studio_s"] = round(time.time() - t0, 2)
 
     state = {"clip": spec.clip, "spec": spec.to_dict(), "generator": gen.name, "seed": seed,
-             "timing": timing, "candidates": caps, "rejected_by_hard_check": rejected,
+             "sampling": sampling, "side": side, "timing": timing, "candidates": caps, "rejected_by_hard_check": rejected,
              "diversity": div, "autofix": fix_log}
     _dump(out / "preview.json", state)
     task = _write_critic_task(out, spec, state, lib)
@@ -155,19 +158,34 @@ def preview(cfg: Config, spec_path: Path, seed: int = 0, verbose: bool = True, a
             "diversity": div["summary"]}
 
 
-def _capture_one(studio, c, spec: MotionSpec, out: Path, n_frames: int, chk) -> dict[str, Any]:
+def _capture_one(studio, c, spec: MotionSpec, out: Path, n_frames: int, chk,
+                 sampling: str = "uniform", side: bool = False) -> dict[str, Any]:
     tid = studio.build_keyframe_sequence(c)
-    frames = studio.capture(tid, spec.test_bodies, out / "captures" / c.id, n_frames=n_frames)
+    if c.meta.get("tempo"):
+        sampling = "events"
+    ev = evidence.plan(c, n_frames, sampling)
+    ev["captured"] = {}
+    times = [f / c.fps for f in ev["frames"]] if sampling == "events" else None
+    frames = studio.capture(tid, spec.test_bodies, out / "captures" / c.id, n_frames=n_frames,
+                            times=times, trace=ev["captured"])
     from animgen.tools.studio import sheet_crop
 
     # 图宽控制在约 2560 像素以内：再宽，看图时会被缩小
     sheet = contact_sheet(list(frames.values()), out / "captures" / c.id / "sheet.png",
                           cell_w=min(320, 2560 // max(1, n_frames) - 4), crop=sheet_crop(c))
-    return {"temp_anim_id": tid, "frames": frames, "sheet": str(sheet) if sheet else None,
+    if side:
+        extra = ev["side"] = evidence.side_plan(c, ev["observed"])
+        folder = out / "captures" / c.id / "side"
+        extra["images"] = studio.capture(tid, spec.test_bodies, folder, side=True,
+                                         times=[f/c.fps for f in extra["frames"]], trace=extra["captured"])
+        image = contact_sheet(list(extra["images"].values()), folder / "sheet.png",
+                              cell_w=320, crop=sheet_crop(c, loop=True))
+        extra["sheet"] = str(image) if image else None
+    return {"temp_anim_id": tid, "frames": frames, "evidence": ev, "sheet": str(sheet) if sheet else None,
             "duration_s": round(c.frames / c.fps, 2), "source": c.source,
             "source_file": c.meta.get("mixamo_file") or c.meta.get("source_file"), "conform": c.meta.get("conform"),
             "hard_check": [i.__dict__ for i in chk.issues], "metrics": chk.metrics,
-            "repaired_from": c.meta.get("repaired_from"), "power": _power(c), **_timeline_ref(c)}
+            "repaired_from": c.meta.get("repaired_from"), "tempo": c.meta.get("tempo"), "power": _power(c), **_timeline_ref(c)}
 
 
 def _timeline_ref(c) -> dict[str, Any]:
@@ -189,6 +207,12 @@ def _timeline_ref(c) -> dict[str, Any]:
 
 def _timeline_lines(c: dict[str, Any]) -> list[str]:
     lines = []
+    if t := c.get("tempo"):
+        lines.append(f"- 局部调整自 {c['repaired_from']}，窗口 {t['frames']}，"
+                     f"原第 {t['event']} 帧姿势现在位于第 {t['to']} 帧。请复查前后动作和脚下接触。")
+        if t["tool"] == "strike":
+            lines.append(f"- {t['joint']} 前送速度峰值从 {t['before']['stud_s']} 到 "
+                         f"{t['selected']['after']['stud_s']} stud/s，仍需看画面判断力度。")
     if c.get("segments"):
         segs = "；".join(f"{s['label']} 第 {s['start']}–{s['end'] - 1} 帧" for s in c["segments"])
         lines.append(f"- 分段（多段描述时间轴）：{segs}")
@@ -197,12 +221,24 @@ def _timeline_lines(c: dict[str, Any]) -> list[str]:
             per = "，".join(f"{x['label']} {x['mean_hand_speed']}" for x in t["segments"])
             lines.append(f"- 节奏（FK 参考）：手速峰在第 {t['peak_frame']} 帧，落在 {t['peak_segment']} 段；"
                          f"各段平均手速 {per} stud/s")
+    ev = c.get("evidence")
+    if ev:
+        lines.append(f"- 各列对应动作帧（从 0 开始，按此标注问题） {ev['frames']}")
+        if side := ev.get("side"):
+            peak = side["peak"]
+            lines.append(f"- 侧视补拍 {side['frames']}，{peak['joint']} 手速峰在第 {peak['frame']} 帧，"
+                         f"{peak['stud_s']} stud/s。侧视图 {side['sheet'] or side['images']}")
+        for event in ev["observed"]:
+            kind = {"forward": "相对骨盆最远前伸", "above_head": "高过头中心", "rise": "相对起点上升",
+                    "shoulder": "前送窗口内肩高前伸"}[event["kind"]]
+            lines.append(f"- FK {event['joint']} {kind} {event['stud']} stud，第 {event['frame']} 帧，"
+                         f"最近取样相差 {event['requested_gap']} 帧")
     rc = c.get("reach")
     if rc:
         lines.append("- 手的极限位置（FK 参考，联系表可能漏掉出拳那一瞬）：" + "；".join(
             f"{'右手' if h == 'RightHand' else '左手'}肩高最远前伸 {v['forward']} stud（第 {v['forward_frame']} 帧），"
             f"最高比头中心高 {v['up']} stud（第 {v['up_frame']} 帧）" for h, v in rc.items())
-            + "。手臂水平伸直时前伸约 1.7 stud，≥ 1.5 算打直")
+            + "。前伸距离不能证明肘已伸直或打中目标，高位出拳可能被肩高条件排除")
     hh = c.get("hands_head")
     if hh and hh["ratio"] >= 0.1:
         lines.append(f"- 注意：双手同时靠近头部的帧占 {round(hh['ratio'] * 100)}%（最长连续 {hh['longest']} 帧），"
@@ -227,17 +263,19 @@ def _power_line(c: dict[str, Any]) -> list[str]:
     pw = c.get("power")
     if not pw:
         return []
-    return [f"- 出手力度（FK 参考）：手速峰 {pw['peak_hand_speed']} stud/s（{pw['hand']}，第 {pw['frame']} 帧），"
-            f"出手后{'有' if pw['hard_stop'] else '没有'}急停，{'有' if pw['windup'] else '没测到'}蓄力"]
+    return [f"- 全片手速峰 {pw['peak_hand_speed']} stud/s（{pw['hand']}，第 {pw['frame']} 帧），"
+            f"峰后{'有' if pw['hard_stop'] else '没有'}急停，{'有' if pw['windup'] else '没测到'}蓄力。"
+            "请对照画面判断峰值发生在准备、出手还是收回阶段。"]
 
 
 def _write_critic_task(out: Path, spec: MotionSpec, state: dict[str, Any], lib: Library) -> Path:
-    first = next(iter(state["candidates"].values()))["frames"]
+    first = next(iter(state["candidates"].values()), {}).get("frames", {})
     n_per_row = len(next(iter(first.values()))) if first else 0
     lines = [f"# 评审任务：{spec.clip}", "",
              f"动作：{spec.text}（类别 {spec.category}，spec 要求 {spec.frames} 帧 @ {spec.fps}fps）", "",
-             "每个候选一张联系表：每行是一种体型（" + "、".join(spec.test_bodies) + "），从左到右是时间，"
-             f"每行 {n_per_row} 帧均匀取自整段动作（首帧到末帧）。", ""]
+             "每个候选一张联系表：每行是一种体型（" + "、".join(spec.test_bodies) + "），从左到右是时间，" +
+             (f"每行 {n_per_row} 帧，按事件取样，间距不等，请用各候选列出的实际帧号。"
+              if state.get("sampling") == "events" or any(c.get("tempo") for c in state["candidates"].values()) else f"每行 {n_per_row} 帧均匀取自整段动作（首帧到末帧）。"), ""]
     for cid, c in state["candidates"].items():
         img = c["sheet"] or ", ".join(p for ps in c["frames"].values() for p in ps)
         lines += [f"## {cid}", f"- 时长 {c['duration_s']} 秒；来源 {c['source']} {c['source_file'] or ''}",
@@ -248,7 +286,11 @@ def _write_critic_task(out: Path, spec: MotionSpec, state: dict[str, Any], lib: 
     tags = load_tag_table(lib.root)["tags"]
     lines += ["## Rubric", "", lib.rubric(spec.category), "",
               "## 错误标签（只能从这里选，写进 tags，带帧段）", "",
-              *[f"- `{k}`：{v['label']}（{act[v['action']]}）" for k, v in tags.items() if v["source"] != "auto"],
+              *[f"- `{k}`：{v['label']}（{'单项可局部调整，失败则淘汰' if v.get('local_tool') else act[v['action']]}）" for k, v in tags.items() if v["source"] != "auto"],
+              "", "局部调整每次只处理一个问题，按当前动作实际帧号填写。以下只示范格式。", "",
+              '- 将第 30 帧姿势移到第 27 帧 `{"tag":"timing_off","frames":[18,42],"event":30,"to":27}`',
+              '- 保持出拳到位帧并加快前送 `{"tag":"weak_strike","frames":[18,38],"event":30,"joint":"RightHand"}`',
+              "左右手分别用 LeftHand、RightHand。没有可靠事件帧时不要猜。变速版只复评，不叠加变速。",
               "", "硬指标的标签（joint_flip、foot_slide 等）会自动加上，不用重复写。", "",
               *(["带“分段”的候选是按多段描述时间轴生成的：对着联系表的时间位置检查每段有没有做它那段描述的动作，"
                  "出手（手速峰）应落在出手那段。段界处的停顿、跳变也要看。某段没做到用 `pose_not_reached`（带那段的帧），"
@@ -407,6 +449,8 @@ def validate_vfx_plan(plan: dict[str, Any], frames: int, templates: list[str]) -
     errs = []
     names = set()
     for m in plan.get("markers", []):
+        if m["name"] in names:
+            errs.append(f"marker 名重复 {m['name']}")
         names.add(m["name"])
         if not 0 <= int(m["frame"]) < frames:
             errs.append(f"marker {m['name']} 帧号 {m['frame']} 超出 0–{frames - 1}")
@@ -484,6 +528,15 @@ def vfx(cfg: Config, clip: str, elements: list[str] | None = None, bodies: list[
     cid = _vfx_candidate(out, plan)
     cand = Candidate(**json.loads((out / "candidates" / f"{cid}.json").read_text(encoding="utf-8")))
     lib = Library(cfg.resolve("library_dir"))
+    if "retime" in cand.meta and not plan.get("candidate"):
+        raise SystemExit(f"请核对变速后的 marker 并在 vfx.json 明确指定 candidate 为 {cid}")
+    if (out / "picked.json").exists():
+        picked = json.loads((out / "picked.json").read_text())["picked"]
+        selected_path = out / "candidates" / f"{picked}.json"
+        if picked != cid and selected_path.exists():
+            meta = json.loads(selected_path.read_text()).get("meta", {})
+            if meta.get("retime") and meta.get("repaired_from") == cid:
+                raise SystemExit(f"特效仍指向变速前的候选，请核对 vfx_drafts/{picked}.json")
     templates = sorted(p.stem for p in (lib.root / "vfx_templates").glob("*.luau") if p.stem[:1].islower())
     errs = validate_vfx_plan(plan, cand.frames, templates)
     if errs:
@@ -505,14 +558,10 @@ def vfx(cfg: Config, clip: str, elements: list[str] | None = None, bodies: list[
     # 触发时刻：回调里读到的 TimePosition 和 marker 帧号比
     sync: dict[str, list[dict[str, Any]]] = {}
     worst = 0.0
-    for key, fired in res["fired"].items():
-        rows = []
-        for m in plan.get("markers", []):
-            hits = [x["time"] for x in fired if x["marker"] == m["name"]]
-            err = round(abs(hits[0] * cand.fps - m["frame"]), 2) if hits else None
-            rows.append({"marker": m["name"], "frame": m["frame"], "fired_at_s": hits[0] if hits else None,
-                         "error_frames": err})
-            worst = max(worst, err if err is not None else 99.0)
+    for key in (f"{el}/{body}" for el in elements for body in bodies):
+        rows = evidence.marker_sync(plan.get("markers", []), res["fired"].get(key, []), cand.fps)
+        for row in rows:
+            worst = max(worst, row["error_frames"] if row["count"] == 1 else 99.0)
         sync[key] = rows
     sheet = contact_sheet(list(res["shots"].values()), out / "vfx" / "sheet.png")
     say("特效截帧：", sheet, "| marker 最大偏差", worst, "帧")
@@ -540,11 +589,14 @@ def vfx(cfg: Config, clip: str, elements: list[str] | None = None, bodies: list[
     _dump(exp / f"{clip}.keyframes.json", {**cand.to_dict(), "markers": plan.get("markers", [])})
 
     state = {"clip": clip, "candidate": cid, "temp_anim_id": tid, "elements": elements, "bodies": bodies,
+             "signature": delivery.signature(clip, out, cand.to_dict(), plan),
+             "sync_mode": "fake" if cfg.studio.get("client") == "fake" else "edit",
              "shot_frames": shot_frames, "sync": sync, "max_sync_error_frames": worst,
              "sheet": str(sheet) if sheet else None, "shots": res["shots"], "procedural": proc,
              "export": str(exp), "spec_text": spec.get("text")}
+    state["marker_check"] = delivery.check_markers(state, plan)
     _dump(out / "vfx_preview.json", state)
-    return {k: state[k] for k in ("clip", "candidate", "max_sync_error_frames", "sheet", "procedural", "export")}
+    return {k: state[k] for k in ("clip", "candidate", "marker_check", "max_sync_error_frames", "sheet", "procedural", "export")}
 
 
 # ---------------------------------------------------------------------------
@@ -612,6 +664,8 @@ def repair(cfg: Config, clip: str, cid: str, frames: list[int], prompt: str | No
     gen = gens.get(cand.source) or gens.get(spec.router_hint)
     if gen is None:
         raise SystemExit(f"配置里没有启用 {cand.source} 生成器")
+    if "retime" in cand.meta:
+        raise SystemExit("变速版与源动作帧号不同，请对原候选执行 repair")
     fixed = gen.repair(cand, list(frames), spec)
     poses: dict[str, Any] = {}
     for k, name in (("start", spec.start_pose), ("end", spec.end_pose)):
@@ -668,7 +722,8 @@ def autofix(cfg: Config, clip: str, include_warn: bool = False, max_rounds: int 
         if not tags and check(cand).ok and not include_warn:
             continue
         fixed, lg = run_autofix(cand, spec, gen, check, lambda x: conform(x, spec, poses), table,
-                                critic_tags=tags, include_warn=include_warn, max_rounds=max_rounds, say=say)
+                                critic_tags=tags, include_warn=include_warn, max_rounds=max_rounds, say=say,
+                                contact_height=cfg.hard_check.get("contact_height", .08))
         logs.append(lg)
         say(cid, "→", lg["status"], lg.get("final", ""))
         if lg["status"] == "passed":
@@ -677,7 +732,22 @@ def autofix(cfg: Config, clip: str, include_warn: bool = False, max_rounds: int 
         state.setdefault("eliminated", {})[cid] = lg
         if fixed is not None:
             _dump(out / "candidates" / f"{fixed.id}.json", fixed.to_dict())
-            state["candidates"][fixed.id] = _capture_one(studio, fixed, spec, out, n_frames, check(fixed))
+            if "retime" in fixed.meta:
+                from animgen.tools.tempo import vfx_draft
+
+                for path in (out / "vfx.json", lib.root / "vfx_plans" / f"{clip}.json"):
+                    if not path.exists():
+                        continue
+                    try:
+                        draft = vfx_draft(json.loads(path.read_text()), fixed)
+                        dest = out / "vfx_drafts" / f"{fixed.id}.json"
+                        _dump(dest, draft)
+                        lg["vfx_draft"] = str(dest)
+                    except ValueError as exc:
+                        lg["vfx_warning"] = str(exc)
+                    break
+            state["candidates"][fixed.id] = _capture_one(
+                studio, fixed, spec, out, n_frames, check(fixed), state.get("sampling", "uniform"), state.get("side", False))
             say("截帧", fixed.id)
     state.setdefault("autofix", []).extend(logs)
     _dump(out / "preview.json", state)

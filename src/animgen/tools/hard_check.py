@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from animgen import r15
+from animgen.tools.timeline import contact_spans
 from animgen.datatypes import Candidate, CheckResult, Issue, MotionSpec
 
 
@@ -109,7 +110,7 @@ def hard_check(cand: Candidate, spec: MotionSpec, th: dict[str, Any], library_di
     slide_tol = th.get("foot_slide_tol", 0.05)
     contact_h = th.get("contact_height", 0.08)
     for foot, pos in cand.foot_pos.items():
-        spans = spec.contacts.get(foot)
+        spans = contact_spans(cand, spec, foot)
         auto = spans is None
         if auto:
             spans = auto_contacts(pos, contact_h)

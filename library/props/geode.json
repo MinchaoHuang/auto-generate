@@ -1,0 +1,9 @@
+{
+  "element": "water",
+  "core_radius": 0.45,
+  "orbit": {
+    "count": 12,
+    "bound_radius": 0.20,
+    "stagger": 0.20
+  }
+}

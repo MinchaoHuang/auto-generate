@@ -69,6 +69,8 @@ class StudioMCPClient:
         end = time.time() + timeout
         while True:
             studios = json.loads(self.call_text("list_roblox_studios", {}, with_studio=False))["studios"]
+            # 关闭测试 place 后首页仍会在列表里，不参与场景选取。
+            studios = [s for s in studios if s.get("mode") != "Unavailable" or s.get("name")]
             if name:
                 studios = [s for s in studios if name in (s.get("name") or "")]
             if studios:
@@ -99,8 +101,8 @@ class StudioMCPClient:
         return self.call_text("execute_luau", {"code": code, "datamodel_type": datamodel}, timeout)
 
     def screenshot(self, out: Path, capture_id: str, camera: list[float] | None = None,
-                   look_at: list[float] | None = None) -> Path:
-        args: dict[str, Any] = {"datamodel_type": "Edit", "capture_id": capture_id}
+                   look_at: list[float] | None = None, *, datamodel: str = "Edit") -> Path:
+        args: dict[str, Any] = {"datamodel_type": datamodel, "capture_id": capture_id}
         if camera and look_at:
             args |= {"camera_position": camera, "look_at_position": look_at}
         for c in self.call("screen_capture", args, 60):

@@ -102,6 +102,21 @@ def validate_spec(spec: MotionSpec) -> list[str]:
     return errs
 
 
+def mapped_frame(cand: Candidate, frame: int) -> int:
+    """将 conform 后的原始帧号转换到候选自己的时间轴，含末尾开区间边界。"""
+    lookup = cand.meta.get("retime", {}).get("old_to_new")
+    if lookup and 0 <= frame < cand.frames:
+        return lookup[frame]
+    return frame
+
+
+def contact_spans(cand: Candidate, spec: MotionSpec, foot: str) -> list[list[int]] | None:
+    spans = spec.contacts.get(foot)
+    if spans is None:
+        return None
+    return [[mapped_frame(cand, a), mapped_frame(cand, b)] for a, b in spans]
+
+
 def candidate_segments(cand: Candidate) -> list[dict[str, Any]] | None:
     """候选的分段（已换算到 conform 之后的帧号）。没有分段时返回 None。"""
     segs = cand.meta.get("kimodo_segments")
@@ -118,7 +133,7 @@ def candidate_segments(cand: Candidate) -> list[dict[str, Any]] | None:
     for s in segs:
         a = int(round((s["start"] - s0) * scale))
         b = int(round((s["end"] - s0) * scale))
-        a, b = max(0, a), min(cand.frames, b)
+        a, b = mapped_frame(cand, max(0, a)), mapped_frame(cand, min(cand.frames, b))
         if b > a:
             out.append({**s, "start": a, "end": b})
     return out or None
