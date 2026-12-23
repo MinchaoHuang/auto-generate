@@ -1,0 +1,251 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "seed": 1,
+ "n": 6,
+ "duration": 2.0,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "variant": "seg12_fast_heel",
+   "seed": 100,
+   "npz": "kimodo_v0/kimodo_v0_00.npz",
+   "prompt": "A boxer steps the left foot forward into a fighting stance with both fists up in a guard. | A boxer throws a fast straight right punch, pushing off the back foot and turning the hips and shoulders into it. | A boxer snaps the right fist back to the guard, then steps back and stands relaxed.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A boxer steps the left foot forward into a fighting stance with both fists up in a guard.",
+     "duration": 0.5,
+     "start": 0,
+     "end": 15
+    },
+    {
+     "label": "strike",
+     "prompt": "A boxer throws a fast straight right punch, pushing off the back foot and turning the hips and shoulders into it.",
+     "duration": 0.8,
+     "start": 15,
+     "end": 39
+    },
+    {
+     "label": "recover",
+     "prompt": "A boxer snaps the right fist back to the guard, then steps back and stands relaxed.",
+     "duration": 0.7,
+     "start": 39,
+     "end": 60
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@12",
+    "fullbody:custom@24+yaw",
+    "fullbody:custom@29+yaw",
+    "fullbody:custom@31+yaw",
+    "fullbody:custom@34+yaw",
+    "fullbody:custom@42",
+    "fullbody:idle@54",
+    "fullbody:idle@59"
+   ]
+  },
+  {
+   "sample": "sample_01.json",
+   "variant": "seg12_fast_heel",
+   "seed": 100,
+   "npz": "kimodo_v0/kimodo_v0_01.npz",
+   "prompt": "A boxer steps the left foot forward into a fighting stance with both fists up in a guard. | A boxer throws a fast straight right punch, pushing off the back foot and turning the hips and shoulders into it. | A boxer snaps the right fist back to the guard, then steps back and stands relaxed.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A boxer steps the left foot forward into a fighting stance with both fists up in a guard.",
+     "duration": 0.5,
+     "start": 0,
+     "end": 15
+    },
+    {
+     "label": "strike",
+     "prompt": "A boxer throws a fast straight right punch, pushing off the back foot and turning the hips and shoulders into it.",
+     "duration": 0.8,
+     "start": 15,
+     "end": 39
+    },
+    {
+     "label": "recover",
+     "prompt": "A boxer snaps the right fist back to the guard, then steps back and stands relaxed.",
+     "duration": 0.7,
+     "start": 39,
+     "end": 60
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@12",
+    "fullbody:custom@24+yaw",
+    "fullbody:custom@29+yaw",
+    "fullbody:custom@31+yaw",
+    "fullbody:custom@34+yaw",
+    "fullbody:custom@42",
+    "fullbody:idle@54",
+    "fullbody:idle@59"
+   ]
+  },
+  {
+   "sample": "sample_02.json",
+   "variant": "seg12_fast_heel",
+   "seed": 100,
+   "npz": "kimodo_v0/kimodo_v0_02.npz",
+   "prompt": "A boxer steps the left foot forward into a fighting stance with both fists up in a guard. | A boxer throws a fast straight right punch, pushing off the back foot and turning the hips and shoulders into it. | A boxer snaps the right fist back to the guard, then steps back and stands relaxed.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A boxer steps the left foot forward into a fighting stance with both fists up in a guard.",
+     "duration": 0.5,
+     "start": 0,
+     "end": 15
+    },
+    {
+     "label": "strike",
+     "prompt": "A boxer throws a fast straight right punch, pushing off the back foot and turning the hips and shoulders into it.",
+     "duration": 0.8,
+     "start": 15,
+     "end": 39
+    },
+    {
+     "label": "recover",
+     "prompt": "A boxer snaps the right fist back to the guard, then steps back and stands relaxed.",
+     "duration": 0.7,
+     "start": 39,
+     "end": 60
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@12",
+    "fullbody:custom@24+yaw",
+    "fullbody:custom@29+yaw",
+    "fullbody:custom@31+yaw",
+    "fullbody:custom@34+yaw",
+    "fullbody:custom@42",
+    "fullbody:idle@54",
+    "fullbody:idle@59"
+   ]
+  },
+  {
+   "sample": "sample_03.json",
+   "variant": "seg12_lowguard",
+   "seed": 101,
+   "npz": "kimodo_v1/kimodo_v1_00.npz",
+   "prompt": "A boxer steps the left foot forward into a fighting stance with both fists up in a guard. | A boxer throws a fast straight right punch, pushing off the back foot and turning the hips and shoulders into it. | A boxer snaps the right fist back to the guard, then steps back and stands relaxed.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A boxer steps the left foot forward into a fighting stance with both fists up in a guard.",
+     "duration": 0.5,
+     "start": 0,
+     "end": 15
+    },
+    {
+     "label": "strike",
+     "prompt": "A boxer throws a fast straight right punch, pushing off the back foot and turning the hips and shoulders into it.",
+     "duration": 0.8,
+     "start": 15,
+     "end": 39
+    },
+    {
+     "label": "recover",
+     "prompt": "A boxer snaps the right fist back to the guard, then steps back and stands relaxed.",
+     "duration": 0.7,
+     "start": 39,
+     "end": 60
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@12",
+    "fullbody:custom@24+yaw",
+    "fullbody:custom@30+yaw",
+    "fullbody:custom@34+yaw",
+    "fullbody:custom@42",
+    "fullbody:idle@54",
+    "fullbody:idle@59"
+   ]
+  },
+  {
+   "sample": "sample_04.json",
+   "variant": "seg12_lowguard",
+   "seed": 101,
+   "npz": "kimodo_v1/kimodo_v1_01.npz",
+   "prompt": "A boxer steps the left foot forward into a fighting stance with both fists up in a guard. | A boxer throws a fast straight right punch, pushing off the back foot and turning the hips and shoulders into it. | A boxer snaps the right fist back to the guard, then steps back and stands relaxed.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A boxer steps the left foot forward into a fighting stance with both fists up in a guard.",
+     "duration": 0.5,
+     "start": 0,
+     "end": 15
+    },
+    {
+     "label": "strike",
+     "prompt": "A boxer throws a fast straight right punch, pushing off the back foot and turning the hips and shoulders into it.",
+     "duration": 0.8,
+     "start": 15,
+     "end": 39
+    },
+    {
+     "label": "recover",
+     "prompt": "A boxer snaps the right fist back to the guard, then steps back and stands relaxed.",
+     "duration": 0.7,
+     "start": 39,
+     "end": 60
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@12",
+    "fullbody:custom@24+yaw",
+    "fullbody:custom@30+yaw",
+    "fullbody:custom@34+yaw",
+    "fullbody:custom@42",
+    "fullbody:idle@54",
+    "fullbody:idle@59"
+   ]
+  },
+  {
+   "sample": "sample_05.json",
+   "variant": "seg12_lowguard",
+   "seed": 101,
+   "npz": "kimodo_v1/kimodo_v1_02.npz",
+   "prompt": "A boxer steps the left foot forward into a fighting stance with both fists up in a guard. | A boxer throws a fast straight right punch, pushing off the back foot and turning the hips and shoulders into it. | A boxer snaps the right fist back to the guard, then steps back and stands relaxed.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A boxer steps the left foot forward into a fighting stance with both fists up in a guard.",
+     "duration": 0.5,
+     "start": 0,
+     "end": 15
+    },
+    {
+     "label": "strike",
+     "prompt": "A boxer throws a fast straight right punch, pushing off the back foot and turning the hips and shoulders into it.",
+     "duration": 0.8,
+     "start": 15,
+     "end": 39
+    },
+    {
+     "label": "recover",
+     "prompt": "A boxer snaps the right fist back to the guard, then steps back and stands relaxed.",
+     "duration": 0.7,
+     "start": 39,
+     "end": 60
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@12",
+    "fullbody:custom@24+yaw",
+    "fullbody:custom@30+yaw",
+    "fullbody:custom@34+yaw",
+    "fullbody:custom@42",
+    "fullbody:idle@54",
+    "fullbody:idle@59"
+   ]
+  }
+ ]
+}

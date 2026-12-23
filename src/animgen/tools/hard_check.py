@@ -13,7 +13,18 @@ from pathlib import Path
 from typing import Any
 
 from animgen import r15
+from animgen.tools.timeline import contact_spans
 from animgen.datatypes import Candidate, CheckResult, Issue, MotionSpec
+
+
+def _twist_share(m0, m1) -> float:
+    """m0 → m1 的相对旋转里，转轴沿骨骼方向（R15 肢体的局部 Y）的分量 |axis_y|，0 = 纯铰链，1 = 纯扭转。"""
+    r = [[sum(m0[k][i] * m1[k][j] for k in range(3)) for j in range(3)] for i in range(3)]  # m0^T m1
+    ax = (r[2][1] - r[1][2], r[0][2] - r[2][0], r[1][0] - r[0][1])
+    n = math.sqrt(sum(x * x for x in ax))
+    if n < 1e-9:
+        return 1.0  # 0° 或接近 180°：当扭转处理，用严格阈值
+    return abs(ax[1]) / n
 
 
 def _pose_at(cand: Candidate, f: int) -> dict[str, list[float]]:
@@ -99,7 +110,7 @@ def hard_check(cand: Candidate, spec: MotionSpec, th: dict[str, Any], library_di
     slide_tol = th.get("foot_slide_tol", 0.05)
     contact_h = th.get("contact_height", 0.08)
     for foot, pos in cand.foot_pos.items():
-        spans = spec.contacts.get(foot)
+        spans = contact_spans(cand, spec, foot)
         auto = spans is None
         if auto:
             spans = auto_contacts(pos, contact_h)
@@ -125,14 +136,30 @@ def hard_check(cand: Candidate, spec: MotionSpec, th: dict[str, Any], library_di
     flip_tol = math.radians(th.get("joint_flip_deg", 45))
     from animgen.tools.motion_ops import angle_between, euler_m
 
+    # 肘、膝绕铰链轴快速伸屈不是翻转：职业拳手直拳的肘伸展峰值约 1900°/s，30 fps 下约 63°/帧
+    # （Peak joint angular velocities of the straight punch in professional boxers，
+    #  https://repositorio.comillas.edu/xmlui/handle/11531/16610）。转轴和骨骼（R15 肢体沿局部 Y）基本垂直时
+    # 用 joint_flip_hinge_deg（默认 75°）；绕骨骼自身的扭转仍按 joint_flip_deg。
+    hinge_tol = math.radians(th.get("joint_flip_hinge_deg", 75))
+    hinge_joints = ("LeftLowerArm", "RightLowerArm", "LeftLowerLeg", "RightLowerLeg")
     worst_flip = (0.0, "", 0)
+    over = None  # 超出各自阈值、按超出比例最严重的一帧
     for j, tr in cand.rotations.items():
         for f in range(1, cand.frames):
-            d = angle_between(euler_m(tr[f - 1]), euler_m(tr[f]))
+            m0, m1 = euler_m(tr[f - 1]), euler_m(tr[f])
+            d = angle_between(m0, m1)
             if d > worst_flip[0]:
                 worst_flip = (d, j, f)
+            if d <= flip_tol:
+                continue
+            tol = flip_tol
+            if j in hinge_joints and _twist_share(m0, m1) < 0.3:
+                tol = hinge_tol
+            if d > tol and (over is None or d / tol > over[0]):
+                over = (d / tol, d, j, f)
     metrics["max_joint_step_deg"] = round(math.degrees(worst_flip[0]), 1)
-    if worst_flip[0] > flip_tol:
+    if over is not None:
+        worst_flip = (over[1], over[2], over[3])
         issues.append(Issue("joint_flip", [worst_flip[2] - 1, worst_flip[2]],
                             f"{worst_flip[1]} 单帧转了 {math.degrees(worst_flip[0]):.0f}°"))
 

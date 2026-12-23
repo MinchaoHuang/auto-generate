@@ -6,9 +6,14 @@
   animgen worker [--once]                    PC 上跑：处理 Mac 经 git 队列发来的 Kimodo 生成和修复任务
   animgen check                              检查 Blender、动作库、Studio 连接
   animgen context "<需求>"                    写 spec 用的参考（相似 spec、rubric、姿势、动作库）
+  animgen mesh [spec.json] [--patch FILE] [--out DIR] [--no-render]   参数化建模、局部改稿和 GLB 回读
+  animgen bench list|run|score|trace|compare       任务、回归、独立验收和配对比较
+  animgen trial [--out DIR]                   生成 Emberfall 本地战斗试玩场景
+  animgen geode [prop.json] [--hand Right|Left] [--studio]  生成本地试玩场景和脚本，可选编辑模式实拍
   animgen preview <spec.json>... [--seed N]  出候选 → 硬指标 → Studio 截帧 → 联系表 → 评审任务
   animgen rank <clip> [--reviews FILE]       读 agent 写的 reviews.json，出 ranking.json 和 review.md
   animgen pick <clip> <candidate_id>         记录人挑的结果
+  animgen edit <clip> <candidate> --op reach|plant --joint JOINT --window LO HI --hold A B [--target X Y Z] [--studio]
   animgen repair <clip> <candidate> --frames A B [--prompt ...]
                                              局部修复：只重生成 A–B 帧，其余帧不变（Kimodo 在 PC 上生成）
   animgen autofix <clip>... [--include-warn] 按错误标签（评审 + 硬指标）自动局部修复，最多 3 轮，不过就淘汰
@@ -28,7 +33,7 @@ import json
 import sys
 from pathlib import Path
 
-from animgen import steps
+from animgen import benchmark, steps
 from animgen.config import DEFAULT_CONFIG, load_config
 
 
@@ -51,10 +56,26 @@ def main(argv: list[str] | None = None) -> int:
     wk.add_argument("--poll", type=float, default=10)
     c = sub.add_parser("context", help="写 spec 用的参考")
     c.add_argument("request")
+    benchmark.register(sub)
+    mesh = sub.add_parser("mesh", help="用 Blender 生成具名部件或长杖，回读 GLB")
+    mesh.add_argument("spec", type=Path, nargs="?")
+    mesh.add_argument("--out", type=Path)
+    mesh.add_argument("--style", help="指定长杖配色")
+    mesh.add_argument("--patch", type=Path, help="只修改一个具名部件的几何参数")
+    mesh.add_argument("--no-render", action="store_true")
+    trial = sub.add_parser("trial", help="生成本地战斗试玩场景")
+    trial.add_argument("--out", type=Path)
+    trial.add_argument("--style", default="eclipse", help="使用 library/props/emberfall_styles.json 中的配色")
+    g = sub.add_parser("geode", help="生成晶石台交互原型")
+    g.add_argument("prop", type=Path, nargs="?")
+    g.add_argument("--hand", choices=["Right", "Left"], default="Right", help="触发晶石台的手")
+    g.add_argument("--studio", action="store_true", help="在指定的测试副本检查装配并拍照")
     p = sub.add_parser("preview", help="出候选并在 Studio 截帧")
     p.add_argument("spec", nargs="+", help="可以给多个 spec，依次跑（批量）")
     p.add_argument("--seed", type=int, default=0, help="换一批候选时加 1")
     p.add_argument("-q", "--quiet", action="store_true")
+    p.add_argument("--side", action="store_true", help="补拍固定侧面视角，含手速峰和姿态极值")
+    p.add_argument("--sampling", choices=["uniform", "events"], help="均匀取样或按最终 R15 事件取样")
     p.add_argument("--autofix", action="store_true", help="硬指标不过的候选按错误标签表自动局部修复（最多 3 轮）")
     r = sub.add_parser("rank", help="读 reviews.json 出排序")
     r.add_argument("clip")
@@ -71,6 +92,17 @@ def main(argv: list[str] | None = None) -> int:
     rp.add_argument("--frames", type=int, nargs=2, required=True, metavar=("START", "END"))
     rp.add_argument("--prompt", help="修复段换一种说法（英文）；修出明显不同的动作通常需要换说法、段长约 50 帧以上")
 
+    ed = sub.add_parser("edit", help="局部手部到位或锁脚，保留段外姿势")
+    ed.add_argument("clip")
+    ed.add_argument("candidate")
+    ed.add_argument("--op", choices=["reach", "plant"], required=True)
+    ed.add_argument("--joint", choices=["LeftHand", "RightHand", "LeftFoot", "RightFoot"], required=True)
+    ed.add_argument("--window", type=int, nargs=2, required=True, metavar=("LO","HI"), help="两端保持原样")
+    ed.add_argument("--hold", type=int, nargs=2, required=True, metavar=("A","B"), help="到位帧段，两端包含")
+    position = ed.add_mutually_exclusive_group()
+    position.add_argument("--offset", type=float, nargs=3, metavar=("X","Y","Z"), help="相对各体型保持首帧手中心的 HRP 偏移")
+    position.add_argument("--target", type=float, nargs=3, metavar=("X","Y","Z"), help="手中心在 HRP 局部坐标系的目标，stud")
+    ed.add_argument("--studio", action="store_true", help="读取测试副本各体型的实际关节位置")
     af = sub.add_parser("autofix", help="按评审和硬指标的错误标签自动修复，最多 3 轮，不过就淘汰")
     af.add_argument("clip", nargs="+")
     af.add_argument("--include-warn", action="store_true", help="硬指标的 warn 也当标签")
@@ -100,7 +132,38 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if all(ok for ok, _ in res) else 1
     if a.cmd == "context":
         _print(steps.context(cfg, a.request))
+    elif a.cmd == "bench":
+        try:
+            result, ok = benchmark.execute(a, cfg)
+        except (OSError, ValueError, RuntimeError) as exc:
+            ap.error(str(exc))
+        _print(result)
+        return 0 if ok else 1
+    elif a.cmd == "mesh":
+        from animgen.mesh import build, EXAMPLE
+
+        try:
+            _print(build(cfg, a.spec or EXAMPLE, a.out, a.style, not a.no_render, a.patch))
+        except (OSError, ValueError, RuntimeError) as exc:
+            ap.error(str(exc))
+    elif a.cmd == "trial":
+        from animgen.trial import build
+
+        try:
+            _print(build(a.out or cfg.resolve("out_dir") / "emberfall", a.style))
+        except (OSError, ValueError) as exc:
+            ap.error(str(exc))
+    elif a.cmd == "geode":
+        from animgen import geode
+        try:
+            _print(geode.export(cfg, a.prop or geode.EXAMPLE, a.studio, a.hand))
+        except (OSError, ValueError) as exc:
+            ap.error(str(exc))
     elif a.cmd == "preview":
+        if a.side:
+            cfg.pipeline["side"] = True
+        if a.sampling:
+            cfg.pipeline["sampling"] = a.sampling
         res = [steps.preview(cfg, Path(sp), seed=a.seed, verbose=not a.quiet, autofix=a.autofix) for sp in a.spec]
         _print(res[0] if len(res) == 1 else res)
     elif a.cmd == "rank":
@@ -109,6 +172,17 @@ def main(argv: list[str] | None = None) -> int:
                 "ranking": [(x["candidate_id"], x["score"]) for x in res["ranking"]]})
     elif a.cmd == "pick":
         _print(steps.pick(cfg, a.clip, a.candidate, a.note))
+    elif a.cmd == "edit":
+        from animgen import edits
+        from animgen.tools.local_edit import Edit
+        try:
+            request = Edit(a.op, a.joint, tuple(a.window), tuple(a.hold),
+                           tuple(a.target) if a.target else None, tuple(a.offset) if a.offset else None)
+            result = edits.run(cfg, a.clip, a.candidate, request, a.studio)
+        except (ValueError, OSError) as exc:
+            ap.error(str(exc))
+        _print(result)
+        return 0 if result["accepted"] else 1
     elif a.cmd == "repair":
         _print(steps.repair(cfg, a.clip, a.candidate, a.frames, a.prompt))
     elif a.cmd == "auto":

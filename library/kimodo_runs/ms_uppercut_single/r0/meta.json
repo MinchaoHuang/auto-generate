@@ -1,0 +1,68 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "seed": 0,
+ "n": 6,
+ "duration": 2.5,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "variant": "single_a_traj",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_00.npz",
+   "prompt": "A person bends the knees and dips the body, lowering the right hand beside the right hip, then drives the right arm up from the hip in a fast rising arc, extending upward until the hand is above the head, and stops sharply, then lowers the right arm and straightens up into a relaxed standing pose.",
+   "constraints": [
+    "fullbody:idle@0"
+   ]
+  },
+  {
+   "sample": "sample_01.json",
+   "variant": "single_a_traj",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_01.npz",
+   "prompt": "A person bends the knees and dips the body, lowering the right hand beside the right hip, then drives the right arm up from the hip in a fast rising arc, extending upward until the hand is above the head, and stops sharply, then lowers the right arm and straightens up into a relaxed standing pose.",
+   "constraints": [
+    "fullbody:idle@0"
+   ]
+  },
+  {
+   "sample": "sample_02.json",
+   "variant": "single_b_boxing",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_00.npz",
+   "prompt": "A boxer crouches slightly and drops the right fist low, then throws a powerful right uppercut to the opponent's chin with the fist, then returns the fist to the guard, then relaxes and stands normally.",
+   "constraints": [
+    "fullbody:idle@0"
+   ]
+  },
+  {
+   "sample": "sample_03.json",
+   "variant": "single_b_boxing",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_01.npz",
+   "prompt": "A boxer crouches slightly and drops the right fist low, then throws a powerful right uppercut to the opponent's chin with the fist, then returns the fist to the guard, then relaxes and stands normally.",
+   "constraints": [
+    "fullbody:idle@0"
+   ]
+  },
+  {
+   "sample": "sample_04.json",
+   "variant": "single_c_body",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_00.npz",
+   "prompt": "A person steps forward with the left foot and sinks the weight down, the right arm hanging low, then swings the right arm upward hard from low to high, like hitting a ball upward, stopping at head height, then lowers the arm and returns to a neutral standing pose.",
+   "constraints": [
+    "fullbody:idle@0"
+   ]
+  },
+  {
+   "sample": "sample_05.json",
+   "variant": "single_c_body",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_01.npz",
+   "prompt": "A person steps forward with the left foot and sinks the weight down, the right arm hanging low, then swings the right arm upward hard from low to high, like hitting a ball upward, stopping at head height, then lowers the arm and returns to a neutral standing pose.",
+   "constraints": [
+    "fullbody:idle@0"
+   ]
+  }
+ ]
+}

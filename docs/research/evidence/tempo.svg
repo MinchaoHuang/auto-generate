@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="390" viewBox="0 0 1024 390">
+<title>右手相对骨盆向前伸出的距离</title>
+<rect width="1024" height="390" fill="#f7fafc" rx="16"/>
+<g font-family="PingFang SC, sans-serif" fill="#162d47">
+<text x="34" y="39" font-size="22" font-weight="600">直拳 · 右手相对骨盆的前伸距离</text>
+<text x="990" y="38" text-anchor="end" fill="#45627b">seg11  /  seed 0  /  c0  ·  30 fps</text>
+<text x="74" y="82" fill="#1268ab" font-weight="600">提前到位</text>
+<path d="M74 300h408" stroke="#cedce7"/>
+<text x="62" y="305" text-anchor="end" font-size="13">0</text>
+<path d="M74 224h408" stroke="#cedce7"/>
+<text x="62" y="229" text-anchor="end" font-size="13">1</text>
+<path d="M74 148h408" stroke="#cedce7"/>
+<text x="62" y="153" text-anchor="end" font-size="13">2</text>
+<text x="74" y="324" font-size="13" text-anchor="middle">18</text>
+<text x="176" y="324" font-size="13" text-anchor="middle">24</text>
+<text x="227" y="324" font-size="13" text-anchor="middle">27</text>
+<text x="278" y="324" font-size="13" text-anchor="middle">30</text>
+<text x="380" y="324" font-size="13" text-anchor="middle">36</text>
+<text x="482" y="324" font-size="13" text-anchor="middle">42</text>
+<polyline fill="none" stroke="#1268ab" stroke-width="2.6" stroke-dasharray="none" points="74,224.54 91,233.05 108,241.82 125,245.83 142,235.98 159,206.85 176,171.13 193,139.09 210,124.18 227,114.85 244,118.28 261,152.96 278,187.23 295,207.83 312,220.28 329,232.60 346,242.04 363,252.07 380,263.33 397,275.13 414,286.67 431,295.45 448,294.92 465,288.84 482,275.66"/>
+<polyline fill="none" stroke="#778597" stroke-width="2.6" stroke-dasharray="5 4" points="74,224.54 91,233.05 108,241.14 125,246.39 142,245.23 159,235.51 176,216.98 193,197.26 210,172.51 227,148.45 244,133.24 261,123.14 278,114.85 295,118.67 312,161.13 329,201.82 346,218.29 363,236.18 380,249.40 397,265.53 414,281.93 431,295.52 448,295.21 465,288.84 482,275.66"/>
+<path d="M227 114.84880000000001V300" stroke="#1268ab" stroke-dasharray="3 4"/>
+<circle cx="227" cy="114.84880000000001" r="5" fill="#1268ab"/>
+<text x="237" y="109.84880000000001" fill="#1268ab" font-size="14">第 27 帧</text>
+<text x="575" y="82" fill="#007664" font-weight="600">保留到位帧并加速</text>
+<path d="M575 300h408" stroke="#cedce7"/>
+<text x="563" y="305" text-anchor="end" font-size="13">0</text>
+<path d="M575 224h408" stroke="#cedce7"/>
+<text x="563" y="229" text-anchor="end" font-size="13">1</text>
+<path d="M575 148h408" stroke="#cedce7"/>
+<text x="563" y="153" text-anchor="end" font-size="13">2</text>
+<text x="575" y="324" font-size="13" text-anchor="middle">18</text>
+<text x="677" y="324" font-size="13" text-anchor="middle">24</text>
+<text x="728" y="324" font-size="13" text-anchor="middle">27</text>
+<text x="779" y="324" font-size="13" text-anchor="middle">30</text>
+<text x="881" y="324" font-size="13" text-anchor="middle">36</text>
+<text x="983" y="324" font-size="13" text-anchor="middle">42</text>
+<polyline fill="none" stroke="#007664" stroke-width="2.6" stroke-dasharray="none" points="575,224.54 592,233.05 609,239.82 626,243.63 643,246.32 660,245.55 677,240.03 694,225.54 711,202.67 728,170.99 745,140.05 762,124.48 779,114.85 796,118.67 813,161.13 830,201.82 847,218.29 864,236.18 881,249.40 898,265.53 915,281.93 932,295.52 949,295.21 966,288.84 983,275.66"/>
+<polyline fill="none" stroke="#778597" stroke-width="2.6" stroke-dasharray="5 4" points="575,224.54 592,233.05 609,241.14 626,246.39 643,245.23 660,235.51 677,216.98 694,197.26 711,172.51 728,148.45 745,133.24 762,123.14 779,114.85 796,118.67 813,161.13 830,201.82 847,218.29 864,236.18 881,249.40 898,265.53 915,281.93 932,295.52 949,295.21 966,288.84 983,275.66"/>
+<path d="M779 114.84880000000001V300" stroke="#007664" stroke-dasharray="3 4"/>
+<circle cx="779" cy="114.84880000000001" r="5" fill="#007664"/>
+<text x="789" y="109.84880000000001" fill="#007664" font-size="14">第 30 帧</text>
+<text x="34" y="366" font-size="15" fill="#45627b">灰色虚线为原版，彩色实线为调整版。横轴为帧号，纵轴单位为 stud。两幅图分别从同一原版调整。</text></g></svg>

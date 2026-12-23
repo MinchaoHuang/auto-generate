@@ -14,6 +14,11 @@
 rubric 整理 `animgen-curator`（草稿）。源文件在 `.agents/skills/`。
 同时评审多个 clip 时，可以给每个 clip 派一个 `animgen-critic` 子代理（定义在 `agents/`）。
 
+## 通用建模与 Benchmark
+- [工具入口与数据格式](docs/game-toolkit.md) 说明了已有的造型、单部件改稿、玩法日志验收和配对实验工具。
+  `animgen mesh` 支持具名装配，`animgen bench --help` 列出评测命令。
+- 区分公开样例回归和独立模型实验。公开样例用于调试。比较模型收益时，在独立会话中使用相同任务、约束和预算，保留失败、超时和未完成的记录。
+
 ## 规矩
 - Roblox Studio 只在**未发布的空 place** 里操作（命令会检查 PlaceId）；不打开、不修改、不发布游戏正式 place。
 - `library/mixamo_raw/`（Mixamo 原始文件和换算缓存）不进 git，不放到公开的地方。

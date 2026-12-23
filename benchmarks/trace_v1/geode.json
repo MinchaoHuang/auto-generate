@@ -1,0 +1,10 @@
+{
+  "id": "geode-reset",
+  "format": "named",
+  "checkpoints": [
+    {"name": "first", "expect": {"Result": "complete", "Reveals": 1, "Run": 1, "enabled": true, "client.Playing": false, "client.MaxError": {"min": 0, "max": 0.1}}},
+    {"name": "leave", "expect": {"Result": "canceled", "Reveals": 1, "Run": 2, "busy": 0}},
+    {"name": "respawn", "expect": {"Result": "canceled", "Reveals": 2, "Run": 3, "busy": 0}},
+    {"name": "other", "expect": {"Result": "complete", "Reveals": 3, "Run": 4, "client.Slip": {"min": 0, "max": 0.06}}}
+  ]
+}

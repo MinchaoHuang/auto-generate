@@ -1,0 +1,206 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "seed": 0,
+ "n": 6,
+ "duration": 2.5,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "variant": "seg_a_traj",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_00.npz",
+   "prompt": "A person bends the knees and dips the body, lowering the right hand beside the right hip. | A person drives the right arm up from the hip in a fast rising arc, extending upward until the hand is above the head, and stops sharply. | A person lowers the right arm and straightens up into a relaxed standing pose.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A person bends the knees and dips the body, lowering the right hand beside the right hip.",
+     "duration": 0.8,
+     "start": 0,
+     "end": 24
+    },
+    {
+     "label": "strike",
+     "prompt": "A person drives the right arm up from the hip in a fast rising arc, extending upward until the hand is above the head, and stops sharply.",
+     "duration": 0.5,
+     "start": 24,
+     "end": 39
+    },
+    {
+     "label": "recover",
+     "prompt": "A person lowers the right arm and straightens up into a relaxed standing pose.",
+     "duration": 1.2,
+     "start": 39,
+     "end": 75
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0"
+   ]
+  },
+  {
+   "sample": "sample_01.json",
+   "variant": "seg_a_traj",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_01.npz",
+   "prompt": "A person bends the knees and dips the body, lowering the right hand beside the right hip. | A person drives the right arm up from the hip in a fast rising arc, extending upward until the hand is above the head, and stops sharply. | A person lowers the right arm and straightens up into a relaxed standing pose.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A person bends the knees and dips the body, lowering the right hand beside the right hip.",
+     "duration": 0.8,
+     "start": 0,
+     "end": 24
+    },
+    {
+     "label": "strike",
+     "prompt": "A person drives the right arm up from the hip in a fast rising arc, extending upward until the hand is above the head, and stops sharply.",
+     "duration": 0.5,
+     "start": 24,
+     "end": 39
+    },
+    {
+     "label": "recover",
+     "prompt": "A person lowers the right arm and straightens up into a relaxed standing pose.",
+     "duration": 1.2,
+     "start": 39,
+     "end": 75
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0"
+   ]
+  },
+  {
+   "sample": "sample_02.json",
+   "variant": "seg_b_boxing",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_00.npz",
+   "prompt": "A boxer crouches slightly and drops the right fist low. | A boxer throws a powerful right uppercut to the opponent's chin with the fist. | A boxer returns the fist to the guard, then relaxes and stands normally.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A boxer crouches slightly and drops the right fist low.",
+     "duration": 0.8,
+     "start": 0,
+     "end": 24
+    },
+    {
+     "label": "strike",
+     "prompt": "A boxer throws a powerful right uppercut to the opponent's chin with the fist.",
+     "duration": 0.5,
+     "start": 24,
+     "end": 39
+    },
+    {
+     "label": "recover",
+     "prompt": "A boxer returns the fist to the guard, then relaxes and stands normally.",
+     "duration": 1.2,
+     "start": 39,
+     "end": 75
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0"
+   ]
+  },
+  {
+   "sample": "sample_03.json",
+   "variant": "seg_b_boxing",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_01.npz",
+   "prompt": "A boxer crouches slightly and drops the right fist low. | A boxer throws a powerful right uppercut to the opponent's chin with the fist. | A boxer returns the fist to the guard, then relaxes and stands normally.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A boxer crouches slightly and drops the right fist low.",
+     "duration": 0.8,
+     "start": 0,
+     "end": 24
+    },
+    {
+     "label": "strike",
+     "prompt": "A boxer throws a powerful right uppercut to the opponent's chin with the fist.",
+     "duration": 0.5,
+     "start": 24,
+     "end": 39
+    },
+    {
+     "label": "recover",
+     "prompt": "A boxer returns the fist to the guard, then relaxes and stands normally.",
+     "duration": 1.2,
+     "start": 39,
+     "end": 75
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0"
+   ]
+  },
+  {
+   "sample": "sample_04.json",
+   "variant": "seg_c_body",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_00.npz",
+   "prompt": "A person steps forward with the left foot and sinks the weight down, the right arm hanging low. | A person swings the right arm upward hard from low to high, like hitting a ball upward, stopping at head height. | A person lowers the arm and returns to a neutral standing pose.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A person steps forward with the left foot and sinks the weight down, the right arm hanging low.",
+     "duration": 0.8,
+     "start": 0,
+     "end": 24
+    },
+    {
+     "label": "strike",
+     "prompt": "A person swings the right arm upward hard from low to high, like hitting a ball upward, stopping at head height.",
+     "duration": 0.5,
+     "start": 24,
+     "end": 39
+    },
+    {
+     "label": "recover",
+     "prompt": "A person lowers the arm and returns to a neutral standing pose.",
+     "duration": 1.2,
+     "start": 39,
+     "end": 75
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0"
+   ]
+  },
+  {
+   "sample": "sample_05.json",
+   "variant": "seg_c_body",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_01.npz",
+   "prompt": "A person steps forward with the left foot and sinks the weight down, the right arm hanging low. | A person swings the right arm upward hard from low to high, like hitting a ball upward, stopping at head height. | A person lowers the arm and returns to a neutral standing pose.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A person steps forward with the left foot and sinks the weight down, the right arm hanging low.",
+     "duration": 0.8,
+     "start": 0,
+     "end": 24
+    },
+    {
+     "label": "strike",
+     "prompt": "A person swings the right arm upward hard from low to high, like hitting a ball upward, stopping at head height.",
+     "duration": 0.5,
+     "start": 24,
+     "end": 39
+    },
+    {
+     "label": "recover",
+     "prompt": "A person lowers the arm and returns to a neutral standing pose.",
+     "duration": 1.2,
+     "start": 39,
+     "end": 75
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0"
+   ]
+  }
+ ]
+}

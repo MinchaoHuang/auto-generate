@@ -1,5 +1,5 @@
 {
-  "note": "固定错误标签表（参考 ArtiMo 的“标签 + 修复提示”做法，arXiv 2608.20699）。评审只能从这里选标签，每个标签对应一种确定的处理：repair = 局部修复该帧段（段会补到至少 min_len 帧，prompt 末尾加 prompt_hint），reject = 直接淘汰（局部修复救不了，要换说法或换一批），ignore = 只记录。source：auto = 硬指标自动给，critic = 评审看图给，both = 都可能。animgen autofix 按这张表最多修 3 轮，还有 repair/reject 标签的候选淘汰。",
+  "note": "固定错误标签表（参考 ArtiMo 的“标签 + 修复提示”做法，arXiv 2608.20699）。评审只能从这里选标签，带 local_tool 的单项评审问题优先用指定工具，参数不足或复查失败时淘汰。其他标签按 action 处理：repair = 局部修复该帧段（段会补到至少 min_len 帧，prompt 末尾加 prompt_hint），reject = 直接淘汰（局部修复救不了，要换说法或换一批），ignore = 只记录。source：auto = 硬指标自动给，critic = 评审看图给，both = 都可能。animgen autofix 按这张表最多修 3 轮，还有 repair/reject 标签的候选淘汰。",
   "min_len": 50,
   "max_rounds": 3,
   "tags": {
@@ -13,7 +13,8 @@
     "off_balance":        {"label": "重心不稳、像要摔倒", "source": "critic", "action": "repair", "prompt_hint": "The person keeps their balance with the weight centered."},
     "stiff":              {"label": "僵硬、像机器人", "source": "critic", "action": "repair", "prompt_hint": "The whole body moves naturally with follow-through."},
     "wrong_action":       {"label": "动作和描述不符", "source": "critic", "action": "reject"},
-    "timing_off":         {"label": "节奏不对（太慢、太赶、高潮太短）", "source": "critic", "action": "reject"},
+    "timing_off":         {"label": "关键姿势过早或过晚", "source": "critic", "local_tool": "shift", "action": "reject"},
+    "weak_strike":        {"label": "向前出拳缺少爆发力", "source": "critic", "local_tool": "strike", "action": "reject"},
     "rig":                {"label": "骨架不是 R15", "source": "auto", "action": "reject"},
     "start_pose":         {"label": "开头离 idle 远", "source": "auto", "action": "ignore"},
     "end_pose":           {"label": "结尾离 idle 远", "source": "auto", "action": "ignore"},

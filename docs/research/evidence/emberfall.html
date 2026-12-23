@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emberfall · 神殿与战装</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;width:min(94vw,1240px);background:#081523;color:#edf4ef;font:15px/1.6 system-ui,sans-serif}
+header,nav,footer,.line{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header{margin:24px 0 14px}h1{font-size:clamp(20px,3vw,29px);line-height:1.2;margin:5px 0}
+small{color:#ffc879;letter-spacing:.18em;font-weight:650}
+a,button{color:inherit}a{color:#80e9e1}nav{justify-content:start;gap:6px}
+button{padding:6px 13px;cursor:pointer;border-radius:7px;border:1px solid #355064;background:#0e2538;font:inherit}
+button[aria-pressed=true]{background:#ffce8c;color:#0e1921;border-color:#ffce8c}
+figure{margin:14px 0}#art{position:relative;background:#05101a;border-radius:12px;overflow:hidden}
+img{display:block;width:100%;height:100%;object-fit:contain}#base,#cut{position:absolute;inset:0;pointer-events:none}
+#base{clip-path:inset(0 50% 0 0)}#cut{left:50%;width:2px;background:#ffe4ad;box-shadow:0 0 6px #102536}
+#art{height:min(66vh,60vw)}#slider{width:100%;accent-color:#ffcd8a;cursor:ew-resize}
+#compare{padding:6px 0;color:#c7d8dd}.line{font-size:14px}
+#note{color:#b5d1da;margin:8px 0}footer{border-top:1px solid #234055;padding:12px 0 25px;justify-content:start;gap:22px}
+b{font-size:20px;color:#80e9e1;margin-right:.35em}
+[hidden]{display:none!important}
+</style>
+<header><div><small>EMBERFALL &nbsp; / &nbsp; STUDIO</small><h1>沉没的星盘神殿</h1></div>
+<a href="forge.json">模型检查记录 ↗</a></header>
+<nav aria-label="切换视图"></nav>
+<figure>
+<div id="art"><img id="after" alt="新版开场" src="forge-ready.png"><img id="base" alt="旧版开场" src="trial-ready.png"><div id="cut"></div></div>
+<div id="compare"><input id="slider" aria-label="原版画面比例" type="range" min="0" max="100" value="50">
+<div class="line"><span>左侧 · 原版</span><span>拖动滑块比较</span><span>右侧 · 新版</span></div></div>
+<figcaption id="note" aria-live="polite"></figcaption>
+</figure>
+<footer><span><b>1,406</b>场景零件</span><span><b>187</b>守卫零件</span>
+<span><b>124</b>战装零件</span><span><b>56</b>晶石零件</span></footer>
+<script>
+const views=[
+ ["开场","ready",true,"两版都从同一出生点朝向主殿。对照檐角、瀑布、树冠和星盘外缘。"],
+ ["近战","cast-F",true,"同一输入流程下的 F 技能。两次截图时刻略有差异，重点观察红圈、拳爪和护臂的轮廓。"],
+ ["结算","won",true,"角色背部改为带日盘的分片披巾，甲片跟随各自的骨骼。"],
+ ["守卫","warden",false,"角冠、肩甲、拳爪和中央日核。发光部件与承力金属分开制作。"],
+ ["战装正面","bracers",false,"护臂按前臂尺寸装配。导出文件只含战装，不含角色身体、头发与衣物。"],
+ ["背面","mantle",false,"两侧肩翼和背盘共用黄铜镶边与青色发光层。"],
+ ["掉落","loot",false,"击杀后晶石进入可拾取状态，服务器核对距离后计奖。"],
+ ["神殿","temple",false,"舞台使用一块圆形地板与 32 面边界墙。装饰件不参与碰撞。"]
+];
+const el=id=>document.getElementById(id);
+const buttons=views.map(([name],i)=>{
+ const b=document.createElement('button');b.textContent=name;b.onclick=()=>show(i);
+ document.querySelector('nav').appendChild(b);return b;
+});
+function split(){
+ const v=Number(el("slider").value);
+ el("cut").style.left=v+"%";
+ el("base").style.clipPath="inset(0 "+(100-v)+"% 0 0)";
+}
+function show(i){
+ const [label,src,pair,note]=views[i];
+ buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
+ el("after").src="forge-"+src+".png";el("after").alt="新版"+label;
+ for(const k of ["base","compare","cut"])el(k).hidden=!pair;
+ if(pair){el("base").src="trial-"+src+".png";el("base").alt="原版"+label;split()}
+ el("note").textContent=note;
+}
+el("slider").oninput=split;
+show(0);
+</script>
+</html>

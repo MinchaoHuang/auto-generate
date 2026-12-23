@@ -1,0 +1,153 @@
+{
+  "pass": true,
+  "first": {
+    "enabled": true,
+    "autoRotate": true,
+    "busy": 0,
+    "Phase": "idle",
+    "Run": 1,
+    "Result": "complete",
+    "client": {
+      "peakCount": 1,
+      "windupCount": 1,
+      "peak": 1.50833261013031,
+      "Samples": 12,
+      "Run": 1,
+      "Effects": 4,
+      "windup": 0.7416666746139526,
+      "PalmSource": "box",
+      "Slip": 1.2433520168997347e-05,
+      "MaxAngle": 0.03426402009603798,
+      "MaxError": 0.00044276524567976594,
+      "Playing": false,
+      "Hand": "Right",
+      "Ready": true
+    },
+    "Hand": "Right",
+    "Reveals": 1
+  },
+  "sync": [
+    {
+      "marker": "windup",
+      "frame": 22,
+      "fired_at_s": 0.7416666746139526,
+      "count": 1,
+      "status": "ok",
+      "times_s": [
+        0.7416666746139526
+      ],
+      "error_frames": 0.25,
+      "delta_ms": 8.33
+    },
+    {
+      "marker": "peak",
+      "frame": 45,
+      "fired_at_s": 1.50833261013031,
+      "count": 1,
+      "status": "ok",
+      "times_s": [
+        1.50833261013031
+      ],
+      "error_frames": 0.25,
+      "delta_ms": 8.33
+    }
+  ],
+  "leave": {
+    "enabled": true,
+    "autoRotate": true,
+    "busy": 0,
+    "Phase": "idle",
+    "Run": 2,
+    "Result": "canceled",
+    "client": {
+      "peakCount": 1,
+      "windupCount": 1,
+      "Samples": 7,
+      "Run": 2,
+      "PalmSource": "box",
+      "Slip": 0.0019755535759031773,
+      "MaxAngle": 0.019782341029446364,
+      "MaxError": 6.802245616912842,
+      "Playing": false,
+      "Hand": "Right",
+      "Ready": true
+    },
+    "Hand": "Right",
+    "Reveals": 1
+  },
+  "respawn": {
+    "enabled": true,
+    "autoRotate": true,
+    "busy": 0,
+    "Phase": "idle",
+    "Run": 3,
+    "Result": "canceled",
+    "client": {
+      "peakCount": 1,
+      "windupCount": 1,
+      "Samples": 12,
+      "Run": 3,
+      "PalmSource": "box",
+      "Slip": 1.325077118963236e-05,
+      "MaxAngle": 0.03426402009603798,
+      "MaxError": 0.00044603910646401346,
+      "Playing": false,
+      "Hand": "Right",
+      "Ready": true
+    },
+    "Hand": "Right",
+    "Reveals": 2
+  },
+  "other": {
+    "enabled": true,
+    "autoRotate": true,
+    "busy": 0,
+    "Phase": "idle",
+    "Run": 4,
+    "Result": "complete",
+    "client": {
+      "peakCount": 2,
+      "windupCount": 2,
+      "peak": 1.5166659355163574,
+      "Samples": 12,
+      "Run": 4,
+      "Effects": 4,
+      "windup": 0.7499999403953552,
+      "PalmSource": "box",
+      "Slip": 0.00025539667694829404,
+      "MaxAngle": 0.027976455118293345,
+      "MaxError": 0.0002362024679314345,
+      "Playing": false,
+      "Hand": "Left",
+      "Ready": true
+    },
+    "Hand": "Left",
+    "Reveals": 3
+  },
+  "other_sync": [
+    {
+      "marker": "windup",
+      "frame": 22,
+      "fired_at_s": 0.7499999403953552,
+      "count": 1,
+      "status": "ok",
+      "times_s": [
+        0.7499999403953552
+      ],
+      "error_frames": 0.5,
+      "delta_ms": 16.67
+    },
+    {
+      "marker": "peak",
+      "frame": 45,
+      "fired_at_s": 1.5166659355163574,
+      "count": 1,
+      "status": "ok",
+      "times_s": [
+        1.5166659355163574
+      ],
+      "error_frames": 0.5,
+      "delta_ms": 16.67
+    }
+  ]
+}

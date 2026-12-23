@@ -1,0 +1,1227 @@
+{
+  "sample": 48,
+  "baseline_ok": 47,
+  "shift_ok": 37,
+  "strike_ok": 44,
+  "median_gain_pct_accepted": 30.985,
+  "example": {
+    "id": "ms_punch_straight_seg11_r0_c0",
+    "frames": [
+      18,
+      42
+    ],
+    "parent": [
+      0.9929,
+      0.8809,
+      0.7745,
+      0.7054,
+      0.7207,
+      0.8486,
+      1.0924,
+      1.3519,
+      1.6775,
+      1.9941,
+      2.1942,
+      2.3271,
+      2.4362,
+      2.3859,
+      1.8272,
+      1.2918,
+      1.0751,
+      0.8397,
+      0.6658,
+      0.4536,
+      0.2377,
+      0.059,
+      0.063,
+      0.1468,
+      0.3202
+    ],
+    "timing_off": [
+      0.9929,
+      0.8809,
+      0.7655,
+      0.7127,
+      0.8424,
+      1.2257,
+      1.6957,
+      2.1173,
+      2.3134,
+      2.4362,
+      2.3911,
+      1.9347,
+      1.4838,
+      1.2128,
+      1.0489,
+      0.8868,
+      0.7626,
+      0.6307,
+      0.4825,
+      0.3272,
+      0.1754,
+      0.0599,
+      0.0668,
+      0.1468,
+      0.3202
+    ],
+    "weak_strike": [
+      0.9929,
+      0.8809,
+      0.7919,
+      0.7417,
+      0.7063,
+      0.7165,
+      0.7891,
+      0.9798,
+      1.2807,
+      1.6975,
+      2.1046,
+      2.3095,
+      2.4362,
+      2.3859,
+      1.8272,
+      1.2918,
+      1.0751,
+      0.8397,
+      0.6658,
+      0.4536,
+      0.2377,
+      0.059,
+      0.063,
+      0.1468,
+      0.3202
+    ]
+  },
+  "rows": [
+    {
+      "id": "ms_punch_straight_seg9_r0_c0",
+      "baseline_ok": true,
+      "baseline_errors": [],
+      "event": 31,
+      "timing_off": {
+        "status": "needs_review",
+        "to": 28,
+        "attempts": 1,
+        "extra_foot_travel": 0.0
+      },
+      "weak_strike": {
+        "status": "needs_review",
+        "to": 31,
+        "attempts": 4,
+        "extra_foot_travel": 0.0,
+        "before": 8.7159,
+        "after": 12.2055,
+        "gain_pct": 40.04
+      }
+    },
+    {
+      "id": "ms_punch_straight_seg9_r0_c1",
+      "baseline_ok": true,
+      "baseline_errors": [],
+      "event": 31,
+      "timing_off": {
+        "status": "needs_review",
+        "to": 28,
+        "attempts": 1,
+        "extra_foot_travel": 0.00616
+      },
+      "weak_strike": {
+        "status": "needs_review",
+        "to": 31,
+        "attempts": 4,
+        "extra_foot_travel": 0.0,
+        "before": 9.6014,
+        "after": 12.4855,
+        "gain_pct": 30.04
+      }
+    },
+    {
+      "id": "ms_punch_straight_seg9_r0_c2",
+      "baseline_ok": true,
+      "baseline_errors": [],
+      "event": 31,
+      "timing_off": {
+        "status": "needs_review",
+        "to": 28,
+        "attempts": 1,
+        "extra_foot_travel": 0.0
+      },
+      "weak_strike": {
+        "status": "needs_review",
+        "to": 31,
+        "attempts": 4,
+        "extra_foot_travel": 0.0,
+        "before": 8.7786,
+        "after": 12.4124,
+        "gain_pct": 41.39
+      }
+    },
+    {
+      "id": "ms_punch_straight_seg9_r0_c3",
+      "baseline_ok": true,
+      "baseline_errors": [],
+      "event": 30,
+      "timing_off": {
+        "status": "needs_review",
+        "to": 27,
+        "attempts": 2,
+        "extra_foot_travel": 0.00094
+      },
+      "weak_strike": {
+        "status": "needs_review",
+        "to": 30,
+        "attempts": 4,
+        "extra_foot_travel": 0.0,
+        "before": 9.8749,
+        "after": 11.5587,
+        "gain_pct": 17.05
+      }
+    },
+    {
+      "id": "ms_punch_straight_seg9_r0_c4",
+      "baseline_ok": true,
+      "baseline_errors": [],
+      "event": 30,
+      "timing_off": {
+        "status": "needs_review",
+        "to": 27,
+        "attempts": 1,
+        "extra_foot_travel": 0.0
+      },
+      "weak_strike": {
+        "status": "needs_review",
+        "to": 30,
+        "attempts": 4,
+        "extra_foot_travel": 0.0,
+        "before": 10.6539,
+        "after": 13.5944,
+        "gain_pct": 27.6
+      }
+    },
+    {
+      "id": "ms_punch_straight_seg9_r0_c5",
+      "baseline_ok": true,
+      "baseline_errors": [],
+      "event": 30,
+      "timing_off": {
+        "status": "needs_review",
+        "to": 27,
+        "attempts": 2,
+        "extra_foot_travel": 0.0
+      },
+      "weak_strike": {
+        "status": "needs_review",
+        "to": 30,
+        "attempts": 4,
+        "extra_foot_travel": 0.00986,
+        "before": 11.2477,
+        "after": 14.0988,
+        "gain_pct": 25.35
+      }
+    },
+    {
+      "id": "ms_punch_straight_seg9_r1_c0",
+      "baseline_ok": true,
+      "baseline_errors": [],
+      "event": 31,
+      "timing_off": {
+        "status": "needs_review",
+        "to": 28,
+        "attempts": 2,
+        "extra_foot_travel": 0.0
+      },
+      "weak_strike": {
+        "status": "needs_review",
+        "to": 31,
+        "attempts": 4,
+        "extra_foot_travel": 0.0,
+        "before": 8.7571,
+        "after": 11.9189,
+        "gain_pct": 36.11
+      }
+    },
+    {
+      "id": "ms_punch_straight_seg9_r1_c1",
+      "baseline_ok": true,
+      "baseline_errors": [],
+      "event": 31,
+      "timing_off": {
+        "status": "needs_review",
+        "to": 28,
+        "attempts": 2,
+        "extra_foot_travel": 0.0
+      },
+      "weak_strike": {
+        "status": "needs_review",
+        "to": 31,
+        "attempts": 4,
+        "extra_foot_travel": 0.0,
+        "before": 8.3656,
+        "after": 11.7972,
+        "gain_pct": 41.02
+      }
+    },
+    {
+      "id": "ms_punch_straight_seg9_r1_c2",
+      "baseline_ok": true,
+      "baseline_errors": [],
+      "event": 31,
+      "timing_off": {
+        "status": "needs_review",
+        "to": 28,
+        "attempts": 2,
+        "extra_foot_travel": 0.0
+      },
+      "weak_strike": {
+        "status": "needs_review",
+        "to": 31,
+        "attempts": 4,
+        "extra_foot_travel": 0.0,
+        "before": 9.6121,
+        "after": 12.8121,
+        "gain_pct": 33.29
+      }
+    },
+    {
+      "id": "ms_punch_straight_seg9_r1_c3",
+      "baseline_ok": true,
+      "baseline_errors": [],
+      "event": 30,
+      "timing_off": {
+        "status": "needs_review",
+        "to": 27,
+        "attempts": 2,
+        "extra_foot_travel": 0.0
+      },
+      "weak_strike": {
+        "status": "needs_review",
+        "to": 30,
+        "attempts": 4,
+        "extra_foot_travel": 0.0,
+        "before": 9.8464,
+        "after": 11.527,
+        "gain_pct": 17.07
+      }
+    },
+    {
+      "id": "ms_punch_straight_seg9_r1_c4",
+      "baseline_ok": true,
+      "baseline_errors": [],
+      "event": 30,
+      "timing_off": {
+        "status": "needs_review",
+        "to": 27,
+        "attempts": 1,
+        "extra_foot_travel": 0.0
+      },
+      "weak_strike": {
+        "status": "needs_review",
+        "to": 30,
+        "attempts": 4,
+        "extra_foot_travel": 0.0,
+        "before": 10.8427,
+        "after": 13.6726,
+        "gain_pct": 26.1
+      }
+    },
+    {
+      "id": "ms_punch_straight_seg9_r1_c5",
+      "baseline_ok": true,
+      "baseline_errors": [],
+      "event": 30,
+      "timing_off": {
+        "status": "needs_review",
+        "to": 27,
+        "attempts": 1,
+        "extra_foot_travel": 0.00564
+      },
+      "weak_strike": {
+        "status": "needs_review",
+        "to": 30,
+        "attempts": 4,
+        "extra_foot_travel": 0.00335,
+        "before": 10.5495,
+        "after": 13.6008,
+        "gain_pct": 28.92
+      }
+    },
+    {
+      "id": "ms_punch_straight_seg10_r0_c0",
+      "baseline_ok": true,
+      "baseline_errors": [],
+      "event": 31,
+      "timing_off": {
+        "status": "rejected",
+        "reason": [
+          "没有通过复查的变速方案"
+        ],
+        "trials": [
+          [
+            "joint_flip"
+          ],
+          [
+            "joint_flip"
+          ],
+          [
+            "joint_flip"
+          ]
+        ]
+      },
+      "weak_strike": {
+        "status": "needs_review",
+        "to": 31,
+        "attempts": 4,
+        "extra_foot_travel": 0.0,
+        "before": 10.1914,
+        "after": 12.5101,
+        "gain_pct": 22.75
+      }
+    },
+    {
+      "id": "ms_punch_straight_seg10_r0_c1",
+      "baseline_ok": true,
+      "baseline_errors": [],
+      "event": 33,
+      "timing_off": {
+        "status": "needs_review",
+        "to": 30,
+        "attempts": 1,
+        "extra_foot_travel": 0.0
+      },
+      "weak_strike": {
+        "status": "needs_review",
+        "to": 33,
+        "attempts": 4,
+        "extra_foot_travel": 0.0,
+        "before": 10.8793,
+        "after": 12.8943,
+        "gain_pct": 18.52
+      }
+    },
+    {
+      "id": "ms_punch_straight_seg10_r0_c2",
+      "baseline_ok": true,
+      "baseline_errors": [],
+      "event": 32,
+      "timing_off": {
+        "status": "rejected",
+        "reason": [
+          "没有通过复查的变速方案"
+        ],
+        "trials": [
+          [
+            "joint_flip"
+          ],
+          [
+            "joint_flip"
+          ],
+          [
+            "joint_flip"
+          ]
+        ]
+      },
+      "weak_strike": {
+        "status": "rejected",
+        "reason": [
+          "没有通过复查的变速方案"
+        ],
+        "trials": [
+          "前送速度提升不在 5%–50% 范围内",
+          [
+            "joint_flip"
+          ],
+          [
+            "joint_flip"
+          ],
+          [
+            "joint_flip"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "ms_punch_straight_seg10_r0_c3",
+      "baseline_ok": true,
+      "baseline_errors": [],
+      "event": 33,
+      "timing_off": {
+        "status": "rejected",
+        "reason": [
+          "没有通过复查的变速方案"
+        ],
+        "trials": [
+          [
+            "joint_flip"
+          ],
+          [
+            "joint_flip"
+          ],
+          [
+            "joint_flip"
+          ]
+        ]
+      },
+      "weak_strike": {
+        "status": "needs_review",
+        "to": 33,
+        "attempts": 4,
+        "extra_foot_travel": 0.0,
+        "before": 14.5259,
+        "after": 16.7791,
+        "gain_pct": 15.51
+      }
+    },
+    {
+      "id": "ms_punch_straight_seg10_r0_c4",
+      "baseline_ok": true,
+      "baseline_errors": [],
+      "event": 30,
+      "timing_off": {
+        "status": "needs_review",
+        "to": 27,
+        "attempts": 1,
+        "extra_foot_travel": 0.0
+      },
+      "weak_strike": {
+        "status": "needs_review",
+        "to": 30,
+        "attempts": 4,
+        "extra_foot_travel": 0.0,
+        "before": 11.7481,
+        "after": 15.4993,
+        "gain_pct": 31.93
+      }
+    },
+    {
+      "id": "ms_punch_straight_seg10_r0_c5",
+      "baseline_ok": true,
+      "baseline_errors": [],
+      "event": 31,
+      "timing_off": {
+        "status": "rejected",
+        "reason": [
+          "没有通过复查的变速方案"
+        ],
+        "trials": [
+          [
+            "joint_flip"
+          ],
+          [
+            "joint_flip"
+          ],
+          [
+            "joint_flip"
+          ]
+        ]
+      },
+      "weak_strike": {
+        "status": "rejected",
+        "reason": [
+          "没有通过复查的变速方案"
+        ],
+        "trials": [
+          "前送速度提升不在 5%–50% 范围内",
+          [
+            "joint_flip"
+          ],
+          [
+            "joint_flip"
+          ],
+          [
+            "joint_flip"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "ms_punch_straight_seg10_r1_c0",
+      "baseline_ok": true,
+      "baseline_errors": [],
+      "event": 32,
+      "timing_off": {
+        "status": "needs_review",
+        "to": 29,
+        "attempts": 1,
+        "extra_foot_travel": 0.0
+      },
+      "weak_strike": {
+        "status": "needs_review",
+        "to": 32,
+        "attempts": 4,
+        "extra_foot_travel": 0.0,
+        "before": 11.2686,
+        "after": 13.797,
+        "gain_pct": 22.44
+      }
+    },
+    {
+      "id": "ms_punch_straight_seg10_r1_c1",
+      "baseline_ok": true,
+      "baseline_errors": [],
+      "event": 33,
+      "timing_off": {
+        "status": "needs_review",
+        "to": 30,
+        "attempts": 1,
+        "extra_foot_travel": 0.0
+      },
+      "weak_strike": {
+        "status": "needs_review",
+        "to": 33,
+        "attempts": 4,
+        "extra_foot_travel": 0.0,
+        "before": 9.8483,
+        "after": 12.2004,
+        "gain_pct": 23.88
+      }
+    },
+    {
+      "id": "ms_punch_straight_seg10_r1_c2",
+      "baseline_ok": false,
+      "baseline_errors": [
+        "joint_flip"
+      ]
+    },
+    {
+      "id": "ms_punch_straight_seg10_r1_c3",
+      "baseline_ok": true,
+      "baseline_errors": [],
+      "event": 34,
+      "timing_off": {
+        "status": "rejected",
+        "reason": [
+          "没有通过复查的变速方案"
+        ],
+        "trials": [
+          [
+            "joint_flip"
+          ],
+          [
+            "joint_flip"
+          ],
+          [
+            "joint_flip"
+          ]
+        ]
+      },
+      "weak_strike": {
+        "status": "needs_review",
+        "to": 34,
+        "attempts": 4,
+        "extra_foot_travel": 0.0,
+        "before": 14.7995,
+        "after": 16.5627,
+        "gain_pct": 11.91
+      }
+    },
+    {
+      "id": "ms_punch_straight_seg10_r1_c4",
+      "baseline_ok": true,
+      "baseline_errors": [],
+      "event": 30,
+      "timing_off": {
+        "status": "needs_review",
+        "to": 27,
+        "attempts": 1,
+        "extra_foot_travel": 0.0
+      },
+      "weak_strike": {
+        "status": "needs_review",
+        "to": 30,
+        "attempts": 4,
+        "extra_foot_travel": 0.0,
+        "before": 10.4935,
+        "after": 13.9392,
+        "gain_pct": 32.84
+      }
+    },
+    {
+      "id": "ms_punch_straight_seg10_r1_c5",
+      "baseline_ok": true,
+      "baseline_errors": [],
+      "event": 30,
+      "timing_off": {
+        "status": "needs_review",
+        "to": 27,
+        "attempts": 1,
+        "extra_foot_travel": 0.0
+      },
+      "weak_strike": {
+        "status": "needs_review",
+        "to": 30,
+        "attempts": 4,
+        "extra_foot_travel": 0.0,
+        "before": 11.2515,
+        "after": 15.5339,
+        "gain_pct": 38.06
+      }
+    },
+    {
+      "id": "ms_punch_straight_seg11_r0_c0",
+      "baseline_ok": true,
+      "baseline_errors": [],
+      "event": 30,
+      "timing_off": {
+        "status": "needs_review",
+        "to": 27,
+        "attempts": 1,
+        "extra_foot_travel": 0.0
+      },
+      "weak_strike": {
+        "status": "needs_review",
+        "to": 30,
+        "attempts": 4,
+        "extra_foot_travel": 0.0,
+        "before": 9.6326,
+        "after": 12.358,
+        "gain_pct": 28.29
+      }
+    },
+    {
+      "id": "ms_punch_straight_seg11_r0_c1",
+      "baseline_ok": true,
+      "baseline_errors": [],
+      "event": 30,
+      "timing_off": {
+        "status": "needs_review",
+        "to": 27,
+        "attempts": 3,
+        "extra_foot_travel": 0.0
+      },
+      "weak_strike": {
+        "status": "needs_review",
+        "to": 30,
+        "attempts": 4,
+        "extra_foot_travel": 0.0,
+        "before": 11.7446,
+        "after": 15.7113,
+        "gain_pct": 33.77
+      }
+    },
+    {
+      "id": "ms_punch_straight_seg11_r0_c2",
+      "baseline_ok": true,
+      "baseline_errors": [],
+      "event": 29,
+      "timing_off": {
+        "status": "rejected",
+        "reason": [
+          "没有通过复查的变速方案"
+        ],
+        "trials": [
+          [
+            "foot_slide"
+          ],
+          [
+            "joint_flip"
+          ],
+          [
+            "foot_slide"
+          ]
+        ]
+      },
+      "weak_strike": {
+        "status": "needs_review",
+        "to": 29,
+        "attempts": 4,
+        "extra_foot_travel": 0.0,
+        "before": 11.1528,
+        "after": 15.9058,
+        "gain_pct": 42.62
+      }
+    },
+    {
+      "id": "ms_punch_straight_seg11_r0_c3",
+      "baseline_ok": true,
+      "baseline_errors": [],
+      "event": 29,
+      "timing_off": {
+        "status": "rejected",
+        "reason": [
+          "没有通过复查的变速方案"
+        ],
+        "trials": [
+          [
+            "foot_slide"
+          ],
+          [
+            "foot_slide"
+          ],
+          [
+            "foot_slide"
+          ]
+        ]
+      },
+      "weak_strike": {
+        "status": "needs_review",
+        "to": 29,
+        "attempts": 4,
+        "extra_foot_travel": 0.0,
+        "before": 11.1977,
+        "after": 15.7866,
+        "gain_pct": 40.98
+      }
+    },
+    {
+      "id": "ms_punch_straight_seg11_r0_c4",
+      "baseline_ok": true,
+      "baseline_errors": [],
+      "event": 30,
+      "timing_off": {
+        "status": "needs_review",
+        "to": 27,
+        "attempts": 1,
+        "extra_foot_travel": 0.004
+      },
+      "weak_strike": {
+        "status": "needs_review",
+        "to": 30,
+        "attempts": 4,
+        "extra_foot_travel": 0.00453,
+        "before": 11.2287,
+        "after": 13.9275,
+        "gain_pct": 24.03
+      }
+    },
+    {
+      "id": "ms_punch_straight_seg11_r0_c5",
+      "baseline_ok": true,
+      "baseline_errors": [],
+      "event": 30,
+      "timing_off": {
+        "status": "rejected",
+        "reason": [
+          "没有通过复查的变速方案"
+        ],
+        "trials": [
+          [
+            "joint_flip"
+          ],
+          [
+            "joint_flip"
+          ],
+          [
+            "joint_flip"
+          ]
+        ]
+      },
+      "weak_strike": {
+        "status": "needs_review",
+        "to": 30,
+        "attempts": 4,
+        "extra_foot_travel": 0.0,
+        "before": 10.6601,
+        "after": 12.3897,
+        "gain_pct": 16.22
+      }
+    },
+    {
+      "id": "ms_punch_straight_seg11_r1_c0",
+      "baseline_ok": true,
+      "baseline_errors": [],
+      "event": 30,
+      "timing_off": {
+        "status": "needs_review",
+        "to": 27,
+        "attempts": 1,
+        "extra_foot_travel": 0.00178
+      },
+      "weak_strike": {
+        "status": "needs_review",
+        "to": 30,
+        "attempts": 4,
+        "extra_foot_travel": 0.0,
+        "before": 10.3051,
+        "after": 14.1093,
+        "gain_pct": 36.92
+      }
+    },
+    {
+      "id": "ms_punch_straight_seg11_r1_c1",
+      "baseline_ok": true,
+      "baseline_errors": [],
+      "event": 30,
+      "timing_off": {
+        "status": "needs_review",
+        "to": 27,
+        "attempts": 1,
+        "extra_foot_travel": 0.00125
+      },
+      "weak_strike": {
+        "status": "needs_review",
+        "to": 30,
+        "attempts": 4,
+        "extra_foot_travel": 0.0,
+        "before": 9.6693,
+        "after": 13.7778,
+        "gain_pct": 42.49
+      }
+    },
+    {
+      "id": "ms_punch_straight_seg11_r1_c2",
+      "baseline_ok": true,
+      "baseline_errors": [],
+      "event": 29,
+      "timing_off": {
+        "status": "needs_review",
+        "to": 26,
+        "attempts": 1,
+        "extra_foot_travel": 0.0
+      },
+      "weak_strike": {
+        "status": "needs_review",
+        "to": 29,
+        "attempts": 4,
+        "extra_foot_travel": 0.0,
+        "before": 11.136,
+        "after": 15.7196,
+        "gain_pct": 41.16
+      }
+    },
+    {
+      "id": "ms_punch_straight_seg11_r1_c3",
+      "baseline_ok": true,
+      "baseline_errors": [],
+      "event": 29,
+      "timing_off": {
+        "status": "rejected",
+        "reason": [
+          "没有通过复查的变速方案"
+        ],
+        "trials": [
+          [
+            "foot_slide"
+          ],
+          [
+            "foot_slide"
+          ],
+          [
+            "foot_slide"
+          ]
+        ]
+      },
+      "weak_strike": {
+        "status": "needs_review",
+        "to": 29,
+        "attempts": 4,
+        "extra_foot_travel": 0.0,
+        "before": 10.8824,
+        "after": 15.4505,
+        "gain_pct": 41.98
+      }
+    },
+    {
+      "id": "ms_punch_straight_seg11_r1_c4",
+      "baseline_ok": true,
+      "baseline_errors": [],
+      "event": 30,
+      "timing_off": {
+        "status": "needs_review",
+        "to": 27,
+        "attempts": 1,
+        "extra_foot_travel": 0.00467
+      },
+      "weak_strike": {
+        "status": "rejected",
+        "reason": [
+          "没有通过复查的变速方案"
+        ],
+        "trials": [
+          "前送速度提升不在 5%–50% 范围内",
+          [
+            "foot_slide"
+          ],
+          [
+            "foot_slide"
+          ],
+          "接触段脚部行程增加超过 0.01 stud"
+        ]
+      }
+    },
+    {
+      "id": "ms_punch_straight_seg11_r1_c5",
+      "baseline_ok": true,
+      "baseline_errors": [],
+      "event": 30,
+      "timing_off": {
+        "status": "needs_review",
+        "to": 27,
+        "attempts": 1,
+        "extra_foot_travel": 0.0077
+      },
+      "weak_strike": {
+        "status": "needs_review",
+        "to": 30,
+        "attempts": 4,
+        "extra_foot_travel": 0.0,
+        "before": 11.2202,
+        "after": 14.3005,
+        "gain_pct": 27.45
+      }
+    },
+    {
+      "id": "ms_punch_straight_seg12_r0_c0",
+      "baseline_ok": true,
+      "baseline_errors": [],
+      "event": 29,
+      "timing_off": {
+        "status": "needs_review",
+        "to": 26,
+        "attempts": 1,
+        "extra_foot_travel": 0.0
+      },
+      "weak_strike": {
+        "status": "needs_review",
+        "to": 29,
+        "attempts": 4,
+        "extra_foot_travel": 0.0,
+        "before": 9.7404,
+        "after": 13.8893,
+        "gain_pct": 42.59
+      }
+    },
+    {
+      "id": "ms_punch_straight_seg12_r0_c1",
+      "baseline_ok": true,
+      "baseline_errors": [],
+      "event": 29,
+      "timing_off": {
+        "status": "rejected",
+        "reason": [
+          "没有通过复查的变速方案"
+        ],
+        "trials": [
+          [
+            "foot_slide"
+          ],
+          [
+            "joint_flip"
+          ],
+          [
+            "foot_slide",
+            "foot_slide"
+          ]
+        ]
+      },
+      "weak_strike": {
+        "status": "needs_review",
+        "to": 29,
+        "attempts": 4,
+        "extra_foot_travel": 0.0,
+        "before": 10.2042,
+        "after": 14.615,
+        "gain_pct": 43.23
+      }
+    },
+    {
+      "id": "ms_punch_straight_seg12_r0_c2",
+      "baseline_ok": true,
+      "baseline_errors": [],
+      "event": 30,
+      "timing_off": {
+        "status": "needs_review",
+        "to": 27,
+        "attempts": 1,
+        "extra_foot_travel": 0.0
+      },
+      "weak_strike": {
+        "status": "needs_review",
+        "to": 30,
+        "attempts": 4,
+        "extra_foot_travel": 0.0,
+        "before": 9.7873,
+        "after": 13.3777,
+        "gain_pct": 36.68
+      }
+    },
+    {
+      "id": "ms_punch_straight_seg12_r0_c3",
+      "baseline_ok": true,
+      "baseline_errors": [],
+      "event": 31,
+      "timing_off": {
+        "status": "needs_review",
+        "to": 28,
+        "attempts": 1,
+        "extra_foot_travel": 0.0
+      },
+      "weak_strike": {
+        "status": "needs_review",
+        "to": 31,
+        "attempts": 4,
+        "extra_foot_travel": 0.0,
+        "before": 9.4301,
+        "after": 11.2237,
+        "gain_pct": 19.02
+      }
+    },
+    {
+      "id": "ms_punch_straight_seg12_r0_c4",
+      "baseline_ok": true,
+      "baseline_errors": [],
+      "event": 30,
+      "timing_off": {
+        "status": "needs_review",
+        "to": 27,
+        "attempts": 2,
+        "extra_foot_travel": 0.0
+      },
+      "weak_strike": {
+        "status": "needs_review",
+        "to": 30,
+        "attempts": 4,
+        "extra_foot_travel": 0.0,
+        "before": 10.4402,
+        "after": 11.592,
+        "gain_pct": 11.03
+      }
+    },
+    {
+      "id": "ms_punch_straight_seg12_r0_c5",
+      "baseline_ok": true,
+      "baseline_errors": [],
+      "event": 31,
+      "timing_off": {
+        "status": "needs_review",
+        "to": 28,
+        "attempts": 2,
+        "extra_foot_travel": 0.0
+      },
+      "weak_strike": {
+        "status": "needs_review",
+        "to": 31,
+        "attempts": 4,
+        "extra_foot_travel": 0.0,
+        "before": 9.0244,
+        "after": 12.1411,
+        "gain_pct": 34.54
+      }
+    },
+    {
+      "id": "ms_punch_straight_seg12_r1_c0",
+      "baseline_ok": true,
+      "baseline_errors": [],
+      "event": 29,
+      "timing_off": {
+        "status": "needs_review",
+        "to": 26,
+        "attempts": 1,
+        "extra_foot_travel": 0.0
+      },
+      "weak_strike": {
+        "status": "needs_review",
+        "to": 29,
+        "attempts": 4,
+        "extra_foot_travel": 0.0,
+        "before": 10.0236,
+        "after": 14.0014,
+        "gain_pct": 39.68
+      }
+    },
+    {
+      "id": "ms_punch_straight_seg12_r1_c1",
+      "baseline_ok": true,
+      "baseline_errors": [],
+      "event": 30,
+      "timing_off": {
+        "status": "needs_review",
+        "to": 27,
+        "attempts": 2,
+        "extra_foot_travel": 0.0
+      },
+      "weak_strike": {
+        "status": "needs_review",
+        "to": 30,
+        "attempts": 4,
+        "extra_foot_travel": 0.0,
+        "before": 9.5586,
+        "after": 13.5041,
+        "gain_pct": 41.28
+      }
+    },
+    {
+      "id": "ms_punch_straight_seg12_r1_c2",
+      "baseline_ok": true,
+      "baseline_errors": [],
+      "event": 29,
+      "timing_off": {
+        "status": "needs_review",
+        "to": 26,
+        "attempts": 1,
+        "extra_foot_travel": 0.0
+      },
+      "weak_strike": {
+        "status": "needs_review",
+        "to": 29,
+        "attempts": 4,
+        "extra_foot_travel": 0.0,
+        "before": 10.6838,
+        "after": 14.7839,
+        "gain_pct": 38.38
+      }
+    },
+    {
+      "id": "ms_punch_straight_seg12_r1_c3",
+      "baseline_ok": true,
+      "baseline_errors": [],
+      "event": 30,
+      "timing_off": {
+        "status": "needs_review",
+        "to": 27,
+        "attempts": 2,
+        "extra_foot_travel": 0.0
+      },
+      "weak_strike": {
+        "status": "needs_review",
+        "to": 30,
+        "attempts": 4,
+        "extra_foot_travel": 0.0,
+        "before": 9.653,
+        "after": 11.0941,
+        "gain_pct": 14.93
+      }
+    },
+    {
+      "id": "ms_punch_straight_seg12_r1_c4",
+      "baseline_ok": true,
+      "baseline_errors": [],
+      "event": 30,
+      "timing_off": {
+        "status": "needs_review",
+        "to": 27,
+        "attempts": 2,
+        "extra_foot_travel": 0.0
+      },
+      "weak_strike": {
+        "status": "needs_review",
+        "to": 30,
+        "attempts": 4,
+        "extra_foot_travel": 0.0,
+        "before": 9.9882,
+        "after": 11.1831,
+        "gain_pct": 11.96
+      }
+    },
+    {
+      "id": "ms_punch_straight_seg12_r1_c5",
+      "baseline_ok": true,
+      "baseline_errors": [],
+      "event": 30,
+      "timing_off": {
+        "status": "needs_review",
+        "to": 27,
+        "attempts": 1,
+        "extra_foot_travel": 0.00764
+      },
+      "weak_strike": {
+        "status": "needs_review",
+        "to": 30,
+        "attempts": 4,
+        "extra_foot_travel": 0.00834,
+        "before": 10.1597,
+        "after": 12.3283,
+        "gain_pct": 21.35
+      }
+    }
+  ]
+}

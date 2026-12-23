@@ -192,7 +192,8 @@ def conform(cand: Candidate, spec: MotionSpec, poses: dict[str, Any]) -> Candida
         start, length, how = float(s0), float(n - 1), f"自动裁剪 {s0}–{s0 + n - 1}"
     rots, root = _resample(cand, start, length, n)
     out = Candidate(id=cand.id, source=cand.source, rig=cand.rig, fps=spec.fps, frames=n, rotations=rots,
-                    root=root, meta={**cand.meta, "conform": how, "src_frames": src})
+                    root=root, meta={**cand.meta, "conform": how, "src_frames": src,
+                                                    "src_window": [start, length]})
     # 裁剪后根位移的水平分量从 0 开始
     x0, z0 = out.root[0][0], out.root[0][2]
     out.root = [[r[0] - x0, r[1], r[2] - z0] for r in out.root]

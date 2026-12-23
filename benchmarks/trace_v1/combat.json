@@ -1,0 +1,14 @@
+{
+  "id": "combat-reentry",
+  "format": "steps",
+  "inputs": ["Return", "W", "Q", "Q", "F", "X", "E", "E", "R", "Return", "F", "D", "R", "Return", "R"],
+  "checkpoints": [
+    {"name": "ready", "expect": {"Phase": "Ready", "PlayerHP": 100, "Reward": 0}},
+    {"name": "loot", "expect": {"Phase": "Loot", "EnemyHP": 0, "HitQ": 1, "HitF": 1, "HitX": 1, "PlayerHP": {"min": 1, "max": 100}}},
+    {"name": "won", "expect": {"Phase": "Won", "Reward": 1, "Rejected": 2}},
+    {"name": "reset", "expect": {"Phase": "Ready", "Round": 2, "Reward": 0, "PlayerHP": 100}},
+    {"name": "dodged", "expect": {"Phase": "Battle", "Hurt": 0, "Attacks": {"min": 1}}},
+    {"name": "lost", "expect": {"Phase": "Lost", "Reward": 0, "PlayerHP": 0}},
+    {"name": "respawn", "expect": {"Phase": "Ready", "Round": 4, "PlayerHP": 100, "EnemyHP": 100}}
+  ]
+}
