@@ -1,0 +1,258 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "seed": 0,
+ "n": 6,
+ "duration": 2.6,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "variant": "full",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_00.npz",
+   "prompt": "A person steps into a fighting stance and raises both closed hands in front of the chest. | A person throws three rapid straight strikes forward, right arm, left arm, then a final much heavier right arm strike with the whole body lunging forward. | A person pulls the right arm back, steps back and relaxes into a standing position.",
+   "segments": [
+    {
+     "label": "guard",
+     "prompt": "A person steps into a fighting stance and raises both closed hands in front of the chest.",
+     "duration": 0.5,
+     "start": 0,
+     "end": 15
+    },
+    {
+     "label": "combo",
+     "prompt": "A person throws three rapid straight strikes forward, right arm, left arm, then a final much heavier right arm strike with the whole body lunging forward.",
+     "duration": 1.2,
+     "start": 15,
+     "end": 51
+    },
+    {
+     "label": "recover",
+     "prompt": "A person pulls the right arm back, steps back and relaxes into a standing position.",
+     "duration": 0.9,
+     "start": 51,
+     "end": 78
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@9+yaw",
+    "fullbody:custom@21+yaw",
+    "fullbody:custom@27+yaw",
+    "fullbody:custom@34+yaw",
+    "fullbody:custom@40+yaw",
+    "fullbody:custom@41+yaw",
+    "fullbody:custom@45+yaw",
+    "fullbody:custom@60+yaw",
+    "fullbody:idle@77"
+   ]
+  },
+  {
+   "sample": "sample_01.json",
+   "variant": "full",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_01.npz",
+   "prompt": "A person steps into a fighting stance and raises both closed hands in front of the chest. | A person throws three rapid straight strikes forward, right arm, left arm, then a final much heavier right arm strike with the whole body lunging forward. | A person pulls the right arm back, steps back and relaxes into a standing position.",
+   "segments": [
+    {
+     "label": "guard",
+     "prompt": "A person steps into a fighting stance and raises both closed hands in front of the chest.",
+     "duration": 0.5,
+     "start": 0,
+     "end": 15
+    },
+    {
+     "label": "combo",
+     "prompt": "A person throws three rapid straight strikes forward, right arm, left arm, then a final much heavier right arm strike with the whole body lunging forward.",
+     "duration": 1.2,
+     "start": 15,
+     "end": 51
+    },
+    {
+     "label": "recover",
+     "prompt": "A person pulls the right arm back, steps back and relaxes into a standing position.",
+     "duration": 0.9,
+     "start": 51,
+     "end": 78
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@9+yaw",
+    "fullbody:custom@21+yaw",
+    "fullbody:custom@27+yaw",
+    "fullbody:custom@34+yaw",
+    "fullbody:custom@40+yaw",
+    "fullbody:custom@41+yaw",
+    "fullbody:custom@45+yaw",
+    "fullbody:custom@60+yaw",
+    "fullbody:idle@77"
+   ]
+  },
+  {
+   "sample": "sample_02.json",
+   "variant": "bigger_windup",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_00.npz",
+   "prompt": "A person raises both closed hands to a ready guard with one foot forward. | A person strikes quickly with the right arm, then the left arm, coils back and drives the right arm straight forward with full body weight, stopping sharply. | A person draws both arms back in front of the chest and then stands up relaxed.",
+   "segments": [
+    {
+     "label": "guard",
+     "prompt": "A person raises both closed hands to a ready guard with one foot forward.",
+     "duration": 0.5,
+     "start": 0,
+     "end": 15
+    },
+    {
+     "label": "combo",
+     "prompt": "A person strikes quickly with the right arm, then the left arm, coils back and drives the right arm straight forward with full body weight, stopping sharply.",
+     "duration": 1.2,
+     "start": 15,
+     "end": 51
+    },
+    {
+     "label": "recover",
+     "prompt": "A person draws both arms back in front of the chest and then stands up relaxed.",
+     "duration": 0.9,
+     "start": 51,
+     "end": 78
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@9+yaw",
+    "fullbody:custom@21+yaw",
+    "fullbody:custom@26+yaw",
+    "fullbody:custom@34+yaw",
+    "fullbody:custom@39+yaw",
+    "fullbody:custom@40+yaw",
+    "fullbody:custom@44+yaw",
+    "fullbody:custom@60+yaw",
+    "fullbody:idle@77"
+   ]
+  },
+  {
+   "sample": "sample_03.json",
+   "variant": "bigger_windup",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_01.npz",
+   "prompt": "A person raises both closed hands to a ready guard with one foot forward. | A person strikes quickly with the right arm, then the left arm, coils back and drives the right arm straight forward with full body weight, stopping sharply. | A person draws both arms back in front of the chest and then stands up relaxed.",
+   "segments": [
+    {
+     "label": "guard",
+     "prompt": "A person raises both closed hands to a ready guard with one foot forward.",
+     "duration": 0.5,
+     "start": 0,
+     "end": 15
+    },
+    {
+     "label": "combo",
+     "prompt": "A person strikes quickly with the right arm, then the left arm, coils back and drives the right arm straight forward with full body weight, stopping sharply.",
+     "duration": 1.2,
+     "start": 15,
+     "end": 51
+    },
+    {
+     "label": "recover",
+     "prompt": "A person draws both arms back in front of the chest and then stands up relaxed.",
+     "duration": 0.9,
+     "start": 51,
+     "end": 78
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@9+yaw",
+    "fullbody:custom@21+yaw",
+    "fullbody:custom@26+yaw",
+    "fullbody:custom@34+yaw",
+    "fullbody:custom@39+yaw",
+    "fullbody:custom@40+yaw",
+    "fullbody:custom@44+yaw",
+    "fullbody:custom@60+yaw",
+    "fullbody:idle@77"
+   ]
+  },
+  {
+   "sample": "sample_04.json",
+   "variant": "free_recover",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_00.npz",
+   "prompt": "A person steps into a fighting stance and raises both closed hands in front of the chest. | A person throws three rapid straight strikes forward, right arm, left arm, then a final much heavier right arm strike with the whole body lunging forward. | A person pulls the right arm back, steps back and relaxes into a standing position.",
+   "segments": [
+    {
+     "label": "guard",
+     "prompt": "A person steps into a fighting stance and raises both closed hands in front of the chest.",
+     "duration": 0.5,
+     "start": 0,
+     "end": 15
+    },
+    {
+     "label": "combo",
+     "prompt": "A person throws three rapid straight strikes forward, right arm, left arm, then a final much heavier right arm strike with the whole body lunging forward.",
+     "duration": 1.2,
+     "start": 15,
+     "end": 51
+    },
+    {
+     "label": "recover",
+     "prompt": "A person pulls the right arm back, steps back and relaxes into a standing position.",
+     "duration": 0.9,
+     "start": 51,
+     "end": 78
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@9+yaw",
+    "fullbody:custom@21+yaw",
+    "fullbody:custom@28+yaw",
+    "fullbody:custom@35+yaw",
+    "fullbody:custom@41+yaw",
+    "fullbody:custom@42+yaw",
+    "fullbody:custom@45+yaw",
+    "fullbody:idle@77"
+   ]
+  },
+  {
+   "sample": "sample_05.json",
+   "variant": "free_recover",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_01.npz",
+   "prompt": "A person steps into a fighting stance and raises both closed hands in front of the chest. | A person throws three rapid straight strikes forward, right arm, left arm, then a final much heavier right arm strike with the whole body lunging forward. | A person pulls the right arm back, steps back and relaxes into a standing position.",
+   "segments": [
+    {
+     "label": "guard",
+     "prompt": "A person steps into a fighting stance and raises both closed hands in front of the chest.",
+     "duration": 0.5,
+     "start": 0,
+     "end": 15
+    },
+    {
+     "label": "combo",
+     "prompt": "A person throws three rapid straight strikes forward, right arm, left arm, then a final much heavier right arm strike with the whole body lunging forward.",
+     "duration": 1.2,
+     "start": 15,
+     "end": 51
+    },
+    {
+     "label": "recover",
+     "prompt": "A person pulls the right arm back, steps back and relaxes into a standing position.",
+     "duration": 0.9,
+     "start": 51,
+     "end": 78
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@9+yaw",
+    "fullbody:custom@21+yaw",
+    "fullbody:custom@28+yaw",
+    "fullbody:custom@35+yaw",
+    "fullbody:custom@41+yaw",
+    "fullbody:custom@42+yaw",
+    "fullbody:custom@45+yaw",
+    "fullbody:idle@77"
+   ]
+  }
+ ]
+}
