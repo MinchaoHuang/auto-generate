@@ -1,0 +1,146 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "seed": 0,
+ "n": 6,
+ "duration": 3.0,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "variant": "clasped_left_first",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_00.npz",
+   "prompt": "A person stands calmly in place with hands loosely held together in front of the waist, waiting, slowly shifting weight from one leg to the other and looking to the left and then to the right.",
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@20+yaw",
+    "fullbody:custom@26+yaw",
+    "fullbody:custom@58+yaw",
+    "fullbody:custom@83+yaw",
+    "fullbody:custom@105+yaw",
+    "fullbody:custom@130+yaw",
+    "fullbody:custom@168+yaw",
+    "fullbody:custom@193+yaw",
+    "fullbody:custom@215+yaw",
+    "fullbody:custom@238+yaw",
+    "fullbody:custom@270+yaw",
+    "fullbody:custom@290+yaw",
+    "fullbody:custom@296+yaw"
+   ]
+  },
+  {
+   "sample": "sample_01.json",
+   "variant": "clasped_left_first",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_01.npz",
+   "prompt": "A person stands calmly in place with hands loosely held together in front of the waist, waiting, slowly shifting weight from one leg to the other and looking to the left and then to the right.",
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@20+yaw",
+    "fullbody:custom@26+yaw",
+    "fullbody:custom@58+yaw",
+    "fullbody:custom@83+yaw",
+    "fullbody:custom@105+yaw",
+    "fullbody:custom@130+yaw",
+    "fullbody:custom@168+yaw",
+    "fullbody:custom@193+yaw",
+    "fullbody:custom@215+yaw",
+    "fullbody:custom@238+yaw",
+    "fullbody:custom@270+yaw",
+    "fullbody:custom@290+yaw",
+    "fullbody:custom@296+yaw"
+   ]
+  },
+  {
+   "sample": "sample_02.json",
+   "variant": "clasped_right_first",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_00.npz",
+   "prompt": "A patient shopkeeper stands behind a stall with hands folded in front, breathing gently, shifting weight and glancing right and then left for customers.",
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@20+yaw",
+    "fullbody:custom@26+yaw",
+    "fullbody:custom@58+yaw",
+    "fullbody:custom@83+yaw",
+    "fullbody:custom@105+yaw",
+    "fullbody:custom@130+yaw",
+    "fullbody:custom@168+yaw",
+    "fullbody:custom@193+yaw",
+    "fullbody:custom@215+yaw",
+    "fullbody:custom@238+yaw",
+    "fullbody:custom@270+yaw",
+    "fullbody:custom@290+yaw",
+    "fullbody:custom@296+yaw"
+   ]
+  },
+  {
+   "sample": "sample_03.json",
+   "variant": "clasped_right_first",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_01.npz",
+   "prompt": "A patient shopkeeper stands behind a stall with hands folded in front, breathing gently, shifting weight and glancing right and then left for customers.",
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@20+yaw",
+    "fullbody:custom@26+yaw",
+    "fullbody:custom@58+yaw",
+    "fullbody:custom@83+yaw",
+    "fullbody:custom@105+yaw",
+    "fullbody:custom@130+yaw",
+    "fullbody:custom@168+yaw",
+    "fullbody:custom@193+yaw",
+    "fullbody:custom@215+yaw",
+    "fullbody:custom@238+yaw",
+    "fullbody:custom@270+yaw",
+    "fullbody:custom@290+yaw",
+    "fullbody:custom@296+yaw"
+   ]
+  },
+  {
+   "sample": "sample_04.json",
+   "variant": "arms_relaxed",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_00.npz",
+   "prompt": "A person stands relaxed with arms hanging loosely at the sides, waiting for someone, easing the weight from one foot to the other and turning the head to look around.",
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@20+yaw",
+    "fullbody:custom@26+yaw",
+    "fullbody:custom@58+yaw",
+    "fullbody:custom@83+yaw",
+    "fullbody:custom@105+yaw",
+    "fullbody:custom@130+yaw",
+    "fullbody:custom@168+yaw",
+    "fullbody:custom@193+yaw",
+    "fullbody:custom@215+yaw",
+    "fullbody:custom@238+yaw",
+    "fullbody:custom@270+yaw",
+    "fullbody:custom@290+yaw",
+    "fullbody:custom@296+yaw"
+   ]
+  },
+  {
+   "sample": "sample_05.json",
+   "variant": "arms_relaxed",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_01.npz",
+   "prompt": "A person stands relaxed with arms hanging loosely at the sides, waiting for someone, easing the weight from one foot to the other and turning the head to look around.",
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@20+yaw",
+    "fullbody:custom@26+yaw",
+    "fullbody:custom@58+yaw",
+    "fullbody:custom@83+yaw",
+    "fullbody:custom@105+yaw",
+    "fullbody:custom@130+yaw",
+    "fullbody:custom@168+yaw",
+    "fullbody:custom@193+yaw",
+    "fullbody:custom@215+yaw",
+    "fullbody:custom@238+yaw",
+    "fullbody:custom@270+yaw",
+    "fullbody:custom@290+yaw",
+    "fullbody:custom@296+yaw"
+   ]
+  }
+ ]
+}
