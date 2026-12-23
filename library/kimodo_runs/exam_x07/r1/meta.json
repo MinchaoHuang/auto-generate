@@ -1,0 +1,244 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "seed": 1,
+ "n": 6,
+ "duration": 3.0,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "variant": "seg_knight",
+   "seed": 100,
+   "npz": "kimodo_v0/kimodo_v0_00.npz",
+   "prompt": "A knight steps the left foot forward and lowers smoothly onto the right knee, the left hand settling down on the left knee. | A knight kneels on the right knee, the left hand resting low on the raised left knee, the right palm flat on the chest, head bowed, holding still. | A knight stands up from one knee, steps the left foot back, and stands upright with the arms relaxed at the sides.",
+   "segments": [
+    {
+     "label": "kneel",
+     "prompt": "A knight steps the left foot forward and lowers smoothly onto the right knee, the left hand settling down on the left knee.",
+     "duration": 1.1,
+     "start": 0,
+     "end": 33
+    },
+    {
+     "label": "oath",
+     "prompt": "A knight kneels on the right knee, the left hand resting low on the raised left knee, the right palm flat on the chest, head bowed, holding still.",
+     "duration": 2.0,
+     "start": 33,
+     "end": 93
+    },
+    {
+     "label": "rise",
+     "prompt": "A knight stands up from one knee, steps the left foot back, and stands upright with the arms relaxed at the sides.",
+     "duration": 1.3,
+     "start": 93,
+     "end": 132
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@13",
+    "fullbody:custom@27",
+    "fullbody:custom@39",
+    "fullbody:custom@44",
+    "fullbody:custom@49",
+    "fullbody:custom@54",
+    "fullbody:custom@59",
+    "fullbody:custom@64",
+    "fullbody:custom@69",
+    "fullbody:custom@74",
+    "fullbody:custom@79",
+    "fullbody:custom@84",
+    "fullbody:custom@108",
+    "fullbody:idle@131"
+   ]
+  },
+  {
+   "sample": "sample_01.json",
+   "variant": "seg_knight",
+   "seed": 100,
+   "npz": "kimodo_v0/kimodo_v0_01.npz",
+   "prompt": "A knight steps the left foot forward and lowers smoothly onto the right knee, the left hand settling down on the left knee. | A knight kneels on the right knee, the left hand resting low on the raised left knee, the right palm flat on the chest, head bowed, holding still. | A knight stands up from one knee, steps the left foot back, and stands upright with the arms relaxed at the sides.",
+   "segments": [
+    {
+     "label": "kneel",
+     "prompt": "A knight steps the left foot forward and lowers smoothly onto the right knee, the left hand settling down on the left knee.",
+     "duration": 1.1,
+     "start": 0,
+     "end": 33
+    },
+    {
+     "label": "oath",
+     "prompt": "A knight kneels on the right knee, the left hand resting low on the raised left knee, the right palm flat on the chest, head bowed, holding still.",
+     "duration": 2.0,
+     "start": 33,
+     "end": 93
+    },
+    {
+     "label": "rise",
+     "prompt": "A knight stands up from one knee, steps the left foot back, and stands upright with the arms relaxed at the sides.",
+     "duration": 1.3,
+     "start": 93,
+     "end": 132
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@13",
+    "fullbody:custom@27",
+    "fullbody:custom@39",
+    "fullbody:custom@44",
+    "fullbody:custom@49",
+    "fullbody:custom@54",
+    "fullbody:custom@59",
+    "fullbody:custom@64",
+    "fullbody:custom@69",
+    "fullbody:custom@74",
+    "fullbody:custom@79",
+    "fullbody:custom@84",
+    "fullbody:custom@108",
+    "fullbody:idle@131"
+   ]
+  },
+  {
+   "sample": "sample_02.json",
+   "variant": "seg_calm",
+   "seed": 101,
+   "npz": "kimodo_v1/kimodo_v1_00.npz",
+   "prompt": "A person takes one calm step forward with the left foot and goes down on the right knee, leaning the left hand on the left thigh. | A person stays down on one knee with the left arm lowered onto the front thigh and the right palm over the heart, looking down respectfully and staying still. | A person rises calmly from the kneeling position and returns to a relaxed standing pose with both arms hanging down.",
+   "segments": [
+    {
+     "label": "kneel",
+     "prompt": "A person takes one calm step forward with the left foot and goes down on the right knee, leaning the left hand on the left thigh.",
+     "duration": 1.1,
+     "start": 0,
+     "end": 33
+    },
+    {
+     "label": "oath",
+     "prompt": "A person stays down on one knee with the left arm lowered onto the front thigh and the right palm over the heart, looking down respectfully and staying still.",
+     "duration": 2.0,
+     "start": 33,
+     "end": 93
+    },
+    {
+     "label": "rise",
+     "prompt": "A person rises calmly from the kneeling position and returns to a relaxed standing pose with both arms hanging down.",
+     "duration": 1.3,
+     "start": 93,
+     "end": 132
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@13",
+    "fullbody:custom@27",
+    "fullbody:custom@39",
+    "fullbody:custom@44",
+    "fullbody:custom@49",
+    "fullbody:custom@54",
+    "fullbody:custom@59",
+    "fullbody:custom@64",
+    "fullbody:custom@69",
+    "fullbody:custom@74",
+    "fullbody:custom@79",
+    "fullbody:custom@84",
+    "fullbody:custom@108",
+    "fullbody:idle@131"
+   ]
+  },
+  {
+   "sample": "sample_03.json",
+   "variant": "seg_calm",
+   "seed": 101,
+   "npz": "kimodo_v1/kimodo_v1_01.npz",
+   "prompt": "A person takes one calm step forward with the left foot and goes down on the right knee, leaning the left hand on the left thigh. | A person stays down on one knee with the left arm lowered onto the front thigh and the right palm over the heart, looking down respectfully and staying still. | A person rises calmly from the kneeling position and returns to a relaxed standing pose with both arms hanging down.",
+   "segments": [
+    {
+     "label": "kneel",
+     "prompt": "A person takes one calm step forward with the left foot and goes down on the right knee, leaning the left hand on the left thigh.",
+     "duration": 1.1,
+     "start": 0,
+     "end": 33
+    },
+    {
+     "label": "oath",
+     "prompt": "A person stays down on one knee with the left arm lowered onto the front thigh and the right palm over the heart, looking down respectfully and staying still.",
+     "duration": 2.0,
+     "start": 33,
+     "end": 93
+    },
+    {
+     "label": "rise",
+     "prompt": "A person rises calmly from the kneeling position and returns to a relaxed standing pose with both arms hanging down.",
+     "duration": 1.3,
+     "start": 93,
+     "end": 132
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@13",
+    "fullbody:custom@27",
+    "fullbody:custom@39",
+    "fullbody:custom@44",
+    "fullbody:custom@49",
+    "fullbody:custom@54",
+    "fullbody:custom@59",
+    "fullbody:custom@64",
+    "fullbody:custom@69",
+    "fullbody:custom@74",
+    "fullbody:custom@79",
+    "fullbody:custom@84",
+    "fullbody:custom@108",
+    "fullbody:idle@131"
+   ]
+  },
+  {
+   "sample": "sample_04.json",
+   "variant": "single",
+   "seed": 102,
+   "npz": "kimodo_v2/kimodo_v2_00.npz",
+   "prompt": "A knight steps forward and kneels down on the right knee, rests the left hand on the left knee, places the right palm on the chest and bows the head to swear loyalty to a king, holds the pose, then stands back up.",
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@13",
+    "fullbody:custom@27",
+    "fullbody:custom@39",
+    "fullbody:custom@44",
+    "fullbody:custom@49",
+    "fullbody:custom@54",
+    "fullbody:custom@59",
+    "fullbody:custom@64",
+    "fullbody:custom@69",
+    "fullbody:custom@74",
+    "fullbody:custom@79",
+    "fullbody:custom@84",
+    "fullbody:custom@108",
+    "fullbody:idle@131"
+   ]
+  },
+  {
+   "sample": "sample_05.json",
+   "variant": "single",
+   "seed": 102,
+   "npz": "kimodo_v2/kimodo_v2_01.npz",
+   "prompt": "A knight steps forward and kneels down on the right knee, rests the left hand on the left knee, places the right palm on the chest and bows the head to swear loyalty to a king, holds the pose, then stands back up.",
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@13",
+    "fullbody:custom@27",
+    "fullbody:custom@39",
+    "fullbody:custom@44",
+    "fullbody:custom@49",
+    "fullbody:custom@54",
+    "fullbody:custom@59",
+    "fullbody:custom@64",
+    "fullbody:custom@69",
+    "fullbody:custom@74",
+    "fullbody:custom@79",
+    "fullbody:custom@84",
+    "fullbody:custom@108",
+    "fullbody:idle@131"
+   ]
+  }
+ ]
+}

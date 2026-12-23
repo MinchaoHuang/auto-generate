@@ -1,0 +1,144 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "seed": 0,
+ "n": 6,
+ "duration": 3.0,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "variant": "single_shrug",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_00.npz",
+   "prompt": "A person shrugs helplessly, raising both shoulders and spreading both forearms out to the sides with open palms facing up, tilts the head, holds for a moment, then drops the arms and stands relaxed.",
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@9",
+    "fullbody:custom@18",
+    "fullbody:custom@23",
+    "fullbody:custom@28",
+    "fullbody:custom@33",
+    "fullbody:custom@38",
+    "fullbody:custom@44",
+    "fullbody:idle@71"
+   ]
+  },
+  {
+   "sample": "sample_01.json",
+   "variant": "single_shrug",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_01.npz",
+   "prompt": "A person shrugs helplessly, raising both shoulders and spreading both forearms out to the sides with open palms facing up, tilts the head, holds for a moment, then drops the arms and stands relaxed.",
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@9",
+    "fullbody:custom@18",
+    "fullbody:custom@23",
+    "fullbody:custom@28",
+    "fullbody:custom@33",
+    "fullbody:custom@38",
+    "fullbody:custom@44",
+    "fullbody:idle@71"
+   ]
+  },
+  {
+   "sample": "sample_02.json",
+   "variant": "seg_shrug",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_00.npz",
+   "prompt": "A person lifts both shoulders in a helpless shrug and spreads both hands out to the sides at waist height, palms up, tilting the head to one side. | A person lets the shoulders and arms drop down with a sigh and stands relaxed.",
+   "segments": [
+    {
+     "label": "shrug",
+     "prompt": "A person lifts both shoulders in a helpless shrug and spreads both hands out to the sides at waist height, palms up, tilting the head to one side.",
+     "duration": 1.6,
+     "start": 0,
+     "end": 48
+    },
+    {
+     "label": "drop",
+     "prompt": "A person lets the shoulders and arms drop down with a sigh and stands relaxed.",
+     "duration": 0.8,
+     "start": 48,
+     "end": 72
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@9",
+    "fullbody:custom@18",
+    "fullbody:custom@23",
+    "fullbody:custom@28",
+    "fullbody:custom@33",
+    "fullbody:custom@38",
+    "fullbody:idle@71"
+   ]
+  },
+  {
+   "sample": "sample_03.json",
+   "variant": "seg_shrug",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_01.npz",
+   "prompt": "A person lifts both shoulders in a helpless shrug and spreads both hands out to the sides at waist height, palms up, tilting the head to one side. | A person lets the shoulders and arms drop down with a sigh and stands relaxed.",
+   "segments": [
+    {
+     "label": "shrug",
+     "prompt": "A person lifts both shoulders in a helpless shrug and spreads both hands out to the sides at waist height, palms up, tilting the head to one side.",
+     "duration": 1.6,
+     "start": 0,
+     "end": 48
+    },
+    {
+     "label": "drop",
+     "prompt": "A person lets the shoulders and arms drop down with a sigh and stands relaxed.",
+     "duration": 0.8,
+     "start": 48,
+     "end": 72
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@9",
+    "fullbody:custom@18",
+    "fullbody:custom@23",
+    "fullbody:custom@28",
+    "fullbody:custom@33",
+    "fullbody:custom@38",
+    "fullbody:idle@71"
+   ]
+  },
+  {
+   "sample": "sample_04.json",
+   "variant": "single_whatever",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_00.npz",
+   "prompt": "A person gives an exaggerated I-don't-know gesture: elbows close to the waist, both open hands turned up and out to the sides, shoulders raised, head tilted, then relaxes back to standing.",
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@18",
+    "fullbody:custom@23",
+    "fullbody:custom@28",
+    "fullbody:custom@33",
+    "fullbody:custom@38",
+    "fullbody:custom@44",
+    "fullbody:idle@71"
+   ]
+  },
+  {
+   "sample": "sample_05.json",
+   "variant": "single_whatever",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_01.npz",
+   "prompt": "A person gives an exaggerated I-don't-know gesture: elbows close to the waist, both open hands turned up and out to the sides, shoulders raised, head tilted, then relaxes back to standing.",
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@18",
+    "fullbody:custom@23",
+    "fullbody:custom@28",
+    "fullbody:custom@33",
+    "fullbody:custom@38",
+    "fullbody:custom@44",
+    "fullbody:idle@71"
+   ]
+  }
+ ]
+}

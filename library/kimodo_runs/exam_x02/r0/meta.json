@@ -1,0 +1,56 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "seed": 0,
+ "n": 6,
+ "duration": 8.0,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "variant": "crouch",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_00.npz",
+   "prompt": "A person sneaks forward in a low crouch in a straight line at a steady pace, knees deeply bent, upper body leaning forward, taking slow light quiet steps.",
+   "constraints": []
+  },
+  {
+   "sample": "sample_01.json",
+   "variant": "crouch",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_01.npz",
+   "prompt": "A person sneaks forward in a low crouch in a straight line at a steady pace, knees deeply bent, upper body leaning forward, taking slow light quiet steps.",
+   "constraints": []
+  },
+  {
+   "sample": "sample_02.json",
+   "variant": "stealth",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_00.npz",
+   "prompt": "A person walks stealthily, staying low with bent knees and a hunched back, lifting each foot carefully and placing it down softly, moving in a straight line at a steady pace, arms bent and held close in front.",
+   "constraints": []
+  },
+  {
+   "sample": "sample_03.json",
+   "variant": "stealth",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_01.npz",
+   "prompt": "A person walks stealthily, staying low with bent knees and a hunched back, lifting each foot carefully and placing it down softly, moving in a straight line at a steady pace, arms bent and held close in front.",
+   "constraints": []
+  },
+  {
+   "sample": "sample_04.json",
+   "variant": "tiptoe",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_00.npz",
+   "prompt": "A person creeps forward crouched down on light feet, trying not to make a sound, with even alternating steps in a straight line at a constant speed.",
+   "constraints": []
+  },
+  {
+   "sample": "sample_05.json",
+   "variant": "tiptoe",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_01.npz",
+   "prompt": "A person creeps forward crouched down on light feet, trying not to make a sound, with even alternating steps in a straight line at a constant speed.",
+   "constraints": []
+  }
+ ]
+}

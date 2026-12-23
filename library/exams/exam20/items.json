@@ -1,0 +1,125 @@
+{
+ "version": 1,
+ "items": [
+  {
+   "id": "x01",
+   "category": "emote",
+   "loop": false,
+   "request": "笑得前仰后合，还拍了拍自己的大腿"
+  },
+  {
+   "id": "x02",
+   "category": "movement",
+   "loop": true,
+   "request": "压低身子悄悄潜行，脚步很轻，循环"
+  },
+  {
+   "id": "x03",
+   "category": "movement",
+   "loop": false,
+   "request": "向侧面翻滚躲开攻击，起来后保持戒备"
+  },
+  {
+   "id": "x04",
+   "category": "monster",
+   "loop": false,
+   "request": "石头巨人仰天怒吼，然后双拳轮流捶打胸口"
+  },
+  {
+   "id": "x05",
+   "category": "movement",
+   "loop": true,
+   "request": "轻快的跑步循环，身体稍微前倾"
+  },
+  {
+   "id": "x06",
+   "category": "reaction",
+   "loop": false,
+   "request": "玩家死亡，踉跄两步，身子一软往前扑倒"
+  },
+  {
+   "id": "x07",
+   "category": "emote",
+   "loop": false,
+   "request": "单膝跪地，右手放在胸口，向国王宣誓效忠"
+  },
+  {
+   "id": "x08",
+   "category": "attack",
+   "loop": false,
+   "request": "单手从身侧往前甩，像扔飞镖一样丢出一枚冰锥"
+  },
+  {
+   "id": "x09",
+   "category": "emote",
+   "loop": false,
+   "request": "无奈地耸耸肩，两手一摊"
+  },
+  {
+   "id": "x10",
+   "category": "attack",
+   "loop": false,
+   "request": "水系法术，原地转一圈，手臂顺势甩出一道水鞭"
+  },
+  {
+   "id": "x11",
+   "category": "reaction",
+   "loop": false,
+   "request": "被雷电击中，全身抽搐几下，然后跪倒在地"
+  },
+  {
+   "id": "x12",
+   "category": "attack",
+   "loop": false,
+   "request": "低身扫堂腿，扫完马上站起来"
+  },
+  {
+   "id": "x13",
+   "category": "attack",
+   "loop": false,
+   "request": "左右手快速连打三拳，最后一拳打得最重"
+  },
+  {
+   "id": "x14",
+   "category": "idle",
+   "loop": true,
+   "request": "盘腿坐在地上冥想，呼吸缓慢平稳，循环播放"
+  },
+  {
+   "id": "x15",
+   "category": "attack",
+   "loop": false,
+   "request": "双手举过头顶，猛地向下一劈，放出一道落雷"
+  },
+  {
+   "id": "x16",
+   "category": "attack",
+   "loop": false,
+   "request": "风元素大招，先蹲下蓄力，然后张开双臂把气流往四周炸开"
+  },
+  {
+   "id": "x17",
+   "category": "attack",
+   "loop": false,
+   "request": "向前冲两步，用肩膀狠狠撞过去"
+  },
+  {
+   "id": "x18",
+   "category": "reaction",
+   "loop": false,
+   "request": "肚子挨了一记重击，弯腰捂住，缓一下再站直"
+  },
+  {
+   "id": "x19",
+   "category": "idle",
+   "loop": true,
+   "request": "NPC商人站着等客人，偶尔换个重心，左右看看"
+  },
+  {
+   "id": "x20",
+   "category": "monster",
+   "loop": true,
+   "request": "僵尸拖着一条腿往前走，两只胳膊无力地垂着，身体一晃一晃"
+  }
+ ]
+}

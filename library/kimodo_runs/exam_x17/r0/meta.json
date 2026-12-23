@@ -1,0 +1,256 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "seed": 0,
+ "n": 6,
+ "duration": 3.0,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "variant": "deep_ram",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_00.npz",
+   "prompt": "A person bends the knees and leans forward, loading the weight to burst into a run. | A person sprints forward two fast steps, turns the body sideways and lunges hard, ramming forward with the right shoulder, the right arm tucked against the body. | A person rises back up from the lunge, brings the back foot forward and stands upright with arms relaxed at the sides.",
+   "segments": [
+    {
+     "label": "brace",
+     "prompt": "A person bends the knees and leans forward, loading the weight to burst into a run.",
+     "duration": 0.6,
+     "start": 0,
+     "end": 18
+    },
+    {
+     "label": "charge",
+     "prompt": "A person sprints forward two fast steps, turns the body sideways and lunges hard, ramming forward with the right shoulder, the right arm tucked against the body.",
+     "duration": 1.2,
+     "start": 18,
+     "end": 54
+    },
+    {
+     "label": "recover",
+     "prompt": "A person rises back up from the lunge, brings the back foot forward and stands upright with arms relaxed at the sides.",
+     "duration": 1.2,
+     "start": 54,
+     "end": 90
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@11",
+    "fullbody:custom@25+yaw",
+    "fullbody:custom@33+yaw",
+    "fullbody:custom@41+yaw",
+    "fullbody:custom@42+yaw",
+    "fullbody:custom@48+yaw",
+    "fullbody:custom@64+yaw",
+    "fullbody:custom@78",
+    "fullbody:custom@88"
+   ]
+  },
+  {
+   "sample": "sample_01.json",
+   "variant": "deep_ram",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_01.npz",
+   "prompt": "A person bends the knees and leans forward, loading the weight to burst into a run. | A person sprints forward two fast steps, turns the body sideways and lunges hard, ramming forward with the right shoulder, the right arm tucked against the body. | A person rises back up from the lunge, brings the back foot forward and stands upright with arms relaxed at the sides.",
+   "segments": [
+    {
+     "label": "brace",
+     "prompt": "A person bends the knees and leans forward, loading the weight to burst into a run.",
+     "duration": 0.6,
+     "start": 0,
+     "end": 18
+    },
+    {
+     "label": "charge",
+     "prompt": "A person sprints forward two fast steps, turns the body sideways and lunges hard, ramming forward with the right shoulder, the right arm tucked against the body.",
+     "duration": 1.2,
+     "start": 18,
+     "end": 54
+    },
+    {
+     "label": "recover",
+     "prompt": "A person rises back up from the lunge, brings the back foot forward and stands upright with arms relaxed at the sides.",
+     "duration": 1.2,
+     "start": 54,
+     "end": 90
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@11",
+    "fullbody:custom@25+yaw",
+    "fullbody:custom@33+yaw",
+    "fullbody:custom@41+yaw",
+    "fullbody:custom@42+yaw",
+    "fullbody:custom@48+yaw",
+    "fullbody:custom@64+yaw",
+    "fullbody:custom@78",
+    "fullbody:custom@88"
+   ]
+  },
+  {
+   "sample": "sample_02.json",
+   "variant": "upright_ram",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_00.npz",
+   "prompt": "A person crouches slightly and draws back, getting ready to charge. | A person charges forward with two powerful strides and slams the right shoulder into a heavy door, stopping dead on impact. | A person rises back up from the lunge, brings the back foot forward and stands upright with arms relaxed at the sides.",
+   "segments": [
+    {
+     "label": "brace",
+     "prompt": "A person crouches slightly and draws back, getting ready to charge.",
+     "duration": 0.6,
+     "start": 0,
+     "end": 18
+    },
+    {
+     "label": "charge",
+     "prompt": "A person charges forward with two powerful strides and slams the right shoulder into a heavy door, stopping dead on impact.",
+     "duration": 1.2,
+     "start": 18,
+     "end": 54
+    },
+    {
+     "label": "recover",
+     "prompt": "A person rises back up from the lunge, brings the back foot forward and stands upright with arms relaxed at the sides.",
+     "duration": 1.2,
+     "start": 54,
+     "end": 90
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@11",
+    "fullbody:custom@25+yaw",
+    "fullbody:custom@33+yaw",
+    "fullbody:custom@41+yaw",
+    "fullbody:custom@42+yaw",
+    "fullbody:custom@48+yaw",
+    "fullbody:custom@64+yaw",
+    "fullbody:custom@78",
+    "fullbody:custom@88"
+   ]
+  },
+  {
+   "sample": "sample_03.json",
+   "variant": "upright_ram",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_01.npz",
+   "prompt": "A person crouches slightly and draws back, getting ready to charge. | A person charges forward with two powerful strides and slams the right shoulder into a heavy door, stopping dead on impact. | A person rises back up from the lunge, brings the back foot forward and stands upright with arms relaxed at the sides.",
+   "segments": [
+    {
+     "label": "brace",
+     "prompt": "A person crouches slightly and draws back, getting ready to charge.",
+     "duration": 0.6,
+     "start": 0,
+     "end": 18
+    },
+    {
+     "label": "charge",
+     "prompt": "A person charges forward with two powerful strides and slams the right shoulder into a heavy door, stopping dead on impact.",
+     "duration": 1.2,
+     "start": 18,
+     "end": 54
+    },
+    {
+     "label": "recover",
+     "prompt": "A person rises back up from the lunge, brings the back foot forward and stands upright with arms relaxed at the sides.",
+     "duration": 1.2,
+     "start": 54,
+     "end": 90
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@11",
+    "fullbody:custom@25+yaw",
+    "fullbody:custom@33+yaw",
+    "fullbody:custom@41+yaw",
+    "fullbody:custom@42+yaw",
+    "fullbody:custom@48+yaw",
+    "fullbody:custom@64+yaw",
+    "fullbody:custom@78",
+    "fullbody:custom@88"
+   ]
+  },
+  {
+   "sample": "sample_04.json",
+   "variant": "loose",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_00.npz",
+   "prompt": "A person lowers the body and gathers strength for a charge. | A person rushes forward two steps and tackles with the right shoulder leading, throwing the whole body weight behind it. | A person rises back up from the lunge, brings the back foot forward and stands upright with arms relaxed at the sides.",
+   "segments": [
+    {
+     "label": "brace",
+     "prompt": "A person lowers the body and gathers strength for a charge.",
+     "duration": 0.6,
+     "start": 0,
+     "end": 18
+    },
+    {
+     "label": "charge",
+     "prompt": "A person rushes forward two steps and tackles with the right shoulder leading, throwing the whole body weight behind it.",
+     "duration": 1.2,
+     "start": 18,
+     "end": 54
+    },
+    {
+     "label": "recover",
+     "prompt": "A person rises back up from the lunge, brings the back foot forward and stands upright with arms relaxed at the sides.",
+     "duration": 1.2,
+     "start": 54,
+     "end": 90
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@25+yaw",
+    "fullbody:custom@33+yaw",
+    "fullbody:custom@41+yaw",
+    "fullbody:custom@42+yaw",
+    "fullbody:custom@48+yaw",
+    "fullbody:custom@78",
+    "fullbody:custom@88"
+   ]
+  },
+  {
+   "sample": "sample_05.json",
+   "variant": "loose",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_01.npz",
+   "prompt": "A person lowers the body and gathers strength for a charge. | A person rushes forward two steps and tackles with the right shoulder leading, throwing the whole body weight behind it. | A person rises back up from the lunge, brings the back foot forward and stands upright with arms relaxed at the sides.",
+   "segments": [
+    {
+     "label": "brace",
+     "prompt": "A person lowers the body and gathers strength for a charge.",
+     "duration": 0.6,
+     "start": 0,
+     "end": 18
+    },
+    {
+     "label": "charge",
+     "prompt": "A person rushes forward two steps and tackles with the right shoulder leading, throwing the whole body weight behind it.",
+     "duration": 1.2,
+     "start": 18,
+     "end": 54
+    },
+    {
+     "label": "recover",
+     "prompt": "A person rises back up from the lunge, brings the back foot forward and stands upright with arms relaxed at the sides.",
+     "duration": 1.2,
+     "start": 54,
+     "end": 90
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@25+yaw",
+    "fullbody:custom@33+yaw",
+    "fullbody:custom@41+yaw",
+    "fullbody:custom@42+yaw",
+    "fullbody:custom@48+yaw",
+    "fullbody:custom@78",
+    "fullbody:custom@88"
+   ]
+  }
+ ]
+}

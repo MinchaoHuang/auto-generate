@@ -1,0 +1,48 @@
+{
+  "clip": "exam_x20",
+  "request": "僵尸拖着一条腿往前走，两只胳膊无力地垂着，身体一晃一晃",
+  "category": "locomotion",
+  "text": "僵尸拖着一条腿往前走：左腿迈步，右腿僵直地拖在后面跟上，两只胳膊无力地垂着，身体一晃一晃。zombie shamble, dragging one leg, limp arms, swaying walk loop",
+  "router_hint": "kimodo",
+  "rig": "R15",
+  "fps": 30,
+  "frames": 240,
+  "loop": true,
+  "priority": "Movement",
+  "start_pose": null,
+  "end_pose": null,
+  "test_bodies": [
+    "Masculine",
+    "Feminine",
+    "Block"
+  ],
+  "n_candidates": 6,
+  "force": {
+    "mode": "off"
+  },
+  "kimodo": {
+    "variants": [
+      {
+        "label": "drag_limp",
+        "duration": 8.0,
+        "prompt": "A person limps forward slowly in a straight line at a steady pace, stepping with the left leg and dragging the stiff right leg behind, both arms hanging limp at the sides, the upper body swaying from side to side."
+      },
+      {
+        "label": "shamble",
+        "duration": 8.0,
+        "prompt": "A person shambles forward in a straight line like the walking dead, the right leg is injured and drags along the ground with every step, shoulders slumped, arms dangling loosely down, the torso lurching left and right in a steady rhythm."
+      },
+      {
+        "label": "heavy_lurch",
+        "duration": 8.0,
+        "prompt": "An exhausted person with a lame right leg trudges straight ahead at a steady slow pace, hunched forward, leaning heavily over the left leg and then pulling the right foot along behind, arms hanging down lifeless and swinging slightly."
+      }
+    ]
+  },
+  "conform": {
+    "loop": {
+      "min_s": 1.0,
+      "max_s": 3.2
+    }
+  }
+}

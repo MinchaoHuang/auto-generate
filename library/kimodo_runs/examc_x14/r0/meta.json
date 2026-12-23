@@ -1,0 +1,56 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "seed": 0,
+ "n": 6,
+ "duration": 6.0,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "variant": "default",
+   "seed": 0,
+   "npz": "kimodo/kimodo_00.npz",
+   "prompt": "A person sits cross-legged on the ground meditating, back straight and hands resting on the knees, staying almost still while the chest rises and falls gently with slow, calm breathing.",
+   "constraints": []
+  },
+  {
+   "sample": "sample_01.json",
+   "variant": "default",
+   "seed": 0,
+   "npz": "kimodo/kimodo_01.npz",
+   "prompt": "A person sits cross-legged on the ground meditating, back straight and hands resting on the knees, staying almost still while the chest rises and falls gently with slow, calm breathing.",
+   "constraints": []
+  },
+  {
+   "sample": "sample_02.json",
+   "variant": "default",
+   "seed": 0,
+   "npz": "kimodo/kimodo_02.npz",
+   "prompt": "A person sits cross-legged on the ground meditating, back straight and hands resting on the knees, staying almost still while the chest rises and falls gently with slow, calm breathing.",
+   "constraints": []
+  },
+  {
+   "sample": "sample_03.json",
+   "variant": "default",
+   "seed": 0,
+   "npz": "kimodo/kimodo_03.npz",
+   "prompt": "A person sits cross-legged on the ground meditating, back straight and hands resting on the knees, staying almost still while the chest rises and falls gently with slow, calm breathing.",
+   "constraints": []
+  },
+  {
+   "sample": "sample_04.json",
+   "variant": "default",
+   "seed": 0,
+   "npz": "kimodo/kimodo_04.npz",
+   "prompt": "A person sits cross-legged on the ground meditating, back straight and hands resting on the knees, staying almost still while the chest rises and falls gently with slow, calm breathing.",
+   "constraints": []
+  },
+  {
+   "sample": "sample_05.json",
+   "variant": "default",
+   "seed": 0,
+   "npz": "kimodo/kimodo_05.npz",
+   "prompt": "A person sits cross-legged on the ground meditating, back straight and hands resting on the knees, staying almost still while the chest rises and falls gently with slow, calm breathing.",
+   "constraints": []
+  }
+ ]
+}

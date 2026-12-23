@@ -1,0 +1,56 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "seed": 0,
+ "n": 6,
+ "duration": 2.5,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "variant": "default",
+   "seed": 0,
+   "npz": "kimodo/kimodo_00.npz",
+   "prompt": "A person drops into a low crouch and swings one extended leg in a wide circle close to the ground in a spinning sweep kick, then immediately stands back up into a fighting stance.",
+   "constraints": []
+  },
+  {
+   "sample": "sample_01.json",
+   "variant": "default",
+   "seed": 0,
+   "npz": "kimodo/kimodo_01.npz",
+   "prompt": "A person drops into a low crouch and swings one extended leg in a wide circle close to the ground in a spinning sweep kick, then immediately stands back up into a fighting stance.",
+   "constraints": []
+  },
+  {
+   "sample": "sample_02.json",
+   "variant": "default",
+   "seed": 0,
+   "npz": "kimodo/kimodo_02.npz",
+   "prompt": "A person drops into a low crouch and swings one extended leg in a wide circle close to the ground in a spinning sweep kick, then immediately stands back up into a fighting stance.",
+   "constraints": []
+  },
+  {
+   "sample": "sample_03.json",
+   "variant": "default",
+   "seed": 0,
+   "npz": "kimodo/kimodo_03.npz",
+   "prompt": "A person drops into a low crouch and swings one extended leg in a wide circle close to the ground in a spinning sweep kick, then immediately stands back up into a fighting stance.",
+   "constraints": []
+  },
+  {
+   "sample": "sample_04.json",
+   "variant": "default",
+   "seed": 0,
+   "npz": "kimodo/kimodo_04.npz",
+   "prompt": "A person drops into a low crouch and swings one extended leg in a wide circle close to the ground in a spinning sweep kick, then immediately stands back up into a fighting stance.",
+   "constraints": []
+  },
+  {
+   "sample": "sample_05.json",
+   "variant": "default",
+   "seed": 0,
+   "npz": "kimodo/kimodo_05.npz",
+   "prompt": "A person drops into a low crouch and swings one extended leg in a wide circle close to the ground in a spinning sweep kick, then immediately stands back up into a fighting stance.",
+   "constraints": []
+  }
+ ]
+}

@@ -1,0 +1,90 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "seed": 0,
+ "n": 6,
+ "duration": 3.0,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "variant": "slow_breath",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_00.npz",
+   "prompt": "A person sits cross-legged on the ground and meditates with the back upright and both hands resting on the knees, breathing slowly and evenly, the chest gently rising and sinking, the legs staying completely still.",
+   "constraints": [
+    "fullbody:custom@0",
+    "fullbody:custom@60",
+    "fullbody:custom@120",
+    "fullbody:custom@180",
+    "fullbody:custom@240"
+   ]
+  },
+  {
+   "sample": "sample_01.json",
+   "variant": "slow_breath",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_01.npz",
+   "prompt": "A person sits cross-legged on the ground and meditates with the back upright and both hands resting on the knees, breathing slowly and evenly, the chest gently rising and sinking, the legs staying completely still.",
+   "constraints": [
+    "fullbody:custom@0",
+    "fullbody:custom@60",
+    "fullbody:custom@120",
+    "fullbody:custom@180",
+    "fullbody:custom@240"
+   ]
+  },
+  {
+   "sample": "sample_02.json",
+   "variant": "deeper_breath",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_00.npz",
+   "prompt": "A person is seated on the floor with crossed legs in calm meditation, eyes closed, hands resting on the knees, taking long deep quiet breaths that lift the chest and shoulders and then let them settle.",
+   "constraints": [
+    "fullbody:custom@0",
+    "fullbody:custom@66",
+    "fullbody:custom@132",
+    "fullbody:custom@198",
+    "fullbody:custom@264"
+   ]
+  },
+  {
+   "sample": "sample_03.json",
+   "variant": "deeper_breath",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_01.npz",
+   "prompt": "A person is seated on the floor with crossed legs in calm meditation, eyes closed, hands resting on the knees, taking long deep quiet breaths that lift the chest and shoulders and then let them settle.",
+   "constraints": [
+    "fullbody:custom@0",
+    "fullbody:custom@66",
+    "fullbody:custom@132",
+    "fullbody:custom@198",
+    "fullbody:custom@264"
+   ]
+  },
+  {
+   "sample": "sample_04.json",
+   "variant": "light_constraint",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_00.npz",
+   "prompt": "A person sits cross-legged on the ground and meditates with the back upright and both hands resting on the knees, breathing slowly and evenly, the chest gently rising and sinking, the legs staying completely still.",
+   "constraints": [
+    "fullbody:custom@0",
+    "fullbody:custom@75",
+    "fullbody:custom@150",
+    "fullbody:custom@225"
+   ]
+  },
+  {
+   "sample": "sample_05.json",
+   "variant": "light_constraint",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_01.npz",
+   "prompt": "A person sits cross-legged on the ground and meditates with the back upright and both hands resting on the knees, breathing slowly and evenly, the chest gently rising and sinking, the legs staying completely still.",
+   "constraints": [
+    "fullbody:custom@0",
+    "fullbody:custom@75",
+    "fullbody:custom@150",
+    "fullbody:custom@225"
+   ]
+  }
+ ]
+}

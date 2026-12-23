@@ -1,0 +1,262 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "seed": 0,
+ "n": 6,
+ "duration": 3.0,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "variant": "full",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_00.npz",
+   "prompt": "A huge heavy stone giant plants the feet wide, sinks down and hunches forward, gathering strength. | A huge heavy stone giant throws the head back and roars at the sky, chest pushed out and arms spread low and wide. | A huge heavy stone giant pounds the chest with alternating closed hands, right, left, right, left, slow and powerful like a gorilla, feet planted wide. | A huge heavy stone giant lowers the arms to the sides and stands tall and still.",
+   "segments": [
+    {
+     "label": "gather",
+     "prompt": "A huge heavy stone giant plants the feet wide, sinks down and hunches forward, gathering strength.",
+     "duration": 0.6,
+     "start": 0,
+     "end": 18
+    },
+    {
+     "label": "roar",
+     "prompt": "A huge heavy stone giant throws the head back and roars at the sky, chest pushed out and arms spread low and wide.",
+     "duration": 1.0,
+     "start": 18,
+     "end": 48
+    },
+    {
+     "label": "chest_beat",
+     "prompt": "A huge heavy stone giant pounds the chest with alternating closed hands, right, left, right, left, slow and powerful like a gorilla, feet planted wide.",
+     "duration": 1.7,
+     "start": 48,
+     "end": 99
+    },
+    {
+     "label": "settle",
+     "prompt": "A huge heavy stone giant lowers the arms to the sides and stands tall and still.",
+     "duration": 0.7,
+     "start": 99,
+     "end": 120
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@12",
+    "fullbody:custom@26",
+    "fullbody:custom@31",
+    "fullbody:custom@36",
+    "fullbody:custom@41",
+    "fullbody:custom@56+yaw",
+    "fullbody:custom@68+yaw",
+    "fullbody:custom@80+yaw",
+    "fullbody:custom@92+yaw",
+    "fullbody:idle@119"
+   ]
+  },
+  {
+   "sample": "sample_01.json",
+   "variant": "full",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_01.npz",
+   "prompt": "A huge heavy stone giant plants the feet wide, sinks down and hunches forward, gathering strength. | A huge heavy stone giant throws the head back and roars at the sky, chest pushed out and arms spread low and wide. | A huge heavy stone giant pounds the chest with alternating closed hands, right, left, right, left, slow and powerful like a gorilla, feet planted wide. | A huge heavy stone giant lowers the arms to the sides and stands tall and still.",
+   "segments": [
+    {
+     "label": "gather",
+     "prompt": "A huge heavy stone giant plants the feet wide, sinks down and hunches forward, gathering strength.",
+     "duration": 0.6,
+     "start": 0,
+     "end": 18
+    },
+    {
+     "label": "roar",
+     "prompt": "A huge heavy stone giant throws the head back and roars at the sky, chest pushed out and arms spread low and wide.",
+     "duration": 1.0,
+     "start": 18,
+     "end": 48
+    },
+    {
+     "label": "chest_beat",
+     "prompt": "A huge heavy stone giant pounds the chest with alternating closed hands, right, left, right, left, slow and powerful like a gorilla, feet planted wide.",
+     "duration": 1.7,
+     "start": 48,
+     "end": 99
+    },
+    {
+     "label": "settle",
+     "prompt": "A huge heavy stone giant lowers the arms to the sides and stands tall and still.",
+     "duration": 0.7,
+     "start": 99,
+     "end": 120
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@12",
+    "fullbody:custom@26",
+    "fullbody:custom@31",
+    "fullbody:custom@36",
+    "fullbody:custom@41",
+    "fullbody:custom@56+yaw",
+    "fullbody:custom@68+yaw",
+    "fullbody:custom@80+yaw",
+    "fullbody:custom@92+yaw",
+    "fullbody:idle@119"
+   ]
+  },
+  {
+   "sample": "sample_02.json",
+   "variant": "full",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_02.npz",
+   "prompt": "A huge heavy stone giant plants the feet wide, sinks down and hunches forward, gathering strength. | A huge heavy stone giant throws the head back and roars at the sky, chest pushed out and arms spread low and wide. | A huge heavy stone giant pounds the chest with alternating closed hands, right, left, right, left, slow and powerful like a gorilla, feet planted wide. | A huge heavy stone giant lowers the arms to the sides and stands tall and still.",
+   "segments": [
+    {
+     "label": "gather",
+     "prompt": "A huge heavy stone giant plants the feet wide, sinks down and hunches forward, gathering strength.",
+     "duration": 0.6,
+     "start": 0,
+     "end": 18
+    },
+    {
+     "label": "roar",
+     "prompt": "A huge heavy stone giant throws the head back and roars at the sky, chest pushed out and arms spread low and wide.",
+     "duration": 1.0,
+     "start": 18,
+     "end": 48
+    },
+    {
+     "label": "chest_beat",
+     "prompt": "A huge heavy stone giant pounds the chest with alternating closed hands, right, left, right, left, slow and powerful like a gorilla, feet planted wide.",
+     "duration": 1.7,
+     "start": 48,
+     "end": 99
+    },
+    {
+     "label": "settle",
+     "prompt": "A huge heavy stone giant lowers the arms to the sides and stands tall and still.",
+     "duration": 0.7,
+     "start": 99,
+     "end": 120
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@12",
+    "fullbody:custom@26",
+    "fullbody:custom@31",
+    "fullbody:custom@36",
+    "fullbody:custom@41",
+    "fullbody:custom@56+yaw",
+    "fullbody:custom@68+yaw",
+    "fullbody:custom@80+yaw",
+    "fullbody:custom@92+yaw",
+    "fullbody:idle@119"
+   ]
+  },
+  {
+   "sample": "sample_03.json",
+   "variant": "sparse",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_00.npz",
+   "prompt": "A massive slow brute steps wide and crouches slightly, drawing a deep breath. | A massive slow brute leans back, face to the sky, bellowing with the arms opened out to both sides. | A massive slow brute drums on the chest, one closed hand after the other, each strike heavy, the torso rocking with every hit. | A massive slow brute drops the arms and stands firm.",
+   "segments": [
+    {
+     "label": "gather",
+     "prompt": "A massive slow brute steps wide and crouches slightly, drawing a deep breath.",
+     "duration": 0.6,
+     "start": 0,
+     "end": 18
+    },
+    {
+     "label": "roar",
+     "prompt": "A massive slow brute leans back, face to the sky, bellowing with the arms opened out to both sides.",
+     "duration": 1.0,
+     "start": 18,
+     "end": 48
+    },
+    {
+     "label": "chest_beat",
+     "prompt": "A massive slow brute drums on the chest, one closed hand after the other, each strike heavy, the torso rocking with every hit.",
+     "duration": 1.7,
+     "start": 48,
+     "end": 99
+    },
+    {
+     "label": "settle",
+     "prompt": "A massive slow brute drops the arms and stands firm.",
+     "duration": 0.7,
+     "start": 99,
+     "end": 120
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@28",
+    "fullbody:custom@36",
+    "fullbody:custom@56+yaw",
+    "fullbody:custom@68+yaw",
+    "fullbody:custom@80+yaw",
+    "fullbody:custom@92+yaw",
+    "fullbody:idle@119"
+   ]
+  },
+  {
+   "sample": "sample_04.json",
+   "variant": "sparse",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_01.npz",
+   "prompt": "A massive slow brute steps wide and crouches slightly, drawing a deep breath. | A massive slow brute leans back, face to the sky, bellowing with the arms opened out to both sides. | A massive slow brute drums on the chest, one closed hand after the other, each strike heavy, the torso rocking with every hit. | A massive slow brute drops the arms and stands firm.",
+   "segments": [
+    {
+     "label": "gather",
+     "prompt": "A massive slow brute steps wide and crouches slightly, drawing a deep breath.",
+     "duration": 0.6,
+     "start": 0,
+     "end": 18
+    },
+    {
+     "label": "roar",
+     "prompt": "A massive slow brute leans back, face to the sky, bellowing with the arms opened out to both sides.",
+     "duration": 1.0,
+     "start": 18,
+     "end": 48
+    },
+    {
+     "label": "chest_beat",
+     "prompt": "A massive slow brute drums on the chest, one closed hand after the other, each strike heavy, the torso rocking with every hit.",
+     "duration": 1.7,
+     "start": 48,
+     "end": 99
+    },
+    {
+     "label": "settle",
+     "prompt": "A massive slow brute drops the arms and stands firm.",
+     "duration": 0.7,
+     "start": 99,
+     "end": 120
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@28",
+    "fullbody:custom@36",
+    "fullbody:custom@56+yaw",
+    "fullbody:custom@68+yaw",
+    "fullbody:custom@80+yaw",
+    "fullbody:custom@92+yaw",
+    "fullbody:idle@119"
+   ]
+  },
+  {
+   "sample": "sample_05.json",
+   "variant": "text_only",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_00.npz",
+   "prompt": "A heavy giant stands wide, throws the head back and roars at the sky with arms spread, then beats the chest with alternating closed hands like a gorilla.",
+   "constraints": [
+    "fullbody:idle@0"
+   ]
+  }
+ ]
+}

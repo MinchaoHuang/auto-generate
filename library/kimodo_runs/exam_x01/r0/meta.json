@@ -1,0 +1,228 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "seed": 0,
+ "n": 6,
+ "duration": 3.0,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "variant": "full",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_00.npz",
+   "prompt": "A person bursts out laughing, rocking the upper body back with the head tilted up and both hands on the belly, shoulders shaking. | A person laughing hard doubles over at the waist with bent knees and slaps the right thigh three times with the open right hand, left hand holding the belly. | A person still laughing rocks back up with both hands on the belly, then calms down and stands relaxed with arms at the sides.",
+   "segments": [
+    {
+     "label": "rock_back",
+     "prompt": "A person bursts out laughing, rocking the upper body back with the head tilted up and both hands on the belly, shoulders shaking.",
+     "duration": 1.2,
+     "start": 0,
+     "end": 36
+    },
+    {
+     "label": "bend_and_slap",
+     "prompt": "A person laughing hard doubles over at the waist with bent knees and slaps the right thigh three times with the open right hand, left hand holding the belly.",
+     "duration": 1.5,
+     "start": 36,
+     "end": 81
+    },
+    {
+     "label": "rock_again",
+     "prompt": "A person still laughing rocks back up with both hands on the belly, then calms down and stands relaxed with arms at the sides.",
+     "duration": 1.3,
+     "start": 81,
+     "end": 120
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@14",
+    "fullbody:custom@22",
+    "fullbody:custom@27",
+    "fullbody:custom@44",
+    "fullbody:custom@50",
+    "fullbody:custom@56",
+    "fullbody:custom@62",
+    "fullbody:custom@68",
+    "fullbody:custom@92",
+    "fullbody:custom@97",
+    "fullbody:idle@119"
+   ]
+  },
+  {
+   "sample": "sample_01.json",
+   "variant": "full",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_01.npz",
+   "prompt": "A person bursts out laughing, rocking the upper body back with the head tilted up and both hands on the belly, shoulders shaking. | A person laughing hard doubles over at the waist with bent knees and slaps the right thigh three times with the open right hand, left hand holding the belly. | A person still laughing rocks back up with both hands on the belly, then calms down and stands relaxed with arms at the sides.",
+   "segments": [
+    {
+     "label": "rock_back",
+     "prompt": "A person bursts out laughing, rocking the upper body back with the head tilted up and both hands on the belly, shoulders shaking.",
+     "duration": 1.2,
+     "start": 0,
+     "end": 36
+    },
+    {
+     "label": "bend_and_slap",
+     "prompt": "A person laughing hard doubles over at the waist with bent knees and slaps the right thigh three times with the open right hand, left hand holding the belly.",
+     "duration": 1.5,
+     "start": 36,
+     "end": 81
+    },
+    {
+     "label": "rock_again",
+     "prompt": "A person still laughing rocks back up with both hands on the belly, then calms down and stands relaxed with arms at the sides.",
+     "duration": 1.3,
+     "start": 81,
+     "end": 120
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@14",
+    "fullbody:custom@22",
+    "fullbody:custom@27",
+    "fullbody:custom@44",
+    "fullbody:custom@50",
+    "fullbody:custom@56",
+    "fullbody:custom@62",
+    "fullbody:custom@68",
+    "fullbody:custom@92",
+    "fullbody:custom@97",
+    "fullbody:idle@119"
+   ]
+  },
+  {
+   "sample": "sample_02.json",
+   "variant": "full",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_02.npz",
+   "prompt": "A person bursts out laughing, rocking the upper body back with the head tilted up and both hands on the belly, shoulders shaking. | A person laughing hard doubles over at the waist with bent knees and slaps the right thigh three times with the open right hand, left hand holding the belly. | A person still laughing rocks back up with both hands on the belly, then calms down and stands relaxed with arms at the sides.",
+   "segments": [
+    {
+     "label": "rock_back",
+     "prompt": "A person bursts out laughing, rocking the upper body back with the head tilted up and both hands on the belly, shoulders shaking.",
+     "duration": 1.2,
+     "start": 0,
+     "end": 36
+    },
+    {
+     "label": "bend_and_slap",
+     "prompt": "A person laughing hard doubles over at the waist with bent knees and slaps the right thigh three times with the open right hand, left hand holding the belly.",
+     "duration": 1.5,
+     "start": 36,
+     "end": 81
+    },
+    {
+     "label": "rock_again",
+     "prompt": "A person still laughing rocks back up with both hands on the belly, then calms down and stands relaxed with arms at the sides.",
+     "duration": 1.3,
+     "start": 81,
+     "end": 120
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@14",
+    "fullbody:custom@22",
+    "fullbody:custom@27",
+    "fullbody:custom@44",
+    "fullbody:custom@50",
+    "fullbody:custom@56",
+    "fullbody:custom@62",
+    "fullbody:custom@68",
+    "fullbody:custom@92",
+    "fullbody:custom@97",
+    "fullbody:idle@119"
+   ]
+  },
+  {
+   "sample": "sample_03.json",
+   "variant": "sparse",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_00.npz",
+   "prompt": "A person laughs out loud and leans far back, chest open, hands holding the stomach. | A person cracking up folds forward and claps the right hand down on the right thigh again and again, body bouncing with laughter. | A person leans back once more in laughter, wobbling, then straightens up and lets the arms drop to the sides.",
+   "segments": [
+    {
+     "label": "rock_back",
+     "prompt": "A person laughs out loud and leans far back, chest open, hands holding the stomach.",
+     "duration": 1.2,
+     "start": 0,
+     "end": 36
+    },
+    {
+     "label": "bend_and_slap",
+     "prompt": "A person cracking up folds forward and claps the right hand down on the right thigh again and again, body bouncing with laughter.",
+     "duration": 1.5,
+     "start": 36,
+     "end": 81
+    },
+    {
+     "label": "rock_again",
+     "prompt": "A person leans back once more in laughter, wobbling, then straightens up and lets the arms drop to the sides.",
+     "duration": 1.3,
+     "start": 81,
+     "end": 120
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@24",
+    "fullbody:custom@46",
+    "fullbody:custom@53",
+    "fullbody:custom@60",
+    "fullbody:custom@94",
+    "fullbody:idle@119"
+   ]
+  },
+  {
+   "sample": "sample_04.json",
+   "variant": "sparse",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_01.npz",
+   "prompt": "A person laughs out loud and leans far back, chest open, hands holding the stomach. | A person cracking up folds forward and claps the right hand down on the right thigh again and again, body bouncing with laughter. | A person leans back once more in laughter, wobbling, then straightens up and lets the arms drop to the sides.",
+   "segments": [
+    {
+     "label": "rock_back",
+     "prompt": "A person laughs out loud and leans far back, chest open, hands holding the stomach.",
+     "duration": 1.2,
+     "start": 0,
+     "end": 36
+    },
+    {
+     "label": "bend_and_slap",
+     "prompt": "A person cracking up folds forward and claps the right hand down on the right thigh again and again, body bouncing with laughter.",
+     "duration": 1.5,
+     "start": 36,
+     "end": 81
+    },
+    {
+     "label": "rock_again",
+     "prompt": "A person leans back once more in laughter, wobbling, then straightens up and lets the arms drop to the sides.",
+     "duration": 1.3,
+     "start": 81,
+     "end": 120
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@24",
+    "fullbody:custom@46",
+    "fullbody:custom@53",
+    "fullbody:custom@60",
+    "fullbody:custom@94",
+    "fullbody:idle@119"
+   ]
+  },
+  {
+   "sample": "sample_05.json",
+   "variant": "text_only",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_00.npz",
+   "prompt": "A person laughs uncontrollably, leaning back and then bending forward, slapping the right thigh with the right hand several times, then stands up straight again.",
+   "constraints": [
+    "fullbody:idle@0"
+   ]
+  }
+ ]
+}

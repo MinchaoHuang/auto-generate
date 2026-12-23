@@ -1,0 +1,1631 @@
+{
+  "clip": "exam_x16",
+  "request": "风元素大招，先蹲下蓄力，然后张开双臂把气流往四周炸开",
+  "category": "combat",
+  "text": "风元素大招：先蹲下双手收在身前蓄力，然后猛地起身张开双臂，把气流往四周炸开，定住后收势。wind ultimate burst, crouch charge, arms spread wide",
+  "router_hint": "kimodo",
+  "rig": "R15",
+  "fps": 30,
+  "frames": 120,
+  "loop": false,
+  "priority": "Action",
+  "start_pose": "idle_default",
+  "end_pose": "idle_default",
+  "test_bodies": [
+    "Masculine",
+    "Feminine",
+    "Block"
+  ],
+  "n_candidates": 6,
+  "force": {
+    "mode": "off"
+  },
+  "kimodo": {
+    "variants": [
+      {
+        "label": "tall_burst",
+        "segments": [
+          {
+            "label": "charge",
+            "duration": 1.4,
+            "prompt": "A person steps into a wide stance and sinks into a deep crouch, drawing both hands in close in front of the belly and curling the body inward to gather energy."
+          },
+          {
+            "label": "burst",
+            "duration": 1.2,
+            "prompt": "A person explosively rises from the crouch and flings both arms wide open to the sides, chest open, then freezes in the wide open pose."
+          },
+          {
+            "label": "recover",
+            "duration": 1.4,
+            "prompt": "A person slowly lowers both arms to the sides, brings the feet back together and stands relaxed."
+          }
+        ],
+        "keyposes": [
+          {
+            "frame": 0,
+            "pose": "idle"
+          },
+          {
+            "frame": 8,
+            "goal": {
+              "feet": {
+                "Left": [
+                  0.9,
+                  0.0
+                ],
+                "Right": [
+                  -0.498,
+                  0
+                ]
+              },
+              "foot_yaw": {
+                "Left": 18
+              },
+              "weight": 0.45,
+              "drop": 0.3,
+              "pose": {
+                "Chest": [
+                  0,
+                  1,
+                  0.15
+                ]
+              },
+              "hands": {
+                "Left": [
+                  0.9,
+                  -0.3,
+                  1.1
+                ],
+                "Right": [
+                  -0.9,
+                  -0.3,
+                  1.1
+                ]
+              },
+              "space": "torso"
+            }
+          },
+          {
+            "frame": 16,
+            "goal": {
+              "feet": {
+                "Left": [
+                  0.9,
+                  0.0
+                ],
+                "Right": [
+                  -0.9,
+                  0.0
+                ]
+              },
+              "foot_yaw": {
+                "Left": 18,
+                "Right": -18
+              },
+              "pelvis": [
+                0,
+                -0.25
+              ],
+              "drop": 0.85,
+              "pose": {
+                "Chest": [
+                  0,
+                  1,
+                  0.35
+                ],
+                "Head": [
+                  0,
+                  1,
+                  0.5
+                ]
+              },
+              "hands": {
+                "Left": [
+                  0.42,
+                  -0.25,
+                  1.2
+                ],
+                "Right": [
+                  -0.42,
+                  -0.25,
+                  1.2
+                ]
+              },
+              "space": "torso"
+            }
+          },
+          {
+            "frame": 26,
+            "goal": {
+              "feet": {
+                "Left": [
+                  0.9,
+                  0.0
+                ],
+                "Right": [
+                  -0.9,
+                  0.0
+                ]
+              },
+              "foot_yaw": {
+                "Left": 18,
+                "Right": -18
+              },
+              "pelvis": [
+                0,
+                -0.25
+              ],
+              "drop": 0.98,
+              "pose": {
+                "Chest": [
+                  0,
+                  1,
+                  0.45
+                ],
+                "Head": [
+                  0,
+                  1,
+                  0.6
+                ]
+              },
+              "hands": {
+                "Left": [
+                  0.42,
+                  -0.3,
+                  1.2
+                ],
+                "Right": [
+                  -0.42,
+                  -0.3,
+                  1.2
+                ]
+              },
+              "space": "torso"
+            }
+          },
+          {
+            "frame": 35,
+            "goal": {
+              "feet": {
+                "Left": [
+                  0.9,
+                  0.0
+                ],
+                "Right": [
+                  -0.9,
+                  0.0
+                ]
+              },
+              "foot_yaw": {
+                "Left": 18,
+                "Right": -18
+              },
+              "pelvis": [
+                0,
+                -0.25
+              ],
+              "drop": 1.1,
+              "pose": {
+                "Chest": [
+                  0,
+                  1,
+                  0.55
+                ],
+                "Head": [
+                  0,
+                  1,
+                  0.7000000000000001
+                ]
+              },
+              "hands": {
+                "Left": [
+                  0.42,
+                  -0.35,
+                  1.2
+                ],
+                "Right": [
+                  -0.42,
+                  -0.35,
+                  1.2
+                ]
+              },
+              "space": "torso"
+            }
+          },
+          {
+            "frame": 48,
+            "goal": {
+              "feet": {
+                "Left": [
+                  0.9,
+                  0.0
+                ],
+                "Right": [
+                  -0.9,
+                  0.0
+                ]
+              },
+              "foot_yaw": {
+                "Left": 18,
+                "Right": -18
+              },
+              "pelvis": [
+                0,
+                -0.25
+              ],
+              "drop": 1.1,
+              "pose": {
+                "Chest": [
+                  0,
+                  1,
+                  0.55
+                ],
+                "Head": [
+                  0,
+                  1,
+                  0.7000000000000001
+                ]
+              },
+              "hands": {
+                "Left": [
+                  0.42,
+                  -0.35,
+                  1.2
+                ],
+                "Right": [
+                  -0.42,
+                  -0.35,
+                  1.2
+                ]
+              },
+              "space": "torso"
+            }
+          },
+          {
+            "frame": 55,
+            "goal": {
+              "feet": {
+                "Left": [
+                  0.9,
+                  0.0
+                ],
+                "Right": [
+                  -0.9,
+                  0.0
+                ]
+              },
+              "foot_yaw": {
+                "Left": 18,
+                "Right": -18
+              },
+              "pelvis": [
+                0,
+                0.05
+              ],
+              "drop": 0.0,
+              "pose": {
+                "Chest": [
+                  0,
+                  1,
+                  -0.15
+                ],
+                "Head": [
+                  0,
+                  1,
+                  -0.2
+                ]
+              },
+              "hands": {
+                "Left": [
+                  2.6,
+                  1.0,
+                  0.1
+                ],
+                "Right": [
+                  -2.6,
+                  1.0,
+                  0.1
+                ]
+              },
+              "space": "torso",
+              "straight": [
+                "Left",
+                "Right"
+              ]
+            },
+            "hit": true
+          },
+          {
+            "frame": 56,
+            "goal": {
+              "feet": {
+                "Left": [
+                  0.9,
+                  0.0
+                ],
+                "Right": [
+                  -0.9,
+                  0.0
+                ]
+              },
+              "foot_yaw": {
+                "Left": 18,
+                "Right": -18
+              },
+              "pelvis": [
+                0,
+                0.05
+              ],
+              "drop": 0.0,
+              "pose": {
+                "Chest": [
+                  0,
+                  1,
+                  -0.15
+                ],
+                "Head": [
+                  0,
+                  1,
+                  -0.2
+                ]
+              },
+              "hands": {
+                "Left": [
+                  2.6,
+                  1.0,
+                  0.1
+                ],
+                "Right": [
+                  -2.6,
+                  1.0,
+                  0.1
+                ]
+              },
+              "space": "torso",
+              "straight": [
+                "Left",
+                "Right"
+              ]
+            }
+          },
+          {
+            "frame": 61,
+            "goal": {
+              "feet": {
+                "Left": [
+                  0.9,
+                  0.0
+                ],
+                "Right": [
+                  -0.9,
+                  0.0
+                ]
+              },
+              "foot_yaw": {
+                "Left": 18,
+                "Right": -18
+              },
+              "pelvis": [
+                0,
+                0.05
+              ],
+              "drop": 0.0,
+              "pose": {
+                "Chest": [
+                  0,
+                  1,
+                  -0.15
+                ],
+                "Head": [
+                  0,
+                  1,
+                  -0.2
+                ]
+              },
+              "hands": {
+                "Left": [
+                  2.6,
+                  1.0,
+                  0.1
+                ],
+                "Right": [
+                  -2.6,
+                  1.0,
+                  0.1
+                ]
+              },
+              "space": "torso",
+              "straight": [
+                "Left",
+                "Right"
+              ]
+            }
+          },
+          {
+            "frame": 66,
+            "goal": {
+              "feet": {
+                "Left": [
+                  0.9,
+                  0.0
+                ],
+                "Right": [
+                  -0.9,
+                  0.0
+                ]
+              },
+              "foot_yaw": {
+                "Left": 18,
+                "Right": -18
+              },
+              "pelvis": [
+                0,
+                0.05
+              ],
+              "drop": 0.0,
+              "pose": {
+                "Chest": [
+                  0,
+                  1,
+                  -0.15
+                ],
+                "Head": [
+                  0,
+                  1,
+                  -0.2
+                ]
+              },
+              "hands": {
+                "Left": [
+                  2.6,
+                  1.0,
+                  0.1
+                ],
+                "Right": [
+                  -2.6,
+                  1.0,
+                  0.1
+                ]
+              },
+              "space": "torso",
+              "straight": [
+                "Left",
+                "Right"
+              ]
+            }
+          },
+          {
+            "frame": 71,
+            "goal": {
+              "feet": {
+                "Left": [
+                  0.9,
+                  0.0
+                ],
+                "Right": [
+                  -0.9,
+                  0.0
+                ]
+              },
+              "foot_yaw": {
+                "Left": 18,
+                "Right": -18
+              },
+              "pelvis": [
+                0,
+                0.05
+              ],
+              "drop": 0.0,
+              "pose": {
+                "Chest": [
+                  0,
+                  1,
+                  -0.15
+                ],
+                "Head": [
+                  0,
+                  1,
+                  -0.2
+                ]
+              },
+              "hands": {
+                "Left": [
+                  2.6,
+                  1.0,
+                  0.1
+                ],
+                "Right": [
+                  -2.6,
+                  1.0,
+                  0.1
+                ]
+              },
+              "space": "torso",
+              "straight": [
+                "Left",
+                "Right"
+              ]
+            }
+          },
+          {
+            "frame": 86,
+            "goal": {
+              "feet": {
+                "Left": [
+                  0.9,
+                  0.0
+                ],
+                "Right": [
+                  -0.9,
+                  0.0
+                ]
+              },
+              "foot_yaw": {
+                "Left": 18,
+                "Right": -18
+              },
+              "drop": 0.0,
+              "pose": {
+                "Chest": [
+                  0,
+                  1,
+                  0.05
+                ]
+              },
+              "hands": {
+                "Left": [
+                  1.7,
+                  -0.7,
+                  0.4
+                ],
+                "Right": [
+                  -1.7,
+                  -0.7,
+                  0.4
+                ]
+              },
+              "space": "torso"
+            }
+          },
+          {
+            "frame": 97,
+            "goal": {
+              "feet": {
+                "Left": [
+                  0.498,
+                  0
+                ],
+                "Right": [
+                  -0.9,
+                  0.0
+                ]
+              },
+              "foot_yaw": {
+                "Right": -18
+              },
+              "weight": 0.55,
+              "drop": 0.0
+            }
+          },
+          {
+            "frame": 108,
+            "pose": "idle"
+          },
+          {
+            "frame": 118,
+            "pose": "idle"
+          }
+        ]
+      },
+      {
+        "label": "low_burst",
+        "segments": [
+          {
+            "label": "charge",
+            "duration": 1.4,
+            "prompt": "A person drops into a low wide squat, pulling both arms inward in front of the body, coiled and tense."
+          },
+          {
+            "label": "burst",
+            "duration": 1.2,
+            "prompt": "A person violently throws both arms outward to the left and right in one blast, pushing the air away on all sides, and holds the wide low stance."
+          },
+          {
+            "label": "recover",
+            "duration": 1.4,
+            "prompt": "A person slowly lowers both arms to the sides, brings the feet back together and stands relaxed."
+          }
+        ],
+        "keyposes": [
+          {
+            "frame": 0,
+            "pose": "idle"
+          },
+          {
+            "frame": 8,
+            "goal": {
+              "feet": {
+                "Left": [
+                  0.9,
+                  0.0
+                ],
+                "Right": [
+                  -0.498,
+                  0
+                ]
+              },
+              "foot_yaw": {
+                "Left": 18
+              },
+              "weight": 0.45,
+              "drop": 0.3,
+              "pose": {
+                "Chest": [
+                  0,
+                  1,
+                  0.15
+                ]
+              },
+              "hands": {
+                "Left": [
+                  0.9,
+                  -0.3,
+                  1.1
+                ],
+                "Right": [
+                  -0.9,
+                  -0.3,
+                  1.1
+                ]
+              },
+              "space": "torso"
+            }
+          },
+          {
+            "frame": 16,
+            "goal": {
+              "feet": {
+                "Left": [
+                  0.9,
+                  0.0
+                ],
+                "Right": [
+                  -0.9,
+                  0.0
+                ]
+              },
+              "foot_yaw": {
+                "Left": 18,
+                "Right": -18
+              },
+              "pelvis": [
+                0,
+                -0.25
+              ],
+              "drop": 0.85,
+              "pose": {
+                "Chest": [
+                  0,
+                  1,
+                  0.35
+                ],
+                "Head": [
+                  0,
+                  1,
+                  0.5
+                ]
+              },
+              "hands": {
+                "Left": [
+                  0.42,
+                  -0.25,
+                  1.2
+                ],
+                "Right": [
+                  -0.42,
+                  -0.25,
+                  1.2
+                ]
+              },
+              "space": "torso"
+            }
+          },
+          {
+            "frame": 26,
+            "goal": {
+              "feet": {
+                "Left": [
+                  0.9,
+                  0.0
+                ],
+                "Right": [
+                  -0.9,
+                  0.0
+                ]
+              },
+              "foot_yaw": {
+                "Left": 18,
+                "Right": -18
+              },
+              "pelvis": [
+                0,
+                -0.25
+              ],
+              "drop": 0.98,
+              "pose": {
+                "Chest": [
+                  0,
+                  1,
+                  0.45
+                ],
+                "Head": [
+                  0,
+                  1,
+                  0.6
+                ]
+              },
+              "hands": {
+                "Left": [
+                  0.42,
+                  -0.3,
+                  1.2
+                ],
+                "Right": [
+                  -0.42,
+                  -0.3,
+                  1.2
+                ]
+              },
+              "space": "torso"
+            }
+          },
+          {
+            "frame": 35,
+            "goal": {
+              "feet": {
+                "Left": [
+                  0.9,
+                  0.0
+                ],
+                "Right": [
+                  -0.9,
+                  0.0
+                ]
+              },
+              "foot_yaw": {
+                "Left": 18,
+                "Right": -18
+              },
+              "pelvis": [
+                0,
+                -0.25
+              ],
+              "drop": 1.1,
+              "pose": {
+                "Chest": [
+                  0,
+                  1,
+                  0.55
+                ],
+                "Head": [
+                  0,
+                  1,
+                  0.7000000000000001
+                ]
+              },
+              "hands": {
+                "Left": [
+                  0.42,
+                  -0.35,
+                  1.2
+                ],
+                "Right": [
+                  -0.42,
+                  -0.35,
+                  1.2
+                ]
+              },
+              "space": "torso"
+            }
+          },
+          {
+            "frame": 48,
+            "goal": {
+              "feet": {
+                "Left": [
+                  0.9,
+                  0.0
+                ],
+                "Right": [
+                  -0.9,
+                  0.0
+                ]
+              },
+              "foot_yaw": {
+                "Left": 18,
+                "Right": -18
+              },
+              "pelvis": [
+                0,
+                -0.25
+              ],
+              "drop": 1.1,
+              "pose": {
+                "Chest": [
+                  0,
+                  1,
+                  0.55
+                ],
+                "Head": [
+                  0,
+                  1,
+                  0.7000000000000001
+                ]
+              },
+              "hands": {
+                "Left": [
+                  0.42,
+                  -0.35,
+                  1.2
+                ],
+                "Right": [
+                  -0.42,
+                  -0.35,
+                  1.2
+                ]
+              },
+              "space": "torso"
+            }
+          },
+          {
+            "frame": 55,
+            "goal": {
+              "feet": {
+                "Left": [
+                  0.9,
+                  0.0
+                ],
+                "Right": [
+                  -0.9,
+                  0.0
+                ]
+              },
+              "foot_yaw": {
+                "Left": 18,
+                "Right": -18
+              },
+              "pelvis": [
+                0,
+                0.05
+              ],
+              "drop": 0.45,
+              "pose": {
+                "Chest": [
+                  0,
+                  1,
+                  -0.05
+                ],
+                "Head": [
+                  0,
+                  1,
+                  -0.1
+                ]
+              },
+              "hands": {
+                "Left": [
+                  2.6,
+                  0.6,
+                  0.5
+                ],
+                "Right": [
+                  -2.6,
+                  0.6,
+                  0.5
+                ]
+              },
+              "space": "torso",
+              "straight": [
+                "Left",
+                "Right"
+              ]
+            },
+            "hit": true
+          },
+          {
+            "frame": 56,
+            "goal": {
+              "feet": {
+                "Left": [
+                  0.9,
+                  0.0
+                ],
+                "Right": [
+                  -0.9,
+                  0.0
+                ]
+              },
+              "foot_yaw": {
+                "Left": 18,
+                "Right": -18
+              },
+              "pelvis": [
+                0,
+                0.05
+              ],
+              "drop": 0.45,
+              "pose": {
+                "Chest": [
+                  0,
+                  1,
+                  -0.05
+                ],
+                "Head": [
+                  0,
+                  1,
+                  -0.1
+                ]
+              },
+              "hands": {
+                "Left": [
+                  2.6,
+                  0.6,
+                  0.5
+                ],
+                "Right": [
+                  -2.6,
+                  0.6,
+                  0.5
+                ]
+              },
+              "space": "torso",
+              "straight": [
+                "Left",
+                "Right"
+              ]
+            }
+          },
+          {
+            "frame": 61,
+            "goal": {
+              "feet": {
+                "Left": [
+                  0.9,
+                  0.0
+                ],
+                "Right": [
+                  -0.9,
+                  0.0
+                ]
+              },
+              "foot_yaw": {
+                "Left": 18,
+                "Right": -18
+              },
+              "pelvis": [
+                0,
+                0.05
+              ],
+              "drop": 0.45,
+              "pose": {
+                "Chest": [
+                  0,
+                  1,
+                  -0.05
+                ],
+                "Head": [
+                  0,
+                  1,
+                  -0.1
+                ]
+              },
+              "hands": {
+                "Left": [
+                  2.6,
+                  0.6,
+                  0.5
+                ],
+                "Right": [
+                  -2.6,
+                  0.6,
+                  0.5
+                ]
+              },
+              "space": "torso",
+              "straight": [
+                "Left",
+                "Right"
+              ]
+            }
+          },
+          {
+            "frame": 66,
+            "goal": {
+              "feet": {
+                "Left": [
+                  0.9,
+                  0.0
+                ],
+                "Right": [
+                  -0.9,
+                  0.0
+                ]
+              },
+              "foot_yaw": {
+                "Left": 18,
+                "Right": -18
+              },
+              "pelvis": [
+                0,
+                0.05
+              ],
+              "drop": 0.45,
+              "pose": {
+                "Chest": [
+                  0,
+                  1,
+                  -0.05
+                ],
+                "Head": [
+                  0,
+                  1,
+                  -0.1
+                ]
+              },
+              "hands": {
+                "Left": [
+                  2.6,
+                  0.6,
+                  0.5
+                ],
+                "Right": [
+                  -2.6,
+                  0.6,
+                  0.5
+                ]
+              },
+              "space": "torso",
+              "straight": [
+                "Left",
+                "Right"
+              ]
+            }
+          },
+          {
+            "frame": 71,
+            "goal": {
+              "feet": {
+                "Left": [
+                  0.9,
+                  0.0
+                ],
+                "Right": [
+                  -0.9,
+                  0.0
+                ]
+              },
+              "foot_yaw": {
+                "Left": 18,
+                "Right": -18
+              },
+              "pelvis": [
+                0,
+                0.05
+              ],
+              "drop": 0.45,
+              "pose": {
+                "Chest": [
+                  0,
+                  1,
+                  -0.05
+                ],
+                "Head": [
+                  0,
+                  1,
+                  -0.1
+                ]
+              },
+              "hands": {
+                "Left": [
+                  2.6,
+                  0.6,
+                  0.5
+                ],
+                "Right": [
+                  -2.6,
+                  0.6,
+                  0.5
+                ]
+              },
+              "space": "torso",
+              "straight": [
+                "Left",
+                "Right"
+              ]
+            }
+          },
+          {
+            "frame": 86,
+            "goal": {
+              "feet": {
+                "Left": [
+                  0.9,
+                  0.0
+                ],
+                "Right": [
+                  -0.9,
+                  0.0
+                ]
+              },
+              "foot_yaw": {
+                "Left": 18,
+                "Right": -18
+              },
+              "drop": 0.0,
+              "pose": {
+                "Chest": [
+                  0,
+                  1,
+                  0.05
+                ]
+              },
+              "hands": {
+                "Left": [
+                  1.7,
+                  -0.7,
+                  0.4
+                ],
+                "Right": [
+                  -1.7,
+                  -0.7,
+                  0.4
+                ]
+              },
+              "space": "torso"
+            }
+          },
+          {
+            "frame": 97,
+            "goal": {
+              "feet": {
+                "Left": [
+                  0.498,
+                  0
+                ],
+                "Right": [
+                  -0.9,
+                  0.0
+                ]
+              },
+              "foot_yaw": {
+                "Right": -18
+              },
+              "weight": 0.55,
+              "drop": 0.0
+            }
+          },
+          {
+            "frame": 108,
+            "pose": "idle"
+          },
+          {
+            "frame": 118,
+            "pose": "idle"
+          }
+        ]
+      },
+      {
+        "label": "loose",
+        "segments": [
+          {
+            "label": "charge",
+            "duration": 1.4,
+            "prompt": "A person bends the knees deeply and crouches down, bringing both hands together in front of the stomach to charge up power."
+          },
+          {
+            "label": "burst",
+            "duration": 1.2,
+            "prompt": "A person springs up out of the crouch and whips both arms open wide to release a huge shockwave, then holds still with arms outstretched."
+          },
+          {
+            "label": "recover",
+            "duration": 1.4,
+            "prompt": "A person slowly lowers both arms to the sides, brings the feet back together and stands relaxed."
+          }
+        ],
+        "keyposes": [
+          {
+            "frame": 0,
+            "pose": "idle"
+          },
+          {
+            "frame": 18,
+            "goal": {
+              "feet": {
+                "Left": [
+                  0.9,
+                  0.0
+                ],
+                "Right": [
+                  -0.9,
+                  0.0
+                ]
+              },
+              "foot_yaw": {
+                "Left": 18,
+                "Right": -18
+              },
+              "pelvis": [
+                0,
+                -0.25
+              ],
+              "drop": 0.85,
+              "pose": {
+                "Chest": [
+                  0,
+                  1,
+                  0.35
+                ],
+                "Head": [
+                  0,
+                  1,
+                  0.5
+                ]
+              },
+              "hands": {
+                "Left": [
+                  0.42,
+                  -0.25,
+                  1.2
+                ],
+                "Right": [
+                  -0.42,
+                  -0.25,
+                  1.2
+                ]
+              },
+              "space": "torso"
+            }
+          },
+          {
+            "frame": 35,
+            "goal": {
+              "feet": {
+                "Left": [
+                  0.9,
+                  0.0
+                ],
+                "Right": [
+                  -0.9,
+                  0.0
+                ]
+              },
+              "foot_yaw": {
+                "Left": 18,
+                "Right": -18
+              },
+              "pelvis": [
+                0,
+                -0.25
+              ],
+              "drop": 1.1,
+              "pose": {
+                "Chest": [
+                  0,
+                  1,
+                  0.55
+                ],
+                "Head": [
+                  0,
+                  1,
+                  0.7000000000000001
+                ]
+              },
+              "hands": {
+                "Left": [
+                  0.42,
+                  -0.35,
+                  1.2
+                ],
+                "Right": [
+                  -0.42,
+                  -0.35,
+                  1.2
+                ]
+              },
+              "space": "torso"
+            }
+          },
+          {
+            "frame": 48,
+            "goal": {
+              "feet": {
+                "Left": [
+                  0.9,
+                  0.0
+                ],
+                "Right": [
+                  -0.9,
+                  0.0
+                ]
+              },
+              "foot_yaw": {
+                "Left": 18,
+                "Right": -18
+              },
+              "pelvis": [
+                0,
+                -0.25
+              ],
+              "drop": 1.1,
+              "pose": {
+                "Chest": [
+                  0,
+                  1,
+                  0.55
+                ],
+                "Head": [
+                  0,
+                  1,
+                  0.7000000000000001
+                ]
+              },
+              "hands": {
+                "Left": [
+                  0.42,
+                  -0.35,
+                  1.2
+                ],
+                "Right": [
+                  -0.42,
+                  -0.35,
+                  1.2
+                ]
+              },
+              "space": "torso"
+            }
+          },
+          {
+            "frame": 55,
+            "goal": {
+              "feet": {
+                "Left": [
+                  0.9,
+                  0.0
+                ],
+                "Right": [
+                  -0.9,
+                  0.0
+                ]
+              },
+              "foot_yaw": {
+                "Left": 18,
+                "Right": -18
+              },
+              "pelvis": [
+                0,
+                0.05
+              ],
+              "drop": 0.0,
+              "pose": {
+                "Chest": [
+                  0,
+                  1,
+                  -0.15
+                ],
+                "Head": [
+                  0,
+                  1,
+                  -0.2
+                ]
+              },
+              "hands": {
+                "Left": [
+                  2.6,
+                  1.0,
+                  0.1
+                ],
+                "Right": [
+                  -2.6,
+                  1.0,
+                  0.1
+                ]
+              },
+              "space": "torso",
+              "straight": [
+                "Left",
+                "Right"
+              ]
+            },
+            "hit": true,
+            "mode": "hands"
+          },
+          {
+            "frame": 56,
+            "goal": {
+              "feet": {
+                "Left": [
+                  0.9,
+                  0.0
+                ],
+                "Right": [
+                  -0.9,
+                  0.0
+                ]
+              },
+              "foot_yaw": {
+                "Left": 18,
+                "Right": -18
+              },
+              "pelvis": [
+                0,
+                0.05
+              ],
+              "drop": 0.0,
+              "pose": {
+                "Chest": [
+                  0,
+                  1,
+                  -0.15
+                ],
+                "Head": [
+                  0,
+                  1,
+                  -0.2
+                ]
+              },
+              "hands": {
+                "Left": [
+                  2.6,
+                  1.0,
+                  0.1
+                ],
+                "Right": [
+                  -2.6,
+                  1.0,
+                  0.1
+                ]
+              },
+              "space": "torso",
+              "straight": [
+                "Left",
+                "Right"
+              ]
+            },
+            "mode": "hands"
+          },
+          {
+            "frame": 63,
+            "goal": {
+              "feet": {
+                "Left": [
+                  0.9,
+                  0.0
+                ],
+                "Right": [
+                  -0.9,
+                  0.0
+                ]
+              },
+              "foot_yaw": {
+                "Left": 18,
+                "Right": -18
+              },
+              "pelvis": [
+                0,
+                0.05
+              ],
+              "drop": 0.0,
+              "pose": {
+                "Chest": [
+                  0,
+                  1,
+                  -0.15
+                ],
+                "Head": [
+                  0,
+                  1,
+                  -0.2
+                ]
+              },
+              "hands": {
+                "Left": [
+                  2.6,
+                  1.0,
+                  0.1
+                ],
+                "Right": [
+                  -2.6,
+                  1.0,
+                  0.1
+                ]
+              },
+              "space": "torso",
+              "straight": [
+                "Left",
+                "Right"
+              ]
+            },
+            "mode": "hands"
+          },
+          {
+            "frame": 70,
+            "goal": {
+              "feet": {
+                "Left": [
+                  0.9,
+                  0.0
+                ],
+                "Right": [
+                  -0.9,
+                  0.0
+                ]
+              },
+              "foot_yaw": {
+                "Left": 18,
+                "Right": -18
+              },
+              "pelvis": [
+                0,
+                0.05
+              ],
+              "drop": 0.0,
+              "pose": {
+                "Chest": [
+                  0,
+                  1,
+                  -0.15
+                ],
+                "Head": [
+                  0,
+                  1,
+                  -0.2
+                ]
+              },
+              "hands": {
+                "Left": [
+                  2.6,
+                  1.0,
+                  0.1
+                ],
+                "Right": [
+                  -2.6,
+                  1.0,
+                  0.1
+                ]
+              },
+              "space": "torso",
+              "straight": [
+                "Left",
+                "Right"
+              ]
+            },
+            "mode": "hands"
+          },
+          {
+            "frame": 108,
+            "pose": "idle"
+          },
+          {
+            "frame": 118,
+            "pose": "idle"
+          }
+        ]
+      }
+    ]
+  },
+  "contacts": {
+    "LeftFoot": [
+      [
+        18,
+        84
+      ]
+    ],
+    "RightFoot": [
+      [
+        18,
+        84
+      ]
+    ]
+  }
+}

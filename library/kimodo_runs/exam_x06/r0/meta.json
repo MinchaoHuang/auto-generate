@@ -1,0 +1,224 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "seed": 0,
+ "n": 6,
+ "duration": 3.0,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "variant": "seg_stagger",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_00.npz",
+   "prompt": "A person is badly wounded, doubles over and staggers forward two unsteady steps, swaying and losing balance. | A person goes limp, the knees give way and drop to the ground, and the body topples forward and falls face down flat on the ground. | A person lies face down on the ground, completely still and lifeless.",
+   "segments": [
+    {
+     "label": "stagger",
+     "prompt": "A person is badly wounded, doubles over and staggers forward two unsteady steps, swaying and losing balance.",
+     "duration": 1.4,
+     "start": 0,
+     "end": 42
+    },
+    {
+     "label": "collapse",
+     "prompt": "A person goes limp, the knees give way and drop to the ground, and the body topples forward and falls face down flat on the ground.",
+     "duration": 1.3,
+     "start": 42,
+     "end": 81
+    },
+    {
+     "label": "lie",
+     "prompt": "A person lies face down on the ground, completely still and lifeless.",
+     "duration": 0.8,
+     "start": 81,
+     "end": 105
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@9",
+    "fullbody:custom@20",
+    "fullbody:custom@33",
+    "fullbody:custom@50",
+    "fullbody:custom@61",
+    "fullbody:custom@70",
+    "fullbody:custom@75",
+    "fullbody:custom@87",
+    "fullbody:custom@92",
+    "fullbody:custom@97",
+    "fullbody:custom@104"
+   ]
+  },
+  {
+   "sample": "sample_01.json",
+   "variant": "seg_stagger",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_01.npz",
+   "prompt": "A person is badly wounded, doubles over and staggers forward two unsteady steps, swaying and losing balance. | A person goes limp, the knees give way and drop to the ground, and the body topples forward and falls face down flat on the ground. | A person lies face down on the ground, completely still and lifeless.",
+   "segments": [
+    {
+     "label": "stagger",
+     "prompt": "A person is badly wounded, doubles over and staggers forward two unsteady steps, swaying and losing balance.",
+     "duration": 1.4,
+     "start": 0,
+     "end": 42
+    },
+    {
+     "label": "collapse",
+     "prompt": "A person goes limp, the knees give way and drop to the ground, and the body topples forward and falls face down flat on the ground.",
+     "duration": 1.3,
+     "start": 42,
+     "end": 81
+    },
+    {
+     "label": "lie",
+     "prompt": "A person lies face down on the ground, completely still and lifeless.",
+     "duration": 0.8,
+     "start": 81,
+     "end": 105
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@9",
+    "fullbody:custom@20",
+    "fullbody:custom@33",
+    "fullbody:custom@50",
+    "fullbody:custom@61",
+    "fullbody:custom@70",
+    "fullbody:custom@75",
+    "fullbody:custom@87",
+    "fullbody:custom@92",
+    "fullbody:custom@97",
+    "fullbody:custom@104"
+   ]
+  },
+  {
+   "sample": "sample_02.json",
+   "variant": "seg_limp",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_00.npz",
+   "prompt": "A dying person lurches forward with two heavy stumbling steps, the upper body sagging and the arms hanging loose. | A dying person loses all strength, sinks onto both knees and pitches forward onto the chest, arms flopping on the ground. | A dead person lies on the stomach on the ground without moving.",
+   "segments": [
+    {
+     "label": "stagger",
+     "prompt": "A dying person lurches forward with two heavy stumbling steps, the upper body sagging and the arms hanging loose.",
+     "duration": 1.4,
+     "start": 0,
+     "end": 42
+    },
+    {
+     "label": "collapse",
+     "prompt": "A dying person loses all strength, sinks onto both knees and pitches forward onto the chest, arms flopping on the ground.",
+     "duration": 1.3,
+     "start": 42,
+     "end": 81
+    },
+    {
+     "label": "lie",
+     "prompt": "A dead person lies on the stomach on the ground without moving.",
+     "duration": 0.8,
+     "start": 81,
+     "end": 105
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@9",
+    "fullbody:custom@20",
+    "fullbody:custom@33",
+    "fullbody:custom@50",
+    "fullbody:custom@61",
+    "fullbody:custom@70",
+    "fullbody:custom@75",
+    "fullbody:custom@87",
+    "fullbody:custom@92",
+    "fullbody:custom@97",
+    "fullbody:custom@104"
+   ]
+  },
+  {
+   "sample": "sample_03.json",
+   "variant": "seg_limp",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_01.npz",
+   "prompt": "A dying person lurches forward with two heavy stumbling steps, the upper body sagging and the arms hanging loose. | A dying person loses all strength, sinks onto both knees and pitches forward onto the chest, arms flopping on the ground. | A dead person lies on the stomach on the ground without moving.",
+   "segments": [
+    {
+     "label": "stagger",
+     "prompt": "A dying person lurches forward with two heavy stumbling steps, the upper body sagging and the arms hanging loose.",
+     "duration": 1.4,
+     "start": 0,
+     "end": 42
+    },
+    {
+     "label": "collapse",
+     "prompt": "A dying person loses all strength, sinks onto both knees and pitches forward onto the chest, arms flopping on the ground.",
+     "duration": 1.3,
+     "start": 42,
+     "end": 81
+    },
+    {
+     "label": "lie",
+     "prompt": "A dead person lies on the stomach on the ground without moving.",
+     "duration": 0.8,
+     "start": 81,
+     "end": 105
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@9",
+    "fullbody:custom@20",
+    "fullbody:custom@33",
+    "fullbody:custom@50",
+    "fullbody:custom@61",
+    "fullbody:custom@70",
+    "fullbody:custom@75",
+    "fullbody:custom@87",
+    "fullbody:custom@92",
+    "fullbody:custom@97",
+    "fullbody:custom@104"
+   ]
+  },
+  {
+   "sample": "sample_04.json",
+   "variant": "single",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_00.npz",
+   "prompt": "A person is fatally wounded, staggers forward two steps, goes limp, drops to the knees and falls forward face down on the ground, then lies still.",
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@9",
+    "fullbody:custom@20",
+    "fullbody:custom@33",
+    "fullbody:custom@50",
+    "fullbody:custom@70",
+    "fullbody:custom@75",
+    "fullbody:custom@87",
+    "fullbody:custom@92",
+    "fullbody:custom@97",
+    "fullbody:custom@104"
+   ]
+  },
+  {
+   "sample": "sample_05.json",
+   "variant": "single",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_01.npz",
+   "prompt": "A person is fatally wounded, staggers forward two steps, goes limp, drops to the knees and falls forward face down on the ground, then lies still.",
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@9",
+    "fullbody:custom@20",
+    "fullbody:custom@33",
+    "fullbody:custom@50",
+    "fullbody:custom@70",
+    "fullbody:custom@75",
+    "fullbody:custom@87",
+    "fullbody:custom@92",
+    "fullbody:custom@97",
+    "fullbody:custom@104"
+   ]
+  }
+ ]
+}

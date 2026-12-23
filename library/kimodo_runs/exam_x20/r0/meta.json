@@ -1,0 +1,56 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "seed": 0,
+ "n": 6,
+ "duration": 3.0,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "variant": "drag_limp",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_00.npz",
+   "prompt": "A person limps forward slowly in a straight line at a steady pace, stepping with the left leg and dragging the stiff right leg behind, both arms hanging limp at the sides, the upper body swaying from side to side.",
+   "constraints": []
+  },
+  {
+   "sample": "sample_01.json",
+   "variant": "drag_limp",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_01.npz",
+   "prompt": "A person limps forward slowly in a straight line at a steady pace, stepping with the left leg and dragging the stiff right leg behind, both arms hanging limp at the sides, the upper body swaying from side to side.",
+   "constraints": []
+  },
+  {
+   "sample": "sample_02.json",
+   "variant": "shamble",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_00.npz",
+   "prompt": "A person shambles forward in a straight line like the walking dead, the right leg is injured and drags along the ground with every step, shoulders slumped, arms dangling loosely down, the torso lurching left and right in a steady rhythm.",
+   "constraints": []
+  },
+  {
+   "sample": "sample_03.json",
+   "variant": "shamble",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_01.npz",
+   "prompt": "A person shambles forward in a straight line like the walking dead, the right leg is injured and drags along the ground with every step, shoulders slumped, arms dangling loosely down, the torso lurching left and right in a steady rhythm.",
+   "constraints": []
+  },
+  {
+   "sample": "sample_04.json",
+   "variant": "heavy_lurch",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_00.npz",
+   "prompt": "An exhausted person with a lame right leg trudges straight ahead at a steady slow pace, hunched forward, leaning heavily over the left leg and then pulling the right foot along behind, arms hanging down lifeless and swinging slightly.",
+   "constraints": []
+  },
+  {
+   "sample": "sample_05.json",
+   "variant": "heavy_lurch",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_01.npz",
+   "prompt": "An exhausted person with a lame right leg trudges straight ahead at a steady slow pace, hunched forward, leaning heavily over the left leg and then pulling the right foot along behind, arms hanging down lifeless and swinging slightly.",
+   "constraints": []
+  }
+ ]
+}
