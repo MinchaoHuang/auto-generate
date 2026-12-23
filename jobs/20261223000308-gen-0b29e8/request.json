@@ -1,0 +1,58 @@
+{
+  "kind": "gen",
+  "created": "2026-12-23T00:03:09+00:00",
+  "payload": {
+    "spec": {
+      "clip": "exam_x05",
+      "category": "locomotion",
+      "text": "轻快跑步循环：身体略前倾，步子有弹性，双臂屈肘前后摆，左右均匀。light brisk run loop, slight forward lean",
+      "router_hint": "kimodo",
+      "rig": "R15",
+      "fps": 30,
+      "frames": 180,
+      "loop": true,
+      "priority": "Movement",
+      "start_pose": null,
+      "end_pose": null,
+      "keyframes": [],
+      "contacts": {},
+      "test_bodies": [
+        "Masculine",
+        "Feminine",
+        "Block"
+      ],
+      "n_candidates": 6,
+      "vfx": [],
+      "procedural": [],
+      "kimodo": {
+        "duration": 6.0,
+        "variants": [
+          {
+            "label": "brisk",
+            "prompt": "A person runs forward in a straight line at a steady pace with light springy steps, the body leaning slightly forward, arms bent and swinging back and forth.",
+            "n": 2
+          },
+          {
+            "label": "bouncy",
+            "prompt": "A person runs lightly and energetically in a straight line at a constant speed, quick bouncy strides, slight forward lean, elbows bent and arms pumping opposite to the legs.",
+            "n": 2
+          },
+          {
+            "label": "nimble",
+            "prompt": "A person does a relaxed, nimble run straight ahead at an even pace, landing softly on the balls of the feet, upper body tilted a little forward.",
+            "n": 2
+          }
+        ]
+      },
+      "force": {},
+      "conform": {
+        "loop": {
+          "min_s": 0.5,
+          "max_s": 1.6
+        }
+      }
+    },
+    "seed": 0,
+    "n": 6
+  }
+}
