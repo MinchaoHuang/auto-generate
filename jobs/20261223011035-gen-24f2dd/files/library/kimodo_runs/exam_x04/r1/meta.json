@@ -1,0 +1,318 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "seed": 1,
+ "n": 6,
+ "duration": 3.0,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "variant": "full",
+   "seed": 100,
+   "npz": "kimodo_v0/kimodo_v0_00.npz",
+   "prompt": "A huge heavy stone giant plants the feet wide, sinks down and hunches forward, gathering strength. | A huge heavy stone giant leans far back and roars straight up at the sky, chest pushed out and arms spread low and wide. | A huge heavy stone giant slams the middle of the chest with one closed hand while the other arm swings back out wide, right, left, right, left, slow and powerful like a gorilla, the whole upper body rocking with each blow. | A huge heavy stone giant lowers the arms to the sides and stands tall and still.",
+   "segments": [
+    {
+     "label": "gather",
+     "prompt": "A huge heavy stone giant plants the feet wide, sinks down and hunches forward, gathering strength.",
+     "duration": 0.7,
+     "start": 0,
+     "end": 21
+    },
+    {
+     "label": "roar",
+     "prompt": "A huge heavy stone giant leans far back and roars straight up at the sky, chest pushed out and arms spread low and wide.",
+     "duration": 1.2,
+     "start": 21,
+     "end": 57
+    },
+    {
+     "label": "chest_beat",
+     "prompt": "A huge heavy stone giant slams the middle of the chest with one closed hand while the other arm swings back out wide, right, left, right, left, slow and powerful like a gorilla, the whole upper body rocking with each blow.",
+     "duration": 2.0,
+     "start": 57,
+     "end": 117
+    },
+    {
+     "label": "settle",
+     "prompt": "A huge heavy stone giant lowers the arms to the sides and stands tall and still.",
+     "duration": 1.1,
+     "start": 117,
+     "end": 150
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@14",
+    "fullbody:custom@30",
+    "fullbody:custom@35",
+    "fullbody:custom@40",
+    "fullbody:custom@45",
+    "fullbody:custom@50",
+    "fullbody:custom@66+yaw",
+    "fullbody:custom@72+yaw",
+    "fullbody:custom@80+yaw",
+    "fullbody:custom@86+yaw",
+    "fullbody:custom@94+yaw",
+    "fullbody:custom@100+yaw",
+    "fullbody:custom@108+yaw",
+    "fullbody:custom@111+yaw",
+    "fullbody:idle@149"
+   ]
+  },
+  {
+   "sample": "sample_01.json",
+   "variant": "full",
+   "seed": 100,
+   "npz": "kimodo_v0/kimodo_v0_01.npz",
+   "prompt": "A huge heavy stone giant plants the feet wide, sinks down and hunches forward, gathering strength. | A huge heavy stone giant leans far back and roars straight up at the sky, chest pushed out and arms spread low and wide. | A huge heavy stone giant slams the middle of the chest with one closed hand while the other arm swings back out wide, right, left, right, left, slow and powerful like a gorilla, the whole upper body rocking with each blow. | A huge heavy stone giant lowers the arms to the sides and stands tall and still.",
+   "segments": [
+    {
+     "label": "gather",
+     "prompt": "A huge heavy stone giant plants the feet wide, sinks down and hunches forward, gathering strength.",
+     "duration": 0.7,
+     "start": 0,
+     "end": 21
+    },
+    {
+     "label": "roar",
+     "prompt": "A huge heavy stone giant leans far back and roars straight up at the sky, chest pushed out and arms spread low and wide.",
+     "duration": 1.2,
+     "start": 21,
+     "end": 57
+    },
+    {
+     "label": "chest_beat",
+     "prompt": "A huge heavy stone giant slams the middle of the chest with one closed hand while the other arm swings back out wide, right, left, right, left, slow and powerful like a gorilla, the whole upper body rocking with each blow.",
+     "duration": 2.0,
+     "start": 57,
+     "end": 117
+    },
+    {
+     "label": "settle",
+     "prompt": "A huge heavy stone giant lowers the arms to the sides and stands tall and still.",
+     "duration": 1.1,
+     "start": 117,
+     "end": 150
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@14",
+    "fullbody:custom@30",
+    "fullbody:custom@35",
+    "fullbody:custom@40",
+    "fullbody:custom@45",
+    "fullbody:custom@50",
+    "fullbody:custom@66+yaw",
+    "fullbody:custom@72+yaw",
+    "fullbody:custom@80+yaw",
+    "fullbody:custom@86+yaw",
+    "fullbody:custom@94+yaw",
+    "fullbody:custom@100+yaw",
+    "fullbody:custom@108+yaw",
+    "fullbody:custom@111+yaw",
+    "fullbody:idle@149"
+   ]
+  },
+  {
+   "sample": "sample_02.json",
+   "variant": "sparse",
+   "seed": 101,
+   "npz": "kimodo_v1/kimodo_v1_00.npz",
+   "prompt": "A massive slow brute steps wide and crouches slightly, drawing a deep breath. | A massive slow brute leans back, face to the sky, bellowing with the arms opened out to both sides. | A massive slow brute drums on the middle of the chest, one closed hand after the other, each strike heavy and held for a moment, the torso rocking from side to side with every hit. | A massive slow brute drops the arms and stands firm.",
+   "segments": [
+    {
+     "label": "gather",
+     "prompt": "A massive slow brute steps wide and crouches slightly, drawing a deep breath.",
+     "duration": 0.7,
+     "start": 0,
+     "end": 21
+    },
+    {
+     "label": "roar",
+     "prompt": "A massive slow brute leans back, face to the sky, bellowing with the arms opened out to both sides.",
+     "duration": 1.2,
+     "start": 21,
+     "end": 57
+    },
+    {
+     "label": "chest_beat",
+     "prompt": "A massive slow brute drums on the middle of the chest, one closed hand after the other, each strike heavy and held for a moment, the torso rocking from side to side with every hit.",
+     "duration": 2.0,
+     "start": 57,
+     "end": 117
+    },
+    {
+     "label": "settle",
+     "prompt": "A massive slow brute drops the arms and stands firm.",
+     "duration": 1.1,
+     "start": 117,
+     "end": 150
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@32",
+    "fullbody:custom@46",
+    "fullbody:custom@68+yaw",
+    "fullbody:custom@82+yaw",
+    "fullbody:custom@96+yaw",
+    "fullbody:custom@110+yaw",
+    "fullbody:idle@149"
+   ]
+  },
+  {
+   "sample": "sample_03.json",
+   "variant": "sparse",
+   "seed": 101,
+   "npz": "kimodo_v1/kimodo_v1_01.npz",
+   "prompt": "A massive slow brute steps wide and crouches slightly, drawing a deep breath. | A massive slow brute leans back, face to the sky, bellowing with the arms opened out to both sides. | A massive slow brute drums on the middle of the chest, one closed hand after the other, each strike heavy and held for a moment, the torso rocking from side to side with every hit. | A massive slow brute drops the arms and stands firm.",
+   "segments": [
+    {
+     "label": "gather",
+     "prompt": "A massive slow brute steps wide and crouches slightly, drawing a deep breath.",
+     "duration": 0.7,
+     "start": 0,
+     "end": 21
+    },
+    {
+     "label": "roar",
+     "prompt": "A massive slow brute leans back, face to the sky, bellowing with the arms opened out to both sides.",
+     "duration": 1.2,
+     "start": 21,
+     "end": 57
+    },
+    {
+     "label": "chest_beat",
+     "prompt": "A massive slow brute drums on the middle of the chest, one closed hand after the other, each strike heavy and held for a moment, the torso rocking from side to side with every hit.",
+     "duration": 2.0,
+     "start": 57,
+     "end": 117
+    },
+    {
+     "label": "settle",
+     "prompt": "A massive slow brute drops the arms and stands firm.",
+     "duration": 1.1,
+     "start": 117,
+     "end": 150
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@32",
+    "fullbody:custom@46",
+    "fullbody:custom@68+yaw",
+    "fullbody:custom@82+yaw",
+    "fullbody:custom@96+yaw",
+    "fullbody:custom@110+yaw",
+    "fullbody:idle@149"
+   ]
+  },
+  {
+   "sample": "sample_04.json",
+   "variant": "rock",
+   "seed": 102,
+   "npz": "kimodo_v2/kimodo_v2_00.npz",
+   "prompt": "A giant made of rock bends the knees and curls forward slowly, loading its weight. | A giant made of rock arches backward with the face turned up to the sky, howling, both arms held out low and wide. | A giant made of rock beats its own chest like a gorilla, right arm then left arm, each arm swinging in from far out at the side and landing hard on the breastbone. | A giant made of rock lets the arms sink to the sides and rises slowly to a still stance.",
+   "segments": [
+    {
+     "label": "gather",
+     "prompt": "A giant made of rock bends the knees and curls forward slowly, loading its weight.",
+     "duration": 0.7,
+     "start": 0,
+     "end": 21
+    },
+    {
+     "label": "roar",
+     "prompt": "A giant made of rock arches backward with the face turned up to the sky, howling, both arms held out low and wide.",
+     "duration": 1.2,
+     "start": 21,
+     "end": 57
+    },
+    {
+     "label": "chest_beat",
+     "prompt": "A giant made of rock beats its own chest like a gorilla, right arm then left arm, each arm swinging in from far out at the side and landing hard on the breastbone.",
+     "duration": 2.0,
+     "start": 57,
+     "end": 117
+    },
+    {
+     "label": "settle",
+     "prompt": "A giant made of rock lets the arms sink to the sides and rises slowly to a still stance.",
+     "duration": 1.1,
+     "start": 117,
+     "end": 150
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@14",
+    "fullbody:custom@30",
+    "fullbody:custom@40",
+    "fullbody:custom@50",
+    "fullbody:custom@66+yaw",
+    "fullbody:custom@71+yaw",
+    "fullbody:custom@80+yaw",
+    "fullbody:custom@85+yaw",
+    "fullbody:custom@94+yaw",
+    "fullbody:custom@99+yaw",
+    "fullbody:custom@108+yaw",
+    "fullbody:custom@111+yaw",
+    "fullbody:idle@149"
+   ]
+  },
+  {
+   "sample": "sample_05.json",
+   "variant": "rock",
+   "seed": 102,
+   "npz": "kimodo_v2/kimodo_v2_01.npz",
+   "prompt": "A giant made of rock bends the knees and curls forward slowly, loading its weight. | A giant made of rock arches backward with the face turned up to the sky, howling, both arms held out low and wide. | A giant made of rock beats its own chest like a gorilla, right arm then left arm, each arm swinging in from far out at the side and landing hard on the breastbone. | A giant made of rock lets the arms sink to the sides and rises slowly to a still stance.",
+   "segments": [
+    {
+     "label": "gather",
+     "prompt": "A giant made of rock bends the knees and curls forward slowly, loading its weight.",
+     "duration": 0.7,
+     "start": 0,
+     "end": 21
+    },
+    {
+     "label": "roar",
+     "prompt": "A giant made of rock arches backward with the face turned up to the sky, howling, both arms held out low and wide.",
+     "duration": 1.2,
+     "start": 21,
+     "end": 57
+    },
+    {
+     "label": "chest_beat",
+     "prompt": "A giant made of rock beats its own chest like a gorilla, right arm then left arm, each arm swinging in from far out at the side and landing hard on the breastbone.",
+     "duration": 2.0,
+     "start": 57,
+     "end": 117
+    },
+    {
+     "label": "settle",
+     "prompt": "A giant made of rock lets the arms sink to the sides and rises slowly to a still stance.",
+     "duration": 1.1,
+     "start": 117,
+     "end": 150
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@14",
+    "fullbody:custom@30",
+    "fullbody:custom@40",
+    "fullbody:custom@50",
+    "fullbody:custom@66+yaw",
+    "fullbody:custom@71+yaw",
+    "fullbody:custom@80+yaw",
+    "fullbody:custom@85+yaw",
+    "fullbody:custom@94+yaw",
+    "fullbody:custom@99+yaw",
+    "fullbody:custom@108+yaw",
+    "fullbody:custom@111+yaw",
+    "fullbody:idle@149"
+   ]
+  }
+ ]
+}
