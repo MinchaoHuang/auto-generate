@@ -100,6 +100,18 @@ def _in_place(c: Candidate) -> None:
     c.root = [[r[0] - (b[0] - a[0]) * f / n, r[1], r[2] - (b[2] - a[2]) * f / n] for f, r in enumerate(c.root)]
 
 
+def _level_root(c: Candidate, run_dir: Path) -> float:
+    """转骨架时"上"取的是静止姿势胯到头的方向，对 Kimodo 骨架歪了约 2.7°，往前走就会越走越高
+    （原始数据里脚一直贴地）。实验组的后处理会压回去，对照组没有后处理，这里按真正的竖直方向算高度。
+    开考后加的（2026-12-22）。返回最大改动（stud）。"""
+    from animgen.tools.mixamo import _world_basis
+
+    C = _world_basis(_load(sorted(run_dir.glob("sample_*.json"))[0])["rest"])
+    d = [C[0][1] * r[0] + (C[1][1] - 1) * r[1] + C[2][1] * r[2] for r in c.root]
+    c.root = [[r[0], round(r[1] + e, 4), r[2]] for r, e in zip(c.root, d)]
+    return max(map(abs, d))
+
+
 def control(cfg: Config, items: list[dict[str, Any]], verbose: bool = True) -> list[str]:
     from animgen.tools.generators import make_generators
     from animgen.tools.hard_check import hard_check
@@ -119,6 +131,7 @@ def control(cfg: Config, items: list[dict[str, Any]], verbose: bool = True) -> l
         if not (out / "preview.json").exists():
             caps = {}
             for c in [conform(c, spec, {}) for c in gen.generate(spec, N, seed=0)]:
+                _level_root(c, cfg.resolve("library_dir") / "kimodo_runs" / spec.clip / "r0")
                 if x.get("loop"):
                     _in_place(c)
                 steps._dump(out / "candidates" / f"{c.id}.json", c.to_dict())
