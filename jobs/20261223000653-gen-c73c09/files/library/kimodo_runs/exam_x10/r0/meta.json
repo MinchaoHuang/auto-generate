@@ -1,0 +1,218 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "seed": 0,
+ "n": 6,
+ "duration": 3.0,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "variant": "seg_whip",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_00.npz",
+   "prompt": "A person bends the knees slightly and winds the right arm back to the right side, ready to spin. | A person spins one full turn to the left on the left foot with the right arm trailing outstretched, then lashes the right arm forward like cracking a long whip and stops facing forward. | A person lowers the arms smoothly, steps back and stands relaxed.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A person bends the knees slightly and winds the right arm back to the right side, ready to spin.",
+     "duration": 0.6,
+     "start": 0,
+     "end": 18
+    },
+    {
+     "label": "spin_lash",
+     "prompt": "A person spins one full turn to the left on the left foot with the right arm trailing outstretched, then lashes the right arm forward like cracking a long whip and stops facing forward.",
+     "duration": 1.4,
+     "start": 18,
+     "end": 60
+    },
+    {
+     "label": "recover",
+     "prompt": "A person lowers the arms smoothly, steps back and stands relaxed.",
+     "duration": 1.0,
+     "start": 60,
+     "end": 90
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@12+yaw",
+    "fullbody:custom@24+yaw",
+    "fullbody:custom@30+yaw",
+    "fullbody:custom@36+yaw",
+    "fullbody:custom@42+yaw",
+    "fullbody:custom@48+yaw",
+    "fullbody:custom@49+yaw",
+    "fullbody:custom@54+yaw",
+    "fullbody:custom@70+yaw",
+    "fullbody:idle@89"
+   ]
+  },
+  {
+   "sample": "sample_01.json",
+   "variant": "seg_whip",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_01.npz",
+   "prompt": "A person bends the knees slightly and winds the right arm back to the right side, ready to spin. | A person spins one full turn to the left on the left foot with the right arm trailing outstretched, then lashes the right arm forward like cracking a long whip and stops facing forward. | A person lowers the arms smoothly, steps back and stands relaxed.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A person bends the knees slightly and winds the right arm back to the right side, ready to spin.",
+     "duration": 0.6,
+     "start": 0,
+     "end": 18
+    },
+    {
+     "label": "spin_lash",
+     "prompt": "A person spins one full turn to the left on the left foot with the right arm trailing outstretched, then lashes the right arm forward like cracking a long whip and stops facing forward.",
+     "duration": 1.4,
+     "start": 18,
+     "end": 60
+    },
+    {
+     "label": "recover",
+     "prompt": "A person lowers the arms smoothly, steps back and stands relaxed.",
+     "duration": 1.0,
+     "start": 60,
+     "end": 90
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@12+yaw",
+    "fullbody:custom@24+yaw",
+    "fullbody:custom@30+yaw",
+    "fullbody:custom@36+yaw",
+    "fullbody:custom@42+yaw",
+    "fullbody:custom@48+yaw",
+    "fullbody:custom@49+yaw",
+    "fullbody:custom@54+yaw",
+    "fullbody:custom@70+yaw",
+    "fullbody:idle@89"
+   ]
+  },
+  {
+   "sample": "sample_02.json",
+   "variant": "seg_flow",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_00.npz",
+   "prompt": "A water mage sinks a little and sweeps the right arm back behind the body to gather momentum. | A water mage whirls around in a complete circle in place, the extended right arm following the turn in a flowing arc, and flings it out to the front at chest height. | A water mage lets the arms float down and returns to a calm standing pose.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A water mage sinks a little and sweeps the right arm back behind the body to gather momentum.",
+     "duration": 0.6,
+     "start": 0,
+     "end": 18
+    },
+    {
+     "label": "spin_lash",
+     "prompt": "A water mage whirls around in a complete circle in place, the extended right arm following the turn in a flowing arc, and flings it out to the front at chest height.",
+     "duration": 1.4,
+     "start": 18,
+     "end": 60
+    },
+    {
+     "label": "recover",
+     "prompt": "A water mage lets the arms float down and returns to a calm standing pose.",
+     "duration": 1.0,
+     "start": 60,
+     "end": 90
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@12+yaw",
+    "fullbody:custom@24+yaw",
+    "fullbody:custom@30+yaw",
+    "fullbody:custom@36+yaw",
+    "fullbody:custom@42+yaw",
+    "fullbody:custom@48+yaw",
+    "fullbody:custom@49+yaw",
+    "fullbody:custom@54+yaw",
+    "fullbody:custom@70+yaw",
+    "fullbody:idle@89"
+   ]
+  },
+  {
+   "sample": "sample_03.json",
+   "variant": "seg_flow",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_01.npz",
+   "prompt": "A water mage sinks a little and sweeps the right arm back behind the body to gather momentum. | A water mage whirls around in a complete circle in place, the extended right arm following the turn in a flowing arc, and flings it out to the front at chest height. | A water mage lets the arms float down and returns to a calm standing pose.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A water mage sinks a little and sweeps the right arm back behind the body to gather momentum.",
+     "duration": 0.6,
+     "start": 0,
+     "end": 18
+    },
+    {
+     "label": "spin_lash",
+     "prompt": "A water mage whirls around in a complete circle in place, the extended right arm following the turn in a flowing arc, and flings it out to the front at chest height.",
+     "duration": 1.4,
+     "start": 18,
+     "end": 60
+    },
+    {
+     "label": "recover",
+     "prompt": "A water mage lets the arms float down and returns to a calm standing pose.",
+     "duration": 1.0,
+     "start": 60,
+     "end": 90
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@12+yaw",
+    "fullbody:custom@24+yaw",
+    "fullbody:custom@30+yaw",
+    "fullbody:custom@36+yaw",
+    "fullbody:custom@42+yaw",
+    "fullbody:custom@48+yaw",
+    "fullbody:custom@49+yaw",
+    "fullbody:custom@54+yaw",
+    "fullbody:custom@70+yaw",
+    "fullbody:idle@89"
+   ]
+  },
+  {
+   "sample": "sample_04.json",
+   "variant": "single",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_00.npz",
+   "prompt": "A person winds up, spins one full turn to the left in place with the right arm outstretched, and uses the momentum to lash the right arm forward like a whip, then relaxes to standing.",
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@12+yaw",
+    "fullbody:custom@24+yaw",
+    "fullbody:custom@30+yaw",
+    "fullbody:custom@36+yaw",
+    "fullbody:custom@42+yaw",
+    "fullbody:custom@48+yaw",
+    "fullbody:custom@49+yaw",
+    "fullbody:custom@54+yaw",
+    "fullbody:idle@89"
+   ]
+  },
+  {
+   "sample": "sample_05.json",
+   "variant": "single",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_01.npz",
+   "prompt": "A person winds up, spins one full turn to the left in place with the right arm outstretched, and uses the momentum to lash the right arm forward like a whip, then relaxes to standing.",
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@12+yaw",
+    "fullbody:custom@24+yaw",
+    "fullbody:custom@30+yaw",
+    "fullbody:custom@36+yaw",
+    "fullbody:custom@42+yaw",
+    "fullbody:custom@48+yaw",
+    "fullbody:custom@49+yaw",
+    "fullbody:custom@54+yaw",
+    "fullbody:idle@89"
+   ]
+  }
+ ]
+}
