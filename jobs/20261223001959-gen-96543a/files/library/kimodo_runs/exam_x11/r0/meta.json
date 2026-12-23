@@ -1,0 +1,286 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "seed": 0,
+ "n": 6,
+ "duration": 3.5,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "variant": "full",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_00.npz",
+   "prompt": "A person is struck by a lightning bolt, the whole body snaps rigid with the back arched and both arms flung out stiffly, then the body convulses violently with fast jerky spasms while standing. | A person loses all strength, the knees buckle and the person drops straight down onto both knees. | A person slumps forward on both knees with the head hanging, propped on both hands on the ground, and stays there exhausted.",
+   "segments": [
+    {
+     "label": "shock",
+     "prompt": "A person is struck by a lightning bolt, the whole body snaps rigid with the back arched and both arms flung out stiffly, then the body convulses violently with fast jerky spasms while standing.",
+     "duration": 1.5,
+     "start": 0,
+     "end": 45
+    },
+    {
+     "label": "collapse",
+     "prompt": "A person loses all strength, the knees buckle and the person drops straight down onto both knees.",
+     "duration": 0.8,
+     "start": 45,
+     "end": 69
+    },
+    {
+     "label": "slump",
+     "prompt": "A person slumps forward on both knees with the head hanging, propped on both hands on the ground, and stays there exhausted.",
+     "duration": 1.2,
+     "start": 69,
+     "end": 105
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@9",
+    "fullbody:custom@12",
+    "fullbody:custom@18+yaw",
+    "fullbody:custom@23+yaw",
+    "fullbody:custom@28+yaw",
+    "fullbody:custom@33+yaw",
+    "fullbody:custom@39+yaw",
+    "fullbody:custom@54",
+    "fullbody:custom@63",
+    "fullbody:custom@78",
+    "fullbody:custom@83",
+    "fullbody:custom@88",
+    "fullbody:custom@93",
+    "fullbody:custom@98",
+    "fullbody:custom@104"
+   ]
+  },
+  {
+   "sample": "sample_01.json",
+   "variant": "full",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_01.npz",
+   "prompt": "A person is struck by a lightning bolt, the whole body snaps rigid with the back arched and both arms flung out stiffly, then the body convulses violently with fast jerky spasms while standing. | A person loses all strength, the knees buckle and the person drops straight down onto both knees. | A person slumps forward on both knees with the head hanging, propped on both hands on the ground, and stays there exhausted.",
+   "segments": [
+    {
+     "label": "shock",
+     "prompt": "A person is struck by a lightning bolt, the whole body snaps rigid with the back arched and both arms flung out stiffly, then the body convulses violently with fast jerky spasms while standing.",
+     "duration": 1.5,
+     "start": 0,
+     "end": 45
+    },
+    {
+     "label": "collapse",
+     "prompt": "A person loses all strength, the knees buckle and the person drops straight down onto both knees.",
+     "duration": 0.8,
+     "start": 45,
+     "end": 69
+    },
+    {
+     "label": "slump",
+     "prompt": "A person slumps forward on both knees with the head hanging, propped on both hands on the ground, and stays there exhausted.",
+     "duration": 1.2,
+     "start": 69,
+     "end": 105
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@9",
+    "fullbody:custom@12",
+    "fullbody:custom@18+yaw",
+    "fullbody:custom@23+yaw",
+    "fullbody:custom@28+yaw",
+    "fullbody:custom@33+yaw",
+    "fullbody:custom@39+yaw",
+    "fullbody:custom@54",
+    "fullbody:custom@63",
+    "fullbody:custom@78",
+    "fullbody:custom@83",
+    "fullbody:custom@88",
+    "fullbody:custom@93",
+    "fullbody:custom@98",
+    "fullbody:custom@104"
+   ]
+  },
+  {
+   "sample": "sample_02.json",
+   "variant": "slump_on_heels",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_00.npz",
+   "prompt": "A person gets electrocuted, freezing stiff with the chest thrown open and the arms spread wide, then shaking uncontrollably in sharp quick twitches from head to legs. | A person goes limp as both knees give way and the person falls heavily to a kneeling position. | A person kneels on the ground sagging forward, arms hanging limp at the sides and head drooping, barely moving.",
+   "segments": [
+    {
+     "label": "shock",
+     "prompt": "A person gets electrocuted, freezing stiff with the chest thrown open and the arms spread wide, then shaking uncontrollably in sharp quick twitches from head to legs.",
+     "duration": 1.5,
+     "start": 0,
+     "end": 45
+    },
+    {
+     "label": "collapse",
+     "prompt": "A person goes limp as both knees give way and the person falls heavily to a kneeling position.",
+     "duration": 0.8,
+     "start": 45,
+     "end": 69
+    },
+    {
+     "label": "slump",
+     "prompt": "A person kneels on the ground sagging forward, arms hanging limp at the sides and head drooping, barely moving.",
+     "duration": 1.2,
+     "start": 69,
+     "end": 105
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@9",
+    "fullbody:custom@12",
+    "fullbody:custom@18+yaw",
+    "fullbody:custom@23+yaw",
+    "fullbody:custom@28+yaw",
+    "fullbody:custom@33+yaw",
+    "fullbody:custom@39+yaw",
+    "fullbody:custom@54",
+    "fullbody:custom@63",
+    "fullbody:custom@78",
+    "fullbody:custom@83",
+    "fullbody:custom@88",
+    "fullbody:custom@93",
+    "fullbody:custom@98",
+    "fullbody:custom@104"
+   ]
+  },
+  {
+   "sample": "sample_03.json",
+   "variant": "slump_on_heels",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_01.npz",
+   "prompt": "A person gets electrocuted, freezing stiff with the chest thrown open and the arms spread wide, then shaking uncontrollably in sharp quick twitches from head to legs. | A person goes limp as both knees give way and the person falls heavily to a kneeling position. | A person kneels on the ground sagging forward, arms hanging limp at the sides and head drooping, barely moving.",
+   "segments": [
+    {
+     "label": "shock",
+     "prompt": "A person gets electrocuted, freezing stiff with the chest thrown open and the arms spread wide, then shaking uncontrollably in sharp quick twitches from head to legs.",
+     "duration": 1.5,
+     "start": 0,
+     "end": 45
+    },
+    {
+     "label": "collapse",
+     "prompt": "A person goes limp as both knees give way and the person falls heavily to a kneeling position.",
+     "duration": 0.8,
+     "start": 45,
+     "end": 69
+    },
+    {
+     "label": "slump",
+     "prompt": "A person kneels on the ground sagging forward, arms hanging limp at the sides and head drooping, barely moving.",
+     "duration": 1.2,
+     "start": 69,
+     "end": 105
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@9",
+    "fullbody:custom@12",
+    "fullbody:custom@18+yaw",
+    "fullbody:custom@23+yaw",
+    "fullbody:custom@28+yaw",
+    "fullbody:custom@33+yaw",
+    "fullbody:custom@39+yaw",
+    "fullbody:custom@54",
+    "fullbody:custom@63",
+    "fullbody:custom@78",
+    "fullbody:custom@83",
+    "fullbody:custom@88",
+    "fullbody:custom@93",
+    "fullbody:custom@98",
+    "fullbody:custom@104"
+   ]
+  },
+  {
+   "sample": "sample_04.json",
+   "variant": "free_spasm",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_00.npz",
+   "prompt": "A person is struck by a lightning bolt, the whole body snaps rigid with the back arched and both arms flung out stiffly, then the body convulses violently with fast jerky spasms while standing. | A person loses all strength, the knees buckle and the person drops straight down onto both knees. | A person slumps forward on both knees with the head hanging, propped on both hands on the ground, and stays there exhausted.",
+   "segments": [
+    {
+     "label": "shock",
+     "prompt": "A person is struck by a lightning bolt, the whole body snaps rigid with the back arched and both arms flung out stiffly, then the body convulses violently with fast jerky spasms while standing.",
+     "duration": 1.5,
+     "start": 0,
+     "end": 45
+    },
+    {
+     "label": "collapse",
+     "prompt": "A person loses all strength, the knees buckle and the person drops straight down onto both knees.",
+     "duration": 0.8,
+     "start": 45,
+     "end": 69
+    },
+    {
+     "label": "slump",
+     "prompt": "A person slumps forward on both knees with the head hanging, propped on both hands on the ground, and stays there exhausted.",
+     "duration": 1.2,
+     "start": 69,
+     "end": 105
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@9",
+    "fullbody:custom@18+yaw",
+    "fullbody:custom@26+yaw",
+    "fullbody:custom@34+yaw",
+    "fullbody:custom@63",
+    "fullbody:custom@80",
+    "fullbody:custom@86",
+    "fullbody:custom@92",
+    "fullbody:custom@98",
+    "fullbody:custom@104"
+   ]
+  },
+  {
+   "sample": "sample_05.json",
+   "variant": "free_spasm",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_01.npz",
+   "prompt": "A person is struck by a lightning bolt, the whole body snaps rigid with the back arched and both arms flung out stiffly, then the body convulses violently with fast jerky spasms while standing. | A person loses all strength, the knees buckle and the person drops straight down onto both knees. | A person slumps forward on both knees with the head hanging, propped on both hands on the ground, and stays there exhausted.",
+   "segments": [
+    {
+     "label": "shock",
+     "prompt": "A person is struck by a lightning bolt, the whole body snaps rigid with the back arched and both arms flung out stiffly, then the body convulses violently with fast jerky spasms while standing.",
+     "duration": 1.5,
+     "start": 0,
+     "end": 45
+    },
+    {
+     "label": "collapse",
+     "prompt": "A person loses all strength, the knees buckle and the person drops straight down onto both knees.",
+     "duration": 0.8,
+     "start": 45,
+     "end": 69
+    },
+    {
+     "label": "slump",
+     "prompt": "A person slumps forward on both knees with the head hanging, propped on both hands on the ground, and stays there exhausted.",
+     "duration": 1.2,
+     "start": 69,
+     "end": 105
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@9",
+    "fullbody:custom@18+yaw",
+    "fullbody:custom@26+yaw",
+    "fullbody:custom@34+yaw",
+    "fullbody:custom@63",
+    "fullbody:custom@80",
+    "fullbody:custom@86",
+    "fullbody:custom@92",
+    "fullbody:custom@98",
+    "fullbody:custom@104"
+   ]
+  }
+ ]
+}
