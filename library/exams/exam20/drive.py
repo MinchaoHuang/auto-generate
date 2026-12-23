@@ -25,6 +25,7 @@ def want(key, f):
 def cli(*a, name):
     t = time.time()
     with open(R/'logs'/f'{name}.log', 'a') as fh: rc = subprocess.run([sys.executable, '-m', 'animgen', '--config', CFG, *a], stdout=fh, stderr=subprocess.STDOUT).returncode
+    if rc: time.sleep(30)
     log('done', name, 'rc', rc, round(time.time()-t), 's'); return rc
 def auto(x):
     p = R/exam.full_clip(x)/'auto.json'; return json.loads(p.read_text()) if p.exists() else None
