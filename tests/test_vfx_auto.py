@@ -6,6 +6,8 @@ import unittest
 from pathlib import Path
 
 from animgen.config import REPO_ROOT
+from animgen.datatypes import MotionSpec
+from animgen.tools.generators import KimodoGenerator
 from animgen import steps
 from animgen.vfx_auto import classify, detect_beats, plan_from_beats, vfx_auto
 from animgen.vfx_recipes import expand, list_recipes
@@ -98,15 +100,17 @@ class BeatTest(unittest.TestCase):
         self.assertTrue(out["effects"])
 
     def test_does_not_overwrite_final_plan(self):
-        tmp = Path(tempfile.mkdtemp())
-        src = REPO_ROOT / "out" / "mvp4_aura_power_showcase"
-        if not (src / "candidates").exists():
-            self.skipTest("没有本地候选")
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        tmp = Path(temp.name)
+        # Use the checked-in motion run, independent of local preview output.
+        spec = MotionSpec.from_dict(json.loads((REPO_ROOT/"library/specs/mvp4_aura_power_showcase.json").read_text()))
+        cand = KimodoGenerator().generate(spec, 3, seed=0)[2]
+        cid = cand.id
         out_dir, lib = tmp / "out", tmp / "library"
         clip = out_dir / "x"
         (clip / "candidates").mkdir(parents=True)
-        cid = "mvp4_aura_power_showcase_r0_c2"
-        (clip / "candidates" / f"{cid}.json").write_text((src / "candidates" / f"{cid}.json").read_text())
+        (clip / "candidates" / f"{cid}.json").write_text(json.dumps(cand.to_dict()))
         (clip / "selected.json").write_text(json.dumps({"candidate": cid, "text": "获得新光环的力量展示", "category": "emote"}))
         (lib / "vfx_plans").mkdir(parents=True)
         (lib / "vfx_plans" / "x.json").write_text(json.dumps({"markers": [], "effects": []}))

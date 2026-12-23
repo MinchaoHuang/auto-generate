@@ -67,6 +67,8 @@ class TestMesh(unittest.TestCase):
                 self.assertTrue(0 < info["triangles"] <= info["budget"])
                 self.assertEqual(info["bad_geometry"] + info["bad_uv"] + info["overlap_faces"], 0)
                 self.assertEqual(len(info["materials"]), 6)
+                # Losing UV selection before packing dropped the staff from .318 to .224.
+                self.assertGreater(info["uv_area"], .25)
                 self.assertEqual((dest/"staff.glb").read_bytes()[:4], b"glTF")
                 self.assertEqual(info["sockets_z_up"]["GripSocket"], [0, 0, 0])
                 self.assertFalse((dest/"preview.png").exists())

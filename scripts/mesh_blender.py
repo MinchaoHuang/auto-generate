@@ -1,4 +1,4 @@
-"""Build, inspect and re-import an Emberfall staff in background Blender."""
+"""Build, inspect and re-import a mesh assembly in background Blender."""
 import json
 import math
 import sys
@@ -9,7 +9,7 @@ import bpy
 from mathutils import Vector, Matrix
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from staff import make_staff
+from mesh_ops import assembly
 
 
 def select(objects):
@@ -39,20 +39,25 @@ def game_copy(sources, name):
         bpy.context.collection.objects.link(ob)
         copies.append(ob)
     select(copies)
-    bpy.ops.object.join()
+    if len(copies) > 1:
+        bpy.ops.object.join()
     ob = copies[0]
     ob.name = name
     data = ob.data
     while data.uv_layers:
         data.uv_layers.remove(data.uv_layers[0])
     data.uv_layers.new(name="UVMap")
+    # Keep the UV selection in sync with selected faces through projection and packing.
+    bpy.context.scene.tool_settings.use_uv_select_sync = True
     bpy.ops.object.mode_set(mode="EDIT")
     bpy.ops.mesh.select_all(action="SELECT")
     bpy.ops.uv.smart_project(angle_limit=math.radians(39), island_margin=.002, scale_to_bounds=True)
-    bpy.ops.uv.average_islands_scale()
-    bpy.ops.uv.pack_islands(rotate=True, rotate_method="ANY", margin=.001, margin_method="FRACTION",
-                            shape_method="CONCAVE")
-    bpy.context.scene.tool_settings.use_uv_select_sync = True
+    # Smart Project already packs a single object's UVs. Reserve the expensive
+    # second pass for a joined atlas, where disconnected pieces differ in scale.
+    if len(copies) > 1:
+        bpy.ops.uv.average_islands_scale()
+        bpy.ops.uv.pack_islands(rotate=True, rotate_method="ANY", margin=.001, margin_method="FRACTION",
+                                shape_method="CONCAVE")
     bpy.ops.mesh.select_mode(type="FACE")
     bpy.ops.mesh.select_all(action="DESELECT")
     bpy.ops.uv.select_overlap(extend=False)
@@ -75,11 +80,12 @@ def pbr(mat):
 def inspect(objects, sockets, budget):
     bpy.context.view_layer.update()
     triangles = bad_uv = bad_geo = 0
-    area = 0
+    areas = {}
     bounds = []
     materials = {}
     for ob in objects:
         mesh = ob.data
+        area = 0
         if len(mesh.uv_layers) != 1:
             raise ValueError(f"{ob.name}: expected one UV map")
         uv = mesh.uv_layers.active.data
@@ -96,6 +102,7 @@ def inspect(objects, sockets, budget):
                 bad_uv += 1
             if not t.area > 1e-11:
                 bad_geo += 1
+        areas[ob.name] = round(area, 5)
     if not 0 < triangles <= budget:
         raise ValueError(f"triangle count {triangles} outside budget 1..{budget}")
     if bad_uv or bad_geo:
@@ -104,8 +111,8 @@ def inspect(objects, sockets, budget):
         ob = bpy.context.scene.objects.get(name)
         if ob is None or (ob.matrix_world.translation - Vector(pos)).length > 1e-5:
             raise ValueError(f"Socket mismatch: {name}")
-    return {"triangles": triangles, "materials": materials, "bad_uv": bad_uv,
-            "bad_geometry": bad_geo, "uv_area": round(area, 5),
+    return {"nodes": sorted(areas), "triangles": triangles, "materials": materials, "bad_uv": bad_uv,
+            "bad_geometry": bad_geo, "uv_area": round(sum(areas.values()), 5), "uv_area_per_node": areas,
             "bounds": [[round(op(axis), 5) for axis in zip(*bounds)] for op in (min, max)]}
 
 
@@ -113,7 +120,14 @@ def main(folder, render):
     recipe = json.loads((folder/"recipe.json").read_text())
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.preferences.filepaths.save_version = 0
-    sockets = make_staff(recipe)
+    separate = recipe.get("kind") == "assembly"
+    if separate:
+        sockets = assembly(recipe)
+        stem = "asset"
+    else:
+        from staff import make_staff
+        sockets = make_staff(recipe)
+        stem = "staff"
     sources = [o for o in bpy.context.scene.objects if not o.hide_render]
     anchors = []
     for name, loc in sockets.items():
@@ -123,10 +137,19 @@ def main(folder, render):
         bpy.context.collection.objects.link(ob)
         anchors.append(ob)
     bpy.context.view_layer.update()
-    asset, overlap = game_copy(sources, recipe["id"])
-    stats = inspect([asset], sockets, recipe["triangle_budget"])
-    select([asset, *anchors])
-    bpy.ops.export_scene.gltf(filepath=str(folder/"staff.glb"), export_format="GLB", use_selection=True,
+    assets, overlap = [], 0
+    groups = [(src.name, [src]) for src in sources] if separate else [(recipe["id"], sources)]
+    for name, members in groups:
+        if separate:
+            members[0].name = "Source." + name
+        asset, count = game_copy(members, name)
+        assets.append(asset)
+        overlap += count
+    stats = inspect(assets, sockets, recipe["triangle_budget"])
+    if separate and stats["nodes"] != sorted(p["id"] for p in recipe["parts"]):
+        raise ValueError("Part names lost during conversion")
+    select([*assets, *anchors])
+    bpy.ops.export_scene.gltf(filepath=str(folder/f"{stem}.glb"), export_format="GLB", use_selection=True,
                               export_texcoords=True, export_yup=True, export_materials="EXPORT")
     # Keep the two representations separate so the artist can isolate either collection.
     def group(name, members):
@@ -139,31 +162,30 @@ def main(folder, render):
 
     group("01 • Editable", sources)
     group("02 • Sockets", anchors)
-    baked = group("03 • Game UV", [asset])
+    baked = group("03 • Game UV", assets)
     baked.hide_render = True
     bpy.context.view_layer.update()
     bpy.context.view_layer.layer_collection.children[baked.name].hide_viewport = True
     curves = sum(o.type == "CURVE" for o in sources)
-    setup_studio(asset, folder, False)
-    bpy.ops.wm.save_as_mainfile(filepath=str(folder/"staff.blend"))
+    setup_studio(assets, folder, False, separate)
+    bpy.ops.wm.save_as_mainfile(filepath=str(folder/f"{stem}.blend"))
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    bpy.ops.import_scene.gltf(filepath=str(folder/"staff.glb"))
+    bpy.ops.import_scene.gltf(filepath=str(folder/f"{stem}.glb"))
     imported = [ob for ob in bpy.context.scene.objects if ob.type == "MESH"]
     check = inspect(imported, sockets, recipe["triangle_budget"])
     if stats != check:
         raise ValueError(f"GLB round-trip mismatch: {stats} -> {check}")
     if render:
         # The previews show what survives the GLB, including the curves baked to triangles.
-        ob, = imported
-        setup_studio(ob, folder, True)
+        setup_studio(imported, folder, True, separate)
     report = {"id": recipe["id"], "blender": bpy.app.version_string, "curves": curves,
               "source_parts": len(sources), "budget": recipe["triangle_budget"],
               "sockets_z_up": sockets, "glb_round_trip": True, "overlap_faces": overlap, **check}
     (folder/"report.json").write_text(json.dumps(report, indent=2) + "\n")
 
 
-def setup_studio(asset, folder, render):
+def setup_studio(assets, folder, render, separate):
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     scene.cycles.samples = 12
@@ -180,7 +202,10 @@ def setup_studio(asset, folder, render):
     bpy.context.collection.objects.link(camera)
     camera.data.type = "ORTHO"
     scene.camera = camera
-    subject = Vector((0, 0, 1.1))
+    coords = [ob.matrix_world @ v.co for ob in assets for v in ob.data.vertices]
+    box = [Vector([fn(axis) for axis in zip(*coords)]) for fn in (min, max)]
+    subject = (box[0] + box[1])/2 if separate else Vector((0, 0, 1.1))
+    scale = max(box[1] - box[0])/4 if separate else 1
     for name, loc, color, power, size in [
         ("Silk", (-3, -4, 5), (1, .87, .69), 490, 4),
         ("Ice", (4, -2, 1), (.43, .72, 1), 315, 3),
@@ -191,11 +216,17 @@ def setup_studio(asset, folder, render):
         light.color, light.energy, light.size = color, power, size
         ob = bpy.data.objects.new(name, light)
         bpy.context.collection.objects.link(ob)
-        ob.location = loc
+        if separate:
+            ob.location = subject + Vector(loc)*scale
+            light.energy *= scale**2
+            light.size *= scale
+        else:
+            ob.location = loc
         ob.rotation_euler = (subject - ob.location).to_track_quat("-Z", "Y").to_euler()
         ob.hide_set(True)
 
-    bpy.ops.mesh.primitive_plane_add(size=80, location=(0, 3.4, 0), rotation=(math.pi/2, 0, 0))
+    backdrop = subject + Vector((0, 5*scale, 0)) if separate else (0, 3.4, 0)
+    bpy.ops.mesh.primitive_plane_add(size=80*scale, location=backdrop, rotation=(math.pi/2, 0, 0))
     plane = bpy.context.object
     plane.name = "Seamless"
     mat = bpy.data.materials.new("Backdrop")
@@ -211,14 +242,18 @@ def setup_studio(asset, folder, render):
         scene.render.resolution_x, scene.render.resolution_y = width, height
         angle = math.radians(12 if detail else 52)
         aim = Vector((-.42 if detail else -.18, 1, -.15))
+        if separate:
+            angle = 0
+            aim = Vector((.7, 1, -.45) if detail else (-.55, 1, -.36))
         rot = aim.to_track_quat("-Z", "Y").to_matrix() @ Matrix.Rotation(angle, 3, "Z")
-        local = [rot.transposed() @ (asset.matrix_world @ v.co) for v in asset.data.vertices
-                 if not detail or (asset.matrix_world @ v.co).z >= 1]
+        local = [rot.transposed() @ p for p in coords if separate or not detail or p.z >= 1]
         lo = Vector([min(axis) for axis in zip(*local)])
         hi = Vector([max(axis) for axis in zip(*local)])
         camera.data.ortho_scale = max(hi.x-lo.x, (hi.y-lo.y)*width/height)*1.1
         camera.rotation_euler = rot.to_euler()
-        camera.location = rot @ ((lo+hi)/2 + Vector((0, 0, 12)))
+        camera.data.clip_start = .005*scale
+        camera.data.clip_end = 100*scale
+        camera.location = rot @ ((lo+hi)/2 + Vector((0, 0, 12*scale)))
         if render:
             scene.render.filepath = str(folder/("detail.png" if detail else "preview.png"))
             bpy.ops.render.render(write_still=True)

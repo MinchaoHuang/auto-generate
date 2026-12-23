@@ -1,0 +1,25 @@
+{
+  "kind": "assembly",
+  "id": "Chest",
+  "triangle_budget": 5000,
+  "materials": {
+    "Wood": {"color": "#9A4629", "metallic": 0, "roughness": 0.56},
+    "Walnut": {"color": "#492733", "metallic": 0, "roughness": 0.46},
+    "Brass": {"color": "#EDB55B", "metallic": 0.72, "roughness": 0.29},
+    "Jade": {"color": "#1CE7D5", "metallic": 0.28, "roughness": 0.19}
+  },
+  "sockets": {
+    "Hinge": [0, 0.73, 1]
+  },
+  "parts": [
+    {"id": "Body", "op": "box", "size": [2.4,1.4,0.94], "at": [0,0,0.53], "material": "Wood", "bevel": 0.03},
+    {"id": "Plinth", "op": "box", "size": [2.5,1.48,0.12], "at": [0,0,0.06], "material": "Walnut", "bevel": 0.02},
+    {"id": "BandLeft", "op": "box", "size": [0.14,1.44,0.87], "at": [-0.89,0,0.55], "material": "Walnut", "bevel": 0.01},
+    {"id": "BandRight", "op": "box", "size": [0.14,1.44,0.87], "at": [0.89,0,0.55], "material": "Walnut", "bevel": 0.01},
+    {"id": "Lip", "op": "box", "size": [2.46,1.46,0.09], "at": [0,0,0.955], "material": "Brass", "bevel": 0.01},
+    {"id": "Lid", "op": "extrude", "polygon": [[-0.7,0],[0.7,0],[0.7,0.1],[0.64,0.24],[0.5,0.38],[0.28,0.47],[0,0.5],[-0.28,0.47],[-0.5,0.38],[-0.64,0.24],[-0.7,0.1]], "depth": 2.4, "rotation": [0,0,90], "at": [0,0,1], "material": "Wood"},
+    {"id": "HingePin", "op": "lathe", "profile": [[-1,0.07],[1,0.07]], "sides": 12, "rotation": [0,90,0], "at": [0,0.73,1], "material": "Brass"},
+    {"id": "Latch", "op": "extrude", "polygon": [[0,-0.15],[0.14,-0.04],[0.14,0.17],[-0.14,0.17],[-0.14,-0.04]], "depth": 0.1, "at": [0,-0.73,0.9], "material": "Brass"},
+    {"id": "Stone", "op": "lathe", "profile": [[0,0.08],[0.03,0.08],[0.065,0.045]], "sides": 8, "rotation": [90,0,0], "at": [0,-0.77,0.92], "material": "Jade"}
+  ]
+}

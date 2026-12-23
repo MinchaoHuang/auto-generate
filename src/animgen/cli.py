@@ -6,7 +6,8 @@
   animgen worker [--once]                    PC 上跑：处理 Mac 经 git 队列发来的 Kimodo 生成和修复任务
   animgen check                              检查 Blender、动作库、Studio 连接
   animgen context "<需求>"                    写 spec 用的参考（相似 spec、rubric、姿势、动作库）
-  animgen mesh [spec.json] [--style NAME] [--out DIR] [--no-render]   生成可编辑长杖、游戏网格和回读报告
+  animgen mesh [spec.json] [--patch FILE] [--out DIR] [--no-render]   参数化建模、局部改稿和 GLB 回读
+  animgen bench list|run|score|trace|compare       任务、回归、独立验收和配对比较
   animgen trial [--out DIR]                   生成 Emberfall 本地战斗试玩场景
   animgen geode [prop.json] [--hand Right|Left] [--studio]  生成本地试玩场景和脚本，可选编辑模式实拍
   animgen preview <spec.json>... [--seed N]  出候选 → 硬指标 → Studio 截帧 → 联系表 → 评审任务
@@ -32,7 +33,7 @@ import json
 import sys
 from pathlib import Path
 
-from animgen import steps
+from animgen import benchmark, steps
 from animgen.config import DEFAULT_CONFIG, load_config
 
 
@@ -55,10 +56,12 @@ def main(argv: list[str] | None = None) -> int:
     wk.add_argument("--poll", type=float, default=10)
     c = sub.add_parser("context", help="写 spec 用的参考")
     c.add_argument("request")
-    mesh = sub.add_parser("mesh", help="用 Blender 生成参数化长杖并回读 GLB")
+    benchmark.register(sub)
+    mesh = sub.add_parser("mesh", help="用 Blender 生成具名部件或长杖，回读 GLB")
     mesh.add_argument("spec", type=Path, nargs="?")
     mesh.add_argument("--out", type=Path)
-    mesh.add_argument("--style")
+    mesh.add_argument("--style", help="指定长杖配色")
+    mesh.add_argument("--patch", type=Path, help="只修改一个具名部件的几何参数")
     mesh.add_argument("--no-render", action="store_true")
     trial = sub.add_parser("trial", help="生成本地战斗试玩场景")
     trial.add_argument("--out", type=Path)
@@ -129,11 +132,18 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if all(ok for ok, _ in res) else 1
     if a.cmd == "context":
         _print(steps.context(cfg, a.request))
+    elif a.cmd == "bench":
+        try:
+            result, ok = benchmark.execute(a, cfg)
+        except (OSError, ValueError, RuntimeError) as exc:
+            ap.error(str(exc))
+        _print(result)
+        return 0 if ok else 1
     elif a.cmd == "mesh":
         from animgen.mesh import build, EXAMPLE
 
         try:
-            _print(build(cfg, a.spec or EXAMPLE, a.out, a.style, not a.no_render))
+            _print(build(cfg, a.spec or EXAMPLE, a.out, a.style, not a.no_render, a.patch))
         except (OSError, ValueError, RuntimeError) as exc:
             ap.error(str(exc))
     elif a.cmd == "trial":

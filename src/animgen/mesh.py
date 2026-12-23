@@ -1,4 +1,4 @@
-"""Validate a staff recipe and publish only a complete, round-tripped Blender build."""
+"""Validate a mesh recipe and publish only a complete, round-tripped Blender build."""
 from __future__ import annotations
 
 import json
@@ -9,7 +9,7 @@ from pathlib import Path
 
 from animgen.config import Config, REPO_ROOT
 from animgen.tools.mixamo import find_blender
-from animgen.trial import style_palette
+from animgen.assembly import apply_patch, validate
 
 EXAMPLE = REPO_ROOT / "library/props/solstice.json"
 LIMITS = {"shaft": (1.5, 3), "span": (.93, 1.28), "crown": (.9, 1.6),
@@ -17,6 +17,10 @@ LIMITS = {"shaft": (1.5, 3), "span": (.93, 1.28), "crown": (.9, 1.6),
 
 
 def prepare(spec: dict, style: str | None = None) -> dict:
+    if isinstance(spec, dict) and spec.get("kind") == "assembly":
+        if style is not None:
+            raise ValueError("assembly 使用 materials，请不要传入 --style")
+        return validate(spec)
     fields = {"id", "style", *LIMITS}
     if not isinstance(spec, dict) or set(spec) - {"palette"} != fields:
         raise ValueError(f"长杖参数应为 {sorted(fields)}")
@@ -37,15 +41,21 @@ def prepare(spec: dict, style: str | None = None) -> dict:
                            for c in palette.values())):
             raise ValueError("配方中的 palette 需要四个 #RRGGBB 色值")
     else:
+        from animgen.trial import style_palette
         palette = style_palette(name)
     return {**spec, "style": name, "palette": palette}
 
 
 def build(cfg: Config, path: Path, out: Path | None = None,
-          style: str | None = None, render: bool = True) -> dict:
+          style: str | None = None, render: bool = True, patch: Path | None = None) -> dict:
     recipe = prepare(json.loads(path.read_text()), style)
+    if patch is not None:
+        recipe = apply_patch(recipe, json.loads(patch.read_text()))
     blender = find_blender(cfg.generators.get("mixamo", {}).get("blender"))
-    dest = (out or cfg.resolve("out_dir") / "mesh" / f"{recipe['id']}-{recipe['style']}").absolute()
+    assembly = recipe.get("kind") == "assembly"
+    name = recipe["id"] if assembly else f"{recipe['id']}-{recipe['style']}"
+    stem = "asset" if assembly else "staff"
+    dest = (out or cfg.resolve("out_dir") / "mesh" / name).absolute()
     if dest.exists() and (not dest.is_dir() or any(dest.iterdir())):
         raise ValueError(f"保留已有文件，请用 --out 指向空目录：{dest}")
     dest.parent.mkdir(parents=True, exist_ok=True)
@@ -57,8 +67,12 @@ def build(cfg: Config, path: Path, out: Path | None = None,
                str(REPO_ROOT/"scripts"/"mesh_blender.py"), "--", str(stage)]
         if not render:
             cmd.append("--no-render")
-        result = subprocess.run(cmd, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-        expected = ["staff.blend", "staff.glb", "report.json"]
+        try:
+            result = subprocess.run(cmd, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                    timeout=300)
+        except subprocess.TimeoutExpired as exc:
+            raise RuntimeError("Blender 构建超过 300 秒") from exc
+        expected = [f"{stem}.blend", f"{stem}.glb", "report.json"]
         if render:
             expected.extend(["preview.png", "detail.png"])
         if result.returncode or not all((stage/p).is_file() and (stage/p).stat().st_size for p in expected):
