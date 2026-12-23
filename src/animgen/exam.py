@@ -92,6 +92,14 @@ def _plain_studio(cfg: Config):
     return make_studio({**cfg.studio, "contact_fit": False})
 
 
+def _in_place(c: Candidate) -> None:
+    """循环动作去掉匀速位移，留在镜头里。开考后加的（2026-12-22）：对照组的走、跑会走出画面，
+    而实验组本来就是原地循环，这是拍摄方式造成的差别，不该扣对照组的分。"""
+    n = max(1, c.frames - 1)
+    a, b = c.root[0], c.root[-1]
+    c.root = [[r[0] - (b[0] - a[0]) * f / n, r[1], r[2] - (b[2] - a[2]) * f / n] for f, r in enumerate(c.root)]
+
+
 def control(cfg: Config, items: list[dict[str, Any]], verbose: bool = True) -> list[str]:
     from animgen.tools.generators import make_generators
     from animgen.tools.hard_check import hard_check
@@ -111,6 +119,8 @@ def control(cfg: Config, items: list[dict[str, Any]], verbose: bool = True) -> l
         if not (out / "preview.json").exists():
             caps = {}
             for c in [conform(c, spec, {}) for c in gen.generate(spec, N, seed=0)]:
+                if x.get("loop"):
+                    _in_place(c)
                 steps._dump(out / "candidates" / f"{c.id}.json", c.to_dict())
                 caps[c.id] = steps._capture_one(studio, c, spec, out, int(cfg.pipeline.get("frames_per_body", 6)),
                                                 hard_check(c, spec, cfg.hard_check, cfg.resolve("library_dir")))
