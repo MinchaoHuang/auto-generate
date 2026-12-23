@@ -1,0 +1,280 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "seed": 0,
+ "n": 6,
+ "duration": 3.0,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "variant": "tall_burst",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_00.npz",
+   "prompt": "A person steps into a wide stance and sinks into a deep crouch, drawing both hands in close in front of the belly and curling the body inward to gather energy. | A person explosively rises from the crouch and flings both arms wide open to the sides, chest open, then freezes in the wide open pose. | A person slowly lowers both arms to the sides, brings the feet back together and stands relaxed.",
+   "segments": [
+    {
+     "label": "charge",
+     "prompt": "A person steps into a wide stance and sinks into a deep crouch, drawing both hands in close in front of the belly and curling the body inward to gather energy.",
+     "duration": 1.4,
+     "start": 0,
+     "end": 42
+    },
+    {
+     "label": "burst",
+     "prompt": "A person explosively rises from the crouch and flings both arms wide open to the sides, chest open, then freezes in the wide open pose.",
+     "duration": 1.2,
+     "start": 42,
+     "end": 78
+    },
+    {
+     "label": "recover",
+     "prompt": "A person slowly lowers both arms to the sides, brings the feet back together and stands relaxed.",
+     "duration": 1.4,
+     "start": 78,
+     "end": 120
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@8",
+    "fullbody:custom@16",
+    "fullbody:custom@26",
+    "fullbody:custom@35",
+    "fullbody:custom@48",
+    "fullbody:custom@55",
+    "fullbody:custom@56",
+    "fullbody:custom@61",
+    "fullbody:custom@66",
+    "fullbody:custom@71",
+    "fullbody:custom@86",
+    "fullbody:custom@97",
+    "fullbody:idle@108",
+    "fullbody:idle@118"
+   ]
+  },
+  {
+   "sample": "sample_01.json",
+   "variant": "tall_burst",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_01.npz",
+   "prompt": "A person steps into a wide stance and sinks into a deep crouch, drawing both hands in close in front of the belly and curling the body inward to gather energy. | A person explosively rises from the crouch and flings both arms wide open to the sides, chest open, then freezes in the wide open pose. | A person slowly lowers both arms to the sides, brings the feet back together and stands relaxed.",
+   "segments": [
+    {
+     "label": "charge",
+     "prompt": "A person steps into a wide stance and sinks into a deep crouch, drawing both hands in close in front of the belly and curling the body inward to gather energy.",
+     "duration": 1.4,
+     "start": 0,
+     "end": 42
+    },
+    {
+     "label": "burst",
+     "prompt": "A person explosively rises from the crouch and flings both arms wide open to the sides, chest open, then freezes in the wide open pose.",
+     "duration": 1.2,
+     "start": 42,
+     "end": 78
+    },
+    {
+     "label": "recover",
+     "prompt": "A person slowly lowers both arms to the sides, brings the feet back together and stands relaxed.",
+     "duration": 1.4,
+     "start": 78,
+     "end": 120
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@8",
+    "fullbody:custom@16",
+    "fullbody:custom@26",
+    "fullbody:custom@35",
+    "fullbody:custom@48",
+    "fullbody:custom@55",
+    "fullbody:custom@56",
+    "fullbody:custom@61",
+    "fullbody:custom@66",
+    "fullbody:custom@71",
+    "fullbody:custom@86",
+    "fullbody:custom@97",
+    "fullbody:idle@108",
+    "fullbody:idle@118"
+   ]
+  },
+  {
+   "sample": "sample_02.json",
+   "variant": "low_burst",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_00.npz",
+   "prompt": "A person drops into a low wide squat, pulling both arms inward in front of the body, coiled and tense. | A person violently throws both arms outward to the left and right in one blast, pushing the air away on all sides, and holds the wide low stance. | A person slowly lowers both arms to the sides, brings the feet back together and stands relaxed.",
+   "segments": [
+    {
+     "label": "charge",
+     "prompt": "A person drops into a low wide squat, pulling both arms inward in front of the body, coiled and tense.",
+     "duration": 1.4,
+     "start": 0,
+     "end": 42
+    },
+    {
+     "label": "burst",
+     "prompt": "A person violently throws both arms outward to the left and right in one blast, pushing the air away on all sides, and holds the wide low stance.",
+     "duration": 1.2,
+     "start": 42,
+     "end": 78
+    },
+    {
+     "label": "recover",
+     "prompt": "A person slowly lowers both arms to the sides, brings the feet back together and stands relaxed.",
+     "duration": 1.4,
+     "start": 78,
+     "end": 120
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@8",
+    "fullbody:custom@16",
+    "fullbody:custom@26",
+    "fullbody:custom@35",
+    "fullbody:custom@48",
+    "fullbody:custom@55",
+    "fullbody:custom@56",
+    "fullbody:custom@61",
+    "fullbody:custom@66",
+    "fullbody:custom@71",
+    "fullbody:custom@86",
+    "fullbody:custom@97",
+    "fullbody:idle@108",
+    "fullbody:idle@118"
+   ]
+  },
+  {
+   "sample": "sample_03.json",
+   "variant": "low_burst",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_01.npz",
+   "prompt": "A person drops into a low wide squat, pulling both arms inward in front of the body, coiled and tense. | A person violently throws both arms outward to the left and right in one blast, pushing the air away on all sides, and holds the wide low stance. | A person slowly lowers both arms to the sides, brings the feet back together and stands relaxed.",
+   "segments": [
+    {
+     "label": "charge",
+     "prompt": "A person drops into a low wide squat, pulling both arms inward in front of the body, coiled and tense.",
+     "duration": 1.4,
+     "start": 0,
+     "end": 42
+    },
+    {
+     "label": "burst",
+     "prompt": "A person violently throws both arms outward to the left and right in one blast, pushing the air away on all sides, and holds the wide low stance.",
+     "duration": 1.2,
+     "start": 42,
+     "end": 78
+    },
+    {
+     "label": "recover",
+     "prompt": "A person slowly lowers both arms to the sides, brings the feet back together and stands relaxed.",
+     "duration": 1.4,
+     "start": 78,
+     "end": 120
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@8",
+    "fullbody:custom@16",
+    "fullbody:custom@26",
+    "fullbody:custom@35",
+    "fullbody:custom@48",
+    "fullbody:custom@55",
+    "fullbody:custom@56",
+    "fullbody:custom@61",
+    "fullbody:custom@66",
+    "fullbody:custom@71",
+    "fullbody:custom@86",
+    "fullbody:custom@97",
+    "fullbody:idle@108",
+    "fullbody:idle@118"
+   ]
+  },
+  {
+   "sample": "sample_04.json",
+   "variant": "loose",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_00.npz",
+   "prompt": "A person bends the knees deeply and crouches down, bringing both hands together in front of the stomach to charge up power. | A person springs up out of the crouch and whips both arms open wide to release a huge shockwave, then holds still with arms outstretched. | A person slowly lowers both arms to the sides, brings the feet back together and stands relaxed.",
+   "segments": [
+    {
+     "label": "charge",
+     "prompt": "A person bends the knees deeply and crouches down, bringing both hands together in front of the stomach to charge up power.",
+     "duration": 1.4,
+     "start": 0,
+     "end": 42
+    },
+    {
+     "label": "burst",
+     "prompt": "A person springs up out of the crouch and whips both arms open wide to release a huge shockwave, then holds still with arms outstretched.",
+     "duration": 1.2,
+     "start": 42,
+     "end": 78
+    },
+    {
+     "label": "recover",
+     "prompt": "A person slowly lowers both arms to the sides, brings the feet back together and stands relaxed.",
+     "duration": 1.4,
+     "start": 78,
+     "end": 120
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@18",
+    "fullbody:custom@35",
+    "fullbody:custom@48",
+    "hands:custom@55",
+    "hands:custom@56",
+    "hands:custom@63",
+    "hands:custom@70",
+    "fullbody:idle@108",
+    "fullbody:idle@118"
+   ]
+  },
+  {
+   "sample": "sample_05.json",
+   "variant": "loose",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_01.npz",
+   "prompt": "A person bends the knees deeply and crouches down, bringing both hands together in front of the stomach to charge up power. | A person springs up out of the crouch and whips both arms open wide to release a huge shockwave, then holds still with arms outstretched. | A person slowly lowers both arms to the sides, brings the feet back together and stands relaxed.",
+   "segments": [
+    {
+     "label": "charge",
+     "prompt": "A person bends the knees deeply and crouches down, bringing both hands together in front of the stomach to charge up power.",
+     "duration": 1.4,
+     "start": 0,
+     "end": 42
+    },
+    {
+     "label": "burst",
+     "prompt": "A person springs up out of the crouch and whips both arms open wide to release a huge shockwave, then holds still with arms outstretched.",
+     "duration": 1.2,
+     "start": 42,
+     "end": 78
+    },
+    {
+     "label": "recover",
+     "prompt": "A person slowly lowers both arms to the sides, brings the feet back together and stands relaxed.",
+     "duration": 1.4,
+     "start": 78,
+     "end": 120
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@18",
+    "fullbody:custom@35",
+    "fullbody:custom@48",
+    "hands:custom@55",
+    "hands:custom@56",
+    "hands:custom@63",
+    "hands:custom@70",
+    "fullbody:idle@108",
+    "fullbody:idle@118"
+   ]
+  }
+ ]
+}
