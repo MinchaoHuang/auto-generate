@@ -1,0 +1,347 @@
+{
+  "build": {
+    "file": "EmberfallLab.rbxlx",
+    "build": "a970830d35230ad3",
+    "clips": {
+      "Q": {
+        "candidate": "batch1_fireball_cast_r0_c1",
+        "start": 10,
+        "marker": "release",
+        "frame": 33
+      },
+      "F": {
+        "candidate": "auto2_fire_uppercut_r2_c2",
+        "start": 6,
+        "marker": "release",
+        "frame": 29
+      },
+      "X": {
+        "candidate": "mvp4_aura_power_showcase_r1_c2",
+        "start": 0,
+        "marker": "peak",
+        "frame": 27
+      }
+    },
+    "sha256": "8050dcfc75cf8c2708cecc58c60de807fb8c3d2bdf228cb236e5aa038ab446ae"
+  },
+  "pass": true,
+  "recording": {
+    "file": "play.mp4",
+    "duration_seconds": 10.865,
+    "width": 1776,
+    "height": 1152,
+    "codec": "h264",
+    "audio": true,
+    "encoded_frame_count": 327
+  },
+  "inputs": [
+    {
+      "t": 3.85,
+      "key": "Return",
+      "hold_ms": 0
+    },
+    {
+      "t": 4.083,
+      "key": "W",
+      "hold_ms": 280
+    },
+    {
+      "t": 7.683,
+      "key": "Q",
+      "hold_ms": 0
+    },
+    {
+      "t": 8.7,
+      "key": "Q",
+      "hold_ms": 0
+    },
+    {
+      "t": 9.017,
+      "key": "F",
+      "hold_ms": 0
+    },
+    {
+      "t": 10.2,
+      "key": "X",
+      "hold_ms": 0
+    },
+    {
+      "t": 12.186,
+      "key": "E",
+      "hold_ms": 0
+    },
+    {
+      "t": 12.45,
+      "key": "E",
+      "hold_ms": 0
+    },
+    {
+      "t": 13.52,
+      "key": "R",
+      "hold_ms": 0
+    },
+    {
+      "t": 14.789,
+      "key": "Return",
+      "hold_ms": 0
+    },
+    {
+      "t": 15.033,
+      "key": "F",
+      "hold_ms": 0
+    },
+    {
+      "t": 17.949,
+      "key": "D",
+      "hold_ms": 790
+    },
+    {
+      "t": 19.703,
+      "key": "R",
+      "hold_ms": 0
+    },
+    {
+      "t": 19.95,
+      "key": "Return",
+      "hold_ms": 0
+    },
+    {
+      "t": 42.267,
+      "key": "R",
+      "hold_ms": 0
+    }
+  ],
+  "steps": [
+    {
+      "name": "ready",
+      "t": 3.451,
+      "Round": 1,
+      "Phase": "Ready",
+      "PlayerHP": 100,
+      "EnemyHP": 100,
+      "Hurt": 0,
+      "Attacks": 0,
+      "Reward": 0,
+      "Rejected": 0,
+      "HitQ": 0,
+      "HitF": 0,
+      "HitX": 0,
+      "x": 0,
+      "z": 10,
+      "separation": 0,
+      "chat": false
+    },
+    {
+      "name": "pursuit",
+      "t": 4.583,
+      "Round": 1,
+      "Phase": "Battle",
+      "PlayerHP": 100,
+      "EnemyHP": 100,
+      "Hurt": 0,
+      "Attacks": 0,
+      "Reward": 0,
+      "Rejected": 0,
+      "HitQ": 0,
+      "HitF": 0,
+      "HitX": 0,
+      "x": -0.0324399396777153,
+      "z": 6.600447177886963,
+      "separation": 0.046056798986486486,
+      "chat": false
+    },
+    {
+      "name": "warning",
+      "t": 6.4,
+      "Round": 1,
+      "Phase": "Battle",
+      "PlayerHP": 100,
+      "EnemyHP": 100,
+      "Hurt": 0,
+      "Attacks": 0,
+      "Reward": 0,
+      "Rejected": 0,
+      "HitQ": 0,
+      "HitF": 0,
+      "HitX": 0,
+      "x": -0.032440029084682465,
+      "z": 6.600440502166748,
+      "separation": 0.09972527459099725,
+      "chat": false
+    },
+    {
+      "name": "cast-Q",
+      "t": 8.116,
+      "Round": 1,
+      "Phase": "Battle",
+      "PlayerHP": 85,
+      "EnemyHP": 100,
+      "Hurt": 1,
+      "Attacks": 1,
+      "Reward": 0,
+      "Rejected": 0,
+      "HitQ": 0,
+      "HitF": 0,
+      "HitX": 0,
+      "x": -0.03243996202945709,
+      "z": 6.600445747375488,
+      "separation": 0.09967734458090903,
+      "chat": false
+    },
+    {
+      "name": "cast-F",
+      "t": 9.483,
+      "Round": 1,
+      "Phase": "Battle",
+      "PlayerHP": 85,
+      "EnemyHP": 78,
+      "Hurt": 1,
+      "Attacks": 1,
+      "Reward": 0,
+      "Rejected": 1,
+      "HitQ": 1,
+      "HitF": 0,
+      "HitX": 0,
+      "x": -0.03244006261229515,
+      "z": 6.60044002532959,
+      "separation": 0.09985058300487988,
+      "chat": false
+    },
+    {
+      "name": "cast-X",
+      "t": 10.817,
+      "Round": 1,
+      "Phase": "Battle",
+      "PlayerHP": 70,
+      "EnemyHP": 44,
+      "Hurt": 2,
+      "Attacks": 2,
+      "Reward": 0,
+      "Rejected": 1,
+      "HitQ": 1,
+      "HitF": 1,
+      "HitX": 0,
+      "x": -0.03244016692042351,
+      "z": 6.600448131561279,
+      "separation": 0.09948311959420358,
+      "chat": false
+    },
+    {
+      "name": "loot",
+      "t": 11.9,
+      "Round": 1,
+      "Phase": "Loot",
+      "PlayerHP": 70,
+      "EnemyHP": 0,
+      "Hurt": 2,
+      "Attacks": 2,
+      "Reward": 0,
+      "Rejected": 1,
+      "HitQ": 1,
+      "HitF": 1,
+      "HitX": 1,
+      "x": -0.032440174371004105,
+      "z": 6.60051155090332,
+      "chat": false
+    },
+    {
+      "name": "won",
+      "t": 13.233,
+      "Round": 1,
+      "Phase": "Won",
+      "PlayerHP": 70,
+      "EnemyHP": 0,
+      "Hurt": 2,
+      "Attacks": 2,
+      "Reward": 1,
+      "Rejected": 2,
+      "HitQ": 1,
+      "HitF": 1,
+      "HitX": 1,
+      "x": -0.032440174371004105,
+      "z": 6.60051155090332,
+      "chat": false
+    },
+    {
+      "name": "reset",
+      "t": 14.35,
+      "Round": 2,
+      "Phase": "Ready",
+      "PlayerHP": 100,
+      "EnemyHP": 100,
+      "Hurt": 0,
+      "Attacks": 0,
+      "Reward": 0,
+      "Rejected": 0,
+      "HitQ": 0,
+      "HitF": 0,
+      "HitX": 0,
+      "x": 0,
+      "z": 10,
+      "separation": 0.007239569892157783,
+      "chat": false
+    },
+    {
+      "name": "dodged",
+      "t": 19.233,
+      "Round": 2,
+      "Phase": "Battle",
+      "PlayerHP": 100,
+      "EnemyHP": 100,
+      "Hurt": 0,
+      "Attacks": 1,
+      "Reward": 0,
+      "Rejected": 0,
+      "HitQ": 0,
+      "HitF": 0,
+      "HitX": 0,
+      "x": 6.1031365394592285,
+      "z": 2.939662218093872,
+      "separation": 0.19778045257171234,
+      "chat": false
+    },
+    {
+      "name": "lost",
+      "t": 41.799,
+      "Round": 3,
+      "Phase": "Lost",
+      "PlayerHP": 0,
+      "EnemyHP": 100,
+      "Hurt": 7,
+      "Attacks": 7,
+      "Reward": 0,
+      "Rejected": 0,
+      "HitQ": 0,
+      "HitF": 0,
+      "HitX": 0,
+      "x": 0.005231640301644802,
+      "z": 10.010282516479492,
+      "separation": 0.10016767255536786,
+      "chat": false
+    },
+    {
+      "name": "respawn",
+      "t": 48.065,
+      "Round": 4,
+      "Phase": "Ready",
+      "PlayerHP": 100,
+      "EnemyHP": 100,
+      "Hurt": 0,
+      "Attacks": 0,
+      "Reward": 0,
+      "Rejected": 0,
+      "HitQ": 0,
+      "HitF": 0,
+      "HitX": 0,
+      "x": 0,
+      "z": 10,
+      "separation": 0.0010454485246965716,
+      "chat": false
+    }
+  ],
+  "marker_minus_hit_ms": {
+    "Q": -16.45,
+    "F": 17.29,
+    "X": 0.68
+  }
+}

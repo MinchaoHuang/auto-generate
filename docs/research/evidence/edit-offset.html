@@ -1,0 +1,69 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>右手相对调整 · 编辑复核</title>
+<style>
+*{box-sizing:border-box}body{background:#101821;color:#e1eaf1;font:16px/1.6 system-ui;margin:3vw auto;
+max-width:970px;padding:0 20px;font-variant-numeric:tabular-nums}
+small,p{color:#a5b8c9}h1{font-size:30px;margin:10px 0 0}h2{font-size:18px}b{color:#70eac7}
+section{background:#182535;padding:20px;border-radius:12px;margin:20px 0;overflow:auto}
+table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:14px}td,th{padding:10px;text-align:left;
+border-bottom:1px solid #33465a}select{color:inherit;background:#22374c;border:1px solid #405470;
+padding:8px;border-radius:6px}svg{width:100%;display:block;max-height:300px;margin:8px 0}
+input{width:70%;accent-color:#70eac7;vertical-align:middle}output{padding:0 12px}#detail{font-size:14px}
+</style><main>
+<small>ANIMGEN　 / 　R15　 · 　ms_punch_straight_seg11_r0_c0</small>
+<h1>右手相对调整　·　体型复测通过</h1>
+<p>编辑窗 25–35 帧　 / 　保持窗 30–30 帧　 / 　单位 stud</p>
+
+<section ><h2>Studio 编辑模式　·　最大目标误差</h2>
+<table><thead><tr><th>体型</th><th>原版</th><th>共享修正</th><th>分体型修正</th><th>分体型复测</th></tr></thead>
+<tbody><tr><th>Masculine</th><td>0.107703</td><td>0.043291</td><td>0.000179</td><td>通过</td></tr><tr><th>Feminine</th><td>0.107703</td><td>0.038320</td><td>0.000197</td><td>通过</td></tr><tr><th>Block</th><td>0.107703</td><td>0.005955</td><td>0.000174</td><td>通过</td></tr></tbody></table>
+<p>数值越低越好。共享修正直接使用默认骨架的关节旋转。分体型版本重新解算并回读。缺失值表示没有实测结果。</p></section>
+<section >
+<select id="body" aria-label="体型"></select>　<select id="plane" aria-label="投影方向">
+<option value="02">俯视 X / Z</option><option value="21">侧视 Z / Y</option><option value="01">正视 X / Y</option></select>
+<svg id="chart" viewBox="0 0 760 300" aria-label="相对于目标的末端轨迹"></svg>
+<input type="range" min="0" id="frame" aria-label="采样帧"><output id="index"></output>
+<div id="detail"></div></section>
+<p>十字为目标，圆点为当前帧。坐标相对 HumanoidRootPart。Studio 仅显示保持窗，默认骨架显示整个编辑窗。
+手部测量点为手中心。
+几何通过后仍需要复核姿态、节奏与遮挡。</p></main>
+<script type="application/json" id="payload">{"Masculine": {"first": 30, "goal": [-0.36190032958984375, 1.3980945587158202, -2.382943115234375], "before": [[-0.36190032958984375, 1.4980945587158203, -2.422943115234375]], "shared": [[-0.37502288818359375, 1.400390625, -2.42413330078125]], "adapted": [[-0.3618316650390625, 1.3982582092285156, -2.382965087890625]]}, "Feminine": {"first": 30, "goal": [-0.3390655517578125, 0.7065471649169922, -1.872445068359375], "before": [[-0.3390655517578125, 0.8065471649169922, -1.912445068359375]], "shared": [[-0.34619903564453125, 0.7089366912841797, -1.9100189208984375]], "adapted": [[-0.33892059326171875, 0.7066612243652344, -1.8725128173828125]]}, "Block": {"first": 30, "goal": [0.22537994384765625, 1.150131607055664, -2.302132568359375], "before": [[0.22537994384765625, 1.250131607055664, -2.342132568359375]], "shared": [[0.22547149658203125, 1.1559791564941406, -2.303253173828125]], "adapted": [[0.22553253173828125, 1.150136947631836, -2.302215576171875]]}, "默认骨架 FK": {"first": 25, "goal": [0.16956831330185201, 1.2282606589008458, -2.394375993724695], "before": [[0.4575752637928212, 1.0631780595452376, -1.3453118962520847], [0.41016043394201673, 1.0737844262230212, -1.6569131923620506], [0.420947690807939, 1.3072528185668097, -1.9644885283789815], [0.3205506072221122, 1.5216202502829335, -2.1662407987162537], [0.22088862756017894, 1.5121620339933233, -2.3110291000067287], [0.16956831330185201, 1.3282606589008459, -2.434375993724695], [0.10880896774056178, 1.1013706960944458, -2.3979300663037084], [-0.002213818661164893, 0.9294182639402748, -1.8491573521643796], [0.1789592565732958, 1.0410452199293327, -1.3171886950036675], [0.4920431852860098, 1.1559554979892122, -1.0807562834866846], [0.7475766178988057, 1.2202306641309122, -0.8260241707821175]], "shared": [[0.4575752637928212, 1.0631780595452376, -1.3453118962520847], [0.4101604339420169, 1.067992426223021, -1.6545963923620506], [0.42094769080793903, 1.2755088185668098, -1.9517909283789812], [0.3205506072221125, 1.453364250282934, -2.1389383987162534], [0.22088862756017996, 1.417954033993323, -2.2733459000067286], [0.16956831330185254, 1.2282606589008456, -2.3943759937246956], [0.10880896774056167, 1.0071626960944462, -2.3602468663037084], [-0.002213818661164879, 0.8611622639402746, -1.8218549521643796], [0.1789592565732961, 1.0093012199293327, -1.3044910950036674], [0.49204318528600943, 1.150163497989212, -1.0784394834866846], [0.7475766178988057, 1.2202306641309122, -0.8260241707821175]]}}</script>
+<script>
+const get = id => document.getElementById(id)
+const data = JSON.parse(get('payload').textContent), body = get('body'), plane = get('plane'), frame = get('frame')
+const series = [['before','原版','#ffb775'],['shared','共享修正','#a5b4ff'],['adapted','分体型修正','#70eac7']]
+const plant = document.title.includes('脚锁定')
+for(const name in data) body.add(new Option(name,name))
+plane.value = plant ? '02' : '21'
+function draw() {
+ const row = data[body.value]
+ if (!row) return
+ const [x,y] = [...plane.value].map(Number), n = +frame.value
+ const available = series.filter(([k]) => row[k])
+ const diff = (p,i) => p[i]-row.goal[i]
+ const max = Math.max(.001,...available.flatMap(([k])=>row[k].map(p=>Math.max(Math.abs(diff(p,x))/2.4,Math.abs(diff(p,y))))))
+ const coord = p => [380+135*diff(p,x)/max,150+(y===1?-1:1)*135*diff(p,y)/max]
+ let view = '<path d="M380 0V300 M0 150H760" stroke="#51687f" stroke-dasharray="4 5"/>'
+ let labels = []
+ for(const [key,label,color] of available) {
+  const pts = row[key], pos = pts[n], [cx,cy] = coord(pos)
+  view += '<polyline fill="none" stroke="'+color+'" stroke-width="2.5" points="'+pts.map(coord).join(' ')+'"/>'
+  view += '<circle r="5" fill="'+color+'" cx="'+cx+'" cy="'+cy+'"/>'
+  const err = Math.hypot(diff(pos,0),plant?0:diff(pos,1),diff(pos,2))
+  labels.push('<span style="color:'+color+'">'+label+' · 偏差 '+err.toFixed(6)+'</span>')
+ }
+ get('chart').innerHTML = view+'<path d="M371 150H389 M380 141V159" stroke="white" stroke-width="1.5"/>'
+ get('index').textContent = '第 '+(row.first+n)+' 帧'
+ get('detail').innerHTML = labels.join('　')
+}
+function reset() {
+ frame.max = data[body.value].before.length-1
+ frame.value = Math.floor(frame.max/2)
+ frame.disabled = frame.max === '0'
+ draw()
+}
+body.onchange = reset
+frame.oninput = plane.onchange = draw
+if(body.value) reset()
+</script></html>

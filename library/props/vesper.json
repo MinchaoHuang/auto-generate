@@ -1,0 +1,10 @@
+{
+  "id": "Vesper",
+  "style": "moonrise",
+  "shaft": 1.55,
+  "span": 0.95,
+  "crown": 0.94,
+  "tips": 1.43,
+  "rays": 8,
+  "triangle_budget": 12000
+}

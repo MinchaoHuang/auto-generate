@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from animgen import r15
+from animgen.tools.timeline import contact_spans
 from animgen.datatypes import Candidate, CheckResult, Issue, MotionSpec
 
 
@@ -171,16 +172,16 @@ def hard_check(cand: Candidate, spec: MotionSpec, th: dict[str, Any], library_di
     loop_contacts = None
     if lp and "error" not in lp:
         # 原地循环：把去掉的匀速平移加回来，等于游戏里按自然速度推着走时脚在世界里的位置，站立脚应该不动
-        from animgen.tools.loop import contact_spans, world_feet
+        from animgen.tools.loop import contact_spans as loop_spans, world_feet
 
         feet_xyz = world_feet(cand)
         if lp.get("contacts"):
-            loop_contacts = {k: contact_spans(v) for k, v in lp["contacts"].items()}
+            loop_contacts = {k: loop_spans(v) for k, v in lp["contacts"].items()}
     # 目标点写法知道脚什么时候真的踩住（迈步、自由发挥的段不算）：spec 手写的接触段常把迈步也圈进去，
     # 只有两者重叠的部分按错误查，其余按自动识别的接触段提醒（考试的扫堂腿、落雷曾因此 12 个候选全被拦下）
     planted = cand.meta.get("planted") or {}
     for foot, pos in feet_xyz.items():
-        spans = spec.contacts.get(foot) or (loop_contacts or {}).get(foot)
+        spans = contact_spans(cand, spec, foot) or (loop_contacts or {}).get(foot)
         rows = [(a, b, spans is None) for a, b in (auto_contacts(pos, contact_h) if spans is None else spans)]
         if spans is not None and loop_contacts is None and foot in planted:
             rows = [(max(a, c), min(b, d), False) for a, b in spans for c, d in planted[foot] if min(b, d) > max(a, c)]

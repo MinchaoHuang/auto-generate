@@ -20,6 +20,7 @@ import math
 import struct
 import subprocess
 import time
+import uuid
 import zlib
 from abc import ABC, abstractmethod
 from pathlib import Path
@@ -42,9 +43,11 @@ class StudioClient(ABC):
 
     @abstractmethod
     def capture(self, temp_id: str, bodies: list[str], out_dir: Path, n_frames: int = 6,
-                loop: bool = False) -> dict[str, list[str]]:
+                loop: bool = False, *, times: list[float] | None = None, trace: dict | None = None,
+                side: bool = False) -> dict[str, list[str]]:
         """在每种体型上播放并截帧，返回 体型 → 图片路径。loop=True（走跑待机循环）：从侧面拍，
-        n_frames 帧均匀取在一个周期里（不含和第 0 帧相同的最后一帧）。"""
+        n_frames 帧均匀取在一个周期里（不含和第 0 帧相同的最后一帧）。
+        times 指定秒数，省略时按实际轨道时长等分。trace 记录截帧前的轨道读数。side=True 从正侧面补拍。"""
 
     def preview_vfx(self, temp_id: str, plan: dict[str, Any], bodies: list[str], elements: list[str],
                     out_dir: Path, shot_frames: list[int], fps: int) -> dict[str, Any]:
@@ -126,12 +129,15 @@ class FakeStudio(StudioClient):
         return f"rbxtemp://fake/{self._n}"
 
     def capture(self, temp_id: str, bodies: list[str], out_dir: Path, n_frames: int = 6,
-                loop: bool = False) -> dict[str, list[str]]:
+                loop: bool = False, *, times: list[float] | None = None, trace: dict | None = None,
+                side: bool = False) -> dict[str, list[str]]:
         out_dir.mkdir(parents=True, exist_ok=True)
         frames: dict[str, list[str]] = {}
         for body in bodies:
             paths = []
-            for i in range(n_frames):
+            if trace is not None:
+                trace[body] = {"mode": "fake", "track_s": None}
+            for i in range(len(times) if times is not None else n_frames):
                 p = out_dir / f"{body}_{i:02d}.png"
                 _png_1x1(p)
                 paths.append(str(p))
@@ -150,7 +156,7 @@ class FakeStudio(StudioClient):
                     _png_1x1(p)
                     shots[key].append(str(p))
         fired = [{"marker": m["name"], "time": m["frame"] / fps} for m in plan.get("markers", [])]
-        return {"shots": shots, "fired": {el: fired for el in elements}}
+        return {"shots": shots, "fired": {key: fired for key in shots}}
 
     def procedural_check(self, temp_id, plan, body, fade_in, fps, frames, fade_out=0.3, ground="flat"):
         return {"layers": [p["layer"] for p in plan.get("procedural", [])], "without": {}, "with": {}}
@@ -199,7 +205,12 @@ class MCPStudio(StudioClient):
             from animgen.tools.mcp_stdio import STUDIO_MCP, StudioMCPClient
 
             self._mcp = StudioMCPClient(self.settings.get("mcp_binary", STUDIO_MCP), self.settings.get("studio_name"))
-            self._guard_place()
+            try:
+                self._guard_place()
+            except Exception:
+                self._mcp.close()
+                self._mcp = None
+                raise
             stage = self.settings.get("stage", "AnimgenStage")
             if stage != "AnimgenStage":  # 几个会话共用一个 Studio 时各用各的台子，互不动对方的 rig
                 run = self._mcp.luau
@@ -249,15 +260,21 @@ class MCPStudio(StudioClient):
         )
         return self.mcp.luau(code, timeout=180).strip()
 
-    def _setup_rig(self, temp_id: str, body: str, bi: int) -> tuple[float, float, float, float, float]:
+    def _setup_rig(self, temp_id: str, body: str, bi: int, *, preview: bool = False, z: float = 0) -> tuple[float, float, float, float, float]:
         """把第 bi 个体型的 rig 摆到台上并加载动画（_G.AnimgenP / _G.AnimgenPlayState）。返回 长度、HRP 高度、高、宽、x。"""
         bt, prop = self.BODIES.get(body, (0.0, 0.0))
-        x = float(self.settings.get("stage_x", 200.0)) + 40.0 * bi  # 离开原点，避免 place 里原有的东西挡镜头
+        # 离开原点，避免 place 里原有的东西挡镜头。预览放在另一侧、状态单独存，和特效播放互不停止轨道。
+        x = (float(self.settings.get("stage_x", 200.0)) + 40.0 * bi) * (-1 if preview else 1)
+        self._scope = "local _G = _G.AnimgenPreview " if preview else ""
+        init = "_G.AnimgenPreview = {} " + self._scope if preview else ""
+        self._session = uuid.uuid4().hex
         setup = f"""
+local sharedG = _G -- 搭动作时存的贴地数据在共享表里，预览的 _G 是单独一份
+{init}
 local stage = workspace:FindFirstChild('AnimgenStage') or Instance.new('Folder', workspace)
 stage.Name = 'AnimgenStage'
 local tmpl = workspace:FindFirstChild('AnimgenTestRigs') and workspace.AnimgenTestRigs:FindFirstChild('{body}')
-local name = (tmpl and 'Test_' or 'Proxy_') .. '{body}'
+local name = '{"Preview_" if preview else ""}' .. (tmpl and 'Test_' or 'Proxy_') .. '{body}'
 local rig = stage:FindFirstChild(name)
 for _, o in stage:GetChildren() do -- 别的体型顺序留下的 rig 可能站在同一个位置（2026-12-22 踩过），挪开
 	if o ~= rig and o:IsA('Model') and math.abs(o:GetPivot().Position.X - {x}) < 1 then o:PivotTo(CFrame.new({x}, o:GetPivot().Position.Y, 600)) end
@@ -266,11 +283,11 @@ if rig and not rig:GetAttribute('AnimgenY') then rig:Destroy() rig = nil end -- 
 if not rig then
 	if tmpl then
 		rig = tmpl:Clone()
-		rig:PivotTo(CFrame.new({x}, tmpl:GetPivot().Position.Y, 0))
+		rig:PivotTo(CFrame.new({x}, tmpl:GetPivot().Position.Y, {z}))
 	else
 		local d = Instance.new('HumanoidDescription'); d.BodyTypeScale = {bt}; d.ProportionScale = {prop}
 		rig = game:GetService('Players'):CreateHumanoidModelFromDescription(d, Enum.HumanoidRigType.R15)
-		rig:PivotTo(CFrame.new({x}, 3.2, 0))
+		rig:PivotTo(CFrame.new({x}, 3.2, {z}))
 	end
 	rig.Name = name; rig.Parent = stage
 	rig.HumanoidRootPart.Anchored = true
@@ -283,15 +300,16 @@ if not rig then
 	rig:SetAttribute('AnimgenY', rig:GetPivot().Position.Y)
 end
 -- 每次都摆回本体型的位置：复用上一次留下的 rig 时，相机位置可能已经变了（2026-12-17 踩过：截出空画面）
-rig:PivotTo(CFrame.new({x}, rig:GetAttribute('AnimgenY'), 0))
+rig:PivotTo(CFrame.new({x}, rig:GetAttribute('AnimgenY'), {z}))
 local P = {self._module("PlayAndCapture")}
 local animator = rig.Humanoid:FindFirstChildOfClass('Animator') or Instance.new('Animator', rig.Humanoid)
 for _, t in animator:GetPlayingAnimationTracks() do t:Stop(0) end
 animator:StepAnimations(0.5) -- 播到头的轨道会自己淡出约 0.1 秒，不推进过去，第 0 帧截到的就是新旧两条的混合（2026-12-22 击倒动作踩过）
-local clr = (_G.AnimgenClear or {{}})['{temp_id}'] or {{}}
+local clr = (sharedG.AnimgenClear or {{}})['{temp_id}'] or {{}}
 local PL = {self._module("ProceduralLayers")}
 local fit = PL.rootFit(rig, clr.clear, clr.fps)
 P.setup("{temp_id}", rig, fit)
+P.captureId = '{self._session}'
 _G.AnimgenP = P
 local st = _G.AnimgenPlayState
 -- 刚注册的临时 ID 要异步加载，Length 为 0 时还没加载好（2026-12-17 实测：不等的话第一个体型全是第 0 帧）
@@ -316,35 +334,59 @@ return string.format('%f %f %f %f', st.track.Length, rig.HumanoidRootPart.Positi
             raise RuntimeError(f"{temp_id} 在 {body} 上加载失败（Length=0）")
         return length, hrp_y, height, width, x
 
-    def capture(self, temp_id: str, bodies: list[str], out_dir: Path, n_frames: int = 6,
-                loop: bool = False) -> dict[str, list[str]]:
+    def _capture_guard(self) -> str:
+        return (self._scope + f"assert(_G.AnimgenP.captureId == '{self._session}', "
+                "'Studio capture session changed, stop concurrent previews') ")
+
+    def _seek(self, t: float) -> float:
+        raw = self.mcp.luau("do " + self._capture_guard() +
+                            f"_G.AnimgenP.seek({t}) end task.wait() task.wait() " + self._capture_guard() +
+                            "return tostring(_G.AnimgenPlayState.track.TimePosition)")
+        pos = float(raw.strip())
+        if not math.isfinite(pos) or abs(pos - t) > .002:
+            raise RuntimeError(f"Studio 轨道时间异常，要求 {t:.4f}s，实测 {pos:.4f}s，已停止截帧")
+        return pos
+
+    def capture(self, temp_id: str, bodies: list[str], out_dir: Path, n_frames: int = 6, loop: bool = False,
+                *, times: list[float] | None = None, trace: dict | None = None,
+                side: bool = False) -> dict[str, list[str]]:
         """截帧。屏幕熄过或 Studio 窗口被挡住后，视口会停在白屏（2026-12-22 实测），这时把 Studio 叫到前台再截一次。"""
         try:
-            return self._capture(temp_id, bodies, out_dir, n_frames, loop)
+            return self._capture(temp_id, bodies, out_dir, n_frames, loop, times, trace, side)
         except BlankCapture:
             subprocess.run(["open", "-a", "RobloxStudio"], check=False)
             time.sleep(4)
-            return self._capture(temp_id, bodies, out_dir, n_frames, loop)
+            return self._capture(temp_id, bodies, out_dir, n_frames, loop, times, trace, side)
 
-    def _capture(self, temp_id: str, bodies: list[str], out_dir: Path, n_frames: int, loop: bool) -> dict[str, list[str]]:
+    def _capture(self, temp_id: str, bodies: list[str], out_dir: Path, n_frames: int, loop: bool,
+                 times: list[float] | None, trace: dict | None, side: bool) -> dict[str, list[str]]:
         out_dir.mkdir(parents=True, exist_ok=True)
         frames: dict[str, list[str]] = {}
         for bi, body in enumerate(bodies):
-            length, hrp_y, height, width, x = self._setup_rig(temp_id, body, bi)
+            # 轴向错开各体型，侧拍时其他角色不会重叠在手臂后面。
+            z = -48.0 * bi
+            length, hrp_y, height, width, x = self._setup_rig(temp_id, body, bi, preview=True, z=z)
             k = max(1.0, height / 5.0, width / 2.6)  # 高个或宽的体型拉远镜头
             paths = []
-            for i in range(n_frames):
-                t = length * i / (n_frames if loop else max(1, n_frames - 1))
+            requested = times if times is not None else [length * i / (n_frames if loop else max(1, n_frames - 1)) for i in range(n_frames)]
+            readings = []
+            if trace is not None:
+                trace[body] = {"mode": "edit", "length_s": length, "requested_s": requested, "track_s": readings}
+            for i, t in enumerate(requested):
                 t = min(t, max(0.0, length - 1e-3))
                 # 推进后等两帧再截图：否则截到的是上一帧渲染的姿势（2026-12-17 实测）
-                self.mcp.luau(f"_G.AnimgenP.seek({t}) task.wait() task.wait() return 'ok'")
+                readings.append(self._seek(t))
                 p = out_dir / f"{body}_{i:02d}.png"
                 # 循环（走跑）从正侧面看步幅和抬腿；其它动作从右前方看
-                cam, look = CAPTURE_CAM["loop" if loop else "clip"]
-                self.mcp.screenshot(p, f"{out_dir.name}_{body}_{i}",
-                                    [x + cam[0] * k, hrp_y + cam[1] * k, cam[2] * k],
-                                    [x + look[0] * k, hrp_y + look[1] * k, look[2] * k])
+                cam, look = CAPTURE_CAM["loop" if side or loop else "clip"]
+                origin = (x, hrp_y, z)
+                eye = [a + k*b for a, b in zip(origin, cam)]
+                target = [a + k*b for a, b in zip(origin, look)]
+                if trace is not None:
+                    trace[body].update(camera=eye, look_at=target)
+                self.mcp.screenshot(p, f"{out_dir.name}_{body}_{i}_{self._session[:8]}", eye, target)
                 paths.append(str(p))
+            self.mcp.luau(self._capture_guard() + "return 'ok'")
             # 同一体型所有帧字节相同，说明没拍到动的角色（相机没对准或动画没播），直接报错，别让评审看空图
             import hashlib
 
@@ -410,7 +452,7 @@ st.track.TimePosition = 0
 st.animator:StepAnimations(0) _G.AnimgenP.fit()
 return 'ok'
 """
-                self.mcp.luau(bind)
+                self.mcp.luau(self._capture_guard() + bind)
                 key = f"{el}/{body}"
                 shots[key] = []
                 for f in sorted(set(min(max(0, s_), 10_000) for s_ in shot_frames)):
@@ -418,7 +460,7 @@ return 'ok'
                     # 逐帧推进到 t1，每帧让出两次（约等于 30fps 的实时速度），marker 回调和粒子模拟才对得上
                     # 特效按 timeScale 慢放：推进到 t1 后，等到“触发后经过的实时 × ts ≥ 动画经过的时间”再截图
                     self.mcp.luau(
-                        "local st = _G.AnimgenPlayState "
+                        self._capture_guard() + "local st = _G.AnimgenPlayState "
                         f"while st.track.TimePosition < {t1} - 1e-4 and st.track.IsPlaying do "
                         f"st.animator:StepAnimations(1/{fps}) _G.AnimgenP.fit() task.wait() end "
                         "task.wait() task.wait() "
@@ -430,7 +472,7 @@ return 'ok'
                     self.mcp.screenshot(p, f"vfx_{out_dir.parent.name}_{el}_{body}_{f}", cam, [x, hrp_y, 0.0])
                     shots[key].append(str(p))
                 fired[key] = _json.loads(self.mcp.luau(
-                    "return game:GetService('HttpService'):JSONEncode(_G.AnimgenFired)") or "[]")
+                    self._capture_guard() + "return game:GetService('HttpService'):JSONEncode(_G.AnimgenFired)") or "[]")
         self.mcp.luau("for _, c in (_G.AnimgenVfxConns or {}) do c:Disconnect() end _G.AnimgenVfxConns = nil return 'ok'")
         return {"shots": shots, "fired": fired}
 
@@ -520,7 +562,8 @@ local function run(withLayers)
 	-- 实时播放时 marker 什么时候真的触发：记真实时间和当时播到哪
 	for _, m in opts.markers or {{}} do
 		table.insert(conns, clip:GetMarkerReachedSignal(m.name):Connect(function()
-			table.insert(fired, {{name = m.name, frame = m.frame, wall = os.clock() - t0, ct = clip.TimePosition}})
+			local at = clip.TimePosition
+			table.insert(fired, {{name = m.name, frame = m.frame, wall = os.clock() - t0, ct = at, marker = m.name, time = at}})
 		end))
 	end
 	local len = clip.Length
@@ -567,9 +610,12 @@ return HS:JSONEncode(res)
         data = _json.loads(raw)
         if "error" in data:
             raise RuntimeError(data["error"])
-        return {"layers": [p["layer"] for p in layers], "ground": ground,
+        from animgen.tools.evidence import marker_sync
+
+        return {"layers": [p["layer"] for p in layers], "ground": ground, "body": body,
                 "markers": marker_timing(data["with"], fps, plan.get("markers", [])),
-                **{k: {**_summarize_samples(v["samples"]), "steps": v["steps"]} for k, v in data.items()}}
+                **{k: {**_summarize_samples(v["samples"]), "steps": v["steps"],
+                       "marker_sync": marker_sync(opts["markers"], v["fired"], fps)} for k, v in data.items()}}
 
 
     # 默认三种情况：速度对上（WalkSpeed = 自然速度）、游戏默认 16 并按比例调播放速度、16 但忘了调播放速度

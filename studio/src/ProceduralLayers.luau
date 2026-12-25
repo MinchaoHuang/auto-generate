@@ -818,6 +818,14 @@ local function lookAt(character: Model, humanoid: Humanoid, p: any, opts: Opts, 
 	end
 end
 
+-- 触点的 -Z 朝外，掌面的 -Z 朝向触点。专用 Palm Attachment 优先，否则用 R15 手部包围盒内侧估算。
+function ProceduralLayers.palmFrame(hand: BasePart, side: string): CFrame
+	local custom = hand:FindFirstChild("Palm")
+	if custom and custom:IsA("Attachment") then return custom.CFrame end
+	local sign = if side == "Right" then -1 else 1
+	return CFrame.new(sign * hand.Size.X/2, 0, 0) * CFrame.Angles(0, -sign * math.pi/2, 0)
+end
+
 -- 手部到位。参数：side "Right"、target / offset、window {start, peak, release?, finish}（必填，marker 名或帧号）、
 --   weight 1、smooth 0.04、pole（可选，肘部朝向，以角色根为原点的 offset）
 local function handReach(character: Model, humanoid: Humanoid, p: any, opts: Opts, made: { any })
@@ -830,6 +838,8 @@ local function handReach(character: Model, humanoid: Humanoid, p: any, opts: Opt
 	local hand = character:FindFirstChild(side .. "Hand") :: BasePart
 	local chain = chainTo(character, hand)
 	-- IK 的目标是一个跟着走的点：位置取游戏给的目标，旋转取动画本来的手部旋转（Position 类型会把手腕掰歪）
+	local palm = if p.palm then ProceduralLayers.palmFrame(hand, side) else nil
+	if palm then assert(target:IsA("Attachment"), "palm needs an oriented attachment") end
 	local goalAtt = Instance.new("Attachment")
 	goalAtt.Name = "Animgen_handGoal_" .. side
 	goalAtt.Parent = workspace.Terrain
@@ -844,7 +854,11 @@ local function handReach(character: Model, humanoid: Humanoid, p: any, opts: Opt
 	local base = p.weight or 1
 	return function(_dt: number, ctx)
 		local tpos = target:IsA("Attachment") and (target :: Attachment).WorldPosition or (target :: BasePart).Position
-		goalAtt.WorldCFrame = CFrame.new(tpos) * animatedCFrame(root, chain).Rotation
+		if palm then
+			goalAtt.WorldCFrame = (target :: Attachment).WorldCFrame * CFrame.Angles(0, math.pi, 0) * palm:Inverse()
+		else
+			goalAtt.WorldCFrame = CFrame.new(tpos) * animatedCFrame(root, chain).Rotation
+		end
 		setWeight(ik, ctx.alive and base * env(ctx.t) * ctx.w or 0)
 	end
 end

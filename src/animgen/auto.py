@@ -263,6 +263,7 @@ def _handoff(cfg: Config, st: dict[str, Any], cid: str, review: dict[str, Any]) 
     cand = Candidate(**_load(cf))
     sel = handoff(cand, MotionSpec.from_dict(state["spec"]), review, str(cf))
     steps._dump(out / "selected.json", sel)
+    st["fallback"] = FALLBACK_NOTE in review.get("notes", [])
     st["selected"] = cid
     st["reason"] = None
     _set_state(st, "needs_vfx", selected=cid, score=review["score"])
@@ -385,6 +386,7 @@ def _report(cfg: Config, st: dict[str, Any]) -> dict[str, Any]:
     out = _out(cfg, clip)
     s = st["state"]
     files: list[str] = []
+    checks = None
     if s == "needs_review" and st.get("rework"):
         files = st["review_tasks"]
         nxt = (f"第 {st['round']} 轮：派两个互相独立的评审子代理，各做一份 task（{'、'.join(files)}），"
@@ -414,7 +416,18 @@ def _report(cfg: Config, st: dict[str, Any]) -> dict[str, Any]:
                f"Mac 上再 animgen vfx {clip} 导出；之后 animgen auto next {clip}")
     elif s == "done":
         files = [str(out / "export" / f"{clip}.vfx.luau"), str(out / "selected.json")]
-        nxt = "完成，向人汇报"
+        from animgen.tools.delivery import inspect_export
+
+        fallback = st.get("fallback", FALLBACK_NOTE in st.get("reviews", {}).get(st["selected"], {}).get("notes", []))
+        checks = inspect_export(out, cfg.resolve("library_dir"), clip, st["selected"], fallback)
+        if checks["files"] != "current":
+            nxt = "旧导出或文件有变化，重新导出后复核"
+        elif checks["marker_check"] in ("edit_passed", "edit_and_playtest_passed"):
+            nxt = "按记录的测试范围汇报 marker 同步，画面需另行评审"
+        else:
+            nxt = "仅完成导出，请核查 marker_check 及实际播放"
+        if fallback:
+            nxt += "。选定的候选仍有缺陷标签，需人工近看"
     elif s == "failed":
         files = [st.get("spec_path") or ""]
         nxt = (f"失败（{st.get('reason')}）：改写 spec 的说法和 variants，换 seed 重新 animgen auto start"
@@ -422,7 +435,7 @@ def _report(cfg: Config, st: dict[str, Any]) -> dict[str, Any]:
     else:
         nxt = f"状态 {s}：重新运行 animgen auto start {st.get('spec_path')}"
     return {"clip": clip, "state": s, "review_round": st.get("review_round", 0), "selected": st.get("selected"),
-            "reason": st.get("reason"), "next_action": nxt, "files": files}
+            "reason": st.get("reason"), "next_action": nxt, "files": files, "checks": checks}
 
 
 def advance(cfg: Config, clips: list[str]) -> list[dict[str, Any]]:
