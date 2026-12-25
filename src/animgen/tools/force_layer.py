@@ -686,6 +686,7 @@ def apply(cand: Candidate, opts: dict[str, Any], suffix: str = "_force", do_laye
         out.meta["retime"] = {"knots": [list(x) for x in zip(warp.new, warp.old)]}
         if out.meta.get("segments"):
             out.meta["segments"] = remap(out.meta["segments"], warp)
+        mo.remap_planted(out.meta, warp.to_new, out.frames)
         if out.meta.get("strike_at") is not None:
             out.meta["strike_at"] = int(round(warp.to_new(out.meta["strike_at"])))
     out.meta["force_from"] = cand.id

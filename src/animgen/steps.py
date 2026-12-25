@@ -90,6 +90,11 @@ def preview(cfg: Config, spec_path: Path, seed: int = 0, verbose: bool = True, a
     gen = gens.get(spec.router_hint) or next(iter(gens.values()))
     n_frames = int(cfg.pipeline.get("frames_per_body", 6))
     timing: dict[str, float] = {}
+    from animgen.tools.pose_goal import palm_hint
+
+    hint = palm_hint(json.loads(Path(spec_path).read_text(encoding="utf-8")))
+    if hint:
+        say(f"⚠ {hint}")
     for row in pose_check.check_spec(json.loads(Path(spec_path).read_text(encoding="utf-8"))):
         for prob in row["problems"]:
             say(f"⚠ keypose {row['variant']} 第 {row['frame']} 帧：{prob}（用 animgen pose solve 重算手臂朝向）")

@@ -90,6 +90,7 @@ def _warp(c: Candidate, knots: list[tuple[float, float]]) -> Candidate:
         for j, q in qs.items():
             out.rotations[j].append([round(v, 5) for v in mx.euler_xyz(mo.q_to_m(mo.slerp(q[a], q[a + 1], x - a)))])
         out.root.append([round(c.root[a][i] + (c.root[a + 1][i] - c.root[a][i]) * (x - a), 4) for i in range(3)])
+    mo.remap_planted(out.meta, w.to_new, out.frames)
     if out.meta.get("strike_at") is not None:
         out.meta["strike_at"] = int(round(w.to_new(out.meta["strike_at"])))
     segs = out.meta.get("kimodo_segments")

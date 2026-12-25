@@ -8,6 +8,7 @@ keypose 里用 "goal" 代替 "pose"（单位 stud；水平坐标 [左, 前]，�
     "pelvis": [0.1, 0.5], "drop": 0.3,                       或者直接写骨盆落点；drop 是比站直低多少，腿够不到会自动再降
     "hands": {"Right": [-0.2, 3.6, 2.4]}, "space": "world",  手块中心 [左, 手底离地高度, 前]；space = torso 时同 pose solve，也可以按手分开写 {"Left": "torso"}
     "elbow": [-1, 0, 0], "straight": ["Right"],              肘朝哪边；哪只手臂要完全伸直指向目标（出拳命中帧用）
+    "palms": {"Left": "up", "Right": "up"},                  手心朝哪：up / down / in / out / front / back，或 [左, 上, 前]；直接写 pose 的 keypose 放在外层
     "pose": {"Chest": [...]}, "yaw": {"Hips": 30, "Chest": 20}}}   躯干和头；写了某条腿的朝向就不解那条腿（跪地、踢腿）
 手够不到而且没写 Chest 时，会自动加一点前倾和转胸（写在结果的 notes 里）。
 
@@ -196,6 +197,116 @@ def solve_goal(g: dict[str, Any]) -> dict[str, Any]:
     plant = {s: feet[s][:2] for s in free if (feet[s][2] if len(feet[s]) > 2 else 0.0) < 0.02} if not g.get("air") else {}
     return {"pose": pose, "yaw": yaw, "shift": [round(x, 3) for x in pelvis], "plant": plant,
             "drop": round(drop, 3), "elbow_deg": elbows, "miss": miss, "notes": notes, "problems": problems}
+
+
+PALMS = {"up": [0.0, 1.0, 0.0], "down": [0.0, -1.0, 0.0], "front": [0.0, 0.0, 1.0], "back": [0.0, 0.0, -1.0]}
+
+
+def palm_dir(side: str, want: Any) -> V3:
+    """手心朝向的写法 → [左, 上, 前] 单位向量。in / out 是朝身体中线 / 朝外。"""
+    if isinstance(want, str):
+        if want in ("in", "out"):
+            return [(-1.0 if side == "Left" else 1.0) * (1.0 if want == "in" else -1.0), 0.0, 0.0]
+        if want not in PALMS:
+            raise ValueError(f"palms 只能写 {', '.join([*PALMS, 'in', 'out'])} 或 [左, 上, 前]：{want!r}")
+        return PALMS[want]
+    return mx.norm([float(x) for x in want])
+
+
+def _palms(kp: dict[str, Any]) -> dict[str, V3]:
+    raw = (kp.get("goal") or {}).get("palms") or kp.get("palms") or {}
+    return {s: palm_dir(s, v) for s, v in raw.items()}
+
+
+def palm_now(parts: dict[str, Any], side: str) -> V3:
+    """手心现在朝哪（Roblox 世界坐标）：R15 手臂垂下时手心朝身体。"""
+    sg = 1.0 if side == "Left" else -1.0
+    return [r[0] * sg for r in parts[f"{side}Hand"][0]]
+
+
+def _about(u: V3, a: float) -> mx.M3:
+    """绕单位向量 u 转 a 弧度。"""
+    c, s = math.cos(a), math.sin(a)
+    x, y, z = u
+    return [[c + x * x * (1 - c), x * y * (1 - c) - z * s, x * z * (1 - c) + y * s],
+            [y * x * (1 - c) + z * s, c + y * y * (1 - c), y * z * (1 - c) - x * s],
+            [z * x * (1 - c) - y * s, z * y * (1 - c) + x * s, c + z * z * (1 - c)]]
+
+
+def _twist(axis: V3, have: V3, want: V3) -> tuple[float, float]:
+    """绕前臂轴转多少度能让手心最接近 want，以及这个答案有多可靠（want 和前臂平行时转也没用，趋近 0）。"""
+    a, b = ([v[i] - axis[i] * mx.dot(v, axis) for i in range(3)] for v in (have, want))
+    trust = math.sqrt(mx.dot(b, b))
+    if trust < 1e-3 or mx.dot(a, a) < 1e-6:
+        return 0.0, 0.0
+    return math.degrees(math.atan2(mx.dot(axis, mx.cross(a, b)), mx.dot(a, b))), min(1.0, max(0.0, (trust - 0.2) / 0.3))
+
+
+FOREARM_SHARE = 0.6  # 转手心时前臂分担的比例，其余由手腕转，免得手腕拧成麻花
+
+
+def aim_palms(cand: Candidate, kps: list[dict[str, Any]], ease: int = 8) -> dict[str, int]:
+    """写了 palms 的关键帧，绕前臂轴把手心转到要求的方向；相邻两个都写了就中间一直保持，两头 ease 帧内放开。
+    只转前臂和手，手的位置不变。返回每只手改了几帧。原地修改。"""
+    out: dict[str, int] = {}
+    kps = sorted((k for k in kps if k["frame"] < cand.frames), key=lambda k: k["frame"])
+    for s in SIDES:
+        marks = [(k["frame"], _palms(k).get(s)) for k in kps]
+        want: list[tuple[V3, float] | None] = [None] * cand.frames
+        for f, d in marks:
+            if d:
+                want[f] = (d, 1.0)
+        for (f0, d0), (f1, d1) in zip(marks, marks[1:]):
+            for f in range(f0 + 1, f1):
+                t = (f - f0) / (f1 - f0)
+                if d0 and d1:
+                    mid = [d0[i] * (1 - t) + d1[i] * t for i in range(3)]
+                    want[f] = (mx.norm(mid) if mx.dot(mid, mid) > 0.05 else (d0 if t < 0.5 else d1), 1.0)
+                elif d0 and f - f0 < ease:
+                    want[f] = (d0, 1 - (f - f0) / min(ease, f1 - f0))
+                elif d1 and f1 - f < ease:
+                    want[f] = (d1, 1 - (f1 - f) / min(ease, f1 - f0))
+        if marks and marks[-1][1]:
+            for f in range(marks[-1][0] + 1, min(cand.frames, marks[-1][0] + ease)):
+                want[f] = (marks[-1][1], 1 - (f - marks[-1][0]) / ease)
+        fk = {f: mo.fk_frame(cand, f) for f in range(cand.frames) if want[f]}
+        turn: dict[int, tuple[float, float]] = {}
+        for f, parts in fk.items():
+            axis = mx.norm(mx.sub(_joint(parts, f"{s}Hand"), _joint(parts, f"{s}LowerArm")))
+            turn[f] = _twist(axis, palm_now(parts, s), mx.mv(pc.C, want[f][0]))
+        for span in mo.true_spans([f in turn for f in range(cand.frames)]):
+            # 从关键帧往两边展开角度，免得在 ±180° 处忽然反着转
+            mid = next(f for f in range(span[0], span[1] + 1) if want[f][1] == 1.0)
+            deg = {mid: turn[mid][0]}
+            for r in (range(mid + 1, span[1] + 1), range(mid - 1, span[0] - 1, -1)):
+                prev = deg[mid]
+                for f in r:
+                    prev = deg[f] = prev + (turn[f][0] - prev + 180) % 360 - 180
+            for f, d in deg.items():
+                w = want[f][1]
+                a = math.radians(d * w * w * (3 - 2 * w) * turn[f][1])
+                parts = fk[f]
+                axis = mx.norm(mx.sub(_joint(parts, f"{s}Hand"), _joint(parts, f"{s}LowerArm")))
+                Rl = mx.mul(_about(axis, a * FOREARM_SHARE), parts[f"{s}LowerArm"][0])
+                Rh = mx.mul(_about(axis, a), parts[f"{s}Hand"][0])
+                for part, x, y in ((f"{s}LowerArm", parts[f"{s}UpperArm"][0], Rl), (f"{s}Hand", Rl, Rh)):
+                    cand.rotations[part][f] = [round(v, 5) for v in mx.euler_xyz(mx.mul(mx.tr(x), y))]
+            out[s] = out.get(s, 0) + span[1] - span[0] + 1
+    if out:
+        cand.meta["palms_aimed"] = out
+    return out
+
+
+def palm_hint(spec: dict[str, Any]) -> str | None:
+    """描述里说了手心朝哪、关键姿势却没写 palms：约束会按默认朝向把手心压反，提醒补上。"""
+    text = f"{spec.get('request', '')} {spec.get('text', '')} {json.dumps(spec.get('kimodo') or {}, ensure_ascii=False)}".lower()
+    k = spec.get("kimodo") or {}
+    kps = [kp for v in [k, *(k.get("variants") or [])] for kp in v.get("keyposes") or []]
+    if not any(isinstance(kp.get("goal") or kp.get("pose"), dict) for kp in kps) or any(_palms(kp) for kp in kps):
+        return None
+    if any(x in text for x in ("手心", "掌心", "摊手", "一摊", "palm")):
+        return "描述提到手心朝向，但没有一个 keypose 写 palms：在手的姿势那几帧加 \"palms\": {\"Left\": \"up\", \"Right\": \"up\"}"
+    return None
 
 
 @lru_cache(maxsize=512)
@@ -475,6 +586,11 @@ def _foot_rot(yaw: float, heel: float) -> mx.M3:
     return mx.mul(pc._yaw(yaw), pitch)
 
 
+def step_lift(dist: float) -> float:
+    """迈一步抬脚多高（stud）。小碎步也要离地，不然看着是贴地拖过去。"""
+    return min(0.35, 0.1 + 0.2 * dist)
+
+
 def lock_feet(cand: Candidate, kps: list[dict[str, Any]], ease: int = 4) -> dict[str, int]:
     """相邻关键帧里都踩地的脚用腿 IK 钉在目标点上（位置和朝向）；落点变了就在中间走一步：
     什么时候迈看模型自己的脚走到一半的时刻，迈步时抬脚，免得贴着地面滑。腾空或直接写腿朝向的区间不管，边上 ease 帧内放开。
@@ -482,10 +598,12 @@ def lock_feet(cand: Candidate, kps: list[dict[str, Any]], ease: int = 4) -> dict
     st = stand()["feet"]
     n = cand.frames
     out: dict[str, int] = {}
+    held: dict[str, list[list[int]]] = {}
     plan: dict[str, tuple[list[float], list[Any]]] = {}
     g_y = mo.ground_y()
     for s in SIDES:
         w = [0.0] * n
+        moving = [False] * n  # 正在迈步的帧
         aim: list[tuple[list[float], float | None, float, float]] = [([0.0, 0.0], 0.0, 0.0, 0.0)] * n  # 落点、脚尖朝向、脚跟抬起、离地
         keys = []
         kneels: dict[int, tuple[list[float], float, float]] = {}  # 跪着的脚：当时的位置、朝向、脚跟抬起
@@ -515,12 +633,14 @@ def lock_feet(cand: Candidate, kps: list[dict[str, Any]], ease: int = 4) -> dict
             for f in range(f0, f1 + 1):
                 u = min(1.0, max(0.0, (f - a) / max(1e-6, b - a)))
                 t = u * u * (3 - 2 * u)
-                lift = min(0.35, 0.25 * dist) * math.sin(math.pi * u) if dist >= 0.05 else 0.0
+                lift = step_lift(dist) * math.sin(math.pi * u) if dist >= 0.05 else 0.0
                 w[f] = 1.0
+                moving[f] = moving[f] or (dist >= 0.05 and a < f < b)
                 aim[f] = ([p0[i] + (p1[i] - p0[i]) * t for i in range(2)], None if spin and f0 < f < f1 else y0 + dy * t, h0 + (h1 - h0) * t, lift)
         full = [f for f in range(n) if w[f] == 1.0]
         if not full:
             continue
+        held[s] = mo.true_spans([w[f] == 1.0 and not moving[f] for f in range(n)])
         for f in range(n):
             if w[f] < 1.0:
                 near = min(full, key=lambda x: abs(x - f))
@@ -529,6 +649,7 @@ def lock_feet(cand: Candidate, kps: list[dict[str, Any]], ease: int = 4) -> dict
                     w[f], aim[f] = t * t * (3 - 2 * t), aim[near]
         plan[s] = (w, aim)
         out[s] = len(full)
+    cand.meta["planted"] = {f"{s}Foot": held.get(s, []) for s in SIDES}  # 硬指标只在这些帧里查脚滑
     for s, (w, aim) in plan.items():
         for f in range(n):
             if w[f] > 0:

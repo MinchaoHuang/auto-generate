@@ -344,6 +344,28 @@ def smooth_flips(cand: Candidate, flip_deg: float = 45, hinge_deg: float = 75, s
     return done
 
 
+def true_spans(flags: list[bool]) -> list[list[int]]:
+    """连续为真的帧段 [起, 止]（含两端）。"""
+    out: list[list[int]] = []
+    for f, on in enumerate(flags):
+        if on and out and out[-1][1] == f - 1:
+            out[-1][1] = f
+        elif on:
+            out.append([f, f])
+    return out
+
+
+def remap_planted(meta: dict[str, Any], to_new: Any, n: int) -> None:
+    """裁剪、变速后把 meta["planted"]（脚踩住的帧段）换算到新帧号，两端往里取整，裁掉的丢弃。原地修改。"""
+    if "planted" not in meta:
+        return
+    res = {}
+    for foot, spans in meta["planted"].items():
+        new = [[max(0, math.ceil(to_new(a) - 1e-6)), min(n - 1, math.floor(to_new(b) + 1e-6))] for a, b in spans]
+        res[foot] = [x for x in new if x[1] > x[0]]
+    meta["planted"] = res
+
+
 def conform(cand: Candidate, spec: MotionSpec, poses: dict[str, Any]) -> Candidate:
     """裁剪或变速到 spec.frames；起止和 spec.start_pose / end_pose 的衔接默认交给播放时淡入淡出。
 
@@ -381,6 +403,7 @@ def conform(cand: Candidate, spec: MotionSpec, poses: dict[str, Any]) -> Candida
     out = Candidate(id=cand.id, source=cand.source, rig=cand.rig, fps=spec.fps, frames=n, rotations=rots,
                     root=root, meta={**cand.meta, "conform": how, "src_frames": src,
                                      "src_window": [round(start, 3), round(start + length, 3)]})
+    remap_planted(out.meta, lambda f: (f - start) * (n - 1) / max(1e-6, length), n)
     flips = smooth_flips(out) if opt.get("smooth_flips", True) else {}
     if flips:
         out.meta["smoothed_flips"] = flips

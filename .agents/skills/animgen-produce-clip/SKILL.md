@@ -67,6 +67,8 @@ description: 为 Infinity Elements 做一个 R15 人形动作：输入只是一�
        - 命中那个 keypose 加 `"hit": true`：评审图和力度卡按它找出手（往下劈、往下砸不标会找错），命中后下一帧再写一遍同样的姿势，免得冲过头。
        - 定格照旧每 5 帧重复同一个目标，代码会自动加冲过头、回落和慢慢下沉，不会冻住。
        - 踢腿、跪地这类腿的朝向写在 `goal.pose` 里（跪地另写 `"kneel": "Right"`）；腾空帧直接写 `pose` + `root_dy`。
+       - **手心朝向要写 `"palms": {"Left": "up", "Right": "up"}`**（up / down / in / out / front / back）：摊手、托举、推掌、挡、敬礼都要写。
+         不写时约束会按默认朝向压住手，前臂平伸时手心正好朝下，prompt 里写 palms up 也救不回来（考试的耸肩摊手因此输给裸模型）。
        - 手放胸前这类贴身动作往同侧偏一点（右手抚胸写左 -0.3，不写 0.05）：窄肩体型上手会比方块体型更越过中线。
        例子：`library/specs/goal_punch_straight_v2.json`、`e2e_lightning_slash_v3.json`（跨步）、`e2e_wind_kick_v3.json`（转身）、`e2e_ground_slam_v4.json`（跪地）。
      - **手臂朝向不要凭感觉写**：用 `animgen pose solve '<姿势 JSON>' --right 左 上 前` 给手的目标位置，它算出上臂和前臂朝向。坐标相对躯干中心，单位 stud：
@@ -77,7 +79,7 @@ description: 为 Infinity Elements 做一个 R15 人形动作：输入只是一�
      - 约束把髋的水平位置钉在原点，所以走跑和真的要位移的动作不要约束。
    - 只靠文字的 variant 也建议在第 0 帧放 `idle`：完全不约束时开头常常已经摆好架势，淡入要 0.6 秒（batch1 的施法 c4/c5）。
    - 起止默认接 `idle_default`，但 clip 里不烘焙过渡（Max 2026-12-17 决定），游戏播放时用 `fadeTime` 淡入淡出；`animgen preview` 会按离 idle 的远近给出建议 fadeTime（写在候选的 `meta.fade`）。需要烘焙时在 spec 里写 `"conform": {"bake_transitions": true}`。
-   - `contacts` 写每只脚着地的帧段，硬指标据此查脚滑；特效不写在 spec 里，动作选定后另写 `out/<clip>/vfx.json`（见 `animgen-vfx`）。
+   - `contacts` 写每只脚着地的帧段，硬指标据此查脚滑；用目标点写法时迈步的帧会自动排除，不用为了迈步把帧段切碎。特效不写在 spec 里，动作选定后另写 `out/<clip>/vfx.json`（见 `animgen-vfx`）。
    - `n_candidates`：mixamo 一般 3 到 4；kimodo 写 6（3 个 variant × 2）。
 
 ### 循环动作（走、跑、待机）

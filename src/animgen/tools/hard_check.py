@@ -143,7 +143,7 @@ def hard_check(cand: Candidate, spec: MotionSpec, th: dict[str, Any], library_di
 
         cand.foot_pos = compute_feet(cand)
 
-    from animgen.tools.motion_ops import fk_frame, ground_y, part_lowest_y
+    from animgen.tools.motion_ops import fk_frame, ground_y, part_lowest_y, true_spans
 
     frames_fk = [fk_frame(cand, f) for f in range(cand.frames)]
     pen_tol = th.get("ground_penetration_tol", 0.05)
@@ -176,12 +176,18 @@ def hard_check(cand: Candidate, spec: MotionSpec, th: dict[str, Any], library_di
         feet_xyz = world_feet(cand)
         if lp.get("contacts"):
             loop_contacts = {k: contact_spans(v) for k, v in lp["contacts"].items()}
+    # 目标点写法知道脚什么时候真的踩住（迈步、自由发挥的段不算）：spec 手写的接触段常把迈步也圈进去，
+    # 只有两者重叠的部分按错误查，其余按自动识别的接触段提醒（考试的扫堂腿、落雷曾因此 12 个候选全被拦下）
+    planted = cand.meta.get("planted") or {}
     for foot, pos in feet_xyz.items():
         spans = spec.contacts.get(foot) or (loop_contacts or {}).get(foot)
-        auto = spans is None
-        if auto:
-            spans = auto_contacts(pos, contact_h)
-        for a, b in spans:
+        rows = [(a, b, spans is None) for a, b in (auto_contacts(pos, contact_h) if spans is None else spans)]
+        if spans is not None and loop_contacts is None and foot in planted:
+            rows = [(max(a, c), min(b, d), False) for a, b in spans for c, d in planted[foot] if min(b, d) > max(a, c)]
+            free = [any(a <= f <= b for a, b in spans) and not any(c <= f <= d for c, d in planted[foot]) for f in range(len(pos))]
+            on = [free[f] and pos[f][1] < contact_h for f in range(len(pos))]
+            rows += [(a, b, True) for a, b in true_spans(on) if b - a >= 3]
+        for a, b, auto in rows:
             b = min(b, len(pos) - 1)
             worst, worst_f = 0.0, a
             for f in range(a + 1, b + 1):

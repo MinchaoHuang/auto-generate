@@ -199,7 +199,9 @@ class KimodoGenerator(Generator):
             if m:
                 cand.meta["kimodo_variant"] = m.get("variant")
                 cand.meta["kimodo_constraints"] = m.get("constraints")
-            pose_goal.anchor(cand, pose_goal.variant_keyposes(spec.kimodo, m.get("variant")))
+            kps = pose_goal.variant_keyposes(spec.kimodo, m.get("variant"))
+            pose_goal.anchor(cand, kps)
+            pose_goal.aim_palms(cand, kps)
             out.append(cand)
         return out
 
@@ -291,7 +293,10 @@ class KimodoGenerator(Generator):
         from animgen.tools import pose_goal
 
         kimodo = pose_goal.compile_kimodo(spec.kimodo or {})
-        return pose_goal.anchor(fixed, pose_goal.variant_keyposes(kimodo, fixed.meta.get("kimodo_variant")))
+        kps = pose_goal.variant_keyposes(kimodo, fixed.meta.get("kimodo_variant"))
+        pose_goal.anchor(fixed, kps)
+        pose_goal.aim_palms(fixed, kps)
+        return fixed
 
     def _rel(self, p: Path) -> str:
         try:

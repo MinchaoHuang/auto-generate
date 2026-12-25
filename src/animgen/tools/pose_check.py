@@ -254,4 +254,9 @@ def check_spec(spec: dict[str, Any]) -> list[dict[str, Any]]:
         rows.append({"variant": label, "frame": kp["frame"], **measure(c),
                      **{k: solved[k] for k in ("shift", "drop", "elbow_deg", "notes") if k in solved},
                      "problems": solved.get("problems", pose_problems(kp["pose"], kp.get("yaw")))})
+    from .pose_goal import palm_hint
+
+    hint = palm_hint(spec)
+    if hint and rows:
+        rows[0]["problems"] = [*rows[0]["problems"], hint]
     return rows

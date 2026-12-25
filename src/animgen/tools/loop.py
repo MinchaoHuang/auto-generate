@@ -365,6 +365,7 @@ def conform_loop(cand: Candidate, spec: MotionSpec) -> Candidate:
         lp["footsteps"] = contact_steps(lp["contacts"])
     else:
         lp["footsteps"] = footsteps(out)
+    out.meta.pop("planted", None)
     out.meta.pop("foot_contacts", None)  # 整段的标记对切出来的周期没用了
     lp.update(seam_jerk(out, src, cyc["a"], cyc["b"]))
     how = (f"循环：源 {cyc['a']}–{cyc['b']} 帧（{lp['period_s']}s），首尾差 {math.degrees(cyc['pose_rad']):.1f}°，"
