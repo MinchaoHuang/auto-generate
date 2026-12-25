@@ -18,6 +18,8 @@ from __future__ import annotations
 
 import math
 import struct
+import subprocess
+import time
 import uuid
 import zlib
 from abc import ABC, abstractmethod
@@ -26,6 +28,7 @@ from typing import Any
 
 from animgen.config import REPO_ROOT
 from animgen.datatypes import Candidate, Capture, VfxPlan
+from animgen.tools.motion_ops import clearance, contact_track
 
 LUAU_DIR = REPO_ROOT / "studio" / "src"
 
@@ -40,9 +43,11 @@ class StudioClient(ABC):
 
     @abstractmethod
     def capture(self, temp_id: str, bodies: list[str], out_dir: Path, n_frames: int = 6,
-                *, times: list[float] | None = None, trace: dict | None = None,
+                loop: bool = False, *, times: list[float] | None = None, trace: dict | None = None,
                 side: bool = False) -> dict[str, list[str]]:
-        """times 指定秒数，省略时按实际轨道时长等分。trace 记录截帧前的轨道读数。"""
+        """在每种体型上播放并截帧，返回 体型 → 图片路径。loop=True（走跑待机循环）：从侧面拍，
+        n_frames 帧均匀取在一个周期里（不含和第 0 帧相同的最后一帧）。
+        times 指定秒数，省略时按实际轨道时长等分。trace 记录截帧前的轨道读数。side=True 从正侧面补拍。"""
 
     def preview_vfx(self, temp_id: str, plan: dict[str, Any], bodies: list[str], elements: list[str],
                     out_dir: Path, shot_frames: list[int], fps: int) -> dict[str, Any]:
@@ -52,6 +57,12 @@ class StudioClient(ABC):
     def procedural_check(self, temp_id: str, plan: dict[str, Any], body: str, fade_in: float,
                          fps: int, frames: int, fade_out: float = 0.3, ground: str = "flat") -> dict[str, Any]:
         """在 playtest 里从 idle 淡入播放，叠上程序化修饰，逐帧量脚底高度、脚滑和头部朝向。"""
+        raise NotImplementedError
+
+    def publish_animation(self, cand: Candidate, markers: list[dict[str, Any]], name: str, description: str,
+                          creator: dict[str, Any] | None, update_target: str | None = None) -> str:
+        """把带 marker 的 KeyframeSequence 发布成 Roblox Animation 资产，返回 rbxassetid://<id>&version=<n>。
+        这是对外操作：只有 `animgen publish --upload` 会调。"""
         raise NotImplementedError
 
     def install_viewer(self, clip: str, config_luau: str, plan_luau: str | None, ks_names: list[str]) -> dict[str, Any]:
@@ -118,7 +129,7 @@ class FakeStudio(StudioClient):
         return f"rbxtemp://fake/{self._n}"
 
     def capture(self, temp_id: str, bodies: list[str], out_dir: Path, n_frames: int = 6,
-                *, times: list[float] | None = None, trace: dict | None = None,
+                loop: bool = False, *, times: list[float] | None = None, trace: dict | None = None,
                 side: bool = False) -> dict[str, list[str]]:
         out_dir.mkdir(parents=True, exist_ok=True)
         frames: dict[str, list[str]] = {}
@@ -150,15 +161,32 @@ class FakeStudio(StudioClient):
     def procedural_check(self, temp_id, plan, body, fade_in, fps, frames, fade_out=0.3, ground="flat"):
         return {"layers": [p["layer"] for p in plan.get("procedural", [])], "without": {}, "with": {}}
 
+    def locomotion_check(self, plan, body, natural_speed, cases=None, seconds=3.0, stance_frac=0.3,
+                         repeats=1, samples_dir=None):
+        return {"natural_speed": natural_speed, "cases": {}, "fake": True}
+
     def install_viewer(self, clip, config_luau, plan_luau, ks_names):
         return {"installed": True, "missing": [], "fake": True}
+
+    def publish_animation(self, cand, markers, name, description, creator, update_target=None):
+        if update_target:
+            aid = update_target.split("rbxassetid://")[-1].split("&")[0]
+            ver = int(self.settings.get("_fake_version", 1)) + 1
+            self.settings["_fake_version"] = ver
+            return f"rbxassetid://{aid}&version={ver}"
+        self._n += 1
+        return f"rbxassetid://{900000 + self._n}&version=1"
+
+
+class BlankCapture(RuntimeError):
+    """一个体型的所有帧完全相同。"""
 
 
 class MCPStudio(StudioClient):
     """通过 Studio 自带的 StudioMCP（stdio）执行 studio/src/*.luau，再用 screen_capture 拿图。
 
     安全：只在未发布的空 place（PlaceId 0）或配置 [studio].allowed_place_ids 里的测试 place 上操作，
-    其他 place 直接拒绝，避免误改游戏正式 place。所有东西放在 workspace.AnimgenStage 和
+    其他 place 直接拒绝，避免误改游戏正式 place。所有东西放在 workspace.AnimgenStage（设置 stage 可改名）和
     ServerStorage.AnimgenKS 里，不保存、不发布。
     """
 
@@ -183,6 +211,10 @@ class MCPStudio(StudioClient):
                 self._mcp.close()
                 self._mcp = None
                 raise
+            stage = self.settings.get("stage", "AnimgenStage")
+            if stage != "AnimgenStage":  # 几个会话共用一个 Studio 时各用各的台子，互不动对方的 rig
+                run = self._mcp.luau
+                self._mcp.luau = lambda code, *a, **k: run(code.replace("AnimgenStage", stage), *a, **k)
         return self._mcp
 
     def _guard_place(self) -> None:
@@ -204,8 +236,13 @@ class MCPStudio(StudioClient):
     def build_keyframe_sequence(self, cand: Candidate, markers: list[dict[str, Any]] | None = None) -> str:
         import json as _json
 
-        data = {"id": cand.id, "fps": cand.fps, "frames": cand.frames, "loop": False, "priority": "Action",
-                "rotations": cand.rotations, "root": cand.root, "markers": markers or []}
+        lp = cand.meta.get("loop") or {}
+        looped = bool(lp) and "error" not in lp
+        data = {"id": cand.id, "fps": cand.fps, "frames": cand.frames, "loop": looped,
+                "priority": cand.meta.get("priority") or ("Movement" if looped and lp.get("speed", 0) > 0.5 else
+                                                          "Idle" if looped else "Action"),
+                "rotations": cand.rotations, "root": cand.root, "markers": markers or [], "clearance": clearance(cand),
+                "contact": contact_track(cand) if self.settings.get("contact_fit", True) else None}
         payload = _json.dumps(data, separators=(",", ":"))
         code = (
             "local __R15Hierarchy = " + self._module("R15Hierarchy") + "\n"
@@ -216,6 +253,8 @@ class MCPStudio(StudioClient):
             "folder.Name = 'AnimgenKS'\n"
             "local old = folder:FindFirstChild(data.id); if old then old:Destroy() end\n"
             "local kfs, tempId = build(data)\n"
+            "_G.AnimgenClear = _G.AnimgenClear or {}\n"
+            "_G.AnimgenClear[tempId] = {clear = data.clearance, fps = data.fps, contact = data.contact, name = data.id}\n"
             "kfs.Parent = folder\n"
             "return tempId"
         )
@@ -224,18 +263,23 @@ class MCPStudio(StudioClient):
     def _setup_rig(self, temp_id: str, body: str, bi: int, *, preview: bool = False, z: float = 0) -> tuple[float, float, float, float, float]:
         """把第 bi 个体型的 rig 摆到台上并加载动画（_G.AnimgenP / _G.AnimgenPlayState）。返回 长度、HRP 高度、高、宽、x。"""
         bt, prop = self.BODIES.get(body, (0.0, 0.0))
-        # 预览独立于特效和旧客户端。仅复用同一类舞台角色，避免互相停止轨道。
-        x = (200.0 + 40.0 * bi) * (-1 if preview else 1)
+        # 离开原点，避免 place 里原有的东西挡镜头。预览放在另一侧、状态单独存，和特效播放互不停止轨道。
+        x = (float(self.settings.get("stage_x", 200.0)) + 40.0 * bi) * (-1 if preview else 1)
         self._scope = "local _G = _G.AnimgenPreview " if preview else ""
         init = "_G.AnimgenPreview = {} " + self._scope if preview else ""
         self._session = uuid.uuid4().hex
         setup = f"""
+local sharedG = _G -- 搭动作时存的贴地数据在共享表里，预览的 _G 是单独一份
 {init}
 local stage = workspace:FindFirstChild('AnimgenStage') or Instance.new('Folder', workspace)
 stage.Name = 'AnimgenStage'
 local tmpl = workspace:FindFirstChild('AnimgenTestRigs') and workspace.AnimgenTestRigs:FindFirstChild('{body}')
 local name = '{"Preview_" if preview else ""}' .. (tmpl and 'Test_' or 'Proxy_') .. '{body}'
 local rig = stage:FindFirstChild(name)
+for _, o in stage:GetChildren() do -- 别的体型顺序留下的 rig 可能站在同一个位置（2026-12-22 踩过），挪开
+	if o ~= rig and o:IsA('Model') and math.abs(o:GetPivot().Position.X - {x}) < 1 then o:PivotTo(CFrame.new({x}, o:GetPivot().Position.Y, 600)) end
+end
+if rig and not rig:GetAttribute('AnimgenY') then rig:Destroy() rig = nil end -- 旧版留下的，高度可能被挪过
 if not rig then
 	if tmpl then
 		rig = tmpl:Clone()
@@ -253,21 +297,34 @@ if not rig then
 	local hit = workspace:Raycast(cf.Position, Vector3.new(0, -200, 0), rp)
 	local groundY = hit and hit.Position.Y or 0
 	rig:PivotTo(rig:GetPivot() + Vector3.new(0, groundY - (cf.Position.Y - size.Y / 2), 0))
+	rig:SetAttribute('AnimgenY', rig:GetPivot().Position.Y)
 end
 -- 每次都摆回本体型的位置：复用上一次留下的 rig 时，相机位置可能已经变了（2026-12-17 踩过：截出空画面）
-rig:PivotTo(CFrame.new({x}, rig:GetPivot().Position.Y, {z}))
+rig:PivotTo(CFrame.new({x}, rig:GetAttribute('AnimgenY'), {z}))
 local P = {self._module("PlayAndCapture")}
 local animator = rig.Humanoid:FindFirstChildOfClass('Animator') or Instance.new('Animator', rig.Humanoid)
 for _, t in animator:GetPlayingAnimationTracks() do t:Stop(0) end
-animator:StepAnimations(0.5)
-P.setup('{temp_id}', rig)
+animator:StepAnimations(0.5) -- 播到头的轨道会自己淡出约 0.1 秒，不推进过去，第 0 帧截到的就是新旧两条的混合（2026-12-22 击倒动作踩过）
+local clr = (sharedG.AnimgenClear or {{}})['{temp_id}'] or {{}}
+local PL = {self._module("ProceduralLayers")}
+local fit = PL.rootFit(rig, clr.clear, clr.fps)
+P.setup("{temp_id}", rig, fit)
 P.captureId = '{self._session}'
 _G.AnimgenP = P
 local st = _G.AnimgenPlayState
 -- 刚注册的临时 ID 要异步加载，Length 为 0 时还没加载好（2026-12-17 实测：不等的话第一个体型全是第 0 帧）
 local t0 = os.clock()
 while st.track.Length == 0 and os.clock() - t0 < 10 do task.wait() end
-animator:StepAnimations(0)
+if clr.contact and st.track.Length > 0 then
+	-- 编辑模式改 Transform 不带动部件，所以把按体型修好的姿势逐帧烘成这个体型专用的临时动画再播
+	local id2 = P.bake(rig, clr.name, '{body}', fit, PL.contactFit(rig, clr.contact))
+	st.track:Stop(0)
+	animator:StepAnimations(0.5)
+	P.setup(id2, rig, nil)
+	t0 = os.clock()
+	while st.track.Length == 0 and os.clock() - t0 < 10 do task.wait() end
+end
+animator:StepAnimations(0) P.fit()
 local _, size = rig:GetBoundingBox()
 return string.format('%f %f %f %f', st.track.Length, rig.HumanoidRootPart.Position.Y, size.Y, math.max(size.X, size.Z))
 """
@@ -290,9 +347,19 @@ return string.format('%f %f %f %f', st.track.Length, rig.HumanoidRootPart.Positi
             raise RuntimeError(f"Studio 轨道时间异常，要求 {t:.4f}s，实测 {pos:.4f}s，已停止截帧")
         return pos
 
-    def capture(self, temp_id: str, bodies: list[str], out_dir: Path, n_frames: int = 6,
+    def capture(self, temp_id: str, bodies: list[str], out_dir: Path, n_frames: int = 6, loop: bool = False,
                 *, times: list[float] | None = None, trace: dict | None = None,
                 side: bool = False) -> dict[str, list[str]]:
+        """截帧。屏幕熄过或 Studio 窗口被挡住后，视口会停在白屏（2026-12-22 实测），这时把 Studio 叫到前台再截一次。"""
+        try:
+            return self._capture(temp_id, bodies, out_dir, n_frames, loop, times, trace, side)
+        except BlankCapture:
+            subprocess.run(["open", "-a", "RobloxStudio"], check=False)
+            time.sleep(4)
+            return self._capture(temp_id, bodies, out_dir, n_frames, loop, times, trace, side)
+
+    def _capture(self, temp_id: str, bodies: list[str], out_dir: Path, n_frames: int, loop: bool,
+                 times: list[float] | None, trace: dict | None, side: bool) -> dict[str, list[str]]:
         out_dir.mkdir(parents=True, exist_ok=True)
         frames: dict[str, list[str]] = {}
         for bi, body in enumerate(bodies):
@@ -301,7 +368,7 @@ return string.format('%f %f %f %f', st.track.Length, rig.HumanoidRootPart.Positi
             length, hrp_y, height, width, x = self._setup_rig(temp_id, body, bi, preview=True, z=z)
             k = max(1.0, height / 5.0, width / 2.6)  # 高个或宽的体型拉远镜头
             paths = []
-            requested = times if times is not None else [length * i / max(1, n_frames - 1) for i in range(n_frames)]
+            requested = times if times is not None else [length * i / (n_frames if loop else max(1, n_frames - 1)) for i in range(n_frames)]
             readings = []
             if trace is not None:
                 trace[body] = {"mode": "edit", "length_s": length, "requested_s": requested, "track_s": readings}
@@ -310,7 +377,8 @@ return string.format('%f %f %f %f', st.track.Length, rig.HumanoidRootPart.Positi
                 # 推进后等两帧再截图：否则截到的是上一帧渲染的姿势（2026-12-17 实测）
                 readings.append(self._seek(t))
                 p = out_dir / f"{body}_{i:02d}.png"
-                cam, look = CAPTURE_CAM["loop" if side else "clip"]
+                # 循环（走跑）从正侧面看步幅和抬腿；其它动作从右前方看
+                cam, look = CAPTURE_CAM["loop" if side or loop else "clip"]
                 origin = (x, hrp_y, z)
                 eye = [a + k*b for a, b in zip(origin, cam)]
                 target = [a + k*b for a, b in zip(origin, look)]
@@ -324,7 +392,7 @@ return string.format('%f %f %f %f', st.track.Length, rig.HumanoidRootPart.Positi
 
             digests = {hashlib.md5(Path(q).read_bytes()).hexdigest() for q in paths}
             if len(paths) > 1 and len(digests) == 1:
-                raise RuntimeError(f"{temp_id} 在 {body} 上截到的 {len(paths)} 帧完全相同，角色可能不在镜头里")
+                raise BlankCapture(f"{temp_id} 在 {body} 上截到的 {len(paths)} 帧完全相同，角色可能不在镜头里")
             frames[body] = paths
         return frames
 
@@ -381,7 +449,7 @@ _G.AnimgenVfxConns = V.R.bind(st.track, rig, V.plan, {{element = '{el}', timeSca
 	table.insert(_G.AnimgenFired, {{marker = m, time = t, clock = os.clock()}})
 end, V.K)
 st.track.TimePosition = 0
-st.animator:StepAnimations(0)
+st.animator:StepAnimations(0) _G.AnimgenP.fit()
 return 'ok'
 """
                 self.mcp.luau(self._capture_guard() + bind)
@@ -394,7 +462,7 @@ return 'ok'
                     self.mcp.luau(
                         self._capture_guard() + "local st = _G.AnimgenPlayState "
                         f"while st.track.TimePosition < {t1} - 1e-4 and st.track.IsPlaying do "
-                        f"st.animator:StepAnimations(1/{fps}) task.wait() end "
+                        f"st.animator:StepAnimations(1/{fps}) _G.AnimgenP.fit() task.wait() end "
                         "task.wait() task.wait() "
                         "local last = _G.AnimgenFired[#_G.AnimgenFired] "
                         f"if last then local due = last.clock + ({t1} - last.time) / {ts} "
@@ -488,16 +556,16 @@ local function run(withLayers)
 		-- 没写 target 名的层直接用 offset（模块自己放点）；有名字的用上面放好的同一个点
 		handle = PL.bind(clip, rig, layers, o)
 	end
-	local fired, listeners = {{}}, {{}}
-	for _, marker in opts.markers do
-		local name = marker.name
-		table.insert(listeners, clip:GetMarkerReachedSignal(name):Connect(function()
-			table.insert(fired, {{marker = name, time = clip.TimePosition}})
+	clip:Play({fade_in})
+	local samples, fired, conns = {{}}, {{}}, {{}}
+	local t0 = os.clock()
+	-- 实时播放时 marker 什么时候真的触发：记真实时间和当时播到哪
+	for _, m in opts.markers or {{}} do
+		table.insert(conns, clip:GetMarkerReachedSignal(m.name):Connect(function()
+			local at = clip.TimePosition
+			table.insert(fired, {{name = m.name, frame = m.frame, wall = os.clock() - t0, ct = at, marker = m.name, time = at}})
 		end))
 	end
-	clip:Play({fade_in})
-	local samples = {{}}
-	local t0 = os.clock()
 	local len = clip.Length
 	local stopped = false
 	while os.clock() - t0 < len + 0.1 do -- 动作在 len - fade_out 开始淡出，len 时淡完；之后修饰松开，回到不带修饰的 idle
@@ -507,6 +575,9 @@ local function run(withLayers)
 		for _, side in {{'Left', 'Right'}} do
 			local f = rig:FindFirstChild(side .. 'Foot')
 			s[side] = {{f.Position.X, lowest(f) - groundAt(f.Position), f.Position.Z}}
+			local h, k = rig:FindFirstChild(side .. 'Hand'), rig:FindFirstChild(side .. 'LowerLeg')
+			s[side .. 'Hand'] = {{h.Position.X, h.Position.Y, h.Position.Z, lowest(h) - groundY}}
+			s[side .. 'Knee'] = lowest(k) - groundY
 		end
 		for i, L in layers do
 			local a = probes[i]
@@ -523,7 +594,7 @@ local function run(withLayers)
 	local steps = handle and handle.stats.steps or 0
 	if handle then handle.destroy() end
 	for _, a in probes do a:Destroy() end
-	for _, conn in listeners do conn:Disconnect() end
+	for _, c in conns do c:Disconnect() end
 	return {{samples = samples, steps = steps, fired = fired}}
 end
 local res = {{without = run(false), with = run(true)}}
@@ -542,9 +613,180 @@ return HS:JSONEncode(res)
         from animgen.tools.evidence import marker_sync
 
         return {"layers": [p["layer"] for p in layers], "ground": ground, "body": body,
+                "markers": marker_timing(data["with"], fps, plan.get("markers", [])),
                 **{k: {**_summarize_samples(v["samples"]), "steps": v["steps"],
                        "marker_sync": marker_sync(opts["markers"], v["fired"], fps)} for k, v in data.items()}}
 
+
+    # 默认三种情况：速度对上（WalkSpeed = 自然速度）、游戏默认 16 并按比例调播放速度、16 但忘了调播放速度
+    # "actual"：每帧按角色实际水平速度 / 自然速度调播放速度（导出说明里推荐游戏这么做）
+    LOCO_CASES = (("matched", None, 1.0), ("matched_actual", None, "actual"),
+                  ("ws16_scaled", 16.0, None), ("ws16_unscaled", 16.0, 1.0))
+
+    def locomotion_check(self, plan, body, natural_speed, cases=None, seconds=3.0, stance_frac=0.3,
+                         repeats=1, samples_dir=None):
+        """playtest 里让测试角色真的走起来（Humanoid:Move 往前，循环播放走跑动作），每种情况跑两遍（不加 / 用
+        ProceduralLayers.bind 加 foot_plant），逐帧量两只脚在世界里的位置：踩实（离地不超过本次最低 + 0.04 stud）时
+        每秒滑多少 stud、脚底最低最高、补了几步、角色实际速度。会启动并停止 playtest。
+        cases：[(名字, WalkSpeed（None = 自然速度）, 播放速度倍数（None = WalkSpeed / 自然速度；
+        "actual" = 每帧按实际水平速度 / 自然速度）)]。
+        stance_frac：站立脚速度取每只脚最慢的多少比例的帧，应不超过这条动作一只脚的触地占比（走约 0.4、跑约 0.17）。
+        repeats：同一个 playtest 里重复几轮（每轮重新克隆角色、空跑一遍再记录），结果里每项给每轮的值和最小 / 平均 / 最大。
+        samples_dir：给了就把每轮每遍的原始采样存成 <情况>_<without|with>_<轮>.txt，改口径时可以离线重算，不用再进 Studio。
+        每轮还记诊断：KeyframeSequence 的关键帧数和轨道时长、采样帧数、平均帧间隔、起点附近除了地面还有什么部件。"""
+        import json as _json
+        import time as _time
+
+        ks_name = plan.get("_ks_name")
+        layers = [L for L in plan.get("procedural", []) if L.get("layer") == "foot_plant"] or [{"layer": "foot_plant"}]
+        runs = []
+        for name, ws, rate in cases or self.LOCO_CASES:
+            ws = float(ws if ws is not None else natural_speed)
+            adaptive = rate == "actual"
+            r = 1.0 if adaptive else float(rate if rate is not None else ws / natural_speed)
+            runs.append({"name": name, "ws": ws, "rate": r, "adaptive": adaptive})
+        code = f"""
+local HS = game:GetService('HttpService')
+local RunService = game:GetService('RunService')
+local src = workspace.AnimgenStage:FindFirstChild('Test_{body}') or workspace.AnimgenStage:FindFirstChild('Proxy_{body}')
+if not src then return HS:JSONEncode({{error = 'no rig'}}) end
+local PL = {self._module("ProceduralLayers")}
+local ks = game:GetService('ServerStorage').AnimgenKS:FindFirstChild('{ks_name}')
+local id = game:GetService('KeyframeSequenceProvider'):RegisterKeyframeSequence(ks)
+local rig = src:Clone()
+rig.Name = 'AnimgenWalker'
+rig.Parent = workspace
+for _, d in rig:GetDescendants() do if d:IsA('Script') or d:IsA('LocalScript') then d:Destroy() end end
+local hum = rig:FindFirstChildOfClass('Humanoid')
+local animator = hum:FindFirstChildOfClass('Animator') or Instance.new('Animator', hum)
+local root = rig.HumanoidRootPart
+local a = Instance.new('Animation') a.AnimationId = id
+local tr = animator:LoadAnimation(a)
+local t0 = os.clock() while tr.Length == 0 and os.clock() - t0 < 8 do task.wait() end
+tr.Looped = true
+tr.Priority = Enum.AnimationPriority.Movement
+local diag = {{ks_keyframes = #ks:GetKeyframes(), track_length = tr.Length, ks_loop = ks.Loop}}
+local layers = HS:JSONDecode([==[{_json.dumps(layers)}]==])
+local runs = HS:JSONDecode([==[{_json.dumps(runs)}]==])
+local rayParams = RaycastParams.new() rayParams.FilterDescendantsInstances = {{rig}} rayParams.FilterType = Enum.RaycastFilterType.Exclude
+local function lowest(p)
+	local cf, s = p.CFrame, p.Size
+	return cf.Y - (math.abs(cf.RightVector.Y) * s.X + math.abs(cf.UpVector.Y) * s.Y + math.abs(cf.LookVector.Y) * s.Z) / 2
+end
+local function groundAt(pos)
+	local hit = workspace:Raycast(pos + Vector3.new(0, 1.5, 0), Vector3.new(0, -6, 0), rayParams)
+	return hit and hit.Position.Y or 0
+end
+local startPos = Vector3.new(-120, 0, 120)
+do -- 起点到走过的路上有没有别的东西（别的检查留下的台阶之类会让结果不一样）
+	local op = OverlapParams.new() op.FilterDescendantsInstances = {{rig}} op.FilterType = Enum.RaycastFilterType.Exclude
+	local names = {{}}
+	for _, p in workspace:GetPartBoundsInBox(CFrame.new(startPos + Vector3.new(0, 3, -10)), Vector3.new(8, 6, 30), op) do
+		if #names < 10 then table.insert(names, p:GetFullName()) end
+	end
+	diag.obstacles = names
+end
+local function one(run, withLayers)
+	if hum:GetState() == Enum.HumanoidStateType.Dead then return {{error = 'dead'}} end
+	for _, t in animator:GetPlayingAnimationTracks() do t:Stop(0) end
+	hum:Move(Vector3.zero)
+	root.Anchored = true
+	-- 测试角色的 pivot 在脚底：直接放到地面高度，等站稳（第一次放下来要落地、起身）
+	rig:PivotTo(CFrame.new(startPos + Vector3.new(0, groundAt(startPos + Vector3.new(0, 20, 0)), 0)))
+	root.Anchored = false
+	root.AssemblyLinearVelocity = Vector3.zero
+	task.wait(1.2)
+	hum.WalkSpeed = run.ws
+	local handle
+	if withLayers then handle = PL.bind(tr, rig, layers, {{fadeOut = 0.2}}) end
+	tr:Play(0.1)
+	tr:AdjustSpeed(run.rate)
+	local follow
+	if run.adaptive then
+		follow = RunService.PostSimulation:Connect(function()
+			local v = (root.AssemblyLinearVelocity * Vector3.new(1, 0, 1)).Magnitude
+			tr:AdjustSpeed(math.max(0.2, v / {natural_speed}))
+		end)
+	end
+	hum:Move(Vector3.new(0, 0, -1))
+	task.wait(0.6) -- 起步加速和淡入不算
+	-- 结果超过 10 万字符会被 MCP 截断：每帧压成一行 "t,Lx,Ly,Lz,Rx,Ry,Rz"，保留 3 位小数
+	local samples = {{}}
+	local p0, c0 = root.Position, os.clock()
+	while os.clock() - c0 < {seconds} do
+		local L, R = rig.LeftFoot, rig.RightFoot
+		table.insert(samples, string.format('%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f', os.clock() - c0,
+			L.Position.X, lowest(L) - groundAt(L.Position), L.Position.Z,
+			R.Position.X, lowest(R) - groundAt(R.Position), R.Position.Z))
+		RunService.PostSimulation:Wait()
+	end
+	local dist = (root.Position - p0) * Vector3.new(1, 0, 1)
+	if follow then follow:Disconnect() end
+	hum:Move(Vector3.zero)
+	tr:Stop(0.2)
+	task.wait(0.4)
+	local steps = handle and handle.stats.steps or 0
+	if handle then handle.destroy() end
+	return {{samples = table.concat(samples, ';'), steps = steps, speed = dist.Magnitude / (os.clock() - c0), n = #samples}}
+end
+-- 克隆出来的角色第一次放下时会摔倒（2026-12-21 实测，第一遍的脚底高度到 ±2.5 stud），先空跑一遍不记录
+one(runs[1], false)
+local out = {{}}
+for _, run in runs do
+	out[run.name] = {{ws = run.ws, rate = run.rate, adaptive = run.adaptive, without = one(run, false), with = one(run, true)}}
+end
+diag.physics_fps = workspace:GetRealPhysicsFPS()
+diag.place_id = game.PlaceId
+diag.gravity = workspace.Gravity
+diag.hip_height = hum.HipHeight
+rig:Destroy()
+out._diag = diag
+return HS:JSONEncode(out)
+"""
+        rounds = []
+        self.mcp.call_text("start_stop_play", {"is_start": True})
+        try:
+            _time.sleep(5)
+            for _ in range(max(1, int(repeats))):
+                raw = self.mcp.luau(code, datamodel="Server", timeout=60 + (len(runs) * 2 + 1) * (seconds + 3.5))
+                data = _json.loads(raw)
+                if "error" in data:
+                    raise RuntimeError(data["error"])
+                rounds.append(data)
+        finally:
+            self.mcp.call_text("start_stop_play", {"is_start": False})
+        return summarize_locomotion(rounds, natural_speed, body, stance_frac, samples_dir)
+
+    def publish_animation(self, cand, markers, name, description, creator, update_target=None):
+        import json as _json
+
+        self.build_keyframe_sequence(cand, markers=markers)
+        if update_target:
+            opts = {"UpdateTarget": update_target}
+        else:
+            opts = {"Name": name, "Description": description}
+            if creator:
+                opts["CreatorId"] = int(creator["id"])
+        ctype = "Group" if (creator and not update_target and creator["type"] == "Group") else None
+        code = "\n".join([
+            "local AS = game:GetService('AssetService')",
+            "local HS = game:GetService('HttpService')",
+            f"local kfs = game:GetService('ServerStorage').AnimgenKS:FindFirstChild({_json.dumps(cand.id)})",
+            "if not kfs then return HS:JSONEncode({error = 'KeyframeSequence 没搭出来'}) end",
+            f"local opts = HS:JSONDecode([==[{_json.dumps(opts, ensure_ascii=False)}]==])",
+            f"if {_json.dumps(ctype == 'Group')} then opts.CreatorType = Enum.AssetCreatorType.Group end",
+            "local ok, res = pcall(function() return AS:CreatePlatformContentAsync(kfs, Enum.AssetType.Animation, opts) end)",
+            "if ok then return HS:JSONEncode({content = tostring(res.Uri or res)}) end",
+            "if type(res) == 'table' then",
+            "  local t = {} for k, v in res do t[tostring(k)] = tostring(v) end",
+            "  return HS:JSONEncode({error = t})",
+            "end",
+            "return HS:JSONEncode({error = tostring(res)})",
+        ])
+        data = _json.loads(self.mcp.luau(code, timeout=300))
+        if "error" in data:
+            raise RuntimeError(f"发布 {name} 失败：{data['error']}")
+        return data["content"]
 
     def install_viewer(self, clip, config_luau, plan_luau, ks_names):
         import json as _json
@@ -591,6 +833,30 @@ return HS:JSONEncode(res)
         return _json.loads(self.mcp.luau(code, timeout=120))
 
 
+def marker_timing(run: dict[str, Any], fps: int, markers: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """实时播放（原速、从 idle 淡入）时每个 marker 触发得准不准：frame 是计划帧，late_frames 是比计划晚几帧（按动作自己的时间轴），
+    hand 是那一刻两只手的速度（stud/s）、离地高度和膝盖离地高度，用来看是不是正好在命中那一下。没触发的 fired 为 False。"""
+    fired = {x["name"]: x for x in run.get("fired") or []}
+    ss = run["samples"]
+    out = []
+    for m in markers:
+        f = fired.get(m["name"])
+        if not f:
+            out.append({"name": m["name"], "frame": m["frame"], "fired": False})
+            continue
+        i = min(range(1, len(ss)), key=lambda j: abs(ss[j]["t"] - f["wall"])) if len(ss) > 1 else 0
+        row = {"name": m["name"], "frame": m["frame"], "fired": True, "late_frames": round(f["ct"] * fps - m["frame"], 1),
+               "wall_s": round(f["wall"], 3)}
+        if i and "RightHand" in ss[i]:
+            dt = max(1e-3, ss[i]["t"] - ss[i - 1]["t"])
+            for side in ("Left", "Right"):
+                a, b = ss[i - 1][side + "Hand"], ss[i][side + "Hand"]
+                row[side.lower() + "_hand"] = {"speed": round(math.dist(a[:3], b[:3]) / dt, 1), "height": round(b[3], 2),
+                                               "knee_height": round(ss[i][side + "Knee"], 2)}
+        out.append(row)
+    return out
+
+
 def _summarize_samples(samples: list[dict[str, Any]], contact_h: float = 0.1, planted_h: float = 0.04) -> dict[str, Any]:
     """脚底离地高度（最低、最高）、接触时脚滑（stud）、头和目标方向的平均点积、手离目标的最近距离。
     contact_slide：脚底离地 < contact_h 时的水平移动（旧口径，补步的起落段也会算进去）；
@@ -621,6 +887,77 @@ def _summarize_samples(samples: list[dict[str, Any]], contact_h: float = 0.1, pl
     hands = [s["hand"] for s in samples if "hand" in s]
     if hands:
         out["hand_min_dist"] = round(min(hands), 3)
+    return out
+
+
+def parse_loco_samples(text: str) -> list[dict[str, Any]]:
+    rows = [[float(x) for x in r.split(",")] for r in text.split(";") if r]
+    return [{"t": r[0], "Left": r[1:4], "Right": r[4:7]} for r in rows]
+
+
+def summarize_locomotion(rounds: list[dict[str, Any]], natural_speed: float, body: str, stance_frac: float,
+                         samples_dir=None) -> dict[str, Any]:
+    """locomotion_check 每轮的原始结果 → 每种情况、不加 / 加修饰各一份：最后一轮的完整指标（兼容旧格式），
+    外加 spread：站立脚速度、踩实占比、实际速度在各轮的值和最小 / 平均 / 最大。"""
+    res: dict[str, Any] = {}
+    diags = []
+    for i, data in enumerate(rounds):
+        diags.append(data.get("_diag"))
+        for name, d in data.items():
+            if name == "_diag":
+                continue
+            r = res.setdefault(name, {"walk_speed": d["ws"],
+                                      "anim_rate": "actual" if d.get("adaptive") else round(d["rate"], 3)})
+            for k in ("without", "with"):
+                v = d[k]
+                if "error" in v:
+                    r.setdefault("errors", []).append({k: v["error"], "round": i})
+                    continue
+                if samples_dir:
+                    pth = Path(samples_dir) / f"{name}_{k}_{i}.txt"
+                    pth.parent.mkdir(parents=True, exist_ok=True)
+                    pth.write_text(v["samples"], encoding="utf-8")
+                smp = parse_loco_samples(v["samples"])
+                m = {**_planted_rate(smp, frac=stance_frac), "steps": v["steps"], "speed": round(v["speed"], 2),
+                     "n": v.get("n", len(smp)),
+                     "mean_dt": round((smp[-1]["t"] - smp[0]["t"]) / max(1, len(smp) - 1), 4) if len(smp) > 1 else None}
+                r[k] = m
+                sp = r.setdefault("spread", {}).setdefault(k, {})
+                for key in ("Left_stance_speed", "Right_stance_speed", "Left_planted_frac", "Right_planted_frac",
+                            "speed", "steps", "mean_dt"):
+                    sp.setdefault(key, {"values": []})["values"].append(m.get(key))
+    for r in res.values():
+        for sp in r.get("spread", {}).values():
+            for st in sp.values():
+                vals = [x for x in st["values"] if x is not None]
+                if vals:
+                    st.update({"min": min(vals), "mean": round(sum(vals) / len(vals), 3), "max": max(vals)})
+    return {"natural_speed": natural_speed, "body": body, "stance_frac": stance_frac, "rounds": len(rounds),
+            "diag": diags, "cases": res}
+
+
+def _planted_rate(samples: list[dict[str, Any]], slow: float = 1.0, frac: float = 0.3) -> dict[str, Any]:
+    """移动中的锁脚口径：每只脚在世界里的水平速度（stud/s）。走路时总有一段时间这只脚应该踩在地上不动，
+    所以看“最慢的 frac 帧”（默认 30%）的平均速度。frac 不能超过一只脚的触地占比：跑步一只脚只有约 17% 的时间着地，
+    按 30% 算会把摆腿的帧也算进去（2026-12-22 跑步测出约 1 stud/s 的“滑动”主要是这个原因）。平均速度（stance_speed，脚踩实就接近 0，滑脚时等于滑的速度）和速度低于 slow 的时间占比
+    （planted_frac）。不按离地高度判断踩实：R15 的脚是一整块，摆动腿的脚尖也几乎擦地（2026-12-21 实测）。
+    另报脚底最低、最高（离地）。"""
+    import math
+
+    out: dict[str, Any] = {}
+    for side in ("Left", "Right"):
+        sp = []
+        for a, b in zip(samples, samples[1:]):
+            dt = b["t"] - a["t"]
+            if dt > 1e-4:
+                sp.append(math.hypot(b[side][0] - a[side][0], b[side][2] - a[side][2]) / dt)
+        sp.sort()
+        k = max(1, int(frac * len(sp)))
+        ys = [s[side][1] for s in samples]
+        out[f"{side}_stance_speed"] = round(sum(sp[:k]) / k, 3) if sp else None
+        out[f"{side}_planted_frac"] = round(sum(1 for v in sp if v < slow) / len(sp), 2) if sp else 0.0
+        out[f"{side}_min_y"] = round(min(ys), 3)
+        out[f"{side}_max_y"] = round(max(ys), 3)
     return out
 
 

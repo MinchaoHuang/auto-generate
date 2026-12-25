@@ -1,0 +1,198 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "seed": 0,
+ "n": 6,
+ "duration": 3.0,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "variant": "seg_flick",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_00.npz",
+   "prompt": "A person shifts back onto the right leg and draws the right arm back beside the body at waist height. | A person steps forward with the left foot and whips the right arm from the side straight forward with a fast flick, throwing a small dart, and stops with the arm extended ahead. | A person lowers the right arm, steps back and stands relaxed.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A person shifts back onto the right leg and draws the right arm back beside the body at waist height.",
+     "duration": 0.6,
+     "start": 0,
+     "end": 18
+    },
+    {
+     "label": "throw",
+     "prompt": "A person steps forward with the left foot and whips the right arm from the side straight forward with a fast flick, throwing a small dart, and stops with the arm extended ahead.",
+     "duration": 0.8,
+     "start": 18,
+     "end": 42
+    },
+    {
+     "label": "recover",
+     "prompt": "A person lowers the right arm, steps back and stands relaxed.",
+     "duration": 0.9,
+     "start": 42,
+     "end": 69
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@12+yaw",
+    "fullbody:custom@24+yaw",
+    "fullbody:custom@30+yaw",
+    "fullbody:custom@31+yaw",
+    "fullbody:custom@36+yaw",
+    "fullbody:custom@50+yaw",
+    "fullbody:idle@68"
+   ]
+  },
+  {
+   "sample": "sample_01.json",
+   "variant": "seg_flick",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_01.npz",
+   "prompt": "A person shifts back onto the right leg and draws the right arm back beside the body at waist height. | A person steps forward with the left foot and whips the right arm from the side straight forward with a fast flick, throwing a small dart, and stops with the arm extended ahead. | A person lowers the right arm, steps back and stands relaxed.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A person shifts back onto the right leg and draws the right arm back beside the body at waist height.",
+     "duration": 0.6,
+     "start": 0,
+     "end": 18
+    },
+    {
+     "label": "throw",
+     "prompt": "A person steps forward with the left foot and whips the right arm from the side straight forward with a fast flick, throwing a small dart, and stops with the arm extended ahead.",
+     "duration": 0.8,
+     "start": 18,
+     "end": 42
+    },
+    {
+     "label": "recover",
+     "prompt": "A person lowers the right arm, steps back and stands relaxed.",
+     "duration": 0.9,
+     "start": 42,
+     "end": 69
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@12+yaw",
+    "fullbody:custom@24+yaw",
+    "fullbody:custom@30+yaw",
+    "fullbody:custom@31+yaw",
+    "fullbody:custom@36+yaw",
+    "fullbody:custom@50+yaw",
+    "fullbody:idle@68"
+   ]
+  },
+  {
+   "sample": "sample_02.json",
+   "variant": "seg_sidearm",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_00.npz",
+   "prompt": "A person turns the upper body to the right and pulls the right hand back past the hip, loading up. | A person snaps the right arm forward in a quick sidearm throw and releases at chest height, the arm fully stretched toward the target. | A person relaxes the arm down to the side and returns to a calm standing pose.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A person turns the upper body to the right and pulls the right hand back past the hip, loading up.",
+     "duration": 0.6,
+     "start": 0,
+     "end": 18
+    },
+    {
+     "label": "throw",
+     "prompt": "A person snaps the right arm forward in a quick sidearm throw and releases at chest height, the arm fully stretched toward the target.",
+     "duration": 0.8,
+     "start": 18,
+     "end": 42
+    },
+    {
+     "label": "recover",
+     "prompt": "A person relaxes the arm down to the side and returns to a calm standing pose.",
+     "duration": 0.9,
+     "start": 42,
+     "end": 69
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@12+yaw",
+    "fullbody:custom@24+yaw",
+    "fullbody:custom@30+yaw",
+    "fullbody:custom@31+yaw",
+    "fullbody:custom@36+yaw",
+    "fullbody:custom@50+yaw",
+    "fullbody:idle@68"
+   ]
+  },
+  {
+   "sample": "sample_03.json",
+   "variant": "seg_sidearm",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_01.npz",
+   "prompt": "A person turns the upper body to the right and pulls the right hand back past the hip, loading up. | A person snaps the right arm forward in a quick sidearm throw and releases at chest height, the arm fully stretched toward the target. | A person relaxes the arm down to the side and returns to a calm standing pose.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A person turns the upper body to the right and pulls the right hand back past the hip, loading up.",
+     "duration": 0.6,
+     "start": 0,
+     "end": 18
+    },
+    {
+     "label": "throw",
+     "prompt": "A person snaps the right arm forward in a quick sidearm throw and releases at chest height, the arm fully stretched toward the target.",
+     "duration": 0.8,
+     "start": 18,
+     "end": 42
+    },
+    {
+     "label": "recover",
+     "prompt": "A person relaxes the arm down to the side and returns to a calm standing pose.",
+     "duration": 0.9,
+     "start": 42,
+     "end": 69
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@12+yaw",
+    "fullbody:custom@24+yaw",
+    "fullbody:custom@30+yaw",
+    "fullbody:custom@31+yaw",
+    "fullbody:custom@36+yaw",
+    "fullbody:custom@50+yaw",
+    "fullbody:idle@68"
+   ]
+  },
+  {
+   "sample": "sample_04.json",
+   "variant": "single",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_00.npz",
+   "prompt": "A person pulls the right arm back at the side, steps forward and quickly flings the arm forward to throw a dart, then lowers the arm and stands relaxed.",
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@12+yaw",
+    "fullbody:custom@30+yaw",
+    "fullbody:custom@31+yaw",
+    "fullbody:custom@36+yaw",
+    "fullbody:idle@68"
+   ]
+  },
+  {
+   "sample": "sample_05.json",
+   "variant": "single",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_01.npz",
+   "prompt": "A person pulls the right arm back at the side, steps forward and quickly flings the arm forward to throw a dart, then lowers the arm and stands relaxed.",
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@12+yaw",
+    "fullbody:custom@30+yaw",
+    "fullbody:custom@31+yaw",
+    "fullbody:custom@36+yaw",
+    "fullbody:idle@68"
+   ]
+  }
+ ]
+}

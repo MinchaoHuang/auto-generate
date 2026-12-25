@@ -1,0 +1,263 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "repaired_from": {
+  "run": "/mnt/e/GitHub/auto-generate-worker-out/library/kimodo_runs/e2e_sneak_walk/r0/repair_sample_01_170_230",
+  "sample": "sample_00",
+  "npz": "/mnt/e/GitHub/auto-generate-worker-out/library/kimodo_runs/e2e_sneak_walk/r0/repair_sample_01_170_230/kimodo/kimodo_00_spliced.npz"
+ },
+ "frames": [
+  30,
+  89
+ ],
+ "n": 3,
+ "seed": 170030,
+ "prompt": "A person sneaks forward in a straight line at a slow steady pace, hunched over with bent knees, placing each foot down softly on the toes. Both feet stay firmly planted on the ground without sliding. The motion ends in the same pose it started in.",
+ "duration": 8.0,
+ "cfg_weight": null,
+ "spliced": true,
+ "stride": 3,
+ "margin": 8,
+ "constraint_frames": 72,
+ "constraint_frame_list": [
+  0,
+  3,
+  6,
+  9,
+  12,
+  15,
+  18,
+  21,
+  22,
+  23,
+  24,
+  25,
+  26,
+  27,
+  28,
+  29,
+  90,
+  91,
+  92,
+  93,
+  94,
+  95,
+  96,
+  97,
+  98,
+  101,
+  104,
+  107,
+  110,
+  113,
+  116,
+  119,
+  122,
+  125,
+  128,
+  131,
+  134,
+  137,
+  140,
+  143,
+  146,
+  149,
+  152,
+  155,
+  158,
+  161,
+  164,
+  167,
+  170,
+  173,
+  176,
+  179,
+  182,
+  185,
+  188,
+  191,
+  194,
+  197,
+  200,
+  203,
+  206,
+  209,
+  212,
+  215,
+  218,
+  221,
+  224,
+  227,
+  230,
+  233,
+  236,
+  239
+ ],
+ "gen_seconds": 42.0,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "npz": "kimodo/kimodo_00_spliced.npz",
+   "raw_npz": "kimodo/kimodo_00.npz",
+   "seed": 170030,
+   "prompt": "A person sneaks forward in a straight line at a slow steady pace, hunched over with bent knees, placing each foot down softly on the toes. Both feet stay firmly planted on the ground without sliding. The motion ends in the same pose it started in.",
+   "variant": "repair",
+   "metrics": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.0
+    },
+    "inside_diff_cm": {
+     "mean": 5.79,
+     "max": 18.56
+    },
+    "seam_jerk_deg": {
+     "30": {
+      "new": 0.97,
+      "orig": 0.66
+     },
+     "90": {
+      "new": 1.1,
+      "orig": 2.47
+     }
+    },
+    "max_ang_vel_deg": {
+     "new": 14.7,
+     "orig": 14.7
+    },
+    "jerk_p95_deg": 3.17
+   },
+   "metrics_raw": {
+    "constraint_err_cm": {
+     "mean": 3.69,
+     "max": 3.69
+    },
+    "outside_err_cm": {
+     "mean": 3.74
+    },
+    "seam_jerk_deg": {
+     "30": {
+      "new": 0.97,
+      "orig": 0.66
+     },
+     "90": {
+      "new": 1.1,
+      "orig": 2.47
+     }
+    }
+   }
+  },
+  {
+   "sample": "sample_01.json",
+   "npz": "kimodo/kimodo_01_spliced.npz",
+   "raw_npz": "kimodo/kimodo_01.npz",
+   "seed": 170030,
+   "prompt": "A person sneaks forward in a straight line at a slow steady pace, hunched over with bent knees, placing each foot down softly on the toes. Both feet stay firmly planted on the ground without sliding. The motion ends in the same pose it started in.",
+   "variant": "repair",
+   "metrics": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.0
+    },
+    "inside_diff_cm": {
+     "mean": 7.03,
+     "max": 32.75
+    },
+    "seam_jerk_deg": {
+     "30": {
+      "new": 1.3,
+      "orig": 0.66
+     },
+     "90": {
+      "new": 1.14,
+      "orig": 2.47
+     }
+    },
+    "max_ang_vel_deg": {
+     "new": 14.7,
+     "orig": 14.7
+    },
+    "jerk_p95_deg": 3.15
+   },
+   "metrics_raw": {
+    "constraint_err_cm": {
+     "mean": 3.69,
+     "max": 3.69
+    },
+    "outside_err_cm": {
+     "mean": 3.74
+    },
+    "seam_jerk_deg": {
+     "30": {
+      "new": 1.3,
+      "orig": 0.66
+     },
+     "90": {
+      "new": 1.14,
+      "orig": 2.47
+     }
+    }
+   }
+  },
+  {
+   "sample": "sample_02.json",
+   "npz": "kimodo/kimodo_02_spliced.npz",
+   "raw_npz": "kimodo/kimodo_02.npz",
+   "seed": 170030,
+   "prompt": "A person sneaks forward in a straight line at a slow steady pace, hunched over with bent knees, placing each foot down softly on the toes. Both feet stay firmly planted on the ground without sliding. The motion ends in the same pose it started in.",
+   "variant": "repair",
+   "metrics": {
+    "constraint_err_cm": {
+     "mean": 0.0,
+     "max": 0.0
+    },
+    "outside_err_cm": {
+     "mean": 0.0
+    },
+    "inside_diff_cm": {
+     "mean": 7.62,
+     "max": 23.57
+    },
+    "seam_jerk_deg": {
+     "30": {
+      "new": 1.01,
+      "orig": 0.66
+     },
+     "90": {
+      "new": 1.16,
+      "orig": 2.47
+     }
+    },
+    "max_ang_vel_deg": {
+     "new": 16.4,
+     "orig": 14.7
+    },
+    "jerk_p95_deg": 3.25
+   },
+   "metrics_raw": {
+    "constraint_err_cm": {
+     "mean": 3.69,
+     "max": 3.69
+    },
+    "outside_err_cm": {
+     "mean": 3.74
+    },
+    "seam_jerk_deg": {
+     "30": {
+      "new": 1.01,
+      "orig": 0.66
+     },
+     "90": {
+      "new": 1.16,
+      "orig": 2.47
+     }
+    }
+   }
+  }
+ ]
+}

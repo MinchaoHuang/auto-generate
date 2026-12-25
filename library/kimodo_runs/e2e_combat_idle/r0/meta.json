@@ -1,0 +1,64 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "seed": 0,
+ "n": 6,
+ "duration": 8.0,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "variant": "bob_idle_start",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_00.npz",
+   "prompt": "A person holds a ready stance with knees slightly bent and one foot a little ahead of the other, both hands raised in front of the chest with elbows bent, gently bobbing up and down in a steady rhythm.",
+   "constraints": [
+    "fullbody:idle@0"
+   ]
+  },
+  {
+   "sample": "sample_01.json",
+   "variant": "bob_idle_start",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_01.npz",
+   "prompt": "A person holds a ready stance with knees slightly bent and one foot a little ahead of the other, both hands raised in front of the chest with elbows bent, gently bobbing up and down in a steady rhythm.",
+   "constraints": [
+    "fullbody:idle@0"
+   ]
+  },
+  {
+   "sample": "sample_02.json",
+   "variant": "breathe_hands_start",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_00.npz",
+   "prompt": "An alert warrior waits in place in a low athletic stance, forearms up in front of the upper body with closed hands at chest height, the body softly rising and sinking with each breath while the feet stay planted.",
+   "constraints": [
+    "hands:idle@0"
+   ]
+  },
+  {
+   "sample": "sample_03.json",
+   "variant": "breathe_hands_start",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_01.npz",
+   "prompt": "An alert warrior waits in place in a low athletic stance, forearms up in front of the upper body with closed hands at chest height, the body softly rising and sinking with each breath while the feet stay planted.",
+   "constraints": [
+    "hands:idle@0"
+   ]
+  },
+  {
+   "sample": "sample_04.json",
+   "variant": "bounce_text",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_00.npz",
+   "prompt": "Someone stays on the spot facing forward, prepared for combat, knees soft and torso leaning slightly forward, hands held out in front of the ribs, with a light continuous bounce through the knees and shoulders.",
+   "constraints": []
+  },
+  {
+   "sample": "sample_05.json",
+   "variant": "bounce_text",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_01.npz",
+   "prompt": "Someone stays on the spot facing forward, prepared for combat, knees soft and torso leaning slightly forward, hands held out in front of the ribs, with a light continuous bounce through the knees and shoulders.",
+   "constraints": []
+  }
+ ]
+}

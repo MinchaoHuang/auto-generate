@@ -177,6 +177,10 @@ def angles_to_m(rx: float, ry: float, rz: float) -> M3:
 def _world_basis(rest: dict[str, Any]) -> M3:
     """Mixamo 世界坐标 → Roblox 世界坐标的旋转 C（行是 Roblox 的 x/y/z 轴在 Mixamo 世界里的方向）。"""
     up = norm(sub(rest["Head"]["head"], rest["Hips"]["head"]))
+    # 头不一定在胯正上方（Kimodo 的头靠前 2.7°），直接用会让往前走的人越走越高：贴近哪根坐标轴就用那根轴
+    i = max(range(3), key=lambda k: abs(up[k]))
+    if abs(up[i]) > 0.94:  # 20° 以内
+        up = [math.copysign(1.0, up[i]) if k == i else 0.0 for k in range(3)]
     left = sub(rest["LeftArm"]["head"], rest["RightArm"]["head"])
     left = norm(sub(left, [up[i] * dot(left, up) for i in range(3)]))
     right = [-x for x in left]

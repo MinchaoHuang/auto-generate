@@ -4,8 +4,8 @@
   "default_attach": "RightHand",
   "effects": [
     {"template": "particle_burst", "attach": "$attach", "params": {"count": 45, "scale": 1, "lifetime": 0.45}},
-    {"template": "light_rig", "attach": "$attach", "params": {"lights": ["key"], "brightness": 10, "range": 12, "attack": 0.02, "hold": 0.05, "release": 0.4}},
-    {"template": "post_fx", "params": {"effects": ["flash", "bloom", "color"], "attack": 0.03, "hold": 0.06, "release": 0.4}},
+    {"template": "light_rig", "attach": "$attach", "params": {"lights": ["key"], "brightness": 5, "range": 8, "attack": 0.02, "hold": 0.05, "release": 0.4}},
+    {"template": "post_fx", "params": {"effects": ["flash", "bloom", "color"], "intensity": 0.5, "attack": 0.03, "hold": 0.06, "release": 0.4}},
     {"template": "camera_impulse", "params": {"amplitude": 0.3, "duration": 0.25, "fov_kick": 5}}
   ]
 }

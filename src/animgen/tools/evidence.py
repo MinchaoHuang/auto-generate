@@ -87,7 +87,8 @@ def side_plan(c: Candidate, events: list[dict]) -> dict:
 
 def planned(c: Candidate) -> list[dict]:
     """按真实 run 元数据还原约束，避免猜 variant 或误用后来改过的 spec。"""
-    start, length = c.meta.get("src_window", [0, c.frames - 1])
+    start, end = c.meta.get("src_window", [0, c.frames - 1])  # [起始源帧, 结束源帧]
+    length = end - start
     out = []
     for label in c.meta.get("kimodo_constraints") or []:
         match = re.search(r"@(\d+)(?:\+yaw)?$", str(label))

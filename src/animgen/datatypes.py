@@ -30,6 +30,7 @@ class MotionSpec:
     vfx: list[dict[str, Any]] = field(default_factory=list)
     procedural: list[str] = field(default_factory=list)
     kimodo: dict[str, Any] = field(default_factory=dict)  # Kimodo 生成参数：prompt、duration、keyposes，见 scripts/kimodo_tools.py
+    force: dict[str, Any] = field(default_factory=dict)  # 力度层：{"preset": 名字, "mode": "replace" | "both" | "off"}，不写就按描述自动判断，见 force_layer.auto_plan
     conform: dict[str, Any] = field(default_factory=dict)  # 裁剪 / 变速 / 起止过渡参数，见 tools/motion_ops.conform
 
     @classmethod

@@ -1,0 +1,308 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "seed": 0,
+ "n": 6,
+ "duration": 3.0,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "variant": "pump3",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_00.npz",
+   "prompt": "A person flinches in surprise, half raises both open hands in front of the waist, and freezes, staring down in disbelief. | A person bends the knees and jumps high straight up on the spot, throwing the right arm overhead, and lands on both feet. | A person stands tall and pumps the right arm up and down above the head several times in triumph, with a closed hand. | A person lowers the arms to the sides and stands relaxed.",
+   "segments": [
+    {
+     "label": "shock",
+     "prompt": "A person flinches in surprise, half raises both open hands in front of the waist, and freezes, staring down in disbelief.",
+     "duration": 1.2,
+     "start": 0,
+     "end": 36
+    },
+    {
+     "label": "jump",
+     "prompt": "A person bends the knees and jumps high straight up on the spot, throwing the right arm overhead, and lands on both feet.",
+     "duration": 0.9,
+     "start": 36,
+     "end": 63
+    },
+    {
+     "label": "cheer",
+     "prompt": "A person stands tall and pumps the right arm up and down above the head several times in triumph, with a closed hand.",
+     "duration": 1.2,
+     "start": 63,
+     "end": 99
+    },
+    {
+     "label": "relax",
+     "prompt": "A person lowers the arms to the sides and stands relaxed.",
+     "duration": 0.7,
+     "start": 99,
+     "end": 120
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@14",
+    "fullbody:custom@30",
+    "fullbody:custom@38",
+    "fullbody:custom@48",
+    "fullbody:custom@60",
+    "fullbody:custom@67",
+    "fullbody:custom@75",
+    "fullbody:custom@82",
+    "fullbody:custom@90",
+    "fullbody:custom@97",
+    "fullbody:idle@119"
+   ]
+  },
+  {
+   "sample": "sample_01.json",
+   "variant": "pump3",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_01.npz",
+   "prompt": "A person flinches in surprise, half raises both open hands in front of the waist, and freezes, staring down in disbelief. | A person bends the knees and jumps high straight up on the spot, throwing the right arm overhead, and lands on both feet. | A person stands tall and pumps the right arm up and down above the head several times in triumph, with a closed hand. | A person lowers the arms to the sides and stands relaxed.",
+   "segments": [
+    {
+     "label": "shock",
+     "prompt": "A person flinches in surprise, half raises both open hands in front of the waist, and freezes, staring down in disbelief.",
+     "duration": 1.2,
+     "start": 0,
+     "end": 36
+    },
+    {
+     "label": "jump",
+     "prompt": "A person bends the knees and jumps high straight up on the spot, throwing the right arm overhead, and lands on both feet.",
+     "duration": 0.9,
+     "start": 36,
+     "end": 63
+    },
+    {
+     "label": "cheer",
+     "prompt": "A person stands tall and pumps the right arm up and down above the head several times in triumph, with a closed hand.",
+     "duration": 1.2,
+     "start": 63,
+     "end": 99
+    },
+    {
+     "label": "relax",
+     "prompt": "A person lowers the arms to the sides and stands relaxed.",
+     "duration": 0.7,
+     "start": 99,
+     "end": 120
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@14",
+    "fullbody:custom@30",
+    "fullbody:custom@38",
+    "fullbody:custom@48",
+    "fullbody:custom@60",
+    "fullbody:custom@67",
+    "fullbody:custom@75",
+    "fullbody:custom@82",
+    "fullbody:custom@90",
+    "fullbody:custom@97",
+    "fullbody:idle@119"
+   ]
+  },
+  {
+   "sample": "sample_02.json",
+   "variant": "pump3",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_02.npz",
+   "prompt": "A person flinches in surprise, half raises both open hands in front of the waist, and freezes, staring down in disbelief. | A person bends the knees and jumps high straight up on the spot, throwing the right arm overhead, and lands on both feet. | A person stands tall and pumps the right arm up and down above the head several times in triumph, with a closed hand. | A person lowers the arms to the sides and stands relaxed.",
+   "segments": [
+    {
+     "label": "shock",
+     "prompt": "A person flinches in surprise, half raises both open hands in front of the waist, and freezes, staring down in disbelief.",
+     "duration": 1.2,
+     "start": 0,
+     "end": 36
+    },
+    {
+     "label": "jump",
+     "prompt": "A person bends the knees and jumps high straight up on the spot, throwing the right arm overhead, and lands on both feet.",
+     "duration": 0.9,
+     "start": 36,
+     "end": 63
+    },
+    {
+     "label": "cheer",
+     "prompt": "A person stands tall and pumps the right arm up and down above the head several times in triumph, with a closed hand.",
+     "duration": 1.2,
+     "start": 63,
+     "end": 99
+    },
+    {
+     "label": "relax",
+     "prompt": "A person lowers the arms to the sides and stands relaxed.",
+     "duration": 0.7,
+     "start": 99,
+     "end": 120
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@14",
+    "fullbody:custom@30",
+    "fullbody:custom@38",
+    "fullbody:custom@48",
+    "fullbody:custom@60",
+    "fullbody:custom@67",
+    "fullbody:custom@75",
+    "fullbody:custom@82",
+    "fullbody:custom@90",
+    "fullbody:custom@97",
+    "fullbody:idle@119"
+   ]
+  },
+  {
+   "sample": "sample_03.json",
+   "variant": "pump2",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_00.npz",
+   "prompt": "A person flinches in surprise, half raises both open hands in front of the waist, and freezes, staring down in disbelief. | A person bends the knees and jumps high straight up on the spot, throwing the right arm overhead, and lands on both feet. | A person stands tall and pumps the right arm up and down above the head several times in triumph, with a closed hand. | A person lowers the arms to the sides and stands relaxed.",
+   "segments": [
+    {
+     "label": "shock",
+     "prompt": "A person flinches in surprise, half raises both open hands in front of the waist, and freezes, staring down in disbelief.",
+     "duration": 1.2,
+     "start": 0,
+     "end": 36
+    },
+    {
+     "label": "jump",
+     "prompt": "A person bends the knees and jumps high straight up on the spot, throwing the right arm overhead, and lands on both feet.",
+     "duration": 0.9,
+     "start": 36,
+     "end": 63
+    },
+    {
+     "label": "cheer",
+     "prompt": "A person stands tall and pumps the right arm up and down above the head several times in triumph, with a closed hand.",
+     "duration": 1.2,
+     "start": 63,
+     "end": 99
+    },
+    {
+     "label": "relax",
+     "prompt": "A person lowers the arms to the sides and stands relaxed.",
+     "duration": 0.7,
+     "start": 99,
+     "end": 120
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@14",
+    "fullbody:custom@30",
+    "fullbody:custom@38",
+    "fullbody:custom@48",
+    "fullbody:custom@60",
+    "fullbody:custom@69",
+    "fullbody:custom@80",
+    "fullbody:custom@91",
+    "fullbody:idle@119"
+   ]
+  },
+  {
+   "sample": "sample_04.json",
+   "variant": "pump2",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_01.npz",
+   "prompt": "A person flinches in surprise, half raises both open hands in front of the waist, and freezes, staring down in disbelief. | A person bends the knees and jumps high straight up on the spot, throwing the right arm overhead, and lands on both feet. | A person stands tall and pumps the right arm up and down above the head several times in triumph, with a closed hand. | A person lowers the arms to the sides and stands relaxed.",
+   "segments": [
+    {
+     "label": "shock",
+     "prompt": "A person flinches in surprise, half raises both open hands in front of the waist, and freezes, staring down in disbelief.",
+     "duration": 1.2,
+     "start": 0,
+     "end": 36
+    },
+    {
+     "label": "jump",
+     "prompt": "A person bends the knees and jumps high straight up on the spot, throwing the right arm overhead, and lands on both feet.",
+     "duration": 0.9,
+     "start": 36,
+     "end": 63
+    },
+    {
+     "label": "cheer",
+     "prompt": "A person stands tall and pumps the right arm up and down above the head several times in triumph, with a closed hand.",
+     "duration": 1.2,
+     "start": 63,
+     "end": 99
+    },
+    {
+     "label": "relax",
+     "prompt": "A person lowers the arms to the sides and stands relaxed.",
+     "duration": 0.7,
+     "start": 99,
+     "end": 120
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@14",
+    "fullbody:custom@30",
+    "fullbody:custom@38",
+    "fullbody:custom@48",
+    "fullbody:custom@60",
+    "fullbody:custom@69",
+    "fullbody:custom@80",
+    "fullbody:custom@91",
+    "fullbody:idle@119"
+   ]
+  },
+  {
+   "sample": "sample_05.json",
+   "variant": "pump2",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_02.npz",
+   "prompt": "A person flinches in surprise, half raises both open hands in front of the waist, and freezes, staring down in disbelief. | A person bends the knees and jumps high straight up on the spot, throwing the right arm overhead, and lands on both feet. | A person stands tall and pumps the right arm up and down above the head several times in triumph, with a closed hand. | A person lowers the arms to the sides and stands relaxed.",
+   "segments": [
+    {
+     "label": "shock",
+     "prompt": "A person flinches in surprise, half raises both open hands in front of the waist, and freezes, staring down in disbelief.",
+     "duration": 1.2,
+     "start": 0,
+     "end": 36
+    },
+    {
+     "label": "jump",
+     "prompt": "A person bends the knees and jumps high straight up on the spot, throwing the right arm overhead, and lands on both feet.",
+     "duration": 0.9,
+     "start": 36,
+     "end": 63
+    },
+    {
+     "label": "cheer",
+     "prompt": "A person stands tall and pumps the right arm up and down above the head several times in triumph, with a closed hand.",
+     "duration": 1.2,
+     "start": 63,
+     "end": 99
+    },
+    {
+     "label": "relax",
+     "prompt": "A person lowers the arms to the sides and stands relaxed.",
+     "duration": 0.7,
+     "start": 99,
+     "end": 120
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@14",
+    "fullbody:custom@30",
+    "fullbody:custom@38",
+    "fullbody:custom@48",
+    "fullbody:custom@60",
+    "fullbody:custom@69",
+    "fullbody:custom@80",
+    "fullbody:custom@91",
+    "fullbody:idle@119"
+   ]
+  }
+ ]
+}

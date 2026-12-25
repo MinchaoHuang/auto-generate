@@ -13,6 +13,7 @@ from __future__ import annotations
 import math
 from pathlib import Path
 from abc import ABC, abstractmethod
+from dataclasses import replace
 from typing import Any
 
 from animgen import r15
@@ -106,6 +107,18 @@ class MixamoGenerator(Generator):
         return out
 
 
+def stale_prompts(kimodo: dict, metas: list[dict]) -> list[str]:
+    """样本记录的 prompt 里，哪些在现在的 spec 里找不到。"""
+    def texts(x):
+        if isinstance(x, dict):
+            return [t for k, v in x.items() for t in ([v] if k == "prompt" and isinstance(v, str) else texts(v))]
+        return [t for v in x for t in texts(v)] if isinstance(x, list) else []
+
+    now = {t.strip() for t in texts(kimodo)}
+    used = [g["prompt"] for m in metas for g in (m.get("segments") or ([m] if m.get("prompt") else []))]
+    return sorted({p for p in used if p.strip() not in now}) if now else []
+
+
 class KimodoGenerator(Generator):
     """Kimodo（3090 PC 的 WSL 里）。只用 SOMA 权重（Kimodo-SOMA-RP-v1.2，NVIDIA Open Model License，可以商用），
     不用 Kimodo-SMPLX-RP（只许非商用研究）。
@@ -141,8 +154,10 @@ class KimodoGenerator(Generator):
 
         from animgen.tools.mixamo import dump_to_candidate
 
+        from animgen.tools import pose_goal
         from animgen.tools.timeline import validate_spec
 
+        spec = replace(spec, kimodo=pose_goal.compile_kimodo(spec.kimodo))  # 目标点 → 骨骼朝向，PC 只看到朝向
         errs = validate_spec(spec)
         if errs:
             raise ValueError("kimodo spec 有问题：\n- " + "\n- ".join(errs))
@@ -166,11 +181,17 @@ class KimodoGenerator(Generator):
         if meta_p.exists():
             smeta = {m["sample"]: m for m in json.loads(meta_p.read_text(encoding="utf-8")).get("samples", [])
                      if isinstance(m, dict)}
+        old = stale_prompts(spec.kimodo, list(smeta.values()))
+        if old:  # PC 按 clip + 种子缓存：spec 改了、种子没换，拿回来的还是旧描述的动作（2026-12-22 捶胸改写白跑一次）
+            raise RuntimeError(f"{d} 是按旧 prompt 生成的（{old[0][:60]}…），spec 改过后要换一个种子")
         out = []
         for i, f in enumerate(samples[:n]):
             dump = json.loads(f.read_text())
             cand = dump_to_candidate(dump, f"{spec.clip}_r{seed}_c{i}", fps=spec.fps, rig="soma")
             cand.meta["source_file"] = str(f.relative_to(self.repo)).replace("\\", "/")
+            fc = kimodo_contacts(dump)
+            if fc:
+                cand.meta["foot_contacts"] = fc
             m = smeta.get(f.name, {})
             cand.meta["kimodo_prompt"] = m.get("prompt", spec.kimodo.get("prompt", ""))
             if m.get("segments"):
@@ -178,6 +199,9 @@ class KimodoGenerator(Generator):
             if m:
                 cand.meta["kimodo_variant"] = m.get("variant")
                 cand.meta["kimodo_constraints"] = m.get("constraints")
+            kps = pose_goal.variant_keyposes(spec.kimodo, m.get("variant"))
+            pose_goal.anchor(cand, kps)
+            pose_goal.aim_palms(cand, kps)
             out.append(cand)
         return out
 
@@ -248,7 +272,11 @@ class KimodoGenerator(Generator):
                 raise RuntimeError(f"kimodo_repair.py 跑完了，但 {out} 里没有结果")
         best, others = self._pick_repair_sample(meta)
         f = out / best["sample"]
-        fixed = dump_to_candidate(json.loads(f.read_text()), f"{cand.id}_fix{a}_{b}", fps=spec.fps, rig="soma")
+        rdump = json.loads(f.read_text())
+        fixed = dump_to_candidate(rdump, f"{cand.id}_fix{a}_{b}", fps=spec.fps, rig="soma")
+        fc = kimodo_contacts(rdump)
+        if fc:
+            fixed.meta["foot_contacts"] = fc
         fixed.meta.update({
             "source_file": self._rel(f),
             "repaired_from": cand.id,
@@ -262,6 +290,12 @@ class KimodoGenerator(Generator):
         for k in ("kimodo_variant", "kimodo_constraints", "kimodo_segments"):
             if k in cand.meta:
                 fixed.meta[k] = cand.meta[k]
+        from animgen.tools import pose_goal
+
+        kimodo = pose_goal.compile_kimodo(spec.kimodo or {})
+        kps = pose_goal.variant_keyposes(kimodo, fixed.meta.get("kimodo_variant"))
+        pose_goal.anchor(fixed, kps)
+        pose_goal.aim_palms(fixed, kps)
         return fixed
 
     def _rel(self, p: Path) -> str:
@@ -275,8 +309,9 @@ class KimodoGenerator(Generator):
         if not frames:
             raise ValueError("局部修复要给帧段 [起, 止]")
         a, b = int(min(frames)), int(max(frames))
-        if a < 0 or (cand.frames and b >= cand.frames):
-            raise ValueError(f"帧段 [{a}, {b}] 超出候选 {cand.id} 的 0..{cand.frames - 1}")
+        n = int(cand.meta.get("src_frames") or cand.frames or 0)  # 帧段是原样本的帧号（见 autofix.to_source_frames）
+        if a < 0 or (n and b >= n):
+            raise ValueError(f"帧段 [{a}, {b}] 超出候选 {cand.id} 原样本的 0..{n - 1}")
         src = cand.meta.get("source_file")
         if not src:
             raise ValueError(f"候选 {cand.id} 没有 source_file，不是从 Kimodo run 读出来的，没法局部修复")
@@ -334,6 +369,17 @@ class KimodoGenerator(Generator):
                            capture_output=True, text=True, encoding="utf-8", errors="replace")
         if r.returncode != 0:
             raise RuntimeError(f"Kimodo 局部修复失败：\n{r.stdout[-2000:]}\n{r.stderr[-2000:]}")
+
+
+def kimodo_contacts(dump: dict) -> dict[str, str] | None:
+    """Kimodo 样本自带的逐帧触地标记（6 列：左脚 3 个点、右脚 3 个点）→ {"LeftFoot": "0011…", "RightFoot": …}，
+    任一点触地算这只脚触地。循环动作用它找落脚帧、量站立脚滑动（R15 的脚是一整块，用几何高度判断触地不准）。"""
+    fc = dump.get("foot_contacts")
+    if not fc or not isinstance(fc[0], list) or len(fc[0]) < 2:
+        return None
+    h = len(fc[0]) // 2
+    return {"LeftFoot": "".join("1" if any(r[:h]) else "0" for r in fc),
+            "RightFoot": "".join("1" if any(r[h:]) else "0" for r in fc)}
 
 
 class MotionBricksGenerator(Generator):

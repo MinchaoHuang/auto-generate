@@ -1,0 +1,260 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "seed": 0,
+ "n": 6,
+ "duration": 3.0,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "variant": "deep",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_00.npz",
+   "prompt": "A person is hit hard in the stomach, the hips are knocked backward and the body folds sharply forward at the waist. | A person stays bent over with both hands clutching the stomach, breathing heavily in pain. | A person slowly straightens up, lets the hands leave the stomach and stands upright again.",
+   "segments": [
+    {
+     "label": "impact",
+     "prompt": "A person is hit hard in the stomach, the hips are knocked backward and the body folds sharply forward at the waist.",
+     "duration": 0.8,
+     "start": 0,
+     "end": 24
+    },
+    {
+     "label": "clutch",
+     "prompt": "A person stays bent over with both hands clutching the stomach, breathing heavily in pain.",
+     "duration": 1.2,
+     "start": 24,
+     "end": 60
+    },
+    {
+     "label": "recover",
+     "prompt": "A person slowly straightens up, lets the hands leave the stomach and stands upright again.",
+     "duration": 1.5,
+     "start": 60,
+     "end": 105
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@6",
+    "fullbody:custom@13",
+    "fullbody:custom@18",
+    "fullbody:custom@30",
+    "fullbody:custom@42",
+    "fullbody:custom@54",
+    "fullbody:custom@69",
+    "fullbody:custom@84",
+    "fullbody:idle@97",
+    "fullbody:idle@104"
+   ]
+  },
+  {
+   "sample": "sample_01.json",
+   "variant": "deep",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_01.npz",
+   "prompt": "A person is hit hard in the stomach, the hips are knocked backward and the body folds sharply forward at the waist. | A person stays bent over with both hands clutching the stomach, breathing heavily in pain. | A person slowly straightens up, lets the hands leave the stomach and stands upright again.",
+   "segments": [
+    {
+     "label": "impact",
+     "prompt": "A person is hit hard in the stomach, the hips are knocked backward and the body folds sharply forward at the waist.",
+     "duration": 0.8,
+     "start": 0,
+     "end": 24
+    },
+    {
+     "label": "clutch",
+     "prompt": "A person stays bent over with both hands clutching the stomach, breathing heavily in pain.",
+     "duration": 1.2,
+     "start": 24,
+     "end": 60
+    },
+    {
+     "label": "recover",
+     "prompt": "A person slowly straightens up, lets the hands leave the stomach and stands upright again.",
+     "duration": 1.5,
+     "start": 60,
+     "end": 105
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@6",
+    "fullbody:custom@13",
+    "fullbody:custom@18",
+    "fullbody:custom@30",
+    "fullbody:custom@42",
+    "fullbody:custom@54",
+    "fullbody:custom@69",
+    "fullbody:custom@84",
+    "fullbody:idle@97",
+    "fullbody:idle@104"
+   ]
+  },
+  {
+   "sample": "sample_02.json",
+   "variant": "stagger",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_00.npz",
+   "prompt": "A person takes a heavy blow to the belly, staggers one step back and doubles over. | A person hunches over holding the belly with both arms, knees bent, catching their breath. | A person gradually recovers, rises up to a straight posture and relaxes the arms at the sides.",
+   "segments": [
+    {
+     "label": "impact",
+     "prompt": "A person takes a heavy blow to the belly, staggers one step back and doubles over.",
+     "duration": 0.8,
+     "start": 0,
+     "end": 24
+    },
+    {
+     "label": "clutch",
+     "prompt": "A person hunches over holding the belly with both arms, knees bent, catching their breath.",
+     "duration": 1.2,
+     "start": 24,
+     "end": 60
+    },
+    {
+     "label": "recover",
+     "prompt": "A person gradually recovers, rises up to a straight posture and relaxes the arms at the sides.",
+     "duration": 1.5,
+     "start": 60,
+     "end": 105
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@6",
+    "fullbody:custom@13",
+    "fullbody:custom@18",
+    "fullbody:custom@30",
+    "fullbody:custom@42",
+    "fullbody:custom@54",
+    "fullbody:custom@69",
+    "fullbody:custom@84",
+    "fullbody:idle@97",
+    "fullbody:idle@104"
+   ]
+  },
+  {
+   "sample": "sample_03.json",
+   "variant": "stagger",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_01.npz",
+   "prompt": "A person takes a heavy blow to the belly, staggers one step back and doubles over. | A person hunches over holding the belly with both arms, knees bent, catching their breath. | A person gradually recovers, rises up to a straight posture and relaxes the arms at the sides.",
+   "segments": [
+    {
+     "label": "impact",
+     "prompt": "A person takes a heavy blow to the belly, staggers one step back and doubles over.",
+     "duration": 0.8,
+     "start": 0,
+     "end": 24
+    },
+    {
+     "label": "clutch",
+     "prompt": "A person hunches over holding the belly with both arms, knees bent, catching their breath.",
+     "duration": 1.2,
+     "start": 24,
+     "end": 60
+    },
+    {
+     "label": "recover",
+     "prompt": "A person gradually recovers, rises up to a straight posture and relaxes the arms at the sides.",
+     "duration": 1.5,
+     "start": 60,
+     "end": 105
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@6",
+    "fullbody:custom@13",
+    "fullbody:custom@18",
+    "fullbody:custom@30",
+    "fullbody:custom@42",
+    "fullbody:custom@54",
+    "fullbody:custom@69",
+    "fullbody:custom@84",
+    "fullbody:idle@97",
+    "fullbody:idle@104"
+   ]
+  },
+  {
+   "sample": "sample_04.json",
+   "variant": "loose",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_00.npz",
+   "prompt": "A person gets punched in the gut and jerks forward, bending at the waist. | A person holds the stomach with both hands while bent over, the shoulders heaving with each breath. | A person carefully stands back up straight and drops both arms to the sides.",
+   "segments": [
+    {
+     "label": "impact",
+     "prompt": "A person gets punched in the gut and jerks forward, bending at the waist.",
+     "duration": 0.8,
+     "start": 0,
+     "end": 24
+    },
+    {
+     "label": "clutch",
+     "prompt": "A person holds the stomach with both hands while bent over, the shoulders heaving with each breath.",
+     "duration": 1.2,
+     "start": 24,
+     "end": 60
+    },
+    {
+     "label": "recover",
+     "prompt": "A person carefully stands back up straight and drops both arms to the sides.",
+     "duration": 1.5,
+     "start": 60,
+     "end": 105
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@6",
+    "fullbody:custom@13",
+    "fullbody:custom@30",
+    "fullbody:custom@54",
+    "fullbody:custom@84",
+    "fullbody:idle@97",
+    "fullbody:idle@104"
+   ]
+  },
+  {
+   "sample": "sample_05.json",
+   "variant": "loose",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_01.npz",
+   "prompt": "A person gets punched in the gut and jerks forward, bending at the waist. | A person holds the stomach with both hands while bent over, the shoulders heaving with each breath. | A person carefully stands back up straight and drops both arms to the sides.",
+   "segments": [
+    {
+     "label": "impact",
+     "prompt": "A person gets punched in the gut and jerks forward, bending at the waist.",
+     "duration": 0.8,
+     "start": 0,
+     "end": 24
+    },
+    {
+     "label": "clutch",
+     "prompt": "A person holds the stomach with both hands while bent over, the shoulders heaving with each breath.",
+     "duration": 1.2,
+     "start": 24,
+     "end": 60
+    },
+    {
+     "label": "recover",
+     "prompt": "A person carefully stands back up straight and drops both arms to the sides.",
+     "duration": 1.5,
+     "start": 60,
+     "end": 105
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@6",
+    "fullbody:custom@13",
+    "fullbody:custom@30",
+    "fullbody:custom@54",
+    "fullbody:custom@84",
+    "fullbody:idle@97",
+    "fullbody:idle@104"
+   ]
+  }
+ ]
+}

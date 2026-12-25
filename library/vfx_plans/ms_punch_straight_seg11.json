@@ -1,0 +1,127 @@
+{
+  "candidate": "ms_punch_straight_seg11_r1_c4_force",
+  "note": "animgen vfx-auto 草稿（动作类型 strike）。windup@21 → windup：出手前手收得最近（第 23 帧）；swing 并进 windup（delay 0.03s）→ swing：出手前 8 帧挂拖尾；release@30 → impact：RightHand 速度峰后伸到最远（第 30 帧），全片最重",
+  "markers": [
+    {
+      "name": "windup",
+      "frame": 21
+    },
+    {
+      "name": "release",
+      "frame": 30
+    }
+  ],
+  "effects": [
+    {
+      "marker": "windup",
+      "recipe": "windup",
+      "intensity": 0.7
+    },
+    {
+      "marker": "windup",
+      "recipe": "swing",
+      "attach": "RightHand",
+      "params": {
+        "trail_layers": {
+          "duration": 0.4
+        }
+      },
+      "delay": 0.03
+    },
+    {
+      "marker": "release",
+      "recipe": "impact",
+      "attach": "RightHand"
+    }
+  ],
+  "procedural": [
+    {
+      "layer": "foot_plant"
+    },
+    {
+      "layer": "look_at",
+      "params": {
+        "target": "enemy",
+        "offset": [
+          0.0,
+          1.39,
+          -6.0
+        ],
+        "weight": 0.5
+      }
+    },
+    {
+      "layer": "hand_reach",
+      "params": {
+        "side": "Right",
+        "target": "enemy",
+        "offset": [
+          -0.068,
+          0.608,
+          -3.147
+        ],
+        "window": {
+          "start": 22,
+          "peak": 30,
+          "release": 32,
+          "finish": 38
+        }
+      }
+    }
+  ],
+  "auto": {
+    "kind": "strike",
+    "beats": [
+      {
+        "kind": "release",
+        "frame": 4,
+        "t": 0.133,
+        "joint": "BothHands",
+        "strength": 0.309,
+        "note": "from_rest"
+      },
+      {
+        "kind": "hold_start",
+        "frame": 15,
+        "t": 0.5,
+        "joint": "BothHands",
+        "strength": 0.367
+      },
+      {
+        "kind": "windup",
+        "frame": 23,
+        "t": 0.767,
+        "joint": "RightHand",
+        "strength": 0.997
+      },
+      {
+        "kind": "hold_end",
+        "frame": 25,
+        "t": 0.833,
+        "joint": "BothHands",
+        "strength": 0.367
+      },
+      {
+        "kind": "release",
+        "frame": 28,
+        "t": 0.933,
+        "joint": "RightHand",
+        "strength": 1.0
+      },
+      {
+        "kind": "impact",
+        "frame": 30,
+        "t": 1.0,
+        "joint": "RightHand",
+        "strength": 1.0
+      }
+    ],
+    "decisions": [
+      "windup@21 → windup：出手前手收得最近（第 23 帧）",
+      "swing 并进 windup（delay 0.03s）→ swing：出手前 8 帧挂拖尾",
+      "release@30 → impact：RightHand 速度峰后伸到最远（第 30 帧），全片最重",
+      "程序化：Right 手第 22–38 帧拉向 enemy（命中第 30 帧），看向 enemy"
+    ],
+    "source": "selected.json"
+  }
+}

@@ -1,0 +1,264 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "seed": 1,
+ "n": 6,
+ "duration": 3.0,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "variant": "shoulder",
+   "seed": 100,
+   "npz": "kimodo_v0/kimodo_v0_00.npz",
+   "prompt": "A person quickly drops into a low crouch and leans to the right side, turning the shoulders to the right. | A person tips over to the right onto the right shoulder and rolls across the upper back in a tight ball, knees tucked and hands holding the shins, and comes straight up onto the feet in a crouch. | A person rises smoothly out of the crouch into a low ready stance facing forward, knees bent, both hands raised in front of the chest, watching alertly.",
+   "segments": [
+    {
+     "label": "drop",
+     "prompt": "A person quickly drops into a low crouch and leans to the right side, turning the shoulders to the right.",
+     "duration": 0.5,
+     "start": 0,
+     "end": 15
+    },
+    {
+     "label": "roll",
+     "prompt": "A person tips over to the right onto the right shoulder and rolls across the upper back in a tight ball, knees tucked and hands holding the shins, and comes straight up onto the feet in a crouch.",
+     "duration": 1.0,
+     "start": 15,
+     "end": 45
+    },
+    {
+     "label": "ready",
+     "prompt": "A person rises smoothly out of the crouch into a low ready stance facing forward, knees bent, both hands raised in front of the chest, watching alertly.",
+     "duration": 1.0,
+     "start": 45,
+     "end": 75
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@9+yaw",
+    "fullbody:custom@21+yaw",
+    "fullbody:custom@26+yaw",
+    "fullbody:custom@31+yaw",
+    "fullbody:custom@38+yaw",
+    "fullbody:custom@54+yaw",
+    "fullbody:custom@59+yaw",
+    "fullbody:custom@64+yaw",
+    "fullbody:custom@69+yaw",
+    "fullbody:custom@74+yaw"
+   ]
+  },
+  {
+   "sample": "sample_01.json",
+   "variant": "shoulder",
+   "seed": 100,
+   "npz": "kimodo_v0/kimodo_v0_01.npz",
+   "prompt": "A person quickly drops into a low crouch and leans to the right side, turning the shoulders to the right. | A person tips over to the right onto the right shoulder and rolls across the upper back in a tight ball, knees tucked and hands holding the shins, and comes straight up onto the feet in a crouch. | A person rises smoothly out of the crouch into a low ready stance facing forward, knees bent, both hands raised in front of the chest, watching alertly.",
+   "segments": [
+    {
+     "label": "drop",
+     "prompt": "A person quickly drops into a low crouch and leans to the right side, turning the shoulders to the right.",
+     "duration": 0.5,
+     "start": 0,
+     "end": 15
+    },
+    {
+     "label": "roll",
+     "prompt": "A person tips over to the right onto the right shoulder and rolls across the upper back in a tight ball, knees tucked and hands holding the shins, and comes straight up onto the feet in a crouch.",
+     "duration": 1.0,
+     "start": 15,
+     "end": 45
+    },
+    {
+     "label": "ready",
+     "prompt": "A person rises smoothly out of the crouch into a low ready stance facing forward, knees bent, both hands raised in front of the chest, watching alertly.",
+     "duration": 1.0,
+     "start": 45,
+     "end": 75
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@9+yaw",
+    "fullbody:custom@21+yaw",
+    "fullbody:custom@26+yaw",
+    "fullbody:custom@31+yaw",
+    "fullbody:custom@38+yaw",
+    "fullbody:custom@54+yaw",
+    "fullbody:custom@59+yaw",
+    "fullbody:custom@64+yaw",
+    "fullbody:custom@69+yaw",
+    "fullbody:custom@74+yaw"
+   ]
+  },
+  {
+   "sample": "sample_02.json",
+   "variant": "diagonal",
+   "seed": 101,
+   "npz": "kimodo_v1/kimodo_v1_00.npz",
+   "prompt": "A person quickly drops into a low crouch and leans to the right side, turning the shoulders to the right. | A person does one fast low shoulder roll to the right, staying close to the ground with the knees pulled in and the arms wrapped around the legs, and lands on both feet in a crouch. | A person rises smoothly out of the crouch into a low ready stance facing forward, knees bent, both hands raised in front of the chest, watching alertly.",
+   "segments": [
+    {
+     "label": "drop",
+     "prompt": "A person quickly drops into a low crouch and leans to the right side, turning the shoulders to the right.",
+     "duration": 0.5,
+     "start": 0,
+     "end": 15
+    },
+    {
+     "label": "roll",
+     "prompt": "A person does one fast low shoulder roll to the right, staying close to the ground with the knees pulled in and the arms wrapped around the legs, and lands on both feet in a crouch.",
+     "duration": 1.0,
+     "start": 15,
+     "end": 45
+    },
+    {
+     "label": "ready",
+     "prompt": "A person rises smoothly out of the crouch into a low ready stance facing forward, knees bent, both hands raised in front of the chest, watching alertly.",
+     "duration": 1.0,
+     "start": 45,
+     "end": 75
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@9+yaw",
+    "fullbody:custom@21+yaw",
+    "fullbody:custom@26+yaw",
+    "fullbody:custom@31+yaw",
+    "fullbody:custom@38+yaw",
+    "fullbody:custom@54+yaw",
+    "fullbody:custom@59+yaw",
+    "fullbody:custom@64+yaw",
+    "fullbody:custom@69+yaw",
+    "fullbody:custom@74+yaw"
+   ]
+  },
+  {
+   "sample": "sample_03.json",
+   "variant": "diagonal",
+   "seed": 101,
+   "npz": "kimodo_v1/kimodo_v1_01.npz",
+   "prompt": "A person quickly drops into a low crouch and leans to the right side, turning the shoulders to the right. | A person does one fast low shoulder roll to the right, staying close to the ground with the knees pulled in and the arms wrapped around the legs, and lands on both feet in a crouch. | A person rises smoothly out of the crouch into a low ready stance facing forward, knees bent, both hands raised in front of the chest, watching alertly.",
+   "segments": [
+    {
+     "label": "drop",
+     "prompt": "A person quickly drops into a low crouch and leans to the right side, turning the shoulders to the right.",
+     "duration": 0.5,
+     "start": 0,
+     "end": 15
+    },
+    {
+     "label": "roll",
+     "prompt": "A person does one fast low shoulder roll to the right, staying close to the ground with the knees pulled in and the arms wrapped around the legs, and lands on both feet in a crouch.",
+     "duration": 1.0,
+     "start": 15,
+     "end": 45
+    },
+    {
+     "label": "ready",
+     "prompt": "A person rises smoothly out of the crouch into a low ready stance facing forward, knees bent, both hands raised in front of the chest, watching alertly.",
+     "duration": 1.0,
+     "start": 45,
+     "end": 75
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@9+yaw",
+    "fullbody:custom@21+yaw",
+    "fullbody:custom@26+yaw",
+    "fullbody:custom@31+yaw",
+    "fullbody:custom@38+yaw",
+    "fullbody:custom@54+yaw",
+    "fullbody:custom@59+yaw",
+    "fullbody:custom@64+yaw",
+    "fullbody:custom@69+yaw",
+    "fullbody:custom@74+yaw"
+   ]
+  },
+  {
+   "sample": "sample_04.json",
+   "variant": "loose",
+   "seed": 102,
+   "npz": "kimodo_v2/kimodo_v2_00.npz",
+   "prompt": "A person quickly drops into a low crouch and leans to the right side, turning the shoulders to the right. | A person rolls sideways to the right along the ground in a compact ball to dodge an attack, over the shoulder and back, and lands back on both feet. | A person rises smoothly out of the crouch into a low ready stance facing forward, knees bent, both hands raised in front of the chest, watching alertly.",
+   "segments": [
+    {
+     "label": "drop",
+     "prompt": "A person quickly drops into a low crouch and leans to the right side, turning the shoulders to the right.",
+     "duration": 0.5,
+     "start": 0,
+     "end": 15
+    },
+    {
+     "label": "roll",
+     "prompt": "A person rolls sideways to the right along the ground in a compact ball to dodge an attack, over the shoulder and back, and lands back on both feet.",
+     "duration": 1.0,
+     "start": 15,
+     "end": 45
+    },
+    {
+     "label": "ready",
+     "prompt": "A person rises smoothly out of the crouch into a low ready stance facing forward, knees bent, both hands raised in front of the chest, watching alertly.",
+     "duration": 1.0,
+     "start": 45,
+     "end": 75
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@9+yaw",
+    "fullbody:custom@26+yaw",
+    "fullbody:custom@31+yaw",
+    "fullbody:custom@38+yaw",
+    "fullbody:custom@54+yaw",
+    "fullbody:custom@59+yaw",
+    "fullbody:custom@64+yaw",
+    "fullbody:custom@69+yaw",
+    "fullbody:custom@74+yaw"
+   ]
+  },
+  {
+   "sample": "sample_05.json",
+   "variant": "loose",
+   "seed": 102,
+   "npz": "kimodo_v2/kimodo_v2_01.npz",
+   "prompt": "A person quickly drops into a low crouch and leans to the right side, turning the shoulders to the right. | A person rolls sideways to the right along the ground in a compact ball to dodge an attack, over the shoulder and back, and lands back on both feet. | A person rises smoothly out of the crouch into a low ready stance facing forward, knees bent, both hands raised in front of the chest, watching alertly.",
+   "segments": [
+    {
+     "label": "drop",
+     "prompt": "A person quickly drops into a low crouch and leans to the right side, turning the shoulders to the right.",
+     "duration": 0.5,
+     "start": 0,
+     "end": 15
+    },
+    {
+     "label": "roll",
+     "prompt": "A person rolls sideways to the right along the ground in a compact ball to dodge an attack, over the shoulder and back, and lands back on both feet.",
+     "duration": 1.0,
+     "start": 15,
+     "end": 45
+    },
+    {
+     "label": "ready",
+     "prompt": "A person rises smoothly out of the crouch into a low ready stance facing forward, knees bent, both hands raised in front of the chest, watching alertly.",
+     "duration": 1.0,
+     "start": 45,
+     "end": 75
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@9+yaw",
+    "fullbody:custom@26+yaw",
+    "fullbody:custom@31+yaw",
+    "fullbody:custom@38+yaw",
+    "fullbody:custom@54+yaw",
+    "fullbody:custom@59+yaw",
+    "fullbody:custom@64+yaw",
+    "fullbody:custom@69+yaw",
+    "fullbody:custom@74+yaw"
+   ]
+  }
+ ]
+}

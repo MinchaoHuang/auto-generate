@@ -26,7 +26,7 @@ class TempoTests(unittest.TestCase):
         self.spec = MotionSpec("tempo_test", "combat", "punch", start_pose=None, end_pose=None,
                                contacts={"LeftFoot": [[24, 30]]})
         self.parent = make(60, lambda j, f: [1.55*smooth(f, 23, 30) if j == "RightUpperArm" else 0., 0., 0.],
-                           meta={"kimodo_constraints": ["pose@40+yaw"], "src_window": [10, 59],
+                           meta={"kimodo_constraints": ["pose@40+yaw"], "src_window": [10, 69],
                                  "src_frames": 100, "kimodo_segments": [
                                      {"start": 10, "end": 40, "label": "strike", "prompt": "strike"},
                                      {"start": 40, "end": 70, "label": "recover", "prompt": "recover"}]})

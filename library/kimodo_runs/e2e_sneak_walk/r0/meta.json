@@ -1,0 +1,56 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "seed": 0,
+ "n": 6,
+ "duration": 8.0,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "variant": "hunched_toes",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_00.npz",
+   "prompt": "A person sneaks forward in a straight line at a slow steady pace, hunched over with bent knees, placing each foot down softly on the toes.",
+   "constraints": []
+  },
+  {
+   "sample": "sample_01.json",
+   "variant": "hunched_toes",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_01.npz",
+   "prompt": "A person sneaks forward in a straight line at a slow steady pace, hunched over with bent knees, placing each foot down softly on the toes.",
+   "constraints": []
+  },
+  {
+   "sample": "sample_02.json",
+   "variant": "tiptoe_quiet",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_00.npz",
+   "prompt": "Someone tiptoes straight ahead with the back bent low and the arms tucked in close, taking careful, quiet, evenly timed steps without stopping.",
+   "constraints": []
+  },
+  {
+   "sample": "sample_03.json",
+   "variant": "tiptoe_quiet",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_01.npz",
+   "prompt": "Someone tiptoes straight ahead with the back bent low and the arms tucked in close, taking careful, quiet, evenly timed steps without stopping.",
+   "constraints": []
+  },
+  {
+   "sample": "sample_04.json",
+   "variant": "thief_creep",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_00.npz",
+   "prompt": "A thief creeps forward stealthily in a crouched walk, upper body leaning far forward, lifting each knee and setting the foot down gently, moving in a straight line at a constant slow speed.",
+   "constraints": []
+  },
+  {
+   "sample": "sample_05.json",
+   "variant": "thief_creep",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_01.npz",
+   "prompt": "A thief creeps forward stealthily in a crouched walk, upper body leaning far forward, lifting each knee and setting the foot down gently, moving in a straight line at a constant slow speed.",
+   "constraints": []
+  }
+ ]
+}

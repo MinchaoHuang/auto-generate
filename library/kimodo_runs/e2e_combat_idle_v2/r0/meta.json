@@ -1,0 +1,114 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "seed": 0,
+ "n": 6,
+ "duration": 3.0,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "variant": "bob_full",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_00.npz",
+   "prompt": "A person stands in a fighting stance with knees bent, left foot forward, both hands held in front of the chest, bouncing gently up and down.",
+   "constraints": [
+    "fullbody:custom@0+yaw",
+    "fullbody:custom@26+yaw",
+    "fullbody:custom@52+yaw",
+    "fullbody:custom@78+yaw",
+    "fullbody:custom@104+yaw",
+    "fullbody:custom@130+yaw",
+    "fullbody:custom@156+yaw",
+    "fullbody:custom@182+yaw",
+    "fullbody:custom@208+yaw",
+    "fullbody:custom@234+yaw"
+   ]
+  },
+  {
+   "sample": "sample_01.json",
+   "variant": "bob_full",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_01.npz",
+   "prompt": "A person stands in a fighting stance with knees bent, left foot forward, both hands held in front of the chest, bouncing gently up and down.",
+   "constraints": [
+    "fullbody:custom@0+yaw",
+    "fullbody:custom@26+yaw",
+    "fullbody:custom@52+yaw",
+    "fullbody:custom@78+yaw",
+    "fullbody:custom@104+yaw",
+    "fullbody:custom@130+yaw",
+    "fullbody:custom@156+yaw",
+    "fullbody:custom@182+yaw",
+    "fullbody:custom@208+yaw",
+    "fullbody:custom@234+yaw"
+   ]
+  },
+  {
+   "sample": "sample_02.json",
+   "variant": "bob_slow",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_00.npz",
+   "prompt": "A boxer waits in a ready stance, shifting weight and bobbing lightly on bent knees with relaxed arms in front of the body.",
+   "constraints": [
+    "fullbody:custom@0+yaw",
+    "fullbody:custom@34+yaw",
+    "fullbody:custom@68+yaw",
+    "fullbody:custom@102+yaw",
+    "fullbody:custom@136+yaw",
+    "fullbody:custom@170+yaw",
+    "fullbody:custom@204+yaw",
+    "fullbody:custom@238+yaw"
+   ]
+  },
+  {
+   "sample": "sample_03.json",
+   "variant": "bob_slow",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_01.npz",
+   "prompt": "A boxer waits in a ready stance, shifting weight and bobbing lightly on bent knees with relaxed arms in front of the body.",
+   "constraints": [
+    "fullbody:custom@0+yaw",
+    "fullbody:custom@34+yaw",
+    "fullbody:custom@68+yaw",
+    "fullbody:custom@102+yaw",
+    "fullbody:custom@136+yaw",
+    "fullbody:custom@170+yaw",
+    "fullbody:custom@204+yaw",
+    "fullbody:custom@238+yaw"
+   ]
+  },
+  {
+   "sample": "sample_04.json",
+   "variant": "bob_hands",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_00.npz",
+   "prompt": "A person stands in a fighting stance with knees bent, left foot forward, both hands held in front of the chest, bouncing gently up and down.",
+   "constraints": [
+    "fullbody:custom@0+yaw",
+    "hands:custom@30+yaw",
+    "hands:custom@60+yaw",
+    "hands:custom@90+yaw",
+    "hands:custom@120+yaw",
+    "hands:custom@150+yaw",
+    "hands:custom@180+yaw",
+    "hands:custom@210+yaw"
+   ]
+  },
+  {
+   "sample": "sample_05.json",
+   "variant": "bob_hands",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_01.npz",
+   "prompt": "A person stands in a fighting stance with knees bent, left foot forward, both hands held in front of the chest, bouncing gently up and down.",
+   "constraints": [
+    "fullbody:custom@0+yaw",
+    "hands:custom@30+yaw",
+    "hands:custom@60+yaw",
+    "hands:custom@90+yaw",
+    "hands:custom@120+yaw",
+    "hands:custom@150+yaw",
+    "hands:custom@180+yaw",
+    "hands:custom@210+yaw"
+   ]
+  }
+ ]
+}

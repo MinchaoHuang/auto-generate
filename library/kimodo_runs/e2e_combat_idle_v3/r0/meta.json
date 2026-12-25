@@ -1,0 +1,116 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "seed": 0,
+ "n": 6,
+ "duration": 3.0,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "variant": "bob_a",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_00.npz",
+   "prompt": "A person stands in a fighting stance with knees bent, left foot forward, both hands held in front of the chest, bouncing gently up and down.",
+   "constraints": [
+    "fullbody:custom@0+yaw",
+    "fullbody:custom@24+yaw",
+    "fullbody:custom@48+yaw",
+    "fullbody:custom@72+yaw",
+    "fullbody:custom@96+yaw",
+    "fullbody:custom@120+yaw",
+    "fullbody:custom@144+yaw",
+    "fullbody:custom@168+yaw",
+    "fullbody:custom@192+yaw",
+    "fullbody:custom@216+yaw"
+   ]
+  },
+  {
+   "sample": "sample_01.json",
+   "variant": "bob_a",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_01.npz",
+   "prompt": "A person stands in a fighting stance with knees bent, left foot forward, both hands held in front of the chest, bouncing gently up and down.",
+   "constraints": [
+    "fullbody:custom@0+yaw",
+    "fullbody:custom@24+yaw",
+    "fullbody:custom@48+yaw",
+    "fullbody:custom@72+yaw",
+    "fullbody:custom@96+yaw",
+    "fullbody:custom@120+yaw",
+    "fullbody:custom@144+yaw",
+    "fullbody:custom@168+yaw",
+    "fullbody:custom@192+yaw",
+    "fullbody:custom@216+yaw"
+   ]
+  },
+  {
+   "sample": "sample_02.json",
+   "variant": "bob_a",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_02.npz",
+   "prompt": "A person stands in a fighting stance with knees bent, left foot forward, both hands held in front of the chest, bouncing gently up and down.",
+   "constraints": [
+    "fullbody:custom@0+yaw",
+    "fullbody:custom@24+yaw",
+    "fullbody:custom@48+yaw",
+    "fullbody:custom@72+yaw",
+    "fullbody:custom@96+yaw",
+    "fullbody:custom@120+yaw",
+    "fullbody:custom@144+yaw",
+    "fullbody:custom@168+yaw",
+    "fullbody:custom@192+yaw",
+    "fullbody:custom@216+yaw"
+   ]
+  },
+  {
+   "sample": "sample_03.json",
+   "variant": "bob_b",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_00.npz",
+   "prompt": "A boxer waits in a ready stance, shifting weight and bobbing lightly on bent knees with relaxed arms in front of the body.",
+   "constraints": [
+    "fullbody:custom@0+yaw",
+    "fullbody:custom@30+yaw",
+    "fullbody:custom@60+yaw",
+    "fullbody:custom@90+yaw",
+    "fullbody:custom@120+yaw",
+    "fullbody:custom@150+yaw",
+    "fullbody:custom@180+yaw",
+    "fullbody:custom@210+yaw"
+   ]
+  },
+  {
+   "sample": "sample_04.json",
+   "variant": "bob_b",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_01.npz",
+   "prompt": "A boxer waits in a ready stance, shifting weight and bobbing lightly on bent knees with relaxed arms in front of the body.",
+   "constraints": [
+    "fullbody:custom@0+yaw",
+    "fullbody:custom@30+yaw",
+    "fullbody:custom@60+yaw",
+    "fullbody:custom@90+yaw",
+    "fullbody:custom@120+yaw",
+    "fullbody:custom@150+yaw",
+    "fullbody:custom@180+yaw",
+    "fullbody:custom@210+yaw"
+   ]
+  },
+  {
+   "sample": "sample_05.json",
+   "variant": "bob_b",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_02.npz",
+   "prompt": "A boxer waits in a ready stance, shifting weight and bobbing lightly on bent knees with relaxed arms in front of the body.",
+   "constraints": [
+    "fullbody:custom@0+yaw",
+    "fullbody:custom@30+yaw",
+    "fullbody:custom@60+yaw",
+    "fullbody:custom@90+yaw",
+    "fullbody:custom@120+yaw",
+    "fullbody:custom@150+yaw",
+    "fullbody:custom@180+yaw",
+    "fullbody:custom@210+yaw"
+   ]
+  }
+ ]
+}

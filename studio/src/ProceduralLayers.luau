@@ -1,7 +1,9 @@
 --!strict
 -- 程序化修饰：在运行时叠在生成的 R15 动作上，只用引擎自带的 IKControl 和关节 Transform（不引第三方库）。
 --
--- 三层，写在 out/<clip>/vfx.json 的 "procedural" 里，导出后由游戏用 bind() 挂到 AnimationTrack 上：
+-- 四层，写在 out/<clip>/vfx.json 的 "procedural" 里，导出后由游戏用 bind() 挂到 AnimationTrack 上：
+--   root_fit    按体型贴地：腿长的体型下蹲、跪地时不悬空（animgen vfx 导出时自动加，不用手写）
+--   contact_fit 按体型对齐接触：手按胸口、抱臂、膝盖和拳头着地在别的体型上也对得上（animgen vfx 导出时自动加）
 --   foot_plant  脚贴地：站着的脚不滑（淡入淡出也不滑），偏得太远就补一小步，脚不穿地，地面高低不平时骨盆下沉
 --   look_at     看向目标：上身到头转向目标，目标转到身后时自动淡出
 --   hand_reach  手部到位：在 marker 定的时间窗里把手拉到目标（打中敌人、碰到物体）
@@ -264,6 +266,365 @@ local function newIK(humanoid: Humanoid, name: string, kind: Enum.IKControlType,
 	return ik
 end
 
+-- ------------------------------------------------------------------ 按体型贴地
+-- 动画里的根位移是按参考体型（HipHeight 2，髋到踝 1.9305 stud）写的，引擎按 stud 原样加到每个体型上、不缩放
+-- （2026-12-22 实测：Masculine HipHeight 3.11、Feminine 2.86，Root 关节的 Transform 和 Block 一样），腿长的体型下蹲、跪地时会悬空。
+-- clearance 是每帧身体最低点的离地高度（参考体型，Python 侧算好导出）：0 就把这个角色的最低点放到地上，腾空按腿长放大。
+-- 水平位移也按腿长放大，步幅才对得上。没给 clearance 就只按腿长缩放。要在锁脚读关节之前调。
+local REF_LEG = 1.9305
+local BODY = { "LowerTorso", "UpperTorso", "Head", "LeftUpperLeg", "LeftLowerLeg", "LeftFoot",
+	"RightUpperLeg", "RightLowerLeg", "RightFoot" }
+
+-- 腿按胶囊算：方块体型的小腿一斜，盒子的角会比脚底还低，按盒子算会把人抬起来
+local function capsuleLowestY(cf: CFrame, size: Vector3): number
+	local r = math.min(size.X, size.Z, size.Y) / 2
+	return cf.Position.Y - math.abs(cf.UpVector.Y) * (size.Y / 2 - r) - r
+end
+
+local function jointPair(j: any): (CFrame, CFrame)
+	if j:IsA("AnimationConstraint") then
+		return j.Attachment0.CFrame, j.Attachment1.CFrame
+	end
+	return j.C0, j.C1
+end
+
+function ProceduralLayers.rootFit(character: Model, clearance: { number }?, fps: number?): ((number, number) -> Vector3, any)
+	local root = character:FindFirstChild("HumanoidRootPart") :: BasePart
+	local list = {}
+	local leg, rootJoint = 0, nil :: any
+	for _, name in BODY do
+		local part = character:FindFirstChild(name) :: BasePart
+		local j, parent = nil, nil
+		if part then
+			j, parent = jointToPart(character, part)
+		end
+		if j and parent then
+			local c0, c1 = jointPair(j)
+			table.insert(list, { j = j, name = name, parent = parent.Name, c0 = c0, c1i = c1:Inverse(), size = part.Size })
+			if name == "LowerTorso" then
+				rootJoint = j
+			elseif name == "LeftUpperLeg" then
+				leg += c1.Y
+			elseif name == "LeftLowerLeg" then
+				leg += c1.Y - c0.Y
+			elseif name == "LeftFoot" then
+				leg -= c0.Y
+			end
+		end
+	end
+	if not rootJoint or not root then
+		return function()
+			return Vector3.zero
+		end, nil
+	end
+	local k = leg > 0.1 and leg / REF_LEG or 1
+	local function lowest(useTransform: boolean): number
+		local cfs: { [string]: CFrame } = { HumanoidRootPart = CFrame.identity }
+		local lo = math.huge
+		for _, e in list do
+			local base = cfs[e.parent]
+			if base then
+				local cf = base * e.c0 * (useTransform and (e.j :: any).Transform or CFrame.identity) * e.c1i
+				cfs[e.name] = cf
+				lo = math.min(lo, e.name:find("Leg") and capsuleLowestY(cf, e.size) or lowestY(cf, e.size))
+			end
+		end
+		return lo
+	end
+	local rest = lowest(false)
+	local rate = fps or 30
+	-- 返回这一刻要给骨盆补多少位移（HumanoidRootPart 坐标系），w 是动作当前权重
+	return function(t: number, w: number): Vector3
+		if w <= 0 then
+			return Vector3.zero
+		end
+		local p = rootJoint.Transform.Position
+		local d = p * (k - 1) * w
+		if clearance and #clearance > 0 then
+			local x = math.clamp(t * rate, 0, #clearance - 1)
+			local i = math.floor(x)
+			local a, b = clearance[i + 1], clearance[math.min(i + 2, #clearance)]
+			local want = rest + k * w * (a + (b - a) * (x - i))
+			d = Vector3.new(d.X, (want - lowest(true)) * w, d.Z)
+		end
+		return d
+	end, rootJoint
+end
+
+-- ------------------------------------------------------------------ 按体型对齐接触
+-- 动画只存关节角。同一套角度换到肩窄、腿长、手臂细的体型上，参考体型里“手按胸口、抱臂、拳头停在下巴前、单膝跪地、
+-- 拳头砸地”都会错位：手悬在身前或伸过头，膝盖和拳头悬空（2026-12-22 三种体型盲评里最常见的扣分点）。
+-- 这里按导出时记下的参考位置，用两段骨骼的解析 IK 把手、膝盖放回同样的接触关系。不用 IKControl，编辑模式截图也能看到。
+--   data.hands[side].rows[i] = { 手在胸坐标系 xyz, 权重, 手在头坐标系 xyz, 权重, 手底离地, 权重, 手相对骨盆的 x, z }，帧号从 data.hands[side].start 起
+--   data.knees[side].rows[i] = { 膝盖离地, 权重 }
+--   data.back.rows[i] = { 躯干离地, 权重, 左脚, 右脚, 左手, 右手离地 }：躺着的帧按躯干贴地，手脚落到同样的离地高度
+--   data.strike = { side, start, rows[i] = { 手在正前方伸到多远（stud）, 权重 } }：够不到时骨盆前送、上身前倾、手臂伸直
+-- 参考体型（Block）上映射是恒等的，不会改动原动作。
+local REF_SIZE = { UpperTorso = Vector3.new(1.9432, 1.698, 1.004), Head = Vector3.new(1.159, 1.182, 1.1606) }
+local REF_HAND = Vector3.new(0.9843, 0.3158, 1.0283)
+
+-- 旋转 r 的盒子在各轴上的半宽
+local function halfExtents(r: CFrame, size: Vector3): Vector3
+	local x, y, z = r.XVector * size.X / 2, r.YVector * size.Y / 2, r.ZVector * size.Z / 2
+	return Vector3.new(math.abs(x.X) + math.abs(y.X) + math.abs(z.X), math.abs(x.Y) + math.abs(y.Y) + math.abs(z.Y),
+		math.abs(x.Z) + math.abs(y.Z) + math.abs(z.Z))
+end
+
+-- 一个轴上的映射：部件宽度以内按比例，外面先换成新的手半宽，再加同样的间隙
+local function mapAxis(c: number, t: number, t2: number, h: number, h2: number): number
+	local a = math.abs(c)
+	local out
+	if a <= t then
+		out = a * t2 / t
+	elseif a <= t + h then
+		out = t2 + (a - t) * h2 / h
+	else
+		out = t2 + h2 + (a - t - h)
+	end
+	return c < 0 and -out or out
+end
+
+local function alignRotation(a: Vector3, b: Vector3): CFrame
+	if a.Magnitude < 1e-5 or b.Magnitude < 1e-5 then
+		return CFrame.identity
+	end
+	local u, v = a.Unit, b.Unit
+	local axis = u:Cross(v)
+	if axis.Magnitude < 1e-6 then
+		return CFrame.identity
+	end
+	return CFrame.fromAxisAngle(axis.Unit, math.atan2(axis.Magnitude, u:Dot(v)))
+end
+
+function ProceduralLayers.contactFit(character: Model, data: any): (number, number) -> ()
+	local root = character:FindFirstChild("HumanoidRootPart") :: BasePart
+	local info: { [string]: any } = {}
+	for _, name in { "LowerTorso", "UpperTorso", "Head", "LeftUpperArm", "LeftLowerArm", "LeftHand", "RightUpperArm", "RightLowerArm",
+		"RightHand", "LeftUpperLeg", "LeftLowerLeg", "LeftFoot", "RightUpperLeg", "RightLowerLeg", "RightFoot" } do
+		local part = character:FindFirstChild(name) :: BasePart
+		local j, parent = nil, nil
+		if part then
+			j, parent = jointToPart(character, part)
+		end
+		if not (j and parent) then
+			return function() end
+		end
+		local c0, c1 = jointPair(j)
+		info[name] = { j = j, parent = parent.Name, c0 = c0, c1 = c1, size = part.Size }
+	end
+	-- 都在 HumanoidRootPart 坐标系里算
+	local function cf(name: string): CFrame
+		if name == "HumanoidRootPart" then
+			return CFrame.identity
+		end
+		local e = info[name]
+		return cf(e.parent) * e.c0 * e.j.Transform * e.c1:Inverse()
+	end
+	local function put(name: string, parentCf: CFrame, want: CFrame)
+		local e = info[name]
+		e.j.Transform = (parentCf * e.c0):ToObjectSpace(want * e.c1)
+	end
+	-- 上臂 / 大腿 → 前臂 / 小腿 → 手 / 脚：末端部件移到 goal（位置），末端朝向不变，弯曲方向不变
+	local function reach(names: { string }, goal: Vector3)
+		local P = cf(info[names[1]].parent)
+		local A, B, C = cf(names[1]), cf(names[2]), cf(names[3])
+		local S = (A * info[names[1]].c1).Position
+		local E = (B * info[names[2]].c1).Position
+		local W = (C * info[names[3]].c1).Position
+		local W2 = W + (goal - C.Position)
+		local a, b = (E - S).Magnitude, (W - E).Magnitude
+		local to = W2 - S
+		local d = math.clamp(to.Magnitude, math.abs(a - b) + 0.02, (a + b) * 0.998)
+		if to.Magnitude < 1e-4 then
+			return
+		end
+		local dir = to.Unit
+		W2 = S + dir * d
+		local Q = alignRotation(W - S, to)
+		local e1 = Q * (E - S)
+		local perp = e1 - dir * e1:Dot(dir)
+		if perp.Magnitude < 1e-3 then
+			local z = Q * A.ZVector
+			perp = z - dir * z:Dot(dir)
+		end
+		local cosA = math.clamp((a * a + d * d - b * b) / (2 * a * d), -1, 1)
+		local E2 = S + dir * (a * cosA) + perp.Unit * (a * math.sqrt(1 - cosA * cosA))
+		local R1 = alignRotation(e1, E2 - S) * Q
+		local R2 = alignRotation(R1 * (W - E), W2 - E2) * R1
+		local A2 = CFrame.new(S) * R1 * CFrame.new(-S) * A
+		local B2 = CFrame.new(E2) * R2 * CFrame.new(-E) * B
+		put(names[1], P, A2)
+		put(names[2], A2, B2)
+		put(names[3], B2, CFrame.new(W2 - W) * C)
+	end
+	local legRatio = (info.LeftUpperLeg.c1.Y - info.LeftLowerLeg.c0.Y + info.LeftLowerLeg.c1.Y - info.LeftFoot.c0.Y) / REF_LEG
+	-- 手撑地够不着时上身往下俯，头保持原来的朝向
+	local function lean(side: string, goal: Vector3, w: number)
+		local arm, hand = info[side .. "UpperArm"], cf(side .. "Hand")
+		local S = (cf(side .. "UpperArm") * arm.c1).Position
+		local E = (cf(side .. "LowerArm") * info[side .. "LowerArm"].c1).Position
+		local wrist = (hand * info[side .. "Hand"].c1).Position
+		local W2 = wrist + goal - hand.Position
+		local short = (W2 - S).Magnitude - ((E - S).Magnitude + (wrist - E).Magnitude) * 0.995
+		if short <= 0 then
+			return
+		end
+		local e = info.UpperTorso
+		local T, H, P = cf("UpperTorso"), cf("Head"), cf(e.parent)
+		local waist = (T * e.c1).Position
+		local axis = (S - waist):Cross((W2 - S).Unit)
+		if axis.Magnitude < 0.05 then
+			return
+		end
+		local R = CFrame.fromAxisAngle(axis.Unit, math.min(short / axis.Magnitude, math.rad(30)) * w)
+		local T2 = CFrame.new(waist) * R * CFrame.new(-waist) * T
+		put("UpperTorso", P, T2)
+		local h = info.Head
+		local neck = (T2 * h.c0).Position
+		local H2 = H.Rotation
+		put("Head", T2, CFrame.new(neck - H2 * h.c1.Position) * H2)
+	end
+	-- 地面：没有动作时最低的脚底
+	local ground = math.huge
+	for _, side in { "Left", "Right" } do
+		local c = CFrame.identity
+		for _, name in { "LowerTorso", side .. "UpperLeg", side .. "LowerLeg", side .. "Foot" } do
+			c = c * info[name].c0 * info[name].c1:Inverse()
+		end
+		ground = math.min(ground, lowestY(c, info[side .. "Foot"].size))
+	end
+	local rate = data.fps or 30
+	local function sample(track: any, t: number): { number }?
+		if not track then
+			return nil
+		end
+		local x = t * rate - track.start
+		local n = #track.rows
+		if x <= -1 or x >= n then
+			return nil
+		end
+		x = math.clamp(x, 0, n - 1)
+		local i = math.floor(x)
+		local a, b = track.rows[i + 1], track.rows[math.min(i + 2, n)]
+		local out = {}
+		for k = 1, #a do
+			out[k] = a[k] + (b[k] - a[k]) * (x - i)
+		end
+		return out
+	end
+	local hands, knees = data.hands or {}, data.knees or {}
+	return function(t: number, w: number)
+		if w <= 0 then
+			return
+		end
+		-- 躺着：骨盆升降到躯干贴地，手脚跟着落到地面
+		local backRow = sample(data.back, t)
+		local flat = backRow and backRow[2] * w or 0
+		if backRow and flat > 0 then
+			local y = math.min(lowestY(cf("UpperTorso"), info.UpperTorso.size), lowestY(cf("LowerTorso"), info.LowerTorso.size)) - ground
+			info.LowerTorso.j.Transform = CFrame.new(0, (backRow[1] - y) * flat, 0) * info.LowerTorso.j.Transform
+			for i, side in { "Left", "Right" } do
+				local name = side .. "Foot"
+				if backRow[2 + i] then -- 脚小、腿细的体型躺下时脚会悬着，落到参考体型的高度
+					local d = lowestY(cf(name), info[name].size) - ground - backRow[2 + i]
+					if d > 1e-3 then
+						reach({ side .. "UpperLeg", side .. "LowerLeg", name }, cf(name).Position - Vector3.new(0, d * flat, 0))
+					end
+				end
+				for _ = 1, 2 do -- 抬脚会带着小腿转，小腿也可能还压在地里，再来一次
+					local low = math.min(lowestY(cf(name), info[name].size), capsuleLowestY(cf(side .. "LowerLeg"), info[side .. "LowerLeg"].size))
+					if low < ground - 1e-3 then
+						reach({ side .. "UpperLeg", side .. "LowerLeg", name }, cf(name).Position + Vector3.new(0, (ground - low) * flat, 0))
+					end
+				end
+			end
+		end
+		-- 膝盖：骨盆降到该着地的膝盖着地，另一条腿的脚留在原处
+		local drop, kneeW = 0, { Left = 0, Right = 0 }
+		for _, side in { "Left", "Right" } do
+			local r = sample(knees[side], t)
+			if r then
+				local size = info[side .. "LowerLeg"].size
+				local rad = math.min(size.X, size.Y, size.Z) / 2
+				local y = (cf(side .. "LowerLeg") * Vector3.new(0, size.Y / 2 - rad, 0)).Y - rad - ground
+				kneeW[side] = r[2] * (1 - flat)
+				drop = math.max(drop, (y - r[1]) * kneeW[side] * w)
+			end
+		end
+		if drop > 1e-3 then
+			local feet = { Left = cf("LeftFoot").Position, Right = cf("RightFoot").Position }
+			info.LowerTorso.j.Transform = CFrame.new(0, -drop, 0) * info.LowerTorso.j.Transform
+			for _, side in { "Left", "Right" } do
+				local name = side .. "Foot"
+				local now = cf(name)
+				-- 跪着的那条腿跟着骨盆下去，只是不让脚穿地
+				local up = math.max(0, ground - lowestY(now, info[name].size))
+				local goal = feet[side]:Lerp(now.Position + Vector3.new(0, up, 0), kneeW[side])
+				reach({ side .. "UpperLeg", side .. "LowerLeg", name }, goal)
+			end
+		end
+		for _, side in { "Left", "Right" } do
+			local r = sample(hands[side], t)
+			if r then
+				local name = side .. "Hand"
+				local H = cf(name)
+				local size = info[name].size
+				local sum, acc = 0, Vector3.zero
+				for i, anchor in { "UpperTorso", "Head" } do
+					local k = (i - 1) * 4
+					local wt = r[k + 4]
+					if wt > 0 then
+						local A = cf(anchor)
+						local rel = A.Rotation:ToObjectSpace(H.Rotation)
+						local h, h2 = halfExtents(rel, REF_HAND), halfExtents(rel, size)
+						local s, s2 = REF_SIZE[anchor] / 2, info[anchor].size / 2
+						acc += wt * (A * Vector3.new(mapAxis(r[k + 1], s.X, s2.X, h.X, h2.X), mapAxis(r[k + 2], s.Y, s2.Y, h.Y, h2.Y),
+							mapAxis(r[k + 3], s.Z, s2.Z, h.Z, h2.Z)))
+						sum += wt
+					end
+				end
+				if r[10] > 0 then
+					local hip = cf("LowerTorso").Position
+					local goal = Vector3.new(hip.X + r[11] * legRatio, H.Y + ground + r[9] - lowestY(H, size), hip.Z + r[12] * legRatio)
+					lean(side, goal, r[10] * w)
+					acc += r[10] * goal
+					sum += r[10]
+				end
+				if sum > 1e-3 then
+					reach({ side .. "UpperArm", side .. "LowerArm", name }, H.Position:Lerp(acc / sum, math.min(1, sum) * w))
+				end
+			end
+			if flat > 0 then
+				local name = side .. "Hand"
+				for _ = 1, 2 do -- 手臂一转手掌也跟着歪，再来一次
+					local up = ground + (backRow[side == "Left" and 5 or 6] or 0) - lowestY(cf(name), info[name].size)
+					if math.abs(up) > 1e-3 then
+						reach({ side .. "UpperArm", side .. "LowerArm", name }, cf(name).Position + Vector3.new(0, up * flat, 0))
+					end
+				end
+			end
+		end
+		-- 出手：手臂短的体型够不到参考体型的距离时，先骨盆前送（脚留在原处），再上身前倾，剩下的靠手臂伸直
+		local st = sample(data.strike, t)
+		if st and st[2] > 0 then
+			local side = data.strike.side
+			local name = side .. "Hand"
+			local short = math.min(0.9, st[1] + cf(name).Position.Z) * st[2] * w
+			if short > 0.02 then
+				local goal = cf(name).Position + Vector3.new(0, 0, -short)
+				local push = math.min(short * 0.5, 0.3)
+				local feet = { Left = cf("LeftFoot").Position, Right = cf("RightFoot").Position }
+				info.LowerTorso.j.Transform = CFrame.new(0, 0, -push) * info.LowerTorso.j.Transform
+				for _, s in { "Left", "Right" } do
+					reach({ s .. "UpperLeg", s .. "LowerLeg", s .. "Foot" }, feet[s])
+				end
+				lean(side, goal, 1)
+				reach({ side .. "UpperArm", side .. "LowerArm", name }, goal)
+			end
+		end
+	end
+end
+
 -- ------------------------------------------------------------------ 各层
 -- 每层返回 update(dt, ctx)；ctx = { t = 动作时间, w = 动作当前权重, alive = 动作还在播或在淡出尾巴里 }
 
@@ -274,6 +635,8 @@ end
 --   step_time 0.14 / step_height 0.18  补步的时长和抬脚高度
 --   fast 8         动画里脚贴地横扫超过这个速度（stud/s，比如扫堂腿）就不锁
 --   blend 0.08     权重渐变秒数
+--   contacts       { fps, Left = {{起, 止}, ...}, Right = ... }：参考体型上脚踩着地的帧段（导出时自动加）。
+--                  在这些帧里脚离地 0.35 以内都拉回地面，拖开不到 0.8 不补步；腿够不着就让骨盆下沉（和 hip 共用上限）
 --   hip true       地面低于动画的落脚高度时骨盆下沉（最多 hip_max 0.6 stud），让脚够得着地
 local function footPlant(character: Model, humanoid: Humanoid, p: any, made: { any }, stats: any)
 	local snap, release = p.snap or 0.1, p.release or 0.15
@@ -287,6 +650,19 @@ local function footPlant(character: Model, humanoid: Humanoid, p: any, made: { a
 	rayParams.FilterDescendantsInstances = { character }
 	rayParams.FilterType = Enum.RaycastFilterType.Exclude
 	rayParams.RespectCanCollide = true
+	local contacts = p.contacts
+	local function scheduled(side: string, t: number): boolean
+		local spans = contacts and contacts[side]
+		if spans then
+			local f = t * (contacts.fps or 30)
+			for _, s in spans do
+				if f >= s[1] - 0.5 and f <= s[2] + 0.5 then
+					return true
+				end
+			end
+		end
+		return false
+	end
 	local legs = {}
 	for _, side in { "Left", "Right" } do
 		local foot = character:FindFirstChild(side .. "Foot") :: BasePart
@@ -302,7 +678,17 @@ local function footPlant(character: Model, humanoid: Humanoid, p: any, made: { a
 		table.insert(made, pole)
 		ik.Pole = pole
 		relaxWhileActive(ik, { character:FindFirstChild(side .. "UpperLeg"), character:FindFirstChild(side .. "LowerLeg"), foot }, made)
-		table.insert(legs, { side = side, foot = foot, chain = chainTo(character, foot), target = target, ik = ik, pole = pole,
+		local chain = chainTo(character, foot)
+		-- 髋、膝、踝在各自部件里的位置，和腿的全长，用来判断腿够不够得着地
+		local inPart = {}
+		for i = #chain - 2, #chain do
+			local _, c1 = jointPair(chain[i])
+			table.insert(inPart, c1.Position)
+		end
+		local kneeC0 = jointPair(chain[#chain - 1])
+		local ankleC0 = jointPair(chain[#chain])
+		local reach = (inPart[1] - kneeC0.Position).Magnitude + (inPart[2] - ankleC0.Position).Magnitude
+		table.insert(legs, { side = side, foot = foot, chain = chain, hipIn = inPart[1], ankleIn = inPart[3], reach = reach, target = target, ik = ik, pole = pole,
 			mode = "free", lock = Vector3.zero, groundY = 0, w = 0, prev = nil :: Vector3?,
 			from = Vector3.zero, s = 0 })
 	end
@@ -320,17 +706,23 @@ local function footPlant(character: Model, humanoid: Humanoid, p: any, made: { a
 			local pivotAboveSole = pos.Y - lowestY(A, leg.foot.Size)
 			local hit = groundCast(pos + Vector3.new(0, 1.5, 0), Vector3.new(0, -4, 0), rayParams)
 			local h = hit and (pos.Y - pivotAboveSole - hit.Position.Y) or math.huge
+			-- 参考体型上这一刻脚是踩着的：放宽落地和抬脚的判断
+			local held = ctx.alive and scheduled(leg.side, ctx.t)
+			local snapNow, releaseNow = snap, release
+			if held then
+				snapNow, releaseNow = math.max(snap, 0.35), math.max(release, 0.4)
+			end
 			local v = leg.prev and Vector3.new(pos.X - leg.prev.X, 0, pos.Z - leg.prev.Z).Magnitude / math.max(dt, 1e-3) or 0
 			leg.prev = pos
 			if not ctx.alive and leg.mode ~= "stepping" then
 				leg.mode = "free" -- 正在补的那一步走完再松开
 			elseif leg.mode == "free" then
-				if hit and h < snap and v < fast * 0.5 then
+				if hit and h < snapNow and v < fast * 0.5 then
 					leg.mode = "locked"
 					leg.groundY = hit.Position.Y
 					leg.lock = Vector3.new(pos.X, leg.groundY + pivotAboveSole, pos.Z)
 				end
-			elseif h > release or v > fast then
+			elseif h > releaseNow or v > fast then
 				leg.mode = "free"
 			else
 				if hit then
@@ -340,7 +732,8 @@ local function footPlant(character: Model, humanoid: Humanoid, p: any, made: { a
 				if leg.mode == "locked" then
 					leg.lock = Vector3.new(leg.lock.X, planted.Y, leg.lock.Z)
 					local drift = Vector3.new(planted.X - leg.lock.X, 0, planted.Z - leg.lock.Z).Magnitude
-					if drift > stepDist then
+					-- 该踩着的帧里不补步，不然发力那一下脚会跳起来；拖开太远才补
+					if drift > (held and math.max(stepDist, 0.8) or stepDist) then
 						leg.mode, leg.from, leg.s = "stepping", leg.lock, 0
 						stats.steps += 1
 					end
@@ -359,8 +752,18 @@ local function footPlant(character: Model, humanoid: Humanoid, p: any, made: { a
 			local tgt = pos
 			if leg.mode ~= "free" then
 				goal, tgt = 1, leg.lock
-				-- 只有脚下的地比角色站的地低（台阶、坡）才下沉骨盆；平地上永远是 0
+				-- 脚下的地比角色站的地低（台阶、坡）时下沉骨盆
 				wantDrop = math.max(wantDrop, refY - leg.groundY - 0.02)
+				if held and leg.mode == "locked" then
+					-- 腿伸直也够不着落脚点：骨盆降到够得着为止，留 1% 的弯，膝盖不锁死
+					local hipPos = cfs[#cfs - 2] * leg.hipIn
+					local ankle = tgt + A.Rotation * leg.ankleIn
+					local flat = Vector3.new(hipPos.X - ankle.X, 0, hipPos.Z - ankle.Z).Magnitude
+					local r = leg.reach * 0.99
+					if flat < r then
+						wantDrop = math.max(wantDrop, hipPos.Y - ankle.Y - math.sqrt(r * r - flat * flat))
+					end
+				end
 			elseif hit and h < 0 then
 				-- 没锁也不让动画把脚踩进地里
 				goal, tgt = 1, pos + Vector3.new(0, -h, 0)
@@ -469,10 +872,16 @@ function ProceduralLayers.create(character: Model, layers: { any }, opts: Opts?)
 	local made: { any } = {}
 	local updates = {}
 	local stats = {}
+	local fit, fitJoint = nil, nil
+	local contact = nil
 	for _, L in layers do
 		local p = L.params or {}
 		local u
-		if L.layer == "foot_plant" then
+		if L.layer == "root_fit" then
+			fit, fitJoint = ProceduralLayers.rootFit(character, p.clearance, p.fps)
+		elseif L.layer == "contact_fit" then
+			contact = ProceduralLayers.contactFit(character, p)
+		elseif L.layer == "foot_plant" then
 			u = footPlant(character, humanoid, p, made, stats)
 		elseif L.layer == "look_at" then
 			u = lookAt(character, humanoid, p, o, made)
@@ -488,6 +897,12 @@ function ProceduralLayers.create(character: Model, layers: { any }, opts: Opts?)
 	end
 	local self = { stats = stats }
 	function self.update(dt: number, ctx)
+		if fit and fitJoint then -- 先按体型贴地，后面的层都在这个姿势上做
+			fitJoint.Transform = CFrame.new(fit(ctx.t or 0, ctx.w or 1)) * fitJoint.Transform
+		end
+		if contact then
+			contact(ctx.t or 0, ctx.w or 1)
+		end
 		for _, u in updates do
 			u(dt, ctx)
 		end

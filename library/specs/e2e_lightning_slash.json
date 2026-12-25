@@ -1,0 +1,302 @@
+{
+  "clip": "e2e_lightning_slash",
+  "category": "combat",
+  "request": "右手举过左肩，向右下方猛地斜劈，甩出一道闪电",
+  "text": "右手斜劈：右手横过身前举到左肩上方蓄力，随后右臂沿斜线从左上猛地劈到右下、在右胯外侧急停，再放松站好",
+  "router_hint": "kimodo",
+  "fps": 30,
+  "frames": 69,
+  "start_pose": "idle_default",
+  "end_pose": "idle_default",
+  "n_candidates": 6,
+  "test_bodies": [
+    "Masculine",
+    "Feminine",
+    "Block"
+  ],
+  "kimodo": {
+    "keyposes": [
+      {
+        "frame": 0,
+        "pose": "idle"
+      },
+      {
+        "frame": 17,
+        "pose": {
+          "Chest": [
+            0,
+            1,
+            0
+          ],
+          "Head": [
+            0,
+            1,
+            0.03
+          ],
+          "RightArm": [
+            0.6,
+            0.45,
+            0.66
+          ],
+          "RightForeArm": [
+            0.75,
+            0.65,
+            0.05
+          ],
+          "LeftArm": [
+            0.3,
+            -0.95,
+            0.0
+          ],
+          "LeftForeArm": [
+            0.12,
+            -0.9,
+            0.4
+          ]
+        }
+      },
+      {
+        "frame": 31,
+        "pose": {
+          "Chest": [
+            -0.05,
+            1,
+            0.1
+          ],
+          "Head": [
+            0,
+            1,
+            0.05
+          ],
+          "RightArm": [
+            -0.55,
+            -0.72,
+            0.42
+          ],
+          "RightForeArm": [
+            -0.55,
+            -0.75,
+            0.36
+          ],
+          "LeftArm": [
+            0.4,
+            -0.9,
+            -0.15
+          ],
+          "LeftForeArm": [
+            0.25,
+            -0.9,
+            0.35
+          ]
+        }
+      }
+    ],
+    "variants": [
+      {
+        "label": "two_pose_fullbody",
+        "n": 2,
+        "keyposes": [
+          {
+            "frame": 0,
+            "pose": "idle"
+          },
+          {
+            "frame": 17,
+            "pose": {
+              "Chest": [
+                0,
+                1,
+                0
+              ],
+              "Head": [
+                0,
+                1,
+                0.03
+              ],
+              "RightArm": [
+                0.6,
+                0.45,
+                0.66
+              ],
+              "RightForeArm": [
+                0.75,
+                0.65,
+                0.05
+              ],
+              "LeftArm": [
+                0.3,
+                -0.95,
+                0.0
+              ],
+              "LeftForeArm": [
+                0.12,
+                -0.9,
+                0.4
+              ]
+            }
+          },
+          {
+            "frame": 31,
+            "pose": {
+              "Chest": [
+                -0.05,
+                1,
+                0.1
+              ],
+              "Head": [
+                0,
+                1,
+                0.05
+              ],
+              "RightArm": [
+                -0.55,
+                -0.72,
+                0.42
+              ],
+              "RightForeArm": [
+                -0.55,
+                -0.75,
+                0.36
+              ],
+              "LeftArm": [
+                0.4,
+                -0.9,
+                -0.15
+              ],
+              "LeftForeArm": [
+                0.25,
+                -0.9,
+                0.35
+              ]
+            }
+          }
+        ],
+        "segments": [
+          {
+            "label": "windup",
+            "duration": 0.6,
+            "prompt": "A person stands upright and raises the right hand across the body to a point above the left shoulder."
+          },
+          {
+            "label": "slash",
+            "duration": 0.8,
+            "prompt": "A person slashes the right arm down diagonally from above the left shoulder to outside the right hip in one very fast stroke, and stops sharply with the arm straight."
+          },
+          {
+            "label": "recover",
+            "duration": 0.9,
+            "prompt": "A person relaxes the right arm to the side and stands still."
+          }
+        ]
+      },
+      {
+        "label": "end_pose_hands",
+        "n": 2,
+        "keyposes": [
+          {
+            "frame": 0,
+            "pose": "idle"
+          },
+          {
+            "frame": 32,
+            "pose": {
+              "Chest": [
+                -0.05,
+                1,
+                0.1
+              ],
+              "Head": [
+                0,
+                1,
+                0.05
+              ],
+              "RightArm": [
+                -0.55,
+                -0.72,
+                0.42
+              ],
+              "RightForeArm": [
+                -0.55,
+                -0.75,
+                0.36
+              ],
+              "LeftArm": [
+                0.4,
+                -0.9,
+                -0.15
+              ],
+              "LeftForeArm": [
+                0.25,
+                -0.9,
+                0.35
+              ]
+            },
+            "mode": "hands"
+          }
+        ],
+        "segments": [
+          {
+            "label": "windup",
+            "duration": 0.6,
+            "prompt": "A swordsman lifts the right arm over to the left side, with the right hand high above the left shoulder."
+          },
+          {
+            "label": "slash",
+            "duration": 0.8,
+            "prompt": "A swordsman cuts hard from the upper left to the lower right with the right arm, the hand sweeping past the front of the chest and finishing low on the right side."
+          },
+          {
+            "label": "recover",
+            "duration": 0.9,
+            "prompt": "A swordsman holds the finish briefly, then lowers the arm and stands at ease."
+          }
+        ]
+      },
+      {
+        "label": "whip_text",
+        "n": 2,
+        "keyposes": [
+          {
+            "frame": 0,
+            "pose": "idle"
+          }
+        ],
+        "segments": [
+          {
+            "label": "windup",
+            "duration": 0.5,
+            "prompt": "A person reaches the right hand up and over the left shoulder, with the elbow bent in front of the chest."
+          },
+          {
+            "label": "slash",
+            "duration": 0.9,
+            "prompt": "A person whips the right arm down and outward to the lower right, like flinging water off the hand, bending the knees slightly with the force."
+          },
+          {
+            "label": "recover",
+            "duration": 0.9,
+            "prompt": "A person straightens up, lets the right arm hang and returns to a neutral standing pose."
+          }
+        ]
+      }
+    ],
+    "segments": [
+      {
+        "label": "windup",
+        "duration": 0.6,
+        "prompt": "A person stands upright and raises the right hand across the body to a point above the left shoulder."
+      },
+      {
+        "label": "slash",
+        "duration": 0.8,
+        "prompt": "A person slashes the right arm down diagonally from above the left shoulder to outside the right hip in one very fast stroke, and stops sharply with the arm straight."
+      },
+      {
+        "label": "recover",
+        "duration": 0.9,
+        "prompt": "A person relaxes the right arm to the side and stands still."
+      }
+    ]
+  },
+  "note": "第一种说法用两帧约束（第 17 帧右手在左肩上方、第 31 帧右手在右胯外侧）逼出快速斜劈，双脚原地、不转身；第 17 帧在蓄力段末尾，避开出手段开头 5 帧过渡。第三种劈下时屈膝，所以只约束第 0 帧。contacts 不写，由硬指标自动判断触地段"
+}

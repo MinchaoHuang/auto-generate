@@ -61,7 +61,7 @@ class TestTimeline(unittest.TestCase):
         c = make(60, meta={"kimodo_segments": segs, "src_frames": 61, "src_window": [0.0, 60.0]})
         self.assertEqual([s["start"] for s in T.candidate_segments(c)], [0, 24, 38])
         # 裁掉开头 10 帧：第一段变短
-        c = make(50, meta={"kimodo_segments": segs, "src_frames": 60, "src_window": [10.0, 49.0]})
+        c = make(50, meta={"kimodo_segments": segs, "src_frames": 60, "src_window": [10.0, 59.0]})
         self.assertEqual([(s["start"], s["end"]) for s in T.candidate_segments(c)], [(0, 14), (14, 29), (29, 50)])
         self.assertIsNone(T.candidate_segments(make(10)))
 

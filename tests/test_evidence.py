@@ -38,7 +38,7 @@ class EvidenceTest(unittest.TestCase):
                     self.assertEqual((g[0], g[-1]), (0, n-1))
 
     def test_retime_and_crop(self):
-        c = make(11, meta={"src_window": [10, 20], "kimodo_constraints":
+        c = make(11, meta={"src_window": [10, 30], "kimodo_constraints":
                           ["fullbody:idle@0", "hands:custom@20+yaw", "fullbody:idle@30", "other"]})
         self.assertEqual([x["frame"] for x in E.planned(c)], [None, 5, 10])
 

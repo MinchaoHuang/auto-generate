@@ -31,7 +31,7 @@ endpoint = "http://<3090-PC>:8002"   # 占位
 client = "mcp"           # mcp：直接起 Studio 自带的 StudioMCP（stdio）；fake：本地假数据
 test_bodies = ["Masculine", "Feminine"]
 # 只在未发布的空 place（PlaceId 0）上操作；要用存好的测试 place 时把它的 PlaceId 加进来
-allowed_place_ids = []
+allowed_place_ids = [73307446451168]   # "auto test"：Max 个人名下的私有测试 experience（2026-12-21 存到 Roblox，为了开 MCP 的 asset:write）
 # studio_name = "Place1"   # 开着多个 Studio 时用名字选
 
 [pipeline]
@@ -43,7 +43,17 @@ frames_per_body = 6       # 每个体型截几帧
 # 阈值要用前 50 个 clip 标定，现在是占位值
 pose_match_tol = 0.15       # 起止姿势与 pose_ref 的平均关节角差（弧度）
 foot_slide_tol = 0.05       # 接触帧内脚的水平位移（stud/帧）
-loop_seam_tol = 0.10
+loop_seam_tol = 0.10        # 循环：找到的周期首尾平均关节角差（弧度）
+loop_seam_jerk_deg = 6.0    # 循环：接缝处比原动作多出的角加速度（°/帧²）
+loop_foot_slide_tol = 0.2   # 原地走跑循环：按自然速度推着走时，一个站立段里脚在世界里滑了多少 stud 算脚滑
+loop_heading_deg = 20       # 原地移动循环：移动方向偏离正前方多少度算斜着走（warn）
+loop_min_motion_deg = 3.0   # 循环：周期里动得最多的关节转不到这么多度就算定住了（warn，主要防待机像雕像）
 ground_penetration_tol = 0.05  # 脚底低于地面多少 stud 算穿地
 contact_height = 0.08          # 自动识别接触段：脚底离地低于这个高度
 joint_flip_deg = 45            # 单帧关节转角超过这个度数算翻转
+
+[publish]
+# animgen publish：把选定动作发布成 Roblox Animation 资产（经 Studio 的 CreatePlatformContentAsync，不需要 API key）。
+# 资产要发到游戏所有者名下（游戏在群组里就写 group:<群组ID>），否则游戏里放不出来，要另外用 animgen grant 授权。
+# creator = "group:<群组ID>"     # 或 "user:<用户ID>"；第一次上传前和 Max 确认
+name_prefix = "IE_"

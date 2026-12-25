@@ -55,6 +55,7 @@ def curves(cand: Candidate) -> dict[str, Any]:
     return {
         "fps": fps, "frames": n,
         "hand_speed": {h: [round(x, 3) for x in speed(pos[h])] for h in HANDS},
+        "foot_speed": {h: [round(x, 3) for x in speed(pos[h])] for h in ("LeftFoot", "RightFoot")},
         "hand_reach": {h: [round(_dist(pos[h][f], pos["UpperTorso"][f]), 3) for f in range(n)] for h in HANDS},
         "hand_above_head": {h: [round(pos[h][f][1] - pos["Head"][f][1], 3) for f in range(n)] for h in HANDS},
         "root_height": [round(pos["LowerTorso"][f][1] - pos["LowerTorso"][0][1], 3) for f in range(n)],
@@ -194,8 +195,40 @@ def _gesture_hand(c) -> tuple[str, int, int]:
     return h, act[0], act[-1]
 
 
+def loop_plan(cand_id: str, loop: dict[str, Any], frames: int) -> dict[str, Any]:
+    """循环动作（tools/loop.py 做的）：走跑在每个落脚帧放 step_L / step_R + 轻量 footstep 配方；待机不放特效。
+    程序化只加 foot_plant（移动时锁站立脚，见 ProceduralLayers）。不套“全片一个最重节点”的规则：循环每圈都触发，不能有重的。"""
+    moving = loop.get("speed", 0.0) > 0.5
+    markers, effects, notes = [], [], []
+    if moving:
+        for s in loop.get("footsteps", []):
+            if s["frame"] >= frames - 1:  # 最后一帧和第 0 帧相同，放在第 0 帧就够
+                continue
+            name = "step_" + s["foot"][0]
+            if any(m["name"] == name for m in markers):
+                name += str(sum(1 for m in markers if m["name"].startswith(name)) + 1)
+            markers.append({"name": name, "frame": s["frame"]})
+            effects.append({"marker": name, "recipe": "footstep", "attach": s["foot"]})
+            notes.append(f"{name}@{s['frame']} → footstep：{s['foot']} 落地")
+    kind = "locomotion" if moving else "idle_loop"
+    if not markers:
+        notes.append("循环待机：不放特效 marker" if not moving else "没测到落脚帧，没放脚步 marker")
+    markers.sort(key=lambda m: m["frame"])
+    return {
+        "candidate": cand_id,
+        "note": f"animgen vfx-auto 草稿（循环动作 {kind}，周期 {loop.get('period_s')}s，自然速度 {loop.get('speed')} stud/s）。"
+                + "；".join(notes),
+        "markers": markers,
+        "effects": effects,
+        "procedural": [{"layer": "foot_plant"}],
+        "loop": {k: loop[k] for k in ("period_s", "speed", "heading_deg", "in_place") if k in loop},
+        "auto": {"kind": kind, "beats": [], "decisions": notes},
+    }
+
+
 def plan_from_beats(clip: str, cand_id: str, beats: list[dict[str, Any]], c: dict[str, Any] | None,
-                    text: str, category: str, frames: int, fps: int) -> dict[str, Any]:
+                    text: str, category: str, frames: int, fps: int, strike_at: int | None = None) -> dict[str, Any]:
+    """strike_at：生成或力度层已经知道的命中帧（strike_frame），离测到的节拍不远时以它为准。"""
     kind = classify(text, category)
     picks: list[tuple[str, int, dict[str, Any], str]] = []  # (marker 名, 帧, 条目, 理由)
     strike_rel: dict[str, Any] | None = None
@@ -236,8 +269,22 @@ def plan_from_beats(clip: str, cand_id: str, beats: list[dict[str, Any]], c: dic
             stop = next((i for i in range(f0, min(len(sp), f0 + 9)) if sp[i] < 0.45 * max(sp[max(0, f0 - 2):f0 + 3])), None)
             if stop is not None and stop != f0:
                 rel = {**rel, "frame": stop, "t": round(stop / fps, 3), "from_peak": f0}
+        solo = None
+        if rel and strike_at is not None and c is not None:
+            # 命中帧已知：不管离测到的节拍多远都以它为准（斜劈举手过头那一下也会被测成 release），手取命中前最快的那只
+            top = {h: max(c["hand_speed"][h][max(0, strike_at - 6):strike_at + 1]) for h in HANDS}
+            h = max(HANDS, key=lambda x: top[x])
+            solo = h if min(top.values()) < 0.6 * top[h] else None
+            if rel["frame"] != strike_at:
+                rel = {**rel, "frame": strike_at, "t": round(strike_at / fps, 3), "joint": h, "from_beat": rel["frame"]}
+        fs = (c or {}).get("foot_speed")
+        if rel and fs and any(w in text.lower() for w in ("踢", "kick")):
+            # 踢腿：出招的是脚。命中取已知帧，没有就取脚最快那帧；特效挂脚上，手不去够目标
+            k = strike_at if strike_at is not None else max(range(frames), key=lambda i: max(v[i] for v in fs.values()))
+            solo = max(fs, key=lambda x: max(fs[x][max(0, k - 4):k + 3]))
+            rel = {**rel, "frame": k, "t": round(k / fps, 3), "joint": solo}
         if rel:
-            att = _hands_attach(rel, beats)
+            att = solo or _hands_attach(rel, beats)
             wu = [b for b in beats if b["kind"] == "windup" and b["frame"] < rel["frame"] - 4]
             if not wu and c is not None:
                 # 没测到 windup：出手前 25 帧里根下沉最深 ≥ 0.15 stud 时，下沉开始（到最深 30%）那帧当蓄力
@@ -264,6 +311,8 @@ def plan_from_beats(clip: str, cand_id: str, beats: list[dict[str, Any]], c: dic
         wu = _pick(beats, "windup")
         land = _pick(beats, "land", best=False)
         air = _pick(beats, "airborne", best=False)
+        if land and strike_at is not None and 0 < strike_at - land["frame"] <= 8:
+            land = {**land, "frame": strike_at}  # 跃起砸地：脚先落地，特效等拳头砸到地上那一帧
         if wu:
             want("windup", wu["frame"], {"recipe": "windup", "intensity": 0.8}, f"起跳前蹲到最低（第 {wu['frame']} 帧）")
         if air:
@@ -318,6 +367,10 @@ def plan_from_beats(clip: str, cand_id: str, beats: list[dict[str, Any]], c: dic
              f"{h} 运动量最大，第 {a}–{b} 帧举起 / 伸出到位")
 
     # marker 去重：拖尾（swing）只是铺垫，位置不受限；其余节点之间至少隔 MIN_GAP 帧，太近的后者往后挪，放不下就丢
+    # 命中、落地要卡准帧，不能挪：离它太近的蓄力提前，而不是把命中往后推（2026-12-22 上勾拳的命中特效曾因此晚 4 帧）
+    hits = [f for _, f, e, _ in picks if e.get("recipe") in ("impact", "land", "hit_react")]
+    picks = [(nm, max(0, min([f] + [h - MIN_GAP for h in hits if f < h < f + MIN_GAP])) if e.get("recipe") == "windup" else f, e, why)
+             for nm, f, e, why in picks]
     picks.sort(key=lambda x: x[1])
     markers, effects, notes, last, used = [], [], [], -99, set()
     for name, frame, entry, why in picks:
@@ -408,6 +461,13 @@ def _fk_beats(cand: Candidate, c: dict[str, Any]) -> list[dict[str, Any]]:
     return sorted(beats + extra, key=lambda b: b["frame"])
 
 
+def strike_frame(cand: Any) -> int | None:
+    """候选自己记着的命中帧：套过力度层的看 force_layer.keys，目标点写法的看 strike_at。"""
+    keys = (cand.meta.get("force_layer") or {}).get("keys") or {}
+    f = keys.get("impact", cand.meta.get("strike_at"))
+    return None if f is None else int(round(f))
+
+
 def vfx_auto(out_dir: Path, library_dir: Path, clip: str, verbose: bool = True, force: bool = False) -> dict[str, Any]:
     out = out_dir / clip
     sel = _selected(out)
@@ -422,10 +482,15 @@ def vfx_auto(out_dir: Path, library_dir: Path, clip: str, verbose: bool = True, 
         if prev.exists():
             spec = json.loads(prev.read_text(encoding="utf-8")).get("spec", {})
             text, category = spec.get("request") or spec.get("text", ""), spec.get("category", "")
-    c = curves(cand)
-    beats = sel.get("beats") or _fk_beats(cand, c)
-    plan = plan_from_beats(clip, cid, beats, c, text, category, cand.frames, cand.fps)
-    plan["auto"]["source"] = "selected.json" if sel.get("beats") else "fk"
+    lp = cand.meta.get("loop") or {}
+    if lp and "error" not in lp:
+        plan = loop_plan(cid, lp, cand.frames)
+        plan["auto"]["source"] = "loop"
+    else:
+        c = curves(cand)
+        beats = sel.get("beats") or _fk_beats(cand, c)
+        plan = plan_from_beats(clip, cid, beats, c, text, category, cand.frames, cand.fps, strike_frame(cand))
+        plan["auto"]["source"] = "selected.json" if sel.get("beats") else "fk"
     shared = library_dir / "vfx_plans" / f"{clip}.json"
     targets = [shared, out / "vfx.json"]
     if shared.exists() and "auto" not in json.loads(shared.read_text(encoding="utf-8")) and not force:

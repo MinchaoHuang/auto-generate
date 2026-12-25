@@ -1,0 +1,406 @@
+{
+  "clip": "e2e_arms_crossed_nod",
+  "category": "emote",
+  "request": "双手抱胸站定，自信地点点头",
+  "text": "自信点头：站直，双臂交叉抱在胸前站定，下巴微抬，沉稳有力地点一下头（低头再抬起），保持抱胸姿势定住；双脚不动，结尾停在抱胸站姿，由游戏淡出回 idle",
+  "router_hint": "kimodo",
+  "fps": 30,
+  "frames": 90,
+  "start_pose": "idle_default",
+  "end_pose": "idle_default",
+  "n_candidates": 6,
+  "test_bodies": [
+    "Masculine",
+    "Feminine",
+    "Block"
+  ],
+  "contacts": {
+    "LeftFoot": [
+      [
+        0,
+        89
+      ]
+    ],
+    "RightFoot": [
+      [
+        0,
+        89
+      ]
+    ]
+  },
+  "kimodo": {
+    "segments": [
+      {
+        "label": "fold",
+        "duration": 1.0,
+        "prompt": "A person stands tall and folds both arms across the chest, the right forearm resting over the left."
+      },
+      {
+        "label": "nod",
+        "duration": 1.1,
+        "prompt": "A person stands still with the arms folded across the chest and gives one slow, firm nod, dipping the head down and lifting it back up."
+      },
+      {
+        "label": "hold",
+        "duration": 0.9,
+        "prompt": "A person keeps the arms folded across the chest and stands proudly still, head high, looking straight ahead."
+      }
+    ],
+    "keyposes": [
+      {
+        "frame": 0,
+        "pose": "idle"
+      },
+      {
+        "frame": 27,
+        "pose": {
+          "Chest": [
+            0,
+            1,
+            -0.05
+          ],
+          "Head": [
+            0,
+            1,
+            0.0
+          ],
+          "RightArm": [
+            0.2,
+            -0.72,
+            0.66
+          ],
+          "RightForeArm": [
+            0.95,
+            0.25,
+            0.2
+          ],
+          "LeftArm": [
+            -0.1,
+            -0.82,
+            0.56
+          ],
+          "LeftForeArm": [
+            -0.97,
+            0.08,
+            0.05
+          ]
+        }
+      },
+      {
+        "frame": 47,
+        "pose": {
+          "Chest": [
+            0,
+            1,
+            -0.05
+          ],
+          "Head": [
+            0,
+            0.88,
+            0.47
+          ],
+          "RightArm": [
+            0.2,
+            -0.72,
+            0.66
+          ],
+          "RightForeArm": [
+            0.95,
+            0.25,
+            0.2
+          ],
+          "LeftArm": [
+            -0.1,
+            -0.82,
+            0.56
+          ],
+          "LeftForeArm": [
+            -0.97,
+            0.08,
+            0.05
+          ]
+        }
+      },
+      {
+        "frame": 62,
+        "pose": {
+          "Chest": [
+            0,
+            1,
+            -0.05
+          ],
+          "Head": [
+            0,
+            1,
+            0.0
+          ],
+          "RightArm": [
+            0.2,
+            -0.72,
+            0.66
+          ],
+          "RightForeArm": [
+            0.95,
+            0.25,
+            0.2
+          ],
+          "LeftArm": [
+            -0.1,
+            -0.82,
+            0.56
+          ],
+          "LeftForeArm": [
+            -0.97,
+            0.08,
+            0.05
+          ]
+        }
+      }
+    ],
+    "variants": [
+      {
+        "label": "firm_fullbody",
+        "segments": [
+          {
+            "label": "fold",
+            "duration": 1.0,
+            "prompt": "A person stands tall and folds both arms across the chest, the right forearm resting over the left."
+          },
+          {
+            "label": "nod",
+            "duration": 1.1,
+            "prompt": "A person stands still with the arms folded across the chest and gives one slow, firm nod, dipping the head down and lifting it back up."
+          },
+          {
+            "label": "hold",
+            "duration": 0.9,
+            "prompt": "A person keeps the arms folded across the chest and stands proudly still, head high, looking straight ahead."
+          }
+        ],
+        "keyposes": [
+          {
+            "frame": 0,
+            "pose": "idle"
+          },
+          {
+            "frame": 27,
+            "pose": {
+              "Chest": [
+                0,
+                1,
+                -0.05
+              ],
+              "Head": [
+                0,
+                1,
+                0.0
+              ],
+              "RightArm": [
+                0.2,
+                -0.72,
+                0.66
+              ],
+              "RightForeArm": [
+                0.95,
+                0.25,
+                0.2
+              ],
+              "LeftArm": [
+                -0.1,
+                -0.82,
+                0.56
+              ],
+              "LeftForeArm": [
+                -0.97,
+                0.08,
+                0.05
+              ]
+            }
+          },
+          {
+            "frame": 47,
+            "pose": {
+              "Chest": [
+                0,
+                1,
+                -0.05
+              ],
+              "Head": [
+                0,
+                0.88,
+                0.47
+              ],
+              "RightArm": [
+                0.2,
+                -0.72,
+                0.66
+              ],
+              "RightForeArm": [
+                0.95,
+                0.25,
+                0.2
+              ],
+              "LeftArm": [
+                -0.1,
+                -0.82,
+                0.56
+              ],
+              "LeftForeArm": [
+                -0.97,
+                0.08,
+                0.05
+              ]
+            }
+          },
+          {
+            "frame": 62,
+            "pose": {
+              "Chest": [
+                0,
+                1,
+                -0.05
+              ],
+              "Head": [
+                0,
+                1,
+                0.0
+              ],
+              "RightArm": [
+                0.2,
+                -0.72,
+                0.66
+              ],
+              "RightForeArm": [
+                0.95,
+                0.25,
+                0.2
+              ],
+              "LeftArm": [
+                -0.1,
+                -0.82,
+                0.56
+              ],
+              "LeftForeArm": [
+                -0.97,
+                0.08,
+                0.05
+              ]
+            }
+          }
+        ],
+        "n": 2
+      },
+      {
+        "label": "approve_hands",
+        "segments": [
+          {
+            "label": "fold",
+            "duration": 1.0,
+            "prompt": "A person crosses the arms in front of the chest, tucking the hands against the upper arms, and settles into an upright stance."
+          },
+          {
+            "label": "nod",
+            "duration": 1.1,
+            "prompt": "A person with crossed arms nods the head clearly in approval while the body and arms stay still."
+          },
+          {
+            "label": "hold",
+            "duration": 0.9,
+            "prompt": "A person remains standing upright with crossed arms, calm and self-assured, facing forward."
+          }
+        ],
+        "keyposes": [
+          {
+            "frame": 0,
+            "pose": "idle"
+          },
+          {
+            "frame": 27,
+            "pose": {
+              "Chest": [
+                0,
+                1,
+                -0.05
+              ],
+              "Head": [
+                0,
+                1,
+                0.0
+              ],
+              "RightArm": [
+                0.2,
+                -0.72,
+                0.66
+              ],
+              "RightForeArm": [
+                0.95,
+                0.25,
+                0.2
+              ],
+              "LeftArm": [
+                -0.1,
+                -0.82,
+                0.56
+              ],
+              "LeftForeArm": [
+                -0.97,
+                0.08,
+                0.05
+              ]
+            },
+            "mode": "hands"
+          },
+          {
+            "frame": 75,
+            "pose": {
+              "Chest": [
+                0,
+                1,
+                -0.05
+              ],
+              "Head": [
+                0,
+                1,
+                0.0
+              ],
+              "RightArm": [
+                0.2,
+                -0.72,
+                0.66
+              ],
+              "RightForeArm": [
+                0.95,
+                0.25,
+                0.2
+              ],
+              "LeftArm": [
+                -0.1,
+                -0.82,
+                0.56
+              ],
+              "LeftForeArm": [
+                -0.97,
+                0.08,
+                0.05
+              ]
+            },
+            "mode": "hands"
+          }
+        ],
+        "n": 2
+      },
+      {
+        "label": "single_text",
+        "prompt": "A confident person crosses both arms over the chest, stands firmly in place, and nods the head up and down with assurance, keeping the arms crossed the whole time.",
+        "duration": 3.0,
+        "keyposes": [
+          {
+            "frame": 0,
+            "pose": "idle"
+          }
+        ],
+        "n": 2
+      }
+    ]
+  }
+}

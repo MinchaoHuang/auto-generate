@@ -1,0 +1,212 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "seed": 0,
+ "n": 6,
+ "duration": 2.5,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "variant": "rise_fullbody",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_00.npz",
+   "prompt": "A person bends both knees and sinks the body low, letting both arms hang down beside the thighs with open palms. | A person pushes up through the legs and heaves both arms upward from beside the thighs in one explosive motion, stopping sharply with both hands raised wide above shoulder height. | A person lowers both arms slowly to the sides and stands relaxed.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A person bends both knees and sinks the body low, letting both arms hang down beside the thighs with open palms.",
+     "duration": 0.7,
+     "start": 0,
+     "end": 21
+    },
+    {
+     "label": "lift",
+     "prompt": "A person pushes up through the legs and heaves both arms upward from beside the thighs in one explosive motion, stopping sharply with both hands raised wide above shoulder height.",
+     "duration": 0.9,
+     "start": 21,
+     "end": 48
+    },
+    {
+     "label": "recover",
+     "prompt": "A person lowers both arms slowly to the sides and stands relaxed.",
+     "duration": 0.9,
+     "start": 48,
+     "end": 75
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@37",
+    "fullbody:idle@74"
+   ]
+  },
+  {
+   "sample": "sample_01.json",
+   "variant": "rise_fullbody",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_01.npz",
+   "prompt": "A person bends both knees and sinks the body low, letting both arms hang down beside the thighs with open palms. | A person pushes up through the legs and heaves both arms upward from beside the thighs in one explosive motion, stopping sharply with both hands raised wide above shoulder height. | A person lowers both arms slowly to the sides and stands relaxed.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A person bends both knees and sinks the body low, letting both arms hang down beside the thighs with open palms.",
+     "duration": 0.7,
+     "start": 0,
+     "end": 21
+    },
+    {
+     "label": "lift",
+     "prompt": "A person pushes up through the legs and heaves both arms upward from beside the thighs in one explosive motion, stopping sharply with both hands raised wide above shoulder height.",
+     "duration": 0.9,
+     "start": 21,
+     "end": 48
+    },
+    {
+     "label": "recover",
+     "prompt": "A person lowers both arms slowly to the sides and stands relaxed.",
+     "duration": 0.9,
+     "start": 48,
+     "end": 75
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@37",
+    "fullbody:idle@74"
+   ]
+  },
+  {
+   "sample": "sample_02.json",
+   "variant": "heave_hands",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_00.npz",
+   "prompt": "A person drops into a low stance with the feet planted wide and reaches both hands down outside the knees. | A person stands up fast and swings both arms up together, palms facing up, as if tearing something very heavy out of the ground. | A person holds both arms raised for a moment, then lets them sink and stands at ease.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A person drops into a low stance with the feet planted wide and reaches both hands down outside the knees.",
+     "duration": 0.6,
+     "start": 0,
+     "end": 18
+    },
+    {
+     "label": "lift",
+     "prompt": "A person stands up fast and swings both arms up together, palms facing up, as if tearing something very heavy out of the ground.",
+     "duration": 0.9,
+     "start": 18,
+     "end": 45
+    },
+    {
+     "label": "recover",
+     "prompt": "A person holds both arms raised for a moment, then lets them sink and stands at ease.",
+     "duration": 1.0,
+     "start": 45,
+     "end": 75
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "hands:custom@39"
+   ]
+  },
+  {
+   "sample": "sample_03.json",
+   "variant": "heave_hands",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_01.npz",
+   "prompt": "A person drops into a low stance with the feet planted wide and reaches both hands down outside the knees. | A person stands up fast and swings both arms up together, palms facing up, as if tearing something very heavy out of the ground. | A person holds both arms raised for a moment, then lets them sink and stands at ease.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A person drops into a low stance with the feet planted wide and reaches both hands down outside the knees.",
+     "duration": 0.6,
+     "start": 0,
+     "end": 18
+    },
+    {
+     "label": "lift",
+     "prompt": "A person stands up fast and swings both arms up together, palms facing up, as if tearing something very heavy out of the ground.",
+     "duration": 0.9,
+     "start": 18,
+     "end": 45
+    },
+    {
+     "label": "recover",
+     "prompt": "A person holds both arms raised for a moment, then lets them sink and stands at ease.",
+     "duration": 1.0,
+     "start": 45,
+     "end": 75
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "hands:custom@39"
+   ]
+  },
+  {
+   "sample": "sample_04.json",
+   "variant": "squat_text",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_00.npz",
+   "prompt": "A person squats down with a straight back and both hands low at the sides, gathering strength. | A person stays in a wide, bent-knee stance and throws both open hands forcefully upward from hip level to above the head. | A person straightens the legs, brings both arms down and returns to a neutral standing pose.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A person squats down with a straight back and both hands low at the sides, gathering strength.",
+     "duration": 0.7,
+     "start": 0,
+     "end": 21
+    },
+    {
+     "label": "lift",
+     "prompt": "A person stays in a wide, bent-knee stance and throws both open hands forcefully upward from hip level to above the head.",
+     "duration": 0.8,
+     "start": 21,
+     "end": 45
+    },
+    {
+     "label": "recover",
+     "prompt": "A person straightens the legs, brings both arms down and returns to a neutral standing pose.",
+     "duration": 1.0,
+     "start": 45,
+     "end": 75
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0"
+   ]
+  },
+  {
+   "sample": "sample_05.json",
+   "variant": "squat_text",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_01.npz",
+   "prompt": "A person squats down with a straight back and both hands low at the sides, gathering strength. | A person stays in a wide, bent-knee stance and throws both open hands forcefully upward from hip level to above the head. | A person straightens the legs, brings both arms down and returns to a neutral standing pose.",
+   "segments": [
+    {
+     "label": "windup",
+     "prompt": "A person squats down with a straight back and both hands low at the sides, gathering strength.",
+     "duration": 0.7,
+     "start": 0,
+     "end": 21
+    },
+    {
+     "label": "lift",
+     "prompt": "A person stays in a wide, bent-knee stance and throws both open hands forcefully upward from hip level to above the head.",
+     "duration": 0.8,
+     "start": 21,
+     "end": 45
+    },
+    {
+     "label": "recover",
+     "prompt": "A person straightens the legs, brings both arms down and returns to a neutral standing pose.",
+     "duration": 1.0,
+     "start": 45,
+     "end": 75
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0"
+   ]
+  }
+ ]
+}

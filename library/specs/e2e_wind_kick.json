@@ -1,0 +1,172 @@
+{
+  "clip": "e2e_wind_kick",
+  "category": "combat",
+  "request": "转身一记回旋踢，踢出一道风刃，然后站稳",
+  "text": "转身回旋踢：双手抬到胸前准备，以左脚为轴整个人转一圈，右腿伸直在腰高横扫出去，右脚落地后面朝前站稳",
+  "router_hint": "kimodo",
+  "fps": 30,
+  "frames": 84,
+  "start_pose": "idle_default",
+  "end_pose": "idle_default",
+  "n_candidates": 6,
+  "test_bodies": [
+    "Masculine",
+    "Feminine",
+    "Block"
+  ],
+  "kimodo": {
+    "keyposes": [
+      {
+        "frame": 0,
+        "pose": "idle"
+      }
+    ],
+    "segments": [
+      {
+        "label": "ready",
+        "duration": 0.5,
+        "prompt": "A person stands facing forward and lifts both hands in front of the chest, getting ready to kick."
+      },
+      {
+        "label": "spin_kick",
+        "duration": 1.2,
+        "prompt": "A person spins quickly all the way around on the left foot and whips the straight right leg around at waist height in a fast spinning kick."
+      },
+      {
+        "label": "settle",
+        "duration": 1.1,
+        "prompt": "A person sets the right foot down on the floor, regains balance facing forward, and stands still with the arms lowering to the sides."
+      }
+    ],
+    "variants": [
+      {
+        "label": "a_spin_fullbody",
+        "n": 2,
+        "keyposes": [
+          {
+            "frame": 0,
+            "pose": "idle"
+          },
+          {
+            "frame": 11,
+            "pose": {
+              "LeftArm": [
+                0.3,
+                -0.8,
+                0.45
+              ],
+              "LeftForeArm": [
+                -0.3,
+                0.45,
+                0.8
+              ],
+              "RightArm": [
+                -0.3,
+                -0.8,
+                0.45
+              ],
+              "RightForeArm": [
+                0.3,
+                0.45,
+                0.8
+              ]
+            }
+          }
+        ],
+        "segments": [
+          {
+            "label": "ready",
+            "duration": 0.5,
+            "prompt": "A person stands facing forward and lifts both hands in front of the chest, getting ready to kick."
+          },
+          {
+            "label": "spin_kick",
+            "duration": 1.2,
+            "prompt": "A person spins quickly all the way around on the left foot and whips the straight right leg around at waist height in a fast spinning kick."
+          },
+          {
+            "label": "settle",
+            "duration": 1.1,
+            "prompt": "A person sets the right foot down on the floor, regains balance facing forward, and stands still with the arms lowering to the sides."
+          }
+        ]
+      },
+      {
+        "label": "b_roundhouse_hands",
+        "n": 2,
+        "keyposes": [
+          {
+            "frame": 0,
+            "pose": "idle"
+          },
+          {
+            "frame": 13,
+            "pose": {
+              "LeftArm": [
+                0.3,
+                -0.8,
+                0.45
+              ],
+              "LeftForeArm": [
+                -0.3,
+                0.45,
+                0.8
+              ],
+              "RightArm": [
+                -0.3,
+                -0.8,
+                0.45
+              ],
+              "RightForeArm": [
+                0.3,
+                0.45,
+                0.8
+              ]
+            },
+            "mode": "hands"
+          }
+        ],
+        "segments": [
+          {
+            "label": "ready",
+            "duration": 0.6,
+            "prompt": "A martial artist stands upright and brings both hands up to chest height, eyes on the target ahead."
+          },
+          {
+            "label": "spin_kick",
+            "duration": 1.2,
+            "prompt": "A martial artist performs a powerful turning roundhouse kick, the body whirling in a full circle while the right leg sweeps a wide horizontal arc through the air."
+          },
+          {
+            "label": "settle",
+            "duration": 1.0,
+            "prompt": "A martial artist lands the kicking foot, plants both feet apart, and holds a steady upright stance."
+          }
+        ]
+      },
+      {
+        "label": "c_one_flow_loose",
+        "n": 2,
+        "keyposes": [
+          {
+            "frame": 0,
+            "pose": "idle"
+          }
+        ],
+        "segments": [
+          {
+            "label": "spin_kick",
+            "duration": 1.7,
+            "prompt": "A person turns their back, keeps rotating over the right shoulder, and slashes the extended right leg around in a high spinning back kick, arms swinging out for balance."
+          },
+          {
+            "label": "settle",
+            "duration": 1.1,
+            "prompt": "A person brings the right leg down, stops turning, and stands firmly on both feet facing forward."
+          }
+        ]
+      }
+    ]
+  },
+  "note": "转身和踢腿放在同一段：段间前 5 帧几乎不动，拆开会把旋转的惯性断掉。约束只放在起始 idle 和准备段原地站立抬手的一帧；转身、踢腿和落地后都不约束（落地后髋不一定在原点，朝向也可能没回正）。风刃是特效，动作选定后在 vfx 里配，挂右脚。"
+}

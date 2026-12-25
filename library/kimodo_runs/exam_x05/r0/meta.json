@@ -1,0 +1,56 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "seed": 0,
+ "n": 6,
+ "duration": 6.0,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "variant": "brisk",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_00.npz",
+   "prompt": "A person runs forward in a straight line at a steady pace with light springy steps, the body leaning slightly forward, arms bent and swinging back and forth.",
+   "constraints": []
+  },
+  {
+   "sample": "sample_01.json",
+   "variant": "brisk",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_01.npz",
+   "prompt": "A person runs forward in a straight line at a steady pace with light springy steps, the body leaning slightly forward, arms bent and swinging back and forth.",
+   "constraints": []
+  },
+  {
+   "sample": "sample_02.json",
+   "variant": "bouncy",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_00.npz",
+   "prompt": "A person runs lightly and energetically in a straight line at a constant speed, quick bouncy strides, slight forward lean, elbows bent and arms pumping opposite to the legs.",
+   "constraints": []
+  },
+  {
+   "sample": "sample_03.json",
+   "variant": "bouncy",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_01.npz",
+   "prompt": "A person runs lightly and energetically in a straight line at a constant speed, quick bouncy strides, slight forward lean, elbows bent and arms pumping opposite to the legs.",
+   "constraints": []
+  },
+  {
+   "sample": "sample_04.json",
+   "variant": "nimble",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_00.npz",
+   "prompt": "A person does a relaxed, nimble run straight ahead at an even pace, landing softly on the balls of the feet, upper body tilted a little forward.",
+   "constraints": []
+  },
+  {
+   "sample": "sample_05.json",
+   "variant": "nimble",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_01.npz",
+   "prompt": "A person does a relaxed, nimble run straight ahead at an even pace, landing softly on the balls of the feet, upper body tilted a little forward.",
+   "constraints": []
+  }
+ ]
+}

@@ -1,0 +1,959 @@
+{
+ "clip": "exam_x09",
+ "category": "emote",
+ "request": "无奈地耸耸肩，两手一摊",
+ "text": "无奈耸肩：两肩抬起，两前臂往两侧摊开、掌心朝上，头歪向一边，停一下再放下。shrug, helpless, palms up, I don't know",
+ "router_hint": "kimodo",
+ "rig": "R15",
+ "fps": 30,
+ "loop": false,
+ "priority": "Action",
+ "start_pose": "idle_default",
+ "end_pose": "idle_default",
+ "test_bodies": [
+  "Masculine",
+  "Feminine",
+  "Block"
+ ],
+ "n_candidates": 6,
+ "frames": 72,
+ "kimodo": {
+  "variants": [
+   {
+    "label": "single_shrug",
+    "prompt": "A person shrugs helplessly, raising both shoulders and spreading both forearms out to the sides with open palms facing up, tilts the head, holds for a moment, then drops the arms and stands relaxed.",
+    "keyposes": [
+     {
+      "frame": 0,
+      "pose": "idle"
+     },
+     {
+      "frame": 9,
+      "goal": {
+       "weight": 0.5,
+       "drop": 0.1,
+       "pose": {
+        "Chest": [
+         0,
+         1,
+         0.1
+        ],
+        "Head": [
+         0,
+         0.98,
+         0.2
+        ]
+       },
+       "hands": {
+        "Left": [
+         1.35,
+         -0.65,
+         0.9
+        ],
+        "Right": [
+         -1.35,
+         -0.65,
+         0.9
+        ]
+       },
+       "space": "torso"
+      }
+     },
+     {
+      "frame": 18,
+      "goal": {
+       "weight": 0.5,
+       "pose": {
+        "Chest": [
+         0,
+         1,
+         -0.05
+        ],
+        "Head": [
+         -0.24,
+         0.96,
+         0.06
+        ],
+        "LeftShoulder": [
+         0.9,
+         0.42,
+         0
+        ],
+        "RightShoulder": [
+         -0.9,
+         0.42,
+         0
+        ],
+        "LeftArm": [
+         0.42,
+         -0.9,
+         0.05
+        ],
+        "LeftForeArm": [
+         0.9,
+         0.18,
+         0.42
+        ],
+        "RightArm": [
+         -0.42,
+         -0.9,
+         0.05
+        ],
+        "RightForeArm": [
+         -0.9,
+         0.18,
+         0.42
+        ]
+       }
+      }
+     },
+     {
+      "frame": 23,
+      "goal": {
+       "weight": 0.5,
+       "pose": {
+        "Chest": [
+         0,
+         1,
+         -0.05
+        ],
+        "Head": [
+         -0.24,
+         0.96,
+         0.06
+        ],
+        "LeftShoulder": [
+         0.9,
+         0.42,
+         0
+        ],
+        "RightShoulder": [
+         -0.9,
+         0.42,
+         0
+        ],
+        "LeftArm": [
+         0.42,
+         -0.9,
+         0.05
+        ],
+        "LeftForeArm": [
+         0.9,
+         0.18,
+         0.42
+        ],
+        "RightArm": [
+         -0.42,
+         -0.9,
+         0.05
+        ],
+        "RightForeArm": [
+         -0.9,
+         0.18,
+         0.42
+        ]
+       }
+      }
+     },
+     {
+      "frame": 28,
+      "goal": {
+       "weight": 0.5,
+       "pose": {
+        "Chest": [
+         0,
+         1,
+         -0.05
+        ],
+        "Head": [
+         -0.24,
+         0.96,
+         0.06
+        ],
+        "LeftShoulder": [
+         0.9,
+         0.42,
+         0
+        ],
+        "RightShoulder": [
+         -0.9,
+         0.42,
+         0
+        ],
+        "LeftArm": [
+         0.42,
+         -0.9,
+         0.05
+        ],
+        "LeftForeArm": [
+         0.9,
+         0.18,
+         0.42
+        ],
+        "RightArm": [
+         -0.42,
+         -0.9,
+         0.05
+        ],
+        "RightForeArm": [
+         -0.9,
+         0.18,
+         0.42
+        ]
+       }
+      }
+     },
+     {
+      "frame": 33,
+      "goal": {
+       "weight": 0.5,
+       "pose": {
+        "Chest": [
+         0,
+         1,
+         -0.05
+        ],
+        "Head": [
+         -0.24,
+         0.96,
+         0.06
+        ],
+        "LeftShoulder": [
+         0.9,
+         0.42,
+         0
+        ],
+        "RightShoulder": [
+         -0.9,
+         0.42,
+         0
+        ],
+        "LeftArm": [
+         0.42,
+         -0.9,
+         0.05
+        ],
+        "LeftForeArm": [
+         0.9,
+         0.18,
+         0.42
+        ],
+        "RightArm": [
+         -0.42,
+         -0.9,
+         0.05
+        ],
+        "RightForeArm": [
+         -0.9,
+         0.18,
+         0.42
+        ]
+       }
+      }
+     },
+     {
+      "frame": 38,
+      "goal": {
+       "weight": 0.5,
+       "pose": {
+        "Chest": [
+         0,
+         1,
+         -0.05
+        ],
+        "Head": [
+         -0.24,
+         0.96,
+         0.06
+        ],
+        "LeftShoulder": [
+         0.9,
+         0.42,
+         0
+        ],
+        "RightShoulder": [
+         -0.9,
+         0.42,
+         0
+        ],
+        "LeftArm": [
+         0.42,
+         -0.9,
+         0.05
+        ],
+        "LeftForeArm": [
+         0.9,
+         0.18,
+         0.42
+        ],
+        "RightArm": [
+         -0.42,
+         -0.9,
+         0.05
+        ],
+        "RightForeArm": [
+         -0.9,
+         0.18,
+         0.42
+        ]
+       }
+      }
+     },
+     {
+      "frame": 44,
+      "goal": {
+       "weight": 0.5,
+       "pose": {
+        "Chest": [
+         0,
+         1,
+         -0.05
+        ],
+        "Head": [
+         -0.2,
+         0.96,
+         0.14
+        ],
+        "LeftShoulder": [
+         0.9,
+         0.42,
+         0
+        ],
+        "RightShoulder": [
+         -0.9,
+         0.42,
+         0
+        ],
+        "LeftArm": [
+         0.42,
+         -0.9,
+         0.05
+        ],
+        "LeftForeArm": [
+         0.88,
+         0.02,
+         0.42
+        ],
+        "RightArm": [
+         -0.42,
+         -0.9,
+         0.05
+        ],
+        "RightForeArm": [
+         -0.88,
+         0.02,
+         0.42
+        ]
+       }
+      }
+     },
+     {
+      "frame": 71,
+      "pose": "idle"
+     }
+    ],
+    "duration": 2.4
+   },
+   {
+    "label": "seg_shrug",
+    "segments": [
+     {
+      "label": "shrug",
+      "duration": 1.6,
+      "prompt": "A person lifts both shoulders in a helpless shrug and spreads both hands out to the sides at waist height, palms up, tilting the head to one side."
+     },
+     {
+      "label": "drop",
+      "duration": 0.8,
+      "prompt": "A person lets the shoulders and arms drop down with a sigh and stands relaxed."
+     }
+    ],
+    "keyposes": [
+     {
+      "frame": 0,
+      "pose": "idle"
+     },
+     {
+      "frame": 9,
+      "goal": {
+       "weight": 0.5,
+       "drop": 0.1,
+       "pose": {
+        "Chest": [
+         0,
+         1,
+         0.1
+        ],
+        "Head": [
+         0,
+         0.98,
+         0.2
+        ]
+       },
+       "hands": {
+        "Left": [
+         1.35,
+         -0.65,
+         0.9
+        ],
+        "Right": [
+         -1.35,
+         -0.65,
+         0.9
+        ]
+       },
+       "space": "torso"
+      }
+     },
+     {
+      "frame": 18,
+      "goal": {
+       "weight": 0.5,
+       "pose": {
+        "Chest": [
+         0,
+         1,
+         -0.05
+        ],
+        "Head": [
+         -0.24,
+         0.96,
+         0.06
+        ],
+        "LeftShoulder": [
+         0.9,
+         0.42,
+         0
+        ],
+        "RightShoulder": [
+         -0.9,
+         0.42,
+         0
+        ],
+        "LeftArm": [
+         0.42,
+         -0.9,
+         0.05
+        ],
+        "LeftForeArm": [
+         0.9,
+         0.18,
+         0.42
+        ],
+        "RightArm": [
+         -0.42,
+         -0.9,
+         0.05
+        ],
+        "RightForeArm": [
+         -0.9,
+         0.18,
+         0.42
+        ]
+       }
+      }
+     },
+     {
+      "frame": 23,
+      "goal": {
+       "weight": 0.5,
+       "pose": {
+        "Chest": [
+         0,
+         1,
+         -0.05
+        ],
+        "Head": [
+         -0.24,
+         0.96,
+         0.06
+        ],
+        "LeftShoulder": [
+         0.9,
+         0.42,
+         0
+        ],
+        "RightShoulder": [
+         -0.9,
+         0.42,
+         0
+        ],
+        "LeftArm": [
+         0.42,
+         -0.9,
+         0.05
+        ],
+        "LeftForeArm": [
+         0.9,
+         0.18,
+         0.42
+        ],
+        "RightArm": [
+         -0.42,
+         -0.9,
+         0.05
+        ],
+        "RightForeArm": [
+         -0.9,
+         0.18,
+         0.42
+        ]
+       }
+      }
+     },
+     {
+      "frame": 28,
+      "goal": {
+       "weight": 0.5,
+       "pose": {
+        "Chest": [
+         0,
+         1,
+         -0.05
+        ],
+        "Head": [
+         -0.24,
+         0.96,
+         0.06
+        ],
+        "LeftShoulder": [
+         0.9,
+         0.42,
+         0
+        ],
+        "RightShoulder": [
+         -0.9,
+         0.42,
+         0
+        ],
+        "LeftArm": [
+         0.42,
+         -0.9,
+         0.05
+        ],
+        "LeftForeArm": [
+         0.9,
+         0.18,
+         0.42
+        ],
+        "RightArm": [
+         -0.42,
+         -0.9,
+         0.05
+        ],
+        "RightForeArm": [
+         -0.9,
+         0.18,
+         0.42
+        ]
+       }
+      }
+     },
+     {
+      "frame": 33,
+      "goal": {
+       "weight": 0.5,
+       "pose": {
+        "Chest": [
+         0,
+         1,
+         -0.05
+        ],
+        "Head": [
+         -0.24,
+         0.96,
+         0.06
+        ],
+        "LeftShoulder": [
+         0.9,
+         0.42,
+         0
+        ],
+        "RightShoulder": [
+         -0.9,
+         0.42,
+         0
+        ],
+        "LeftArm": [
+         0.42,
+         -0.9,
+         0.05
+        ],
+        "LeftForeArm": [
+         0.9,
+         0.18,
+         0.42
+        ],
+        "RightArm": [
+         -0.42,
+         -0.9,
+         0.05
+        ],
+        "RightForeArm": [
+         -0.9,
+         0.18,
+         0.42
+        ]
+       }
+      }
+     },
+     {
+      "frame": 38,
+      "goal": {
+       "weight": 0.5,
+       "pose": {
+        "Chest": [
+         0,
+         1,
+         -0.05
+        ],
+        "Head": [
+         -0.24,
+         0.96,
+         0.06
+        ],
+        "LeftShoulder": [
+         0.9,
+         0.42,
+         0
+        ],
+        "RightShoulder": [
+         -0.9,
+         0.42,
+         0
+        ],
+        "LeftArm": [
+         0.42,
+         -0.9,
+         0.05
+        ],
+        "LeftForeArm": [
+         0.9,
+         0.18,
+         0.42
+        ],
+        "RightArm": [
+         -0.42,
+         -0.9,
+         0.05
+        ],
+        "RightForeArm": [
+         -0.9,
+         0.18,
+         0.42
+        ]
+       }
+      }
+     },
+     {
+      "frame": 71,
+      "pose": "idle"
+     }
+    ]
+   },
+   {
+    "label": "single_whatever",
+    "prompt": "A person gives an exaggerated I-don't-know gesture: elbows close to the waist, both open hands turned up and out to the sides, shoulders raised, head tilted, then relaxes back to standing.",
+    "keyposes": [
+     {
+      "frame": 0,
+      "pose": "idle"
+     },
+     {
+      "frame": 18,
+      "goal": {
+       "weight": 0.5,
+       "pose": {
+        "Chest": [
+         0,
+         1,
+         -0.05
+        ],
+        "Head": [
+         -0.24,
+         0.96,
+         0.06
+        ],
+        "LeftShoulder": [
+         0.9,
+         0.42,
+         0
+        ],
+        "RightShoulder": [
+         -0.9,
+         0.42,
+         0
+        ],
+        "LeftArm": [
+         0.42,
+         -0.9,
+         0.05
+        ],
+        "LeftForeArm": [
+         0.9,
+         0.18,
+         0.42
+        ],
+        "RightArm": [
+         -0.42,
+         -0.9,
+         0.05
+        ],
+        "RightForeArm": [
+         -0.9,
+         0.18,
+         0.42
+        ]
+       }
+      }
+     },
+     {
+      "frame": 23,
+      "goal": {
+       "weight": 0.5,
+       "pose": {
+        "Chest": [
+         0,
+         1,
+         -0.05
+        ],
+        "Head": [
+         -0.24,
+         0.96,
+         0.06
+        ],
+        "LeftShoulder": [
+         0.9,
+         0.42,
+         0
+        ],
+        "RightShoulder": [
+         -0.9,
+         0.42,
+         0
+        ],
+        "LeftArm": [
+         0.42,
+         -0.9,
+         0.05
+        ],
+        "LeftForeArm": [
+         0.9,
+         0.18,
+         0.42
+        ],
+        "RightArm": [
+         -0.42,
+         -0.9,
+         0.05
+        ],
+        "RightForeArm": [
+         -0.9,
+         0.18,
+         0.42
+        ]
+       }
+      }
+     },
+     {
+      "frame": 28,
+      "goal": {
+       "weight": 0.5,
+       "pose": {
+        "Chest": [
+         0,
+         1,
+         -0.05
+        ],
+        "Head": [
+         -0.24,
+         0.96,
+         0.06
+        ],
+        "LeftShoulder": [
+         0.9,
+         0.42,
+         0
+        ],
+        "RightShoulder": [
+         -0.9,
+         0.42,
+         0
+        ],
+        "LeftArm": [
+         0.42,
+         -0.9,
+         0.05
+        ],
+        "LeftForeArm": [
+         0.9,
+         0.18,
+         0.42
+        ],
+        "RightArm": [
+         -0.42,
+         -0.9,
+         0.05
+        ],
+        "RightForeArm": [
+         -0.9,
+         0.18,
+         0.42
+        ]
+       }
+      }
+     },
+     {
+      "frame": 33,
+      "goal": {
+       "weight": 0.5,
+       "pose": {
+        "Chest": [
+         0,
+         1,
+         -0.05
+        ],
+        "Head": [
+         -0.24,
+         0.96,
+         0.06
+        ],
+        "LeftShoulder": [
+         0.9,
+         0.42,
+         0
+        ],
+        "RightShoulder": [
+         -0.9,
+         0.42,
+         0
+        ],
+        "LeftArm": [
+         0.42,
+         -0.9,
+         0.05
+        ],
+        "LeftForeArm": [
+         0.9,
+         0.18,
+         0.42
+        ],
+        "RightArm": [
+         -0.42,
+         -0.9,
+         0.05
+        ],
+        "RightForeArm": [
+         -0.9,
+         0.18,
+         0.42
+        ]
+       }
+      }
+     },
+     {
+      "frame": 38,
+      "goal": {
+       "weight": 0.5,
+       "pose": {
+        "Chest": [
+         0,
+         1,
+         -0.05
+        ],
+        "Head": [
+         -0.24,
+         0.96,
+         0.06
+        ],
+        "LeftShoulder": [
+         0.9,
+         0.42,
+         0
+        ],
+        "RightShoulder": [
+         -0.9,
+         0.42,
+         0
+        ],
+        "LeftArm": [
+         0.42,
+         -0.9,
+         0.05
+        ],
+        "LeftForeArm": [
+         0.9,
+         0.18,
+         0.42
+        ],
+        "RightArm": [
+         -0.42,
+         -0.9,
+         0.05
+        ],
+        "RightForeArm": [
+         -0.9,
+         0.18,
+         0.42
+        ]
+       }
+      }
+     },
+     {
+      "frame": 44,
+      "goal": {
+       "weight": 0.5,
+       "pose": {
+        "Chest": [
+         0,
+         1,
+         -0.05
+        ],
+        "Head": [
+         -0.2,
+         0.96,
+         0.14
+        ],
+        "LeftShoulder": [
+         0.9,
+         0.42,
+         0
+        ],
+        "RightShoulder": [
+         -0.9,
+         0.42,
+         0
+        ],
+        "LeftArm": [
+         0.42,
+         -0.9,
+         0.05
+        ],
+        "LeftForeArm": [
+         0.88,
+         0.02,
+         0.42
+        ],
+        "RightArm": [
+         -0.42,
+         -0.9,
+         0.05
+        ],
+        "RightForeArm": [
+         -0.88,
+         0.02,
+         0.42
+        ]
+       }
+      }
+     },
+     {
+      "frame": 71,
+      "pose": "idle"
+     }
+    ],
+    "duration": 2.4
+   }
+  ]
+ }
+}

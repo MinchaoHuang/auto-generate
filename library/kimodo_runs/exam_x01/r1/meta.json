@@ -1,0 +1,282 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "seed": 1,
+ "n": 6,
+ "duration": 3.0,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "variant": "full",
+   "seed": 100,
+   "npz": "kimodo_v0/kimodo_v0_00.npz",
+   "prompt": "A person bursts out laughing, leaning the upper body far back with the head tilted up and both hands pressed on the belly, bouncing with laughter. | A person laughing hard doubles over at the waist with bent knees and slaps the right thigh three times with the open right hand, left hand holding the belly. | A person laughing hard leans far back again with both hands pressed on the belly, bouncing with laughter, then calms down and stands relaxed with arms at the sides.",
+   "segments": [
+    {
+     "label": "rock_back",
+     "prompt": "A person bursts out laughing, leaning the upper body far back with the head tilted up and both hands pressed on the belly, bouncing with laughter.",
+     "duration": 1.2,
+     "start": 0,
+     "end": 36
+    },
+    {
+     "label": "bend_and_slap",
+     "prompt": "A person laughing hard doubles over at the waist with bent knees and slaps the right thigh three times with the open right hand, left hand holding the belly.",
+     "duration": 1.6,
+     "start": 36,
+     "end": 84
+    },
+    {
+     "label": "rock_again",
+     "prompt": "A person laughing hard leans far back again with both hands pressed on the belly, bouncing with laughter, then calms down and stands relaxed with arms at the sides.",
+     "duration": 1.7,
+     "start": 84,
+     "end": 135
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@10",
+    "fullbody:custom@16",
+    "fullbody:custom@22",
+    "fullbody:custom@28",
+    "fullbody:custom@44",
+    "fullbody:custom@50",
+    "fullbody:custom@56",
+    "fullbody:custom@62",
+    "fullbody:custom@68",
+    "fullbody:custom@75",
+    "fullbody:custom@93",
+    "fullbody:custom@99",
+    "fullbody:custom@105",
+    "fullbody:custom@111",
+    "fullbody:idle@134"
+   ]
+  },
+  {
+   "sample": "sample_01.json",
+   "variant": "full",
+   "seed": 100,
+   "npz": "kimodo_v0/kimodo_v0_01.npz",
+   "prompt": "A person bursts out laughing, leaning the upper body far back with the head tilted up and both hands pressed on the belly, bouncing with laughter. | A person laughing hard doubles over at the waist with bent knees and slaps the right thigh three times with the open right hand, left hand holding the belly. | A person laughing hard leans far back again with both hands pressed on the belly, bouncing with laughter, then calms down and stands relaxed with arms at the sides.",
+   "segments": [
+    {
+     "label": "rock_back",
+     "prompt": "A person bursts out laughing, leaning the upper body far back with the head tilted up and both hands pressed on the belly, bouncing with laughter.",
+     "duration": 1.2,
+     "start": 0,
+     "end": 36
+    },
+    {
+     "label": "bend_and_slap",
+     "prompt": "A person laughing hard doubles over at the waist with bent knees and slaps the right thigh three times with the open right hand, left hand holding the belly.",
+     "duration": 1.6,
+     "start": 36,
+     "end": 84
+    },
+    {
+     "label": "rock_again",
+     "prompt": "A person laughing hard leans far back again with both hands pressed on the belly, bouncing with laughter, then calms down and stands relaxed with arms at the sides.",
+     "duration": 1.7,
+     "start": 84,
+     "end": 135
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@10",
+    "fullbody:custom@16",
+    "fullbody:custom@22",
+    "fullbody:custom@28",
+    "fullbody:custom@44",
+    "fullbody:custom@50",
+    "fullbody:custom@56",
+    "fullbody:custom@62",
+    "fullbody:custom@68",
+    "fullbody:custom@75",
+    "fullbody:custom@93",
+    "fullbody:custom@99",
+    "fullbody:custom@105",
+    "fullbody:custom@111",
+    "fullbody:idle@134"
+   ]
+  },
+  {
+   "sample": "sample_02.json",
+   "variant": "sparse",
+   "seed": 101,
+   "npz": "kimodo_v1/kimodo_v1_00.npz",
+   "prompt": "A person laughs out loud and rocks backward, both hands clutching the stomach, elbows out to the sides, belly shaking. | A person cracking up folds forward and claps the right hand down on the right thigh again and again, body bouncing with laughter. | A person rocks backward in a second big burst of laughter, both hands clutching the stomach, then slowly straightens up and lets the arms drop to the sides.",
+   "segments": [
+    {
+     "label": "rock_back",
+     "prompt": "A person laughs out loud and rocks backward, both hands clutching the stomach, elbows out to the sides, belly shaking.",
+     "duration": 1.2,
+     "start": 0,
+     "end": 36
+    },
+    {
+     "label": "bend_and_slap",
+     "prompt": "A person cracking up folds forward and claps the right hand down on the right thigh again and again, body bouncing with laughter.",
+     "duration": 1.6,
+     "start": 36,
+     "end": 84
+    },
+    {
+     "label": "rock_again",
+     "prompt": "A person rocks backward in a second big burst of laughter, both hands clutching the stomach, then slowly straightens up and lets the arms drop to the sides.",
+     "duration": 1.7,
+     "start": 84,
+     "end": 135
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@14",
+    "fullbody:custom@21",
+    "fullbody:custom@28",
+    "fullbody:custom@45",
+    "fullbody:custom@52",
+    "fullbody:custom@59",
+    "fullbody:custom@66",
+    "fullbody:custom@73",
+    "fullbody:custom@95",
+    "fullbody:custom@102",
+    "fullbody:custom@109",
+    "fullbody:idle@134"
+   ]
+  },
+  {
+   "sample": "sample_03.json",
+   "variant": "sparse",
+   "seed": 101,
+   "npz": "kimodo_v1/kimodo_v1_01.npz",
+   "prompt": "A person laughs out loud and rocks backward, both hands clutching the stomach, elbows out to the sides, belly shaking. | A person cracking up folds forward and claps the right hand down on the right thigh again and again, body bouncing with laughter. | A person rocks backward in a second big burst of laughter, both hands clutching the stomach, then slowly straightens up and lets the arms drop to the sides.",
+   "segments": [
+    {
+     "label": "rock_back",
+     "prompt": "A person laughs out loud and rocks backward, both hands clutching the stomach, elbows out to the sides, belly shaking.",
+     "duration": 1.2,
+     "start": 0,
+     "end": 36
+    },
+    {
+     "label": "bend_and_slap",
+     "prompt": "A person cracking up folds forward and claps the right hand down on the right thigh again and again, body bouncing with laughter.",
+     "duration": 1.6,
+     "start": 36,
+     "end": 84
+    },
+    {
+     "label": "rock_again",
+     "prompt": "A person rocks backward in a second big burst of laughter, both hands clutching the stomach, then slowly straightens up and lets the arms drop to the sides.",
+     "duration": 1.7,
+     "start": 84,
+     "end": 135
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@14",
+    "fullbody:custom@21",
+    "fullbody:custom@28",
+    "fullbody:custom@45",
+    "fullbody:custom@52",
+    "fullbody:custom@59",
+    "fullbody:custom@66",
+    "fullbody:custom@73",
+    "fullbody:custom@95",
+    "fullbody:custom@102",
+    "fullbody:custom@109",
+    "fullbody:idle@134"
+   ]
+  },
+  {
+   "sample": "sample_04.json",
+   "variant": "loose",
+   "seed": 102,
+   "npz": "kimodo_v2/kimodo_v2_00.npz",
+   "prompt": "A person laughs heartily, holding the belly with both hands and swaying back. | A person bends forward laughing with bent knees and pats the right thigh with the right palm three times, left hand on the belly. | A person sways back laughing with both hands on the belly, catches their breath, then stands up straight with relaxed arms.",
+   "segments": [
+    {
+     "label": "rock_back",
+     "prompt": "A person laughs heartily, holding the belly with both hands and swaying back.",
+     "duration": 1.2,
+     "start": 0,
+     "end": 36
+    },
+    {
+     "label": "bend_and_slap",
+     "prompt": "A person bends forward laughing with bent knees and pats the right thigh with the right palm three times, left hand on the belly.",
+     "duration": 1.6,
+     "start": 36,
+     "end": 84
+    },
+    {
+     "label": "rock_again",
+     "prompt": "A person sways back laughing with both hands on the belly, catches their breath, then stands up straight with relaxed arms.",
+     "duration": 1.7,
+     "start": 84,
+     "end": 135
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@12",
+    "fullbody:custom@19",
+    "fullbody:custom@26",
+    "fullbody:custom@46",
+    "fullbody:custom@51",
+    "fullbody:custom@56",
+    "fullbody:custom@61",
+    "fullbody:custom@66",
+    "fullbody:custom@94",
+    "fullbody:custom@106",
+    "fullbody:idle@134"
+   ]
+  },
+  {
+   "sample": "sample_05.json",
+   "variant": "loose",
+   "seed": 102,
+   "npz": "kimodo_v2/kimodo_v2_01.npz",
+   "prompt": "A person laughs heartily, holding the belly with both hands and swaying back. | A person bends forward laughing with bent knees and pats the right thigh with the right palm three times, left hand on the belly. | A person sways back laughing with both hands on the belly, catches their breath, then stands up straight with relaxed arms.",
+   "segments": [
+    {
+     "label": "rock_back",
+     "prompt": "A person laughs heartily, holding the belly with both hands and swaying back.",
+     "duration": 1.2,
+     "start": 0,
+     "end": 36
+    },
+    {
+     "label": "bend_and_slap",
+     "prompt": "A person bends forward laughing with bent knees and pats the right thigh with the right palm three times, left hand on the belly.",
+     "duration": 1.6,
+     "start": 36,
+     "end": 84
+    },
+    {
+     "label": "rock_again",
+     "prompt": "A person sways back laughing with both hands on the belly, catches their breath, then stands up straight with relaxed arms.",
+     "duration": 1.7,
+     "start": 84,
+     "end": 135
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@12",
+    "fullbody:custom@19",
+    "fullbody:custom@26",
+    "fullbody:custom@46",
+    "fullbody:custom@51",
+    "fullbody:custom@56",
+    "fullbody:custom@61",
+    "fullbody:custom@66",
+    "fullbody:custom@94",
+    "fullbody:custom@106",
+    "fullbody:idle@134"
+   ]
+  }
+ ]
+}

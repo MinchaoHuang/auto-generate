@@ -61,6 +61,8 @@ description: 给选定的 R15 动作配特效和程序化修饰：在关键帧�
 - 程序化修饰（运行时代码 `studio/src/ProceduralLayers.luau`，游戏里用 `ProceduralLayers.bind` 挂到动作轨道上）：
   - `foot_plant` 基本都加：踩实的脚不滑；淡入淡出时站姿宽窄不同，脚被拖开超过 0.35 stud 就补一小步（不再直接滑过去）；
     脚不穿地；地面高低不平时脚落在实际地面上，地面比角色站的地低时骨盆下沉。参数一般不用改，见模块开头。
+  - 按体型对齐接触（`contact_fit`）不用写：`animgen vfx` 把每帧手相对胸和头的位置、手和膝离地的高度一起导出，
+    运行时换算到当前体型（拳头贴地、手贴胸口在高个子身上也对得上）。改过动作或换过候选要重新跑 `animgen vfx`。
   - `look_at`：头和上身转向目标，只在动作有朝向对象时加。目标偏到身后（超过 `max_angle`，默认 110°）自动淡出。
   - `hand_reach`：命中类动作在 `window`（`start` 起拉、`peak` 到位、`release` 开始松、`finish` 松完；marker 名或帧号）里
     把手拉到目标，打中游戏里的敌人。`peak` 放在命中 marker 上。
@@ -68,6 +70,9 @@ description: 给选定的 R15 动作配特效和程序化修饰：在关键帧�
     的点，只给预览和 playtest 检查用。hand_reach 的 offset 要放在动画手的位置附近（差 0.3–0.6 stud），检查时才看得出 IK 在拉。
   - `vfx-auto` 草稿会自动写：都有 foot_plant；出招类加 `look_at enemy` 和出手那只手的 `hand_reach enemy`
     （offset 是动画里命中帧的手位置）；手势类加 `look_at focus`。
+
+  - 审草稿时核对命中：`release` 要等于评审任务里的命中帧，`impact`、`swing` 只挂出招的那只手或脚（踢腿挂 `RightFoot`/`LeftFoot`）；
+    庆祝、跳跃的高潮在最高点，不是落地。命中帧整屏发白就降 `intensity`。
 
 ## 3. 运行
 `PYTHONPATH=src python3 -m animgen vfx <clip> --playtest`
@@ -94,6 +99,21 @@ local h = ProceduralLayers.bind(track, character, bundle.procedural,
 track:Play(bundle.fade["in"])
 ```
 
+## 5. 发布进游戏（对外操作）
+
+`animgen publish <clip>...` 先列计划（新发 / 发新版本 / 没变跳过），**不会上传**。真的上传要加 `--upload`，
+而且第一次上传前必须问人：发到哪个账号或群组（要和游戏所有者一致，写在配置 `[publish] creator` 或 `--creator`），
+发哪些动作。上传后跑 `animgen game-kit` 生成 `out/game_kit/Animgen/`，交给游戏放进 ReplicatedStorage，
+用 `AnimgenPlayer:play(character, clip, {targets = ..., aura = ...})` 播放。动画和游戏不同所有者时用
+`animgen grant <clip> --universe <ID>`（要人自己在环境变量里设 API key，不要让人把 key 发到聊天里）。
+
 ## 规矩
 - 只在测试 place 里跑（命令会检查 PlaceId）。不发布、不上传资产。
 - 特效风格最终要和游戏现有 VFX 对齐（负责人 ADAMmrkeks），现在的模板和调色板是占位。
+
+## 循环动作（走、跑、待机）
+`animgen vfx-auto` 对循环动作不找出招节拍：走跑在每个落脚帧放 `step_L` / `step_R` marker，配 `footstep` 配方（脚下几粒元素火花 + 脚步声挂点，
+asset 留空由游戏按地面材质填）；待机不放 marker。程序化只加 `foot_plant`。循环每圈都会触发，所以不要加重的特效、镜头或后期。
+`animgen vfx <clip> --playtest` 对走跑循环改成让测试角色真的走起来量锁脚（`locomotion_check`）：三种情况——速度对上、WalkSpeed 16 并按比例加快播放、
+WalkSpeed 16 但没调播放速度——各跑不加 / 加 `foot_plant` 两遍，报踩实时脚每秒在世界里滑多少 stud。
+锁脚测量单次波动很大（同一设置三轮能差 10 倍，2026-12-22），要比较改动或报数字时用 `animgen loco-check <clip> --repeats 3`：每次重建动画，报各轮范围，原始采样存在 `out/<clip>/locomotion/`，换口径用 `--recompute <目录>` 离线重算。

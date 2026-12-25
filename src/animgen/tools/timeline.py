@@ -102,6 +102,11 @@ def validate_spec(spec: MotionSpec) -> list[str]:
     return errs
 
 
+def retimed(cand: Candidate) -> bool:
+    """局部变速版（tempo.py）：帧号和源动作对不上。力度层也写 meta["retime"]，但只记节点，不算在内。"""
+    return "old_to_new" in cand.meta.get("retime", {})
+
+
 def mapped_frame(cand: Candidate, frame: int) -> int:
     """将 conform 后的原始帧号转换到候选自己的时间轴，含末尾开区间边界。"""
     lookup = cand.meta.get("retime", {}).get("old_to_new")
@@ -123,9 +128,10 @@ def candidate_segments(cand: Candidate) -> list[dict[str, Any]] | None:
     if not segs:
         return None
     src = int(cand.meta.get("src_frames") or 0)
-    win = cand.meta.get("src_window")  # [起始源帧, 长度]，conform 写
+    win = cand.meta.get("src_window")  # [起始源帧, 结束源帧]，conform / loop 写（和 autofix.to_source_frames 同一口径）
     if win and src:
-        s0, length = float(win[0]), float(win[1]) or 1.0
+        s0 = float(win[0])
+        length = (float(win[1]) - s0) or 1.0
         scale = (cand.frames - 1) / length
     else:
         s0, scale = 0.0, 1.0

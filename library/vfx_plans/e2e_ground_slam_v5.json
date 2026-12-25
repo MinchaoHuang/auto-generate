@@ -1,0 +1,120 @@
+{
+  "candidate": "e2e_ground_slam_v5_r0_c1",
+  "note": "animgen vfx-auto 草稿，agent 审过（动作类型 jump）。windup@16 → windup：起跳前蹲到最低（第 16 帧）；takeoff 并进 windup（delay 0.2s）→ swing：双脚离地（第 22 帧）挂脚下拖尾；land@39 → land：落地（第 39 帧），全片最重。拳头落地处加一次命中爆发（强度 0.6）",
+  "markers": [
+    {
+      "name": "windup",
+      "frame": 16
+    },
+    {
+      "name": "land",
+      "frame": 39
+    }
+  ],
+  "effects": [
+    {
+      "marker": "windup",
+      "recipe": "windup",
+      "intensity": 0.8
+    },
+    {
+      "marker": "windup",
+      "recipe": "swing",
+      "attach": "$feet",
+      "intensity": 0.7,
+      "params": {
+        "trail_layers": {
+          "duration": 0.35,
+          "width": 0.5
+        }
+      },
+      "delay": 0.2
+    },
+    {
+      "marker": "land",
+      "recipe": "land"
+    },
+    {
+      "marker": "land",
+      "recipe": "impact",
+      "attach": "RightHand",
+      "intensity": 0.6
+    }
+  ],
+  "procedural": [
+    {
+      "layer": "foot_plant"
+    }
+  ],
+  "auto": {
+    "kind": "jump",
+    "beats": [
+      {
+        "kind": "windup",
+        "frame": 16,
+        "t": 0.533,
+        "joint": "Root",
+        "strength": 0.468,
+        "note": "crouch"
+      },
+      {
+        "kind": "release",
+        "frame": 20,
+        "t": 0.667,
+        "joint": "LeftHand",
+        "strength": 0.277,
+        "note": "from_rest"
+      },
+      {
+        "kind": "airborne",
+        "frame": 22,
+        "t": 0.733,
+        "joint": "Root",
+        "strength": 0.795
+      },
+      {
+        "kind": "release",
+        "frame": 25,
+        "t": 0.833,
+        "joint": "RightHand",
+        "strength": 0.558,
+        "note": "from_rest"
+      },
+      {
+        "kind": "peak",
+        "frame": 27,
+        "t": 0.9,
+        "joint": "RightHand",
+        "strength": 1.0,
+        "height": 3.446
+      },
+      {
+        "kind": "land",
+        "frame": 36,
+        "t": 1.2,
+        "joint": "Root",
+        "strength": 0.795
+      },
+      {
+        "kind": "hold_start",
+        "frame": 41,
+        "t": 1.367,
+        "joint": "BothHands",
+        "strength": 0.9
+      },
+      {
+        "kind": "hold_end",
+        "frame": 67,
+        "t": 2.233,
+        "joint": "BothHands",
+        "strength": 0.9
+      }
+    ],
+    "decisions": [
+      "windup@16 → windup：起跳前蹲到最低（第 16 帧）",
+      "takeoff 并进 windup（delay 0.2s）→ swing：双脚离地（第 22 帧）挂脚下拖尾",
+      "land@39 → land：落地（第 39 帧），全片最重"
+    ],
+    "source": "selected.json"
+  }
+}

@@ -84,6 +84,28 @@ class AutoTest(unittest.TestCase):
         st = auto.status(self.cfg)
         self.assertEqual([(x["clip"], x["state"]) for x in st], [("t_auto", "done")])
 
+    def test_combat_passers_are_ordered_by_pairs(self):
+        self.spec.write_text(json.dumps({**json.loads(self.spec.read_text()), "category": "combat"}))
+        ids = self.start()
+        pv = json.loads((self.out / "preview.json").read_text(encoding="utf-8"))
+        for c in ids:  # 假候选不一定有出手，直接放一张图
+            (self.out / f"{c}.png").write_bytes(b"x")
+            pv["candidates"][c]["strike_sheets"] = {"strike": str(self.out / f"{c}.png")}
+        (self.out / "preview.json").write_text(json.dumps(pv), encoding="utf-8")
+        self.review({ids[0]: 0.9, ids[1]: 0.85, ids[2]: 0.6})
+        r = self.next()
+        self.assertEqual(r["state"], "needs_pairs")
+        self.assertEqual(self.auto_state()["pairs"]["candidates"], ids[:2])  # 差得远的不参加
+        self.assertEqual(self.next()["state"], "needs_pairs")  # 还没投票：原地等
+        key = json.loads((self.out / "pairs" / "key.json").read_text())
+        for j, pairs in key.items():
+            (self.out / "pairs" / f"judge{j}" / "votes.json").write_text(json.dumps(
+                {n: {"winner": "X" if p[0] == ids[1] else "Y"} for n, p in pairs.items()}))
+        r = self.next()
+        self.assertEqual((r["state"], r["selected"]), ("needs_vfx", ids[1]))
+        rk = json.loads((self.out / "ranking.json").read_text(encoding="utf-8"))["ranking"]
+        self.assertEqual([(x["candidate_id"], x["score"]) for x in rk], [(ids[1], 0.85), (ids[0], 0.9), (ids[2], 0.6)])
+
     def test_repair_round_reviews_only_new(self):
         ids = self.start()
         stiff = [{"tag": "stiff", "frames": [5, 20], "note": "僵"}]
@@ -113,7 +135,7 @@ class AutoTest(unittest.TestCase):
     def test_round_limit_excludes_still_tagged(self):
         ids = self.start()
         stiff = [{"tag": "stiff", "frames": [5, 20]}]
-        self.review({ids[0]: 0.9, ids[1]: 0.6, ids[2]: 0.55}, {ids[0]: stiff})
+        self.review({ids[0]: 0.9, ids[1]: 0.75, ids[2]: 0.55}, {ids[0]: stiff})
         for rnd in range(1, 4):
             r = self.next()
             self.assertEqual((r["state"], r["review_round"]), ("needs_review", rnd))
@@ -126,7 +148,7 @@ class AutoTest(unittest.TestCase):
     def test_fallback_to_tagged_original_when_repairs_worse(self):
         ids = self.start()
         pen = [{"tag": "self_penetration", "frames": [5, 20], "note": "需要近看"}]
-        self.review({ids[0]: 0.55, ids[1]: 0.3, ids[2]: 0.2}, {ids[0]: pen})
+        self.review({ids[0]: 0.75, ids[1]: 0.3, ids[2]: 0.2}, {ids[0]: pen})
         for rnd in range(1, 4):
             r = self.next()
             self.assertEqual((r["state"], r["review_round"]), ("needs_review", rnd))
@@ -143,11 +165,11 @@ class AutoTest(unittest.TestCase):
     def test_no_fallback_when_a_repair_scores_higher(self):
         ids = self.start()
         pen = [{"tag": "self_penetration", "frames": [5, 20]}]
-        self.review({ids[0]: 0.55, ids[1]: 0.3, ids[2]: 0.2}, {ids[0]: pen})
+        self.review({ids[0]: 0.75, ids[1]: 0.3, ids[2]: 0.2}, {ids[0]: pen})
         for rnd in range(1, 4):
             self.next()
             new = self.auto_state()["pending"]
-            self.review({new[0]: 0.4 if rnd < 3 else 0.6}, {new[0]: pen})
+            self.review({new[0]: 0.4 if rnd < 3 else 0.85}, {new[0]: pen})
         r = self.next()
         # 原版有一个修复版比它高 → 原版不算；最高的修复版自己没有更高的子版本 → 选它
         self.assertEqual(r["state"], "needs_vfx")
@@ -188,6 +210,26 @@ class AutoTest(unittest.TestCase):
         r = self.next()
         self.assertEqual(r["state"], "failed")
         self.assertIn("最高分太低", r["reason"])
+
+    def test_bar_is_070(self):
+        ids = self.start()
+        self.review({ids[0]: 0.69, ids[1]: 0.6, ids[2]: 0.5})
+        r = self.next()
+        self.assertEqual(r["state"], "failed")
+        self.assertIn("最高分太低", r["reason"])
+        ids = self.start(seed=1)
+        self.review({ids[0]: 0.7, ids[1]: 0.6, ids[2]: 0.5})
+        self.assertEqual(self.next()["selected"], ids[0])
+
+    def test_tagged_fallback_uses_the_same_bar(self):
+        ids = self.start()
+        pen = [{"tag": "self_penetration", "frames": [5, 20]}]
+        self.review({ids[0]: 0.69, ids[1]: 0.3, ids[2]: 0.2}, {ids[0]: pen})
+        for _ in range(3):
+            self.next()
+            self.review({self.auto_state()["pending"][0]: 0.3}, {self.auto_state()["pending"][0]: pen})
+        r = self.next()
+        self.assertEqual((r["state"], r["selected"]), ("failed", None))
 
     def test_bad_tag_waits(self):
         ids = self.start()

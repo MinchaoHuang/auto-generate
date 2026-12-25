@@ -1,0 +1,103 @@
+{
+  "candidate": "e2e_wind_kick_v5_r0_c0",
+  "note": "animgen vfx-auto 草稿（动作类型 strike）。windup@13 → windup：出手前手收得最近（第 13 帧）；swing 并进 windup（delay 0.23s）→ swing：出手前 8 帧挂拖尾；release@28 → impact：RightFoot 速度峰后伸到最远（第 28 帧），全片最重",
+  "markers": [
+    {
+      "name": "windup",
+      "frame": 13
+    },
+    {
+      "name": "release",
+      "frame": 28
+    }
+  ],
+  "effects": [
+    {
+      "marker": "windup",
+      "recipe": "windup",
+      "intensity": 0.7
+    },
+    {
+      "marker": "windup",
+      "recipe": "swing",
+      "attach": "RightFoot",
+      "params": {
+        "trail_layers": {
+          "duration": 0.4
+        }
+      },
+      "delay": 0.23
+    },
+    {
+      "marker": "release",
+      "recipe": "impact",
+      "attach": "RightFoot"
+    }
+  ],
+  "procedural": [
+    {
+      "layer": "foot_plant"
+    }
+  ],
+  "auto": {
+    "kind": "strike",
+    "beats": [
+      {
+        "kind": "release",
+        "frame": 8,
+        "t": 0.267,
+        "joint": "LeftHand",
+        "strength": 0.269,
+        "note": "from_rest"
+      },
+      {
+        "kind": "windup",
+        "frame": 13,
+        "t": 0.433,
+        "joint": "BothHands",
+        "strength": 0.93
+      },
+      {
+        "kind": "release",
+        "frame": 20,
+        "t": 0.667,
+        "joint": "BothHands",
+        "strength": 1.0
+      },
+      {
+        "kind": "hold_start",
+        "frame": 38,
+        "t": 1.267,
+        "joint": "BothHands",
+        "strength": 0.433
+      },
+      {
+        "kind": "hold_end",
+        "frame": 50,
+        "t": 1.667,
+        "joint": "BothHands",
+        "strength": 0.433
+      },
+      {
+        "kind": "hold_start",
+        "frame": 54,
+        "t": 1.8,
+        "joint": "BothHands",
+        "strength": 0.5
+      },
+      {
+        "kind": "hold_end",
+        "frame": 68,
+        "t": 2.267,
+        "joint": "BothHands",
+        "strength": 0.5
+      }
+    ],
+    "decisions": [
+      "windup@13 → windup：出手前手收得最近（第 13 帧）",
+      "swing 并进 windup（delay 0.23s）→ swing：出手前 8 帧挂拖尾",
+      "release@28 → impact：RightFoot 速度峰后伸到最远（第 28 帧），全片最重"
+    ],
+    "source": "selected.json"
+  }
+}

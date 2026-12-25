@@ -1,0 +1,22 @@
+{
+  "x01": {"prompt": "A person laughs hysterically, leaning back with laughter, then doubling forward and slapping their right thigh with their right hand several times while their shoulders shake.", "duration": 4.5},
+  "x02": {"prompt": "A person sneaks forward in a low crouch at a steady pace, knees deeply bent and torso leaning forward, taking slow, soft, careful steps with the arms held close to the body.", "duration": 5.0},
+  "x03": {"prompt": "A person quickly dives into a sideways roll to the right to dodge an attack, rolls over the shoulder, and comes up into a low guarded fighting stance with both hands raised.", "duration": 3.0},
+  "x04": {"prompt": "A heavy giant stands with feet wide apart, throws the head back and roars at the sky with arms spread, then pounds the chest with alternating left and right fists like a gorilla.", "duration": 5.5},
+  "x05": {"prompt": "A person jogs forward at a steady pace with light, springy steps, the torso leaning slightly forward and bent arms swinging naturally.", "duration": 4.0},
+  "x06": {"prompt": "A person is fatally wounded, staggers forward two unsteady steps, then the knees buckle and the body goes limp, collapsing forward face down onto the ground and lying still.", "duration": 4.0},
+  "x07": {"prompt": "A person steps forward and kneels down on one knee, places the right hand over the heart, and bows the head solemnly, holding the pose like a knight swearing loyalty to a king.", "duration": 4.5},
+  "x08": {"prompt": "A person draws the right hand back beside the body, then steps forward with the left foot and whips the right arm forward to throw a dart, following through with the arm extended.", "duration": 2.0},
+  "x09": {"prompt": "A person stands and shrugs helplessly, raising both shoulders and spreading both hands out to the sides with palms up, tilting the head, then lowers the arms with a sigh.", "duration": 3.0},
+  "x10": {"prompt": "A person spins around in one full turn on the spot with arms extended and flowing, then uses the momentum to lash the right arm forward in a wide sweeping motion like cracking a whip.", "duration": 3.0},
+  "x11": {"prompt": "A person is struck by lightning, the whole body stiffens and convulses violently with jerking arms and shaking shoulders, then the legs give out and they drop to both knees, slumping forward.", "duration": 4.0},
+  "x12": {"prompt": "A person drops into a low crouch and swings one extended leg in a wide circle close to the ground in a spinning sweep kick, then immediately stands back up into a fighting stance.", "duration": 2.5},
+  "x13": {"prompt": "A person in a fighting stance throws three rapid punches, a left jab, a right cross, then a powerful heavy left hook with full hip rotation, and returns to guard.", "duration": 2.5},
+  "x14": {"prompt": "A person sits cross-legged on the ground meditating, back straight and hands resting on the knees, staying almost still while the chest rises and falls gently with slow, calm breathing.", "duration": 6.0},
+  "x15": {"prompt": "A person raises both hands together high above the head, stretching upward, then violently slams both arms straight down in front of the body, bending the knees and leaning forward with the impact.", "duration": 2.5},
+  "x16": {"prompt": "A person crouches down low and pulls both arms in tightly against the chest to gather energy, holds briefly, then explosively rises and flings both arms wide open to the sides with the chest out, holding the pose.", "duration": 4.0},
+  "x17": {"prompt": "A person charges forward with two fast, powerful steps, lowers the body, and rams hard with the right shoulder in a shoulder tackle, then regains balance.", "duration": 2.5},
+  "x18": {"prompt": "A person is hit hard in the stomach, doubles over and stumbles back slightly, clutching the belly with both hands, stays bent over in pain for a moment, then slowly straightens back up.", "duration": 4.0},
+  "x19": {"prompt": "A person stands in place in a relaxed pose waiting, gently shifts weight from one foot to the other, calmly looks to the left, then to the right, and returns to the starting pose.", "duration": 8.0},
+  "x20": {"prompt": "A zombie limps forward slowly at a steady pace, dragging the stiff right leg behind, both arms hanging limply at the sides, the torso hunched and swaying from side to side with each step.", "duration": 6.0}
+}

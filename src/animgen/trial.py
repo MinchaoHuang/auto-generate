@@ -5,6 +5,7 @@ import hashlib
 import json
 import re
 import xml.etree.ElementTree as ET
+from dataclasses import replace
 from pathlib import Path
 
 from animgen.config import REPO_ROOT
@@ -28,15 +29,27 @@ GUARD = 'assert(game.PlaceId == 0 and game:GetService("RunService"):IsStudio(), 
 def action(clip: str, marker: str, start: int) -> dict:
     spec = MotionSpec.from_dict(json.loads((LIB / f"specs/{clip}.json").read_text()))
     plan = json.loads((LIB / f"vfx_plans/{clip}.json").read_text())
-    seed, index = map(int, re.fullmatch(re.escape(clip) + r"_r(\d+)_c(\d+)", plan["candidate"]).groups())
+    seed, index, forced = re.fullmatch(re.escape(clip) + r"_r(\d+)_c(\d+)(_force)?", plan["candidate"]).groups()
+    seed, index = int(seed), int(index)
     raw = KimodoGenerator().generate(spec, index+1, seed)[index]
-    if raw.id != plan["candidate"]:
+    if raw.id + (forced or "") != plan["candidate"]:
         raise ValueError(f"找不到已选定的动作 {plan['candidate']}")
     poses = {}
     for key, name in (("start", spec.start_pose), ("end", spec.end_pose)):
         if name:
             poses[key], poses[key+"_root"] = load_pose(LIB, name, with_root=True)
-    c = conform(raw, spec, poses)
+    if forced:  # 选定的是套过力度层的版本：按出候选时的同一套步骤重算
+        from animgen.config import load_config
+        from animgen.steps import force_version
+        from animgen.tools.force_layer import auto_plan
+        from animgen.tools.hard_check import hard_check
+
+        power = auto_plan(spec)
+        bare = replace(spec, conform={**spec.conform, "clear_arms": False})
+        th = load_config().hard_check
+        c, _, _ = force_version(conform(raw, bare, poses), power, power.pop("mode"), lambda x: hard_check(x, spec, th, LIB))
+    else:
+        c = conform(raw, spec, poses)
     hit, = [m["frame"] for m in plan["markers"] if m["name"] == marker]
     if not 0 <= start < hit < c.frames-1:
         raise ValueError(f"{clip} 的 {marker} 越界")

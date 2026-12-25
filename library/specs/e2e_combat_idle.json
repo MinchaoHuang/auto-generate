@@ -1,0 +1,63 @@
+{
+  "clip": "e2e_combat_idle",
+  "category": "idle",
+  "request": "战斗待机：微微屈膝，双手护在身前，身体轻轻起伏（循环）",
+  "text": "战斗待机循环：前后脚站开、微微屈膝，双手屈肘护在胸前（不贴脸、不挡头），身体随呼吸轻轻上下起伏，双脚踩实不动",
+  "router_hint": "kimodo",
+  "fps": 30,
+  "frames": 60,
+  "loop": true,
+  "priority": "Idle",
+  "start_pose": null,
+  "end_pose": null,
+  "n_candidates": 6,
+  "test_bodies": [
+    "Masculine",
+    "Feminine",
+    "Block"
+  ],
+  "kimodo": {
+    "prompt": "A person holds a ready stance with knees slightly bent and one foot a little ahead of the other, both hands raised in front of the chest with elbows bent, gently bobbing up and down in a steady rhythm.",
+    "duration": 8.0,
+    "keyposes": [],
+    "variants": [
+      {
+        "label": "bob_idle_start",
+        "prompt": "A person holds a ready stance with knees slightly bent and one foot a little ahead of the other, both hands raised in front of the chest with elbows bent, gently bobbing up and down in a steady rhythm.",
+        "keyposes": [
+          {
+            "frame": 0,
+            "pose": "idle"
+          }
+        ],
+        "n": 2
+      },
+      {
+        "label": "breathe_hands_start",
+        "prompt": "An alert warrior waits in place in a low athletic stance, forearms up in front of the upper body with closed hands at chest height, the body softly rising and sinking with each breath while the feet stay planted.",
+        "keyposes": [
+          {
+            "frame": 0,
+            "pose": "idle",
+            "mode": "hands"
+          }
+        ],
+        "n": 2
+      },
+      {
+        "label": "bounce_text",
+        "prompt": "Someone stays on the spot facing forward, prepared for combat, knees soft and torso leaning slightly forward, hands held out in front of the ribs, with a light continuous bounce through the knees and shoulders.",
+        "keyposes": [],
+        "n": 2
+      }
+    ]
+  },
+  "conform": {
+    "loop": {
+      "min_s": 1.0,
+      "max_s": 4.0,
+      "skip_s": 1.8,
+      "in_place": true
+    }
+  }
+}

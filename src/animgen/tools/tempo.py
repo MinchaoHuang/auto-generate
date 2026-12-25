@@ -8,10 +8,11 @@ from math import hypot
 from typing import Callable
 
 from animgen.datatypes import Candidate, CheckResult, MotionSpec
+from animgen.tools.timeline import retimed
 from animgen.tools.evidence import planned
 from animgen.tools.hard_check import auto_contacts
 from animgen.tools.mixamo import euler_xyz
-from animgen.tools.motion_ops import compute_feet, euler_m, fk_frame, m_to_q, q_to_m, slerp
+from animgen.tools.motion_ops import compute_feet, euler_m, fk_frame, m_to_q, q_to_m, slerp, remap_planted
 from animgen.tools.timeline import candidate_segments, mapped_frame
 
 
@@ -74,6 +75,7 @@ def _resample(parent: Candidate, spec: MotionSpec, times: list[float], name: str
         if parent.root:
             child.root[i] = ([v + u*(w-v) for v, w in zip(parent.root[a], parent.root[a+1])]
                              if u else list(parent.root[a]))
+    remap_planted(child.meta, lambda f: inverse[int(f)], child.frames)
     child.foot_pos = compute_feet(child)
     return child
 
@@ -117,7 +119,7 @@ def repair(parent: Candidate, spec: MotionSpec, tag: dict, tool: str, before: Ch
 
     if not before.ok or parent.rig != "R15" or not parent.rotations:
         return reject("只处理已通过硬检查的 R15 动作")
-    if "retime" in parent.meta:
+    if retimed(parent):
         return reject("已经变速，请从原候选重新指定时间")
     if spec.vfx or spec.keyframes:
         return reject("spec 含固定特效或关键帧，请先核对时间轴")

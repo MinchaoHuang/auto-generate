@@ -1,0 +1,302 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "seed": 0,
+ "n": 6,
+ "duration": 3.0,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "variant": "pump2",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_00.npz",
+   "prompt": "A person flinches in surprise, half raises both open hands in front of the waist, and freezes, staring down in disbelief. | A person bends the knees and jumps high straight up on the spot, throwing the right arm overhead, and lands on both feet. | A person stands with knees springing and punches the right fist up toward the sky twice in triumph. | A person lowers the arms to the sides and stands relaxed.",
+   "segments": [
+    {
+     "label": "shock",
+     "prompt": "A person flinches in surprise, half raises both open hands in front of the waist, and freezes, staring down in disbelief.",
+     "duration": 1.1,
+     "start": 0,
+     "end": 33
+    },
+    {
+     "label": "jump",
+     "prompt": "A person bends the knees and jumps high straight up on the spot, throwing the right arm overhead, and lands on both feet.",
+     "duration": 1.0,
+     "start": 33,
+     "end": 63
+    },
+    {
+     "label": "cheer",
+     "prompt": "A person stands with knees springing and punches the right fist up toward the sky twice in triumph.",
+     "duration": 1.2,
+     "start": 63,
+     "end": 99
+    },
+    {
+     "label": "relax",
+     "prompt": "A person lowers the arms to the sides and stands relaxed.",
+     "duration": 0.8,
+     "start": 99,
+     "end": 123
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@11",
+    "fullbody:custom@26",
+    "fullbody:custom@40",
+    "fullbody:custom@50",
+    "fullbody:custom@60",
+    "fullbody:custom@70",
+    "fullbody:custom@81",
+    "fullbody:custom@90",
+    "fullbody:idle@122"
+   ]
+  },
+  {
+   "sample": "sample_01.json",
+   "variant": "pump2",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_01.npz",
+   "prompt": "A person flinches in surprise, half raises both open hands in front of the waist, and freezes, staring down in disbelief. | A person bends the knees and jumps high straight up on the spot, throwing the right arm overhead, and lands on both feet. | A person stands with knees springing and punches the right fist up toward the sky twice in triumph. | A person lowers the arms to the sides and stands relaxed.",
+   "segments": [
+    {
+     "label": "shock",
+     "prompt": "A person flinches in surprise, half raises both open hands in front of the waist, and freezes, staring down in disbelief.",
+     "duration": 1.1,
+     "start": 0,
+     "end": 33
+    },
+    {
+     "label": "jump",
+     "prompt": "A person bends the knees and jumps high straight up on the spot, throwing the right arm overhead, and lands on both feet.",
+     "duration": 1.0,
+     "start": 33,
+     "end": 63
+    },
+    {
+     "label": "cheer",
+     "prompt": "A person stands with knees springing and punches the right fist up toward the sky twice in triumph.",
+     "duration": 1.2,
+     "start": 63,
+     "end": 99
+    },
+    {
+     "label": "relax",
+     "prompt": "A person lowers the arms to the sides and stands relaxed.",
+     "duration": 0.8,
+     "start": 99,
+     "end": 123
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@11",
+    "fullbody:custom@26",
+    "fullbody:custom@40",
+    "fullbody:custom@50",
+    "fullbody:custom@60",
+    "fullbody:custom@70",
+    "fullbody:custom@81",
+    "fullbody:custom@90",
+    "fullbody:idle@122"
+   ]
+  },
+  {
+   "sample": "sample_02.json",
+   "variant": "pump2",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_02.npz",
+   "prompt": "A person flinches in surprise, half raises both open hands in front of the waist, and freezes, staring down in disbelief. | A person bends the knees and jumps high straight up on the spot, throwing the right arm overhead, and lands on both feet. | A person stands with knees springing and punches the right fist up toward the sky twice in triumph. | A person lowers the arms to the sides and stands relaxed.",
+   "segments": [
+    {
+     "label": "shock",
+     "prompt": "A person flinches in surprise, half raises both open hands in front of the waist, and freezes, staring down in disbelief.",
+     "duration": 1.1,
+     "start": 0,
+     "end": 33
+    },
+    {
+     "label": "jump",
+     "prompt": "A person bends the knees and jumps high straight up on the spot, throwing the right arm overhead, and lands on both feet.",
+     "duration": 1.0,
+     "start": 33,
+     "end": 63
+    },
+    {
+     "label": "cheer",
+     "prompt": "A person stands with knees springing and punches the right fist up toward the sky twice in triumph.",
+     "duration": 1.2,
+     "start": 63,
+     "end": 99
+    },
+    {
+     "label": "relax",
+     "prompt": "A person lowers the arms to the sides and stands relaxed.",
+     "duration": 0.8,
+     "start": 99,
+     "end": 123
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@11",
+    "fullbody:custom@26",
+    "fullbody:custom@40",
+    "fullbody:custom@50",
+    "fullbody:custom@60",
+    "fullbody:custom@70",
+    "fullbody:custom@81",
+    "fullbody:custom@90",
+    "fullbody:idle@122"
+   ]
+  },
+  {
+   "sample": "sample_03.json",
+   "variant": "pump2_late",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_00.npz",
+   "prompt": "A person flinches in surprise, half raises both open hands in front of the waist, and freezes, staring down in disbelief. | A person bends the knees and jumps high straight up on the spot, throwing the right arm overhead, and lands on both feet. | A person stands with knees springing and punches the right fist up toward the sky twice in triumph. | A person lowers the arms to the sides and stands relaxed.",
+   "segments": [
+    {
+     "label": "shock",
+     "prompt": "A person flinches in surprise, half raises both open hands in front of the waist, and freezes, staring down in disbelief.",
+     "duration": 1.1,
+     "start": 0,
+     "end": 33
+    },
+    {
+     "label": "jump",
+     "prompt": "A person bends the knees and jumps high straight up on the spot, throwing the right arm overhead, and lands on both feet.",
+     "duration": 1.0,
+     "start": 33,
+     "end": 63
+    },
+    {
+     "label": "cheer",
+     "prompt": "A person stands with knees springing and punches the right fist up toward the sky twice in triumph.",
+     "duration": 1.2,
+     "start": 63,
+     "end": 99
+    },
+    {
+     "label": "relax",
+     "prompt": "A person lowers the arms to the sides and stands relaxed.",
+     "duration": 0.8,
+     "start": 99,
+     "end": 123
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@11",
+    "fullbody:custom@26",
+    "fullbody:custom@40",
+    "fullbody:custom@50",
+    "fullbody:custom@62",
+    "fullbody:custom@72",
+    "fullbody:custom@83",
+    "fullbody:custom@92",
+    "fullbody:idle@122"
+   ]
+  },
+  {
+   "sample": "sample_04.json",
+   "variant": "pump2_late",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_01.npz",
+   "prompt": "A person flinches in surprise, half raises both open hands in front of the waist, and freezes, staring down in disbelief. | A person bends the knees and jumps high straight up on the spot, throwing the right arm overhead, and lands on both feet. | A person stands with knees springing and punches the right fist up toward the sky twice in triumph. | A person lowers the arms to the sides and stands relaxed.",
+   "segments": [
+    {
+     "label": "shock",
+     "prompt": "A person flinches in surprise, half raises both open hands in front of the waist, and freezes, staring down in disbelief.",
+     "duration": 1.1,
+     "start": 0,
+     "end": 33
+    },
+    {
+     "label": "jump",
+     "prompt": "A person bends the knees and jumps high straight up on the spot, throwing the right arm overhead, and lands on both feet.",
+     "duration": 1.0,
+     "start": 33,
+     "end": 63
+    },
+    {
+     "label": "cheer",
+     "prompt": "A person stands with knees springing and punches the right fist up toward the sky twice in triumph.",
+     "duration": 1.2,
+     "start": 63,
+     "end": 99
+    },
+    {
+     "label": "relax",
+     "prompt": "A person lowers the arms to the sides and stands relaxed.",
+     "duration": 0.8,
+     "start": 99,
+     "end": 123
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@11",
+    "fullbody:custom@26",
+    "fullbody:custom@40",
+    "fullbody:custom@50",
+    "fullbody:custom@62",
+    "fullbody:custom@72",
+    "fullbody:custom@83",
+    "fullbody:custom@92",
+    "fullbody:idle@122"
+   ]
+  },
+  {
+   "sample": "sample_05.json",
+   "variant": "pump2_late",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_02.npz",
+   "prompt": "A person flinches in surprise, half raises both open hands in front of the waist, and freezes, staring down in disbelief. | A person bends the knees and jumps high straight up on the spot, throwing the right arm overhead, and lands on both feet. | A person stands with knees springing and punches the right fist up toward the sky twice in triumph. | A person lowers the arms to the sides and stands relaxed.",
+   "segments": [
+    {
+     "label": "shock",
+     "prompt": "A person flinches in surprise, half raises both open hands in front of the waist, and freezes, staring down in disbelief.",
+     "duration": 1.1,
+     "start": 0,
+     "end": 33
+    },
+    {
+     "label": "jump",
+     "prompt": "A person bends the knees and jumps high straight up on the spot, throwing the right arm overhead, and lands on both feet.",
+     "duration": 1.0,
+     "start": 33,
+     "end": 63
+    },
+    {
+     "label": "cheer",
+     "prompt": "A person stands with knees springing and punches the right fist up toward the sky twice in triumph.",
+     "duration": 1.2,
+     "start": 63,
+     "end": 99
+    },
+    {
+     "label": "relax",
+     "prompt": "A person lowers the arms to the sides and stands relaxed.",
+     "duration": 0.8,
+     "start": 99,
+     "end": 123
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@11",
+    "fullbody:custom@26",
+    "fullbody:custom@40",
+    "fullbody:custom@50",
+    "fullbody:custom@62",
+    "fullbody:custom@72",
+    "fullbody:custom@83",
+    "fullbody:custom@92",
+    "fullbody:idle@122"
+   ]
+  }
+ ]
+}

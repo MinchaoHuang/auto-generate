@@ -1,0 +1,257 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "seed": 1,
+ "n": 6,
+ "duration": 3.0,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "variant": "fall_full",
+   "seed": 100,
+   "npz": "kimodo_v0/kimodo_v0_00.npz",
+   "prompt": "A person is struck hard in the chest, is thrown backward through the air with both feet high off the ground, and lands flat on the back. | A person lying on the back lets the arms and legs drop loosely to the floor and comes to rest. | A person lies flat on the back on the floor, face up, both legs resting straight on the floor, completely motionless.",
+   "segments": [
+    {
+     "label": "knocked_back",
+     "prompt": "A person is struck hard in the chest, is thrown backward through the air with both feet high off the ground, and lands flat on the back.",
+     "duration": 1.2,
+     "start": 0,
+     "end": 36
+    },
+    {
+     "label": "settle",
+     "prompt": "A person lying on the back lets the arms and legs drop loosely to the floor and comes to rest.",
+     "duration": 0.8,
+     "start": 36,
+     "end": 60
+    },
+    {
+     "label": "lie_still",
+     "prompt": "A person lies flat on the back on the floor, face up, both legs resting straight on the floor, completely motionless.",
+     "duration": 1.0,
+     "start": 60,
+     "end": 90
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@5",
+    "fullbody:custom@15",
+    "fullbody:custom@24",
+    "fullbody:custom@30",
+    "fullbody:custom@42",
+    "fullbody:custom@48",
+    "fullbody:custom@54",
+    "fullbody:custom@66",
+    "fullbody:custom@72",
+    "fullbody:custom@78",
+    "fullbody:custom@84",
+    "fullbody:custom@89"
+   ]
+  },
+  {
+   "sample": "sample_01.json",
+   "variant": "fall_full",
+   "seed": 100,
+   "npz": "kimodo_v0/kimodo_v0_01.npz",
+   "prompt": "A person is struck hard in the chest, is thrown backward through the air with both feet high off the ground, and lands flat on the back. | A person lying on the back lets the arms and legs drop loosely to the floor and comes to rest. | A person lies flat on the back on the floor, face up, both legs resting straight on the floor, completely motionless.",
+   "segments": [
+    {
+     "label": "knocked_back",
+     "prompt": "A person is struck hard in the chest, is thrown backward through the air with both feet high off the ground, and lands flat on the back.",
+     "duration": 1.2,
+     "start": 0,
+     "end": 36
+    },
+    {
+     "label": "settle",
+     "prompt": "A person lying on the back lets the arms and legs drop loosely to the floor and comes to rest.",
+     "duration": 0.8,
+     "start": 36,
+     "end": 60
+    },
+    {
+     "label": "lie_still",
+     "prompt": "A person lies flat on the back on the floor, face up, both legs resting straight on the floor, completely motionless.",
+     "duration": 1.0,
+     "start": 60,
+     "end": 90
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@5",
+    "fullbody:custom@15",
+    "fullbody:custom@24",
+    "fullbody:custom@30",
+    "fullbody:custom@42",
+    "fullbody:custom@48",
+    "fullbody:custom@54",
+    "fullbody:custom@66",
+    "fullbody:custom@72",
+    "fullbody:custom@78",
+    "fullbody:custom@84",
+    "fullbody:custom@89"
+   ]
+  },
+  {
+   "sample": "sample_02.json",
+   "variant": "fall_full",
+   "seed": 100,
+   "npz": "kimodo_v0/kimodo_v0_02.npz",
+   "prompt": "A person is struck hard in the chest, is thrown backward through the air with both feet high off the ground, and lands flat on the back. | A person lying on the back lets the arms and legs drop loosely to the floor and comes to rest. | A person lies flat on the back on the floor, face up, both legs resting straight on the floor, completely motionless.",
+   "segments": [
+    {
+     "label": "knocked_back",
+     "prompt": "A person is struck hard in the chest, is thrown backward through the air with both feet high off the ground, and lands flat on the back.",
+     "duration": 1.2,
+     "start": 0,
+     "end": 36
+    },
+    {
+     "label": "settle",
+     "prompt": "A person lying on the back lets the arms and legs drop loosely to the floor and comes to rest.",
+     "duration": 0.8,
+     "start": 36,
+     "end": 60
+    },
+    {
+     "label": "lie_still",
+     "prompt": "A person lies flat on the back on the floor, face up, both legs resting straight on the floor, completely motionless.",
+     "duration": 1.0,
+     "start": 60,
+     "end": 90
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@5",
+    "fullbody:custom@15",
+    "fullbody:custom@24",
+    "fullbody:custom@30",
+    "fullbody:custom@42",
+    "fullbody:custom@48",
+    "fullbody:custom@54",
+    "fullbody:custom@66",
+    "fullbody:custom@72",
+    "fullbody:custom@78",
+    "fullbody:custom@84",
+    "fullbody:custom@89"
+   ]
+  },
+  {
+   "sample": "sample_03.json",
+   "variant": "fall_slow",
+   "seed": 101,
+   "npz": "kimodo_v1/kimodo_v1_00.npz",
+   "prompt": "A person gets violently knocked off their feet by a huge blow from the front, flies backward through the air, and lands on the back on the ground. | A person lies flat on the back on the floor, face up, both legs resting straight on the floor, completely motionless.",
+   "segments": [
+    {
+     "label": "knocked_back",
+     "prompt": "A person gets violently knocked off their feet by a huge blow from the front, flies backward through the air, and lands on the back on the ground.",
+     "duration": 1.5,
+     "start": 0,
+     "end": 45
+    },
+    {
+     "label": "lie_still",
+     "prompt": "A person lies flat on the back on the floor, face up, both legs resting straight on the floor, completely motionless.",
+     "duration": 1.5,
+     "start": 45,
+     "end": 90
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@6",
+    "fullbody:custom@17",
+    "fullbody:custom@27",
+    "fullbody:custom@33",
+    "fullbody:custom@39",
+    "fullbody:custom@51",
+    "fullbody:custom@57",
+    "fullbody:custom@63",
+    "fullbody:custom@69",
+    "fullbody:custom@75",
+    "fullbody:custom@81",
+    "fullbody:custom@89"
+   ]
+  },
+  {
+   "sample": "sample_04.json",
+   "variant": "fall_slow",
+   "seed": 101,
+   "npz": "kimodo_v1/kimodo_v1_01.npz",
+   "prompt": "A person gets violently knocked off their feet by a huge blow from the front, flies backward through the air, and lands on the back on the ground. | A person lies flat on the back on the floor, face up, both legs resting straight on the floor, completely motionless.",
+   "segments": [
+    {
+     "label": "knocked_back",
+     "prompt": "A person gets violently knocked off their feet by a huge blow from the front, flies backward through the air, and lands on the back on the ground.",
+     "duration": 1.5,
+     "start": 0,
+     "end": 45
+    },
+    {
+     "label": "lie_still",
+     "prompt": "A person lies flat on the back on the floor, face up, both legs resting straight on the floor, completely motionless.",
+     "duration": 1.5,
+     "start": 45,
+     "end": 90
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@6",
+    "fullbody:custom@17",
+    "fullbody:custom@27",
+    "fullbody:custom@33",
+    "fullbody:custom@39",
+    "fullbody:custom@51",
+    "fullbody:custom@57",
+    "fullbody:custom@63",
+    "fullbody:custom@69",
+    "fullbody:custom@75",
+    "fullbody:custom@81",
+    "fullbody:custom@89"
+   ]
+  },
+  {
+   "sample": "sample_05.json",
+   "variant": "fall_slow",
+   "seed": 101,
+   "npz": "kimodo_v1/kimodo_v1_02.npz",
+   "prompt": "A person gets violently knocked off their feet by a huge blow from the front, flies backward through the air, and lands on the back on the ground. | A person lies flat on the back on the floor, face up, both legs resting straight on the floor, completely motionless.",
+   "segments": [
+    {
+     "label": "knocked_back",
+     "prompt": "A person gets violently knocked off their feet by a huge blow from the front, flies backward through the air, and lands on the back on the ground.",
+     "duration": 1.5,
+     "start": 0,
+     "end": 45
+    },
+    {
+     "label": "lie_still",
+     "prompt": "A person lies flat on the back on the floor, face up, both legs resting straight on the floor, completely motionless.",
+     "duration": 1.5,
+     "start": 45,
+     "end": 90
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@6",
+    "fullbody:custom@17",
+    "fullbody:custom@27",
+    "fullbody:custom@33",
+    "fullbody:custom@39",
+    "fullbody:custom@51",
+    "fullbody:custom@57",
+    "fullbody:custom@63",
+    "fullbody:custom@69",
+    "fullbody:custom@75",
+    "fullbody:custom@81",
+    "fullbody:custom@89"
+   ]
+  }
+ ]
+}

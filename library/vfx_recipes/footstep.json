@@ -1,0 +1,9 @@
+{
+  "beat": "脚步：走、跑循环里每只脚落地的那一帧（循环动作每圈都会触发，所以要很轻）",
+  "note": "极轻：落地那只脚下几粒元素火花，加一个脚步声挂点（asset 留空时跳过，由游戏按地面材质填）。不打光、不动镜头和后期；一圈里只放落脚帧，不放别的节点。",
+  "default_attach": "LeftFoot",
+  "effects": [
+    {"template": "particle_burst", "attach": "$attach", "params": {"layers": ["sparks"], "count": 6, "scale": 0.35, "lifetime": 0.25, "spread": 60, "intensity": 0.4}},
+    {"template": "sound", "attach": "$attach", "params": {"asset": "", "volume": 0.5}}
+  ]
+}

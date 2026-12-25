@@ -1,0 +1,252 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "seed": 0,
+ "n": 6,
+ "duration": 2.6,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "variant": "full",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_00.npz",
+   "prompt": "A person raises both arms together straight up high above the head, leaning back slightly to gather power. | A person slams both arms down in front with great force, lunging forward and bending at the waist, then stops abruptly. | A person slowly straightens up, lowers the arms to the sides and stands upright.",
+   "segments": [
+    {
+     "label": "raise",
+     "prompt": "A person raises both arms together straight up high above the head, leaning back slightly to gather power.",
+     "duration": 0.9,
+     "start": 0,
+     "end": 27
+    },
+    {
+     "label": "chop",
+     "prompt": "A person slams both arms down in front with great force, lunging forward and bending at the waist, then stops abruptly.",
+     "duration": 0.8,
+     "start": 27,
+     "end": 51
+    },
+    {
+     "label": "recover",
+     "prompt": "A person slowly straightens up, lowers the arms to the sides and stands upright.",
+     "duration": 0.9,
+     "start": 51,
+     "end": 78
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@10",
+    "fullbody:custom@19",
+    "fullbody:custom@33",
+    "fullbody:custom@38",
+    "fullbody:custom@39",
+    "fullbody:custom@44",
+    "fullbody:custom@64",
+    "fullbody:idle@77"
+   ]
+  },
+  {
+   "sample": "sample_01.json",
+   "variant": "full",
+   "seed": 0,
+   "npz": "kimodo_v0/kimodo_v0_01.npz",
+   "prompt": "A person raises both arms together straight up high above the head, leaning back slightly to gather power. | A person slams both arms down in front with great force, lunging forward and bending at the waist, then stops abruptly. | A person slowly straightens up, lowers the arms to the sides and stands upright.",
+   "segments": [
+    {
+     "label": "raise",
+     "prompt": "A person raises both arms together straight up high above the head, leaning back slightly to gather power.",
+     "duration": 0.9,
+     "start": 0,
+     "end": 27
+    },
+    {
+     "label": "chop",
+     "prompt": "A person slams both arms down in front with great force, lunging forward and bending at the waist, then stops abruptly.",
+     "duration": 0.8,
+     "start": 27,
+     "end": 51
+    },
+    {
+     "label": "recover",
+     "prompt": "A person slowly straightens up, lowers the arms to the sides and stands upright.",
+     "duration": 0.9,
+     "start": 51,
+     "end": 78
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@10",
+    "fullbody:custom@19",
+    "fullbody:custom@33",
+    "fullbody:custom@38",
+    "fullbody:custom@39",
+    "fullbody:custom@44",
+    "fullbody:custom@64",
+    "fullbody:idle@77"
+   ]
+  },
+  {
+   "sample": "sample_02.json",
+   "variant": "sharp_drop",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_00.npz",
+   "prompt": "A person lifts both hands from the waist up over the head and stretches tall, holding them there. | A person brings both arms down hard and fast in a big vertical chop in front of the body, stepping forward with the left foot. | A person rises from the lunge and returns to a relaxed stand.",
+   "segments": [
+    {
+     "label": "raise",
+     "prompt": "A person lifts both hands from the waist up over the head and stretches tall, holding them there.",
+     "duration": 0.9,
+     "start": 0,
+     "end": 27
+    },
+    {
+     "label": "chop",
+     "prompt": "A person brings both arms down hard and fast in a big vertical chop in front of the body, stepping forward with the left foot.",
+     "duration": 0.8,
+     "start": 27,
+     "end": 51
+    },
+    {
+     "label": "recover",
+     "prompt": "A person rises from the lunge and returns to a relaxed stand.",
+     "duration": 0.9,
+     "start": 51,
+     "end": 78
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@10",
+    "fullbody:custom@20",
+    "fullbody:custom@34",
+    "fullbody:custom@38",
+    "fullbody:custom@39",
+    "fullbody:custom@44",
+    "fullbody:custom@63",
+    "fullbody:idle@77"
+   ]
+  },
+  {
+   "sample": "sample_03.json",
+   "variant": "sharp_drop",
+   "seed": 1,
+   "npz": "kimodo_v1/kimodo_v1_01.npz",
+   "prompt": "A person lifts both hands from the waist up over the head and stretches tall, holding them there. | A person brings both arms down hard and fast in a big vertical chop in front of the body, stepping forward with the left foot. | A person rises from the lunge and returns to a relaxed stand.",
+   "segments": [
+    {
+     "label": "raise",
+     "prompt": "A person lifts both hands from the waist up over the head and stretches tall, holding them there.",
+     "duration": 0.9,
+     "start": 0,
+     "end": 27
+    },
+    {
+     "label": "chop",
+     "prompt": "A person brings both arms down hard and fast in a big vertical chop in front of the body, stepping forward with the left foot.",
+     "duration": 0.8,
+     "start": 27,
+     "end": 51
+    },
+    {
+     "label": "recover",
+     "prompt": "A person rises from the lunge and returns to a relaxed stand.",
+     "duration": 0.9,
+     "start": 51,
+     "end": 78
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@10",
+    "fullbody:custom@20",
+    "fullbody:custom@34",
+    "fullbody:custom@38",
+    "fullbody:custom@39",
+    "fullbody:custom@44",
+    "fullbody:custom@63",
+    "fullbody:idle@77"
+   ]
+  },
+  {
+   "sample": "sample_04.json",
+   "variant": "free_recover",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_00.npz",
+   "prompt": "A person raises both arms together straight up high above the head, leaning back slightly to gather power. | A person slams both arms down in front with great force, lunging forward and bending at the waist, then stops abruptly. | A person slowly straightens up, lowers the arms to the sides and stands upright.",
+   "segments": [
+    {
+     "label": "raise",
+     "prompt": "A person raises both arms together straight up high above the head, leaning back slightly to gather power.",
+     "duration": 0.9,
+     "start": 0,
+     "end": 27
+    },
+    {
+     "label": "chop",
+     "prompt": "A person slams both arms down in front with great force, lunging forward and bending at the waist, then stops abruptly.",
+     "duration": 0.8,
+     "start": 27,
+     "end": 51
+    },
+    {
+     "label": "recover",
+     "prompt": "A person slowly straightens up, lowers the arms to the sides and stands upright.",
+     "duration": 0.9,
+     "start": 51,
+     "end": 78
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@10",
+    "fullbody:custom@20",
+    "fullbody:custom@33",
+    "fullbody:custom@39",
+    "fullbody:custom@40",
+    "fullbody:custom@45",
+    "fullbody:idle@77"
+   ]
+  },
+  {
+   "sample": "sample_05.json",
+   "variant": "free_recover",
+   "seed": 2,
+   "npz": "kimodo_v2/kimodo_v2_01.npz",
+   "prompt": "A person raises both arms together straight up high above the head, leaning back slightly to gather power. | A person slams both arms down in front with great force, lunging forward and bending at the waist, then stops abruptly. | A person slowly straightens up, lowers the arms to the sides and stands upright.",
+   "segments": [
+    {
+     "label": "raise",
+     "prompt": "A person raises both arms together straight up high above the head, leaning back slightly to gather power.",
+     "duration": 0.9,
+     "start": 0,
+     "end": 27
+    },
+    {
+     "label": "chop",
+     "prompt": "A person slams both arms down in front with great force, lunging forward and bending at the waist, then stops abruptly.",
+     "duration": 0.8,
+     "start": 27,
+     "end": 51
+    },
+    {
+     "label": "recover",
+     "prompt": "A person slowly straightens up, lowers the arms to the sides and stands upright.",
+     "duration": 0.9,
+     "start": 51,
+     "end": 78
+    }
+   ],
+   "constraints": [
+    "fullbody:idle@0",
+    "fullbody:custom@10",
+    "fullbody:custom@20",
+    "fullbody:custom@33",
+    "fullbody:custom@39",
+    "fullbody:custom@40",
+    "fullbody:custom@45",
+    "fullbody:idle@77"
+   ]
+  }
+ ]
+}

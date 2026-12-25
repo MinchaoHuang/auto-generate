@@ -1,0 +1,240 @@
+{
+  "clip": "e2e_earth_pillars",
+  "category": "combat",
+  "request": "沉下身子蓄力，双手从身侧低处猛地往上一抬，召唤出一圈石柱",
+  "text": "双手上抬召唤石柱：屈膝下沉、双臂低垂在身体两侧蓄力，随后蹬腿起身、双臂同时从低处猛地抬到头的高度以上、急停，再放下站好",
+  "router_hint": "kimodo",
+  "fps": 30,
+  "frames": 75,
+  "start_pose": "idle_default",
+  "end_pose": "idle_default",
+  "n_candidates": 6,
+  "test_bodies": [
+    "Masculine",
+    "Feminine",
+    "Block"
+  ],
+  "kimodo": {
+    "keyposes": [
+      {
+        "frame": 0,
+        "pose": "idle"
+      },
+      {
+        "frame": 37,
+        "pose": {
+          "Chest": [
+            0,
+            1,
+            -0.06
+          ],
+          "Head": [
+            0,
+            1,
+            0
+          ],
+          "LeftArm": [
+            0.6,
+            0.5,
+            0.6
+          ],
+          "LeftForeArm": [
+            0.35,
+            0.9,
+            0.25
+          ],
+          "RightArm": [
+            -0.6,
+            0.5,
+            0.6
+          ],
+          "RightForeArm": [
+            -0.35,
+            0.9,
+            0.25
+          ]
+        }
+      },
+      {
+        "frame": 74,
+        "pose": "idle"
+      }
+    ],
+    "variants": [
+      {
+        "label": "rise_fullbody",
+        "n": 2,
+        "keyposes": [
+          {
+            "frame": 0,
+            "pose": "idle"
+          },
+          {
+            "frame": 37,
+            "pose": {
+              "Chest": [
+                0,
+                1,
+                -0.06
+              ],
+              "Head": [
+                0,
+                1,
+                0
+              ],
+              "LeftArm": [
+                0.6,
+                0.5,
+                0.6
+              ],
+              "LeftForeArm": [
+                0.35,
+                0.9,
+                0.25
+              ],
+              "RightArm": [
+                -0.6,
+                0.5,
+                0.6
+              ],
+              "RightForeArm": [
+                -0.35,
+                0.9,
+                0.25
+              ]
+            }
+          },
+          {
+            "frame": 74,
+            "pose": "idle"
+          }
+        ],
+        "segments": [
+          {
+            "label": "windup",
+            "duration": 0.7,
+            "prompt": "A person bends both knees and sinks the body low, letting both arms hang down beside the thighs with open palms."
+          },
+          {
+            "label": "lift",
+            "duration": 0.9,
+            "prompt": "A person pushes up through the legs and heaves both arms upward from beside the thighs in one explosive motion, stopping sharply with both hands raised wide above shoulder height."
+          },
+          {
+            "label": "recover",
+            "duration": 0.9,
+            "prompt": "A person lowers both arms slowly to the sides and stands relaxed."
+          }
+        ]
+      },
+      {
+        "label": "heave_hands",
+        "n": 2,
+        "keyposes": [
+          {
+            "frame": 0,
+            "pose": "idle"
+          },
+          {
+            "frame": 39,
+            "pose": {
+              "Chest": [
+                0,
+                1,
+                -0.06
+              ],
+              "Head": [
+                0,
+                1,
+                0
+              ],
+              "LeftArm": [
+                0.6,
+                0.5,
+                0.6
+              ],
+              "LeftForeArm": [
+                0.35,
+                0.9,
+                0.25
+              ],
+              "RightArm": [
+                -0.6,
+                0.5,
+                0.6
+              ],
+              "RightForeArm": [
+                -0.35,
+                0.9,
+                0.25
+              ]
+            },
+            "mode": "hands"
+          }
+        ],
+        "segments": [
+          {
+            "label": "windup",
+            "duration": 0.6,
+            "prompt": "A person drops into a low stance with the feet planted wide and reaches both hands down outside the knees."
+          },
+          {
+            "label": "lift",
+            "duration": 0.9,
+            "prompt": "A person stands up fast and swings both arms up together, palms facing up, as if tearing something very heavy out of the ground."
+          },
+          {
+            "label": "recover",
+            "duration": 1.0,
+            "prompt": "A person holds both arms raised for a moment, then lets them sink and stands at ease."
+          }
+        ]
+      },
+      {
+        "label": "squat_text",
+        "n": 2,
+        "keyposes": [
+          {
+            "frame": 0,
+            "pose": "idle"
+          }
+        ],
+        "segments": [
+          {
+            "label": "windup",
+            "duration": 0.7,
+            "prompt": "A person squats down with a straight back and both hands low at the sides, gathering strength."
+          },
+          {
+            "label": "lift",
+            "duration": 0.8,
+            "prompt": "A person stays in a wide, bent-knee stance and throws both open hands forcefully upward from hip level to above the head."
+          },
+          {
+            "label": "recover",
+            "duration": 1.0,
+            "prompt": "A person straightens the legs, brings both arms down and returns to a neutral standing pose."
+          }
+        ]
+      }
+    ],
+    "segments": [
+      {
+        "label": "windup",
+        "duration": 0.7,
+        "prompt": "A person bends both knees and sinks the body low, letting both arms hang down beside the thighs with open palms."
+      },
+      {
+        "label": "lift",
+        "duration": 0.9,
+        "prompt": "A person pushes up through the legs and heaves both arms upward from beside the thighs in one explosive motion, stopping sharply with both hands raised wide above shoulder height."
+      },
+      {
+        "label": "recover",
+        "duration": 0.9,
+        "prompt": "A person lowers both arms slowly to the sides and stands relaxed."
+      }
+    ]
+  },
+  "note": "抬手姿势约束只放在已经蹬腿站直的帧（第 37 / 39 帧），下蹲帧不约束；第三种说法保持屈膝，所以只约束第 0 帧。抬手姿势两手比肩宽，避免贴头。contacts 不写，由硬指标自动判断触地段"
+}

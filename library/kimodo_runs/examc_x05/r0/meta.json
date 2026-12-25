@@ -1,0 +1,56 @@
+{
+ "model": "Kimodo-SOMA-RP-v1.2",
+ "seed": 0,
+ "n": 6,
+ "duration": 4.0,
+ "samples": [
+  {
+   "sample": "sample_00.json",
+   "variant": "default",
+   "seed": 0,
+   "npz": "kimodo/kimodo_00.npz",
+   "prompt": "A person jogs forward at a steady pace with light, springy steps, the torso leaning slightly forward and bent arms swinging naturally.",
+   "constraints": []
+  },
+  {
+   "sample": "sample_01.json",
+   "variant": "default",
+   "seed": 0,
+   "npz": "kimodo/kimodo_01.npz",
+   "prompt": "A person jogs forward at a steady pace with light, springy steps, the torso leaning slightly forward and bent arms swinging naturally.",
+   "constraints": []
+  },
+  {
+   "sample": "sample_02.json",
+   "variant": "default",
+   "seed": 0,
+   "npz": "kimodo/kimodo_02.npz",
+   "prompt": "A person jogs forward at a steady pace with light, springy steps, the torso leaning slightly forward and bent arms swinging naturally.",
+   "constraints": []
+  },
+  {
+   "sample": "sample_03.json",
+   "variant": "default",
+   "seed": 0,
+   "npz": "kimodo/kimodo_03.npz",
+   "prompt": "A person jogs forward at a steady pace with light, springy steps, the torso leaning slightly forward and bent arms swinging naturally.",
+   "constraints": []
+  },
+  {
+   "sample": "sample_04.json",
+   "variant": "default",
+   "seed": 0,
+   "npz": "kimodo/kimodo_04.npz",
+   "prompt": "A person jogs forward at a steady pace with light, springy steps, the torso leaning slightly forward and bent arms swinging naturally.",
+   "constraints": []
+  },
+  {
+   "sample": "sample_05.json",
+   "variant": "default",
+   "seed": 0,
+   "npz": "kimodo/kimodo_05.npz",
+   "prompt": "A person jogs forward at a steady pace with light, springy steps, the torso leaning slightly forward and bent arms swinging naturally.",
+   "constraints": []
+  }
+ ]
+}
