@@ -693,8 +693,14 @@ local function footPlant(character: Model, humanoid: Humanoid, p: any, made: { a
 			from = Vector3.zero, s = 0 })
 	end
 	local drop = 0
+	local first = true
 	stats.steps = 0
 	return function(dt: number, ctx)
+		-- 动作切入时站着不动的脚：锁在它现在的位置，权重直接给满（目标就是当前姿势，不会跳）。
+		-- 权重慢慢加的话，前 3 帧脚会被新动作拖走 0.1 stud 再拉回来（2026-12-26 逐帧量到）
+		local v0 = root.AssemblyLinearVelocity
+		local standing = first and Vector3.new(v0.X, 0, v0.Z).Magnitude < 1
+		first = false
 		local wantDrop = 0
 		local refHit = groundCast(root.Position, Vector3.new(0, -(humanoid.HipHeight + root.Size.Y) * 1.5 - 1, 0), rayParams)
 		local refY = refHit and refHit.Position.Y or -math.huge
@@ -714,6 +720,13 @@ local function footPlant(character: Model, humanoid: Humanoid, p: any, made: { a
 			end
 			local v = leg.prev and Vector3.new(pos.X - leg.prev.X, 0, pos.Z - leg.prev.Z).Magnitude / math.max(dt, 1e-3) or 0
 			leg.prev = pos
+			if standing and hit and h < snapNow then
+				local now = leg.foot.Position
+				if lowestY(leg.foot.CFrame, leg.foot.Size) - hit.Position.Y < snapNow then
+					leg.mode, leg.w, leg.groundY = "locked", 1, hit.Position.Y
+					leg.lock = Vector3.new(now.X, leg.groundY + pivotAboveSole, now.Z)
+				end
+			end
 			if not ctx.alive and leg.mode ~= "stepping" then
 				leg.mode = "free" -- 正在补的那一步走完再松开
 			elseif leg.mode == "free" then
