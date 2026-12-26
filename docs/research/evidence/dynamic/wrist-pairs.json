@@ -1,0 +1,4849 @@
+{
+  "summary": {
+    "n": 120,
+    "eligible": 120,
+    "hard_withheld": 44,
+    "unchanged_failures": 44,
+    "localized": {
+      "old": 107,
+      "new": 115
+    },
+    "baseline_alerts": {
+      "old": 9,
+      "new": 9
+    },
+    "extra_alerts": {
+      "old": 0,
+      "new": 0
+    },
+    "gained": 8,
+    "lost": 0,
+    "proposed": 9,
+    "correct": 9,
+    "median_deg": 0.07676243701157213,
+    "max_deg": 0.46577439888549443,
+    "skipped": {
+      "折返幅度不在 20–120° 内，或周边手腕姿势不稳定": 49,
+      "原有硬检查错误仍在，撤回建议": 44,
+      "没有待复核事件": 5,
+      "多处或相邻事件需分开复核": 5,
+      "邻近手臂或躯干快速运动，需人工判断动作意图": 6,
+      "两侧各需两帧参照，采样率至少 24 fps": 2
+    }
+  },
+  "by_angle": {
+    "20": {
+      "n": 40,
+      "eligible": 40,
+      "hard_withheld": 2,
+      "unchanged_failures": 2,
+      "localized": {
+        "old": 33,
+        "new": 38
+      },
+      "baseline_alerts": {
+        "old": 4,
+        "new": 4
+      },
+      "extra_alerts": {
+        "old": 0,
+        "new": 0
+      },
+      "gained": 5,
+      "lost": 0,
+      "proposed": 0,
+      "correct": 0,
+      "median_deg": null,
+      "max_deg": null,
+      "skipped": {
+        "折返幅度不在 20–120° 内，或周边手腕姿势不稳定": 32,
+        "没有待复核事件": 2,
+        "多处或相邻事件需分开复核": 2,
+        "邻近手臂或躯干快速运动，需人工判断动作意图": 1,
+        "两侧各需两帧参照，采样率至少 24 fps": 1,
+        "原有硬检查错误仍在，撤回建议": 2
+      }
+    },
+    "25": {
+      "n": 40,
+      "eligible": 40,
+      "hard_withheld": 21,
+      "unchanged_failures": 21,
+      "localized": {
+        "old": 37,
+        "new": 38
+      },
+      "baseline_alerts": {
+        "old": 3,
+        "new": 3
+      },
+      "extra_alerts": {
+        "old": 0,
+        "new": 0
+      },
+      "gained": 1,
+      "lost": 0,
+      "proposed": 6,
+      "correct": 6,
+      "median_deg": 0.10540615908021687,
+      "max_deg": 0.290656202497148,
+      "skipped": {
+        "原有硬检查错误仍在，撤回建议": 21,
+        "折返幅度不在 20–120° 内，或周边手腕姿势不稳定": 7,
+        "没有待复核事件": 2,
+        "多处或相邻事件需分开复核": 2,
+        "邻近手臂或躯干快速运动，需人工判断动作意图": 2
+      }
+    },
+    "35": {
+      "n": 40,
+      "eligible": 40,
+      "hard_withheld": 21,
+      "unchanged_failures": 21,
+      "localized": {
+        "old": 37,
+        "new": 39
+      },
+      "baseline_alerts": {
+        "old": 2,
+        "new": 2
+      },
+      "extra_alerts": {
+        "old": 0,
+        "new": 0
+      },
+      "gained": 2,
+      "lost": 0,
+      "proposed": 3,
+      "correct": 3,
+      "median_deg": 0.07676243701157213,
+      "max_deg": 0.46577439888549443,
+      "skipped": {
+        "原有硬检查错误仍在，撤回建议": 21,
+        "折返幅度不在 20–120° 内，或周边手腕姿势不稳定": 10,
+        "没有待复核事件": 1,
+        "多处或相邻事件需分开复核": 1,
+        "两侧各需两帧参照，采样率至少 24 fps": 1,
+        "邻近手臂或躯干快速运动，需人工判断动作意图": 3
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "examc_x01_r0_c0",
+      "task": 1,
+      "joint": "LeftHand",
+      "frame": 110,
+      "axis": "Y",
+      "degrees": -20,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "折返幅度不在 20–120° 内，或周边手腕姿势不稳定"
+      ],
+      "proposed": false,
+      "sha256": "1c2f1c9a6e40274629f8b22dd73403d5ce2bc635f56160b2e981686d62e38996"
+    },
+    {
+      "id": "examc_x01_r0_c1",
+      "task": 1,
+      "joint": "RightHand",
+      "frame": 130,
+      "axis": "Z",
+      "degrees": 20,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "折返幅度不在 20–120° 内，或周边手腕姿势不稳定"
+      ],
+      "proposed": false,
+      "sha256": "988fc400cab0e12c2b524f2cee754d679f8341da6f18ce952d6c2e4dfad1b0e5"
+    },
+    {
+      "id": "examc_x01_r0_c2",
+      "task": 1,
+      "joint": "LeftHand",
+      "frame": 116,
+      "axis": "X",
+      "degrees": -25,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "原有硬检查错误仍在，撤回建议"
+      ],
+      "hard_before": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            18,
+            30
+          ],
+          "detail": "LeftFoot 有 13 帧穿地，最深 0.083 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            3,
+            134
+          ],
+          "detail": "RightFoot 有 88 帧穿地，最深 0.079 stud",
+          "severity": "error"
+        }
+      ],
+      "hard_after": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            18,
+            30
+          ],
+          "detail": "LeftFoot 有 13 帧穿地，最深 0.083 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            3,
+            134
+          ],
+          "detail": "RightFoot 有 88 帧穿地，最深 0.079 stud",
+          "severity": "error"
+        }
+      ],
+      "proposed": false,
+      "sha256": "b8a7ae72d138b5fc973c1034578aba29d864c522465a0f6d6db4e3441e06d611"
+    },
+    {
+      "id": "examc_x01_r0_c3",
+      "task": 1,
+      "joint": "RightHand",
+      "frame": 28,
+      "axis": "Y",
+      "degrees": 25,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [],
+      "hard_before": [],
+      "hard_after": [],
+      "proposed": true,
+      "correct_target": true,
+      "residual_deg": 0.03601927545357152,
+      "sha256": "acc989e8eb8fe6a852d2a27c65470e6f621dc33bba555cfad6fee4766df88a99"
+    },
+    {
+      "id": "examc_x01_r0_c4",
+      "task": 1,
+      "joint": "LeftHand",
+      "frame": 33,
+      "axis": "Z",
+      "degrees": -35,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "原有硬检查错误仍在，撤回建议"
+      ],
+      "hard_before": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            10,
+            102
+          ],
+          "detail": "LeftFoot 有 55 帧穿地，最深 0.084 stud",
+          "severity": "error"
+        }
+      ],
+      "hard_after": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            10,
+            102
+          ],
+          "detail": "LeftFoot 有 55 帧穿地，最深 0.084 stud",
+          "severity": "error"
+        }
+      ],
+      "proposed": false,
+      "sha256": "5e0571343831e0ce7de6fc14f514ae7342b58ffae6598c224789d13fe5f2722e"
+    },
+    {
+      "id": "examc_x01_r0_c5",
+      "task": 1,
+      "joint": "RightHand",
+      "frame": 30,
+      "axis": "X",
+      "degrees": 35,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "原有硬检查错误仍在，撤回建议"
+      ],
+      "hard_before": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            11,
+            121
+          ],
+          "detail": "LeftFoot 有 52 帧穿地，最深 0.092 stud",
+          "severity": "error"
+        }
+      ],
+      "hard_after": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            11,
+            121
+          ],
+          "detail": "LeftFoot 有 52 帧穿地，最深 0.092 stud",
+          "severity": "error"
+        }
+      ],
+      "proposed": false,
+      "sha256": "647f187a0ae7aaf5d67f9e453156b85788ecadbc191cd8a6dd65c4ef5e5dea52"
+    },
+    {
+      "id": "examc_x02_r0_c0",
+      "task": 2,
+      "joint": "LeftHand",
+      "frame": 129,
+      "axis": "Z",
+      "degrees": 20,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "折返幅度不在 20–120° 内，或周边手腕姿势不稳定"
+      ],
+      "proposed": false,
+      "sha256": "ee3eee39559d7bc256f57ac22267173c6070aff15ac021242a861b6196f1a540"
+    },
+    {
+      "id": "examc_x02_r0_c1",
+      "task": 2,
+      "joint": "RightHand",
+      "frame": 142,
+      "axis": "X",
+      "degrees": -20,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "折返幅度不在 20–120° 内，或周边手腕姿势不稳定"
+      ],
+      "proposed": false,
+      "sha256": "a7ac58e89a314e85f79ef36e056e891e92e121610892720e0bb5b841ab3bf9e6"
+    },
+    {
+      "id": "examc_x02_r0_c2",
+      "task": 2,
+      "joint": "LeftHand",
+      "frame": 15,
+      "axis": "Y",
+      "degrees": 25,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "原有硬检查错误仍在，撤回建议"
+      ],
+      "hard_before": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            0,
+            133
+          ],
+          "detail": "LeftFoot 有 68 帧穿地，最深 0.180 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            0,
+            147
+          ],
+          "detail": "RightFoot 有 77 帧穿地，最深 0.260 stud",
+          "severity": "error"
+        }
+      ],
+      "hard_after": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            0,
+            133
+          ],
+          "detail": "LeftFoot 有 68 帧穿地，最深 0.180 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            0,
+            147
+          ],
+          "detail": "RightFoot 有 77 帧穿地，最深 0.260 stud",
+          "severity": "error"
+        }
+      ],
+      "proposed": false,
+      "sha256": "84055cf4b8e3e09fda67925bcb9746068f6b583b47b0a78018de891103fb3655"
+    },
+    {
+      "id": "examc_x02_r0_c3",
+      "task": 2,
+      "joint": "RightHand",
+      "frame": 146,
+      "axis": "Z",
+      "degrees": -25,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "原有硬检查错误仍在，撤回建议"
+      ],
+      "hard_before": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            0,
+            149
+          ],
+          "detail": "LeftFoot 有 100 帧穿地，最深 0.301 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            2,
+            149
+          ],
+          "detail": "RightFoot 有 72 帧穿地，最深 0.191 stud",
+          "severity": "error"
+        }
+      ],
+      "hard_after": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            0,
+            149
+          ],
+          "detail": "LeftFoot 有 100 帧穿地，最深 0.301 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            2,
+            149
+          ],
+          "detail": "RightFoot 有 72 帧穿地，最深 0.191 stud",
+          "severity": "error"
+        }
+      ],
+      "proposed": false,
+      "sha256": "06ea768d1842e97196d158a04254529504fdaaf51041cf3f54d6bfb8d26f143a"
+    },
+    {
+      "id": "examc_x02_r0_c4",
+      "task": 2,
+      "joint": "LeftHand",
+      "frame": 126,
+      "axis": "X",
+      "degrees": 35,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "原有硬检查错误仍在，撤回建议"
+      ],
+      "hard_before": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            1,
+            148
+          ],
+          "detail": "LeftFoot 有 101 帧穿地，最深 0.235 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            1,
+            149
+          ],
+          "detail": "RightFoot 有 75 帧穿地，最深 0.224 stud",
+          "severity": "error"
+        }
+      ],
+      "hard_after": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            1,
+            148
+          ],
+          "detail": "LeftFoot 有 101 帧穿地，最深 0.235 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            1,
+            149
+          ],
+          "detail": "RightFoot 有 75 帧穿地，最深 0.224 stud",
+          "severity": "error"
+        }
+      ],
+      "proposed": false,
+      "sha256": "dd12acb3d5899248eb0994533ebb68b03fd51c1ecb700ed81a63dcdcd97d5d94"
+    },
+    {
+      "id": "examc_x02_r0_c5",
+      "task": 2,
+      "joint": "RightHand",
+      "frame": 86,
+      "axis": "Y",
+      "degrees": -35,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "原有硬检查错误仍在，撤回建议"
+      ],
+      "hard_before": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            14,
+            135
+          ],
+          "detail": "LeftFoot 有 45 帧穿地，最深 0.197 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            0,
+            142
+          ],
+          "detail": "RightFoot 有 58 帧穿地，最深 0.193 stud",
+          "severity": "error"
+        }
+      ],
+      "hard_after": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            14,
+            135
+          ],
+          "detail": "LeftFoot 有 45 帧穿地，最深 0.197 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            0,
+            142
+          ],
+          "detail": "RightFoot 有 58 帧穿地，最深 0.193 stud",
+          "severity": "error"
+        }
+      ],
+      "proposed": false,
+      "sha256": "73642491c0d4d257f70a2c0c7bf77123d4f50f922f9470972f83a5c6c8e05766"
+    },
+    {
+      "id": "examc_x03_r0_c0",
+      "task": 3,
+      "joint": "LeftHand",
+      "frame": 35,
+      "axis": "X",
+      "degrees": -20,
+      "old": {
+        "base": [],
+        "localized": false,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "折返幅度不在 20–120° 内，或周边手腕姿势不稳定"
+      ],
+      "proposed": false,
+      "sha256": "5e6028af6a76ebe50d8a9d767a3b2ebc6f5734d5c806963b0b65d11b72b6039f"
+    },
+    {
+      "id": "examc_x03_r0_c1",
+      "task": 3,
+      "joint": "RightHand",
+      "frame": 48,
+      "axis": "Y",
+      "degrees": 20,
+      "old": {
+        "base": [],
+        "localized": false,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": false,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "没有待复核事件"
+      ],
+      "proposed": false,
+      "sha256": "2a2db3bd8a88b9427e57b34f5dd33fb53a08ae944c5c13c997fd7144bde0ab10"
+    },
+    {
+      "id": "examc_x03_r0_c2",
+      "task": 3,
+      "joint": "LeftHand",
+      "frame": 62,
+      "axis": "Z",
+      "degrees": -25,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "折返幅度不在 20–120° 内，或周边手腕姿势不稳定"
+      ],
+      "proposed": false,
+      "sha256": "92216694d3dae04e2e1b3f1176606a98e6ea9af49f8de13a10d1801644001a1e"
+    },
+    {
+      "id": "examc_x03_r0_c3",
+      "task": 3,
+      "joint": "RightHand",
+      "frame": 76,
+      "axis": "X",
+      "degrees": 25,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "原有硬检查错误仍在，撤回建议"
+      ],
+      "hard_before": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            19,
+            88
+          ],
+          "detail": "LeftFoot 有 52 帧穿地，最深 0.985 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            0,
+            89
+          ],
+          "detail": "RightFoot 有 79 帧穿地，最深 0.716 stud",
+          "severity": "error"
+        }
+      ],
+      "hard_after": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            19,
+            88
+          ],
+          "detail": "LeftFoot 有 52 帧穿地，最深 0.985 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            0,
+            89
+          ],
+          "detail": "RightFoot 有 79 帧穿地，最深 0.716 stud",
+          "severity": "error"
+        }
+      ],
+      "proposed": false,
+      "sha256": "2888059b304ac0bb613428478663d816ca198afe16eca5d7c63e0e6a11d3e953"
+    },
+    {
+      "id": "examc_x03_r0_c4",
+      "task": 3,
+      "joint": "LeftHand",
+      "frame": 69,
+      "axis": "Y",
+      "degrees": -35,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "原有硬检查错误仍在，撤回建议"
+      ],
+      "hard_before": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            30,
+            67
+          ],
+          "detail": "LeftFoot 有 24 帧穿地，最深 0.738 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            9,
+            72
+          ],
+          "detail": "RightFoot 有 56 帧穿地，最深 0.477 stud",
+          "severity": "error"
+        }
+      ],
+      "hard_after": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            30,
+            67
+          ],
+          "detail": "LeftFoot 有 24 帧穿地，最深 0.738 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            9,
+            72
+          ],
+          "detail": "RightFoot 有 56 帧穿地，最深 0.477 stud",
+          "severity": "error"
+        }
+      ],
+      "proposed": false,
+      "sha256": "06a77d21b6b6901811fade3ce8807b29fcc9ff678a0120489da63d37036d0e35"
+    },
+    {
+      "id": "examc_x03_r0_c5",
+      "task": 3,
+      "joint": "RightHand",
+      "frame": 26,
+      "axis": "Z",
+      "degrees": 35,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "折返幅度不在 20–120° 内，或周边手腕姿势不稳定"
+      ],
+      "proposed": false,
+      "sha256": "2dfed0953674a115f89c22bc39c40c1cd664647f3eb09f3811d4edc51f820137"
+    },
+    {
+      "id": "examc_x04_r0_c0",
+      "task": 4,
+      "joint": "LeftHand",
+      "frame": 77,
+      "axis": "Y",
+      "degrees": 20,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "折返幅度不在 20–120° 内，或周边手腕姿势不稳定"
+      ],
+      "proposed": false,
+      "sha256": "9635b533b4a2ef9a376dda03a4cf33285d6c5cf000c35f6e3db8ad5c9210bcaa"
+    },
+    {
+      "id": "examc_x04_r0_c1",
+      "task": 4,
+      "joint": "RightHand",
+      "frame": 151,
+      "axis": "Z",
+      "degrees": -20,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "折返幅度不在 20–120° 内，或周边手腕姿势不稳定"
+      ],
+      "proposed": false,
+      "sha256": "072848fffce9c23ff2e2d31fd149236422688c7f362568228c9285c2151e1702"
+    },
+    {
+      "id": "examc_x04_r0_c2",
+      "task": 4,
+      "joint": "LeftHand",
+      "frame": 101,
+      "axis": "X",
+      "degrees": 25,
+      "old": {
+        "base": [],
+        "localized": false,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": false,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "没有待复核事件"
+      ],
+      "proposed": false,
+      "sha256": "ff9cacf465b628f0047846ae92f52157b775127e4756adfb23ea66f5ac5b4016"
+    },
+    {
+      "id": "examc_x04_r0_c3",
+      "task": 4,
+      "joint": "RightHand",
+      "frame": 136,
+      "axis": "Y",
+      "degrees": -25,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "原有硬检查错误仍在，撤回建议"
+      ],
+      "hard_before": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            36,
+            164
+          ],
+          "detail": "LeftFoot 有 34 帧穿地，最深 0.061 stud",
+          "severity": "error"
+        }
+      ],
+      "hard_after": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            36,
+            164
+          ],
+          "detail": "LeftFoot 有 34 帧穿地，最深 0.061 stud",
+          "severity": "error"
+        }
+      ],
+      "proposed": false,
+      "sha256": "32772ef51cc68ed786bfdb344993534bd7766f7512c9c748aaf6bed9d984b9d6"
+    },
+    {
+      "id": "examc_x04_r0_c4",
+      "task": 4,
+      "joint": "LeftHand",
+      "frame": 52,
+      "axis": "Z",
+      "degrees": 35,
+      "old": {
+        "base": [],
+        "localized": false,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": false,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "没有待复核事件"
+      ],
+      "proposed": false,
+      "sha256": "80558edacd1a2f24642d93d60068a8c88a672ba0edd05a6d6a596c80580db527"
+    },
+    {
+      "id": "examc_x04_r0_c5",
+      "task": 4,
+      "joint": "RightHand",
+      "frame": 120,
+      "axis": "X",
+      "degrees": -35,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [],
+      "hard_before": [],
+      "hard_after": [],
+      "proposed": true,
+      "correct_target": true,
+      "residual_deg": 0.46577439888549443,
+      "sha256": "f1961fae11f832c670ee7d4c73c265b872567946f83952bb3d55d7d1bee053d8"
+    },
+    {
+      "id": "examc_x05_r0_c0",
+      "task": 5,
+      "joint": "LeftHand",
+      "frame": 101,
+      "axis": "Z",
+      "degrees": -20,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "折返幅度不在 20–120° 内，或周边手腕姿势不稳定"
+      ],
+      "proposed": false,
+      "sha256": "1d52f76c50379e9d5f23d7d3fcfd042d4e3970fdd40bcf3b3711c54583672753"
+    },
+    {
+      "id": "examc_x05_r0_c1",
+      "task": 5,
+      "joint": "RightHand",
+      "frame": 102,
+      "axis": "X",
+      "degrees": 20,
+      "old": {
+        "base": [],
+        "localized": false,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "折返幅度不在 20–120° 内，或周边手腕姿势不稳定"
+      ],
+      "proposed": false,
+      "sha256": "b0cc1235c2b9d20220d7a6f2c85cda90242fcfafe038161a8d2938d0e9abb953"
+    },
+    {
+      "id": "examc_x05_r0_c2",
+      "task": 5,
+      "joint": "LeftHand",
+      "frame": 114,
+      "axis": "Y",
+      "degrees": -25,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "原有硬检查错误仍在，撤回建议"
+      ],
+      "hard_before": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            5,
+            119
+          ],
+          "detail": "LeftFoot 有 52 帧穿地，最深 0.240 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            2,
+            118
+          ],
+          "detail": "RightFoot 有 44 帧穿地，最深 0.157 stud",
+          "severity": "error"
+        }
+      ],
+      "hard_after": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            5,
+            119
+          ],
+          "detail": "LeftFoot 有 52 帧穿地，最深 0.240 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            2,
+            118
+          ],
+          "detail": "RightFoot 有 44 帧穿地，最深 0.157 stud",
+          "severity": "error"
+        }
+      ],
+      "proposed": false,
+      "sha256": "f2aa8dce036e1eb97bc0274e76570abbd2211bcadd94d307c69a751797558252"
+    },
+    {
+      "id": "examc_x05_r0_c3",
+      "task": 5,
+      "joint": "RightHand",
+      "frame": 112,
+      "axis": "Z",
+      "degrees": 25,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "原有硬检查错误仍在，撤回建议"
+      ],
+      "hard_before": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            5,
+            119
+          ],
+          "detail": "LeftFoot 有 36 帧穿地，最深 0.223 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            7,
+            117
+          ],
+          "detail": "RightFoot 有 40 帧穿地，最深 0.206 stud",
+          "severity": "error"
+        }
+      ],
+      "hard_after": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            5,
+            119
+          ],
+          "detail": "LeftFoot 有 36 帧穿地，最深 0.223 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            7,
+            117
+          ],
+          "detail": "RightFoot 有 40 帧穿地，最深 0.206 stud",
+          "severity": "error"
+        }
+      ],
+      "proposed": false,
+      "sha256": "10df5e34299902b44cc51e4fdf405e95ad90a73ef5948f4ac5825137290562cf"
+    },
+    {
+      "id": "examc_x05_r0_c4",
+      "task": 5,
+      "joint": "LeftHand",
+      "frame": 68,
+      "axis": "X",
+      "degrees": -35,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "原有硬检查错误仍在，撤回建议"
+      ],
+      "hard_before": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            3,
+            119
+          ],
+          "detail": "LeftFoot 有 30 帧穿地，最深 0.098 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            6,
+            118
+          ],
+          "detail": "RightFoot 有 32 帧穿地，最深 0.134 stud",
+          "severity": "error"
+        }
+      ],
+      "hard_after": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            3,
+            119
+          ],
+          "detail": "LeftFoot 有 30 帧穿地，最深 0.098 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            6,
+            118
+          ],
+          "detail": "RightFoot 有 32 帧穿地，最深 0.134 stud",
+          "severity": "error"
+        }
+      ],
+      "proposed": false,
+      "sha256": "c9254fae54bd41d266ef04cb5f01d4fe8656da85355a536e3c92a3e906ecf793"
+    },
+    {
+      "id": "examc_x05_r0_c5",
+      "task": 5,
+      "joint": "RightHand",
+      "frame": 86,
+      "axis": "Y",
+      "degrees": 35,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "原有硬检查错误仍在，撤回建议"
+      ],
+      "hard_before": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            5,
+            119
+          ],
+          "detail": "LeftFoot 有 46 帧穿地，最深 0.227 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            10,
+            115
+          ],
+          "detail": "RightFoot 有 34 帧穿地，最深 0.172 stud",
+          "severity": "error"
+        }
+      ],
+      "hard_after": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            5,
+            119
+          ],
+          "detail": "LeftFoot 有 46 帧穿地，最深 0.227 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            10,
+            115
+          ],
+          "detail": "RightFoot 有 34 帧穿地，最深 0.172 stud",
+          "severity": "error"
+        }
+      ],
+      "proposed": false,
+      "sha256": "bbcc83e8acd2e0f59956b8484359fcfd6aff52c2992ac33bcedc16968349111e"
+    },
+    {
+      "id": "examc_x06_r0_c0",
+      "task": 6,
+      "joint": "LeftHand",
+      "frame": 36,
+      "axis": "X",
+      "degrees": 20,
+      "old": {
+        "base": [
+          [
+            "joint_jump",
+            "LeftLowerLeg",
+            57
+          ],
+          [
+            "joint_jump",
+            "LeftUpperLeg",
+            57
+          ]
+        ],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [
+          [
+            "joint_jump",
+            "LeftLowerLeg",
+            57
+          ],
+          [
+            "joint_jump",
+            "LeftUpperLeg",
+            57
+          ]
+        ],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "多处或相邻事件需分开复核"
+      ],
+      "proposed": false,
+      "sha256": "0c6a7eb7bd038b167849a7de3723f4ef76d7b00f8766977d8855827e1dc2e21e"
+    },
+    {
+      "id": "examc_x06_r0_c1",
+      "task": 6,
+      "joint": "RightHand",
+      "frame": 50,
+      "axis": "Y",
+      "degrees": -20,
+      "old": {
+        "base": [
+          [
+            "joint_jump",
+            "LeftLowerLeg",
+            70
+          ],
+          [
+            "joint_jump",
+            "LeftUpperLeg",
+            70
+          ]
+        ],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [
+          [
+            "joint_jump",
+            "LeftLowerLeg",
+            70
+          ],
+          [
+            "joint_jump",
+            "LeftUpperLeg",
+            70
+          ]
+        ],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "多处或相邻事件需分开复核"
+      ],
+      "proposed": false,
+      "sha256": "42957156fa8854db4ed71b0ac9bb76fffe437471f86d99725e9118f0657fa917"
+    },
+    {
+      "id": "examc_x06_r0_c2",
+      "task": 6,
+      "joint": "LeftHand",
+      "frame": 22,
+      "axis": "Z",
+      "degrees": 25,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "原有硬检查错误仍在，撤回建议"
+      ],
+      "hard_before": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            0,
+            119
+          ],
+          "detail": "LeftFoot 有 96 帧穿地，最深 1.031 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            8,
+            119
+          ],
+          "detail": "RightFoot 有 99 帧穿地，最深 0.523 stud",
+          "severity": "error"
+        }
+      ],
+      "hard_after": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            0,
+            119
+          ],
+          "detail": "LeftFoot 有 96 帧穿地，最深 1.031 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            8,
+            119
+          ],
+          "detail": "RightFoot 有 99 帧穿地，最深 0.523 stud",
+          "severity": "error"
+        }
+      ],
+      "proposed": false,
+      "sha256": "333c2cf7af557248807afcb65f43284a300f4ab4a2cd4759349b402a66bb5fbe"
+    },
+    {
+      "id": "examc_x06_r0_c3",
+      "task": 6,
+      "joint": "RightHand",
+      "frame": 75,
+      "axis": "X",
+      "degrees": -25,
+      "old": {
+        "base": [
+          [
+            "joint_jump",
+            "RightLowerLeg",
+            66
+          ],
+          [
+            "joint_jump",
+            "RightUpperLeg",
+            66
+          ]
+        ],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [
+          [
+            "joint_jump",
+            "RightLowerLeg",
+            66
+          ],
+          [
+            "joint_jump",
+            "RightUpperLeg",
+            66
+          ]
+        ],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "多处或相邻事件需分开复核"
+      ],
+      "proposed": false,
+      "sha256": "f5d8bc5348942facbad2d1aaf8fda5814bc7f8c2cbb8b84c921971171d77bcb2"
+    },
+    {
+      "id": "examc_x06_r0_c4",
+      "task": 6,
+      "joint": "LeftHand",
+      "frame": 74,
+      "axis": "Y",
+      "degrees": 35,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "原有硬检查错误仍在，撤回建议"
+      ],
+      "hard_before": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            3,
+            119
+          ],
+          "detail": "LeftFoot 有 117 帧穿地，最深 0.737 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            0,
+            119
+          ],
+          "detail": "RightFoot 有 120 帧穿地，最深 0.758 stud",
+          "severity": "error"
+        },
+        {
+          "check": "joint_flip",
+          "frames": [
+            16,
+            17
+          ],
+          "detail": "RightHand 单帧转了 83°",
+          "severity": "error"
+        }
+      ],
+      "hard_after": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            3,
+            119
+          ],
+          "detail": "LeftFoot 有 117 帧穿地，最深 0.737 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            0,
+            119
+          ],
+          "detail": "RightFoot 有 120 帧穿地，最深 0.758 stud",
+          "severity": "error"
+        },
+        {
+          "check": "joint_flip",
+          "frames": [
+            16,
+            17
+          ],
+          "detail": "RightHand 单帧转了 83°",
+          "severity": "error"
+        }
+      ],
+      "proposed": false,
+      "sha256": "2403c60a79390b0b9f8ee48ba8bfe12134d40649e7d7aad8f1dbf63f0bd8c3d8"
+    },
+    {
+      "id": "examc_x06_r0_c5",
+      "task": 6,
+      "joint": "RightHand",
+      "frame": 64,
+      "axis": "Z",
+      "degrees": -35,
+      "old": {
+        "base": [
+          [
+            "joint_jump",
+            "RightLowerLeg",
+            73
+          ],
+          [
+            "joint_jump",
+            "RightUpperLeg",
+            73
+          ]
+        ],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [
+          [
+            "joint_jump",
+            "RightLowerLeg",
+            73
+          ],
+          [
+            "joint_jump",
+            "RightUpperLeg",
+            73
+          ]
+        ],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "多处或相邻事件需分开复核"
+      ],
+      "proposed": false,
+      "sha256": "ad94b5309421a77db553b3ef5102a1a4ad9b9525054c62f2d3f1fec885d39ea8"
+    },
+    {
+      "id": "examc_x07_r0_c0",
+      "task": 7,
+      "joint": "LeftHand",
+      "frame": 2,
+      "axis": "Y",
+      "degrees": -20,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "折返幅度不在 20–120° 内，或周边手腕姿势不稳定"
+      ],
+      "proposed": false,
+      "sha256": "06527972697c8348b933e23a0bfcc73cb28dfcabb116a1549d7b400871ed3dd7"
+    },
+    {
+      "id": "examc_x07_r0_c1",
+      "task": 7,
+      "joint": "RightHand",
+      "frame": 30,
+      "axis": "Z",
+      "degrees": 20,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "折返幅度不在 20–120° 内，或周边手腕姿势不稳定"
+      ],
+      "proposed": false,
+      "sha256": "c16fdb08ccbdf0f861ad48215effb93cdbbce872b35f32c089c02d9ede35b227"
+    },
+    {
+      "id": "examc_x07_r0_c2",
+      "task": 7,
+      "joint": "LeftHand",
+      "frame": 114,
+      "axis": "X",
+      "degrees": -25,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "原有硬检查错误仍在，撤回建议"
+      ],
+      "hard_before": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            22,
+            127
+          ],
+          "detail": "LeftFoot 有 43 帧穿地，最深 0.063 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            31,
+            134
+          ],
+          "detail": "RightFoot 有 104 帧穿地，最深 0.243 stud",
+          "severity": "error"
+        }
+      ],
+      "hard_after": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            22,
+            127
+          ],
+          "detail": "LeftFoot 有 43 帧穿地，最深 0.063 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            31,
+            134
+          ],
+          "detail": "RightFoot 有 104 帧穿地，最深 0.243 stud",
+          "severity": "error"
+        }
+      ],
+      "proposed": false,
+      "sha256": "54ebdbe8762f2119f95438084b4d403eab07a873ecd76ee504caaec0dccbe876"
+    },
+    {
+      "id": "examc_x07_r0_c3",
+      "task": 7,
+      "joint": "RightHand",
+      "frame": 90,
+      "axis": "Y",
+      "degrees": 25,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "原有硬检查错误仍在，撤回建议"
+      ],
+      "hard_before": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            37,
+            134
+          ],
+          "detail": "LeftFoot 有 91 帧穿地，最深 0.171 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            37,
+            134
+          ],
+          "detail": "RightFoot 有 98 帧穿地，最深 0.395 stud",
+          "severity": "error"
+        }
+      ],
+      "hard_after": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            37,
+            134
+          ],
+          "detail": "LeftFoot 有 91 帧穿地，最深 0.171 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            37,
+            134
+          ],
+          "detail": "RightFoot 有 98 帧穿地，最深 0.395 stud",
+          "severity": "error"
+        }
+      ],
+      "proposed": false,
+      "sha256": "2549193a8caaa2d149b6961281e54a030ff1a2aee4293852159c7fec03615a73"
+    },
+    {
+      "id": "examc_x07_r0_c4",
+      "task": 7,
+      "joint": "LeftHand",
+      "frame": 121,
+      "axis": "Z",
+      "degrees": -35,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "原有硬检查错误仍在，撤回建议"
+      ],
+      "hard_before": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            55,
+            134
+          ],
+          "detail": "LeftFoot 有 80 帧穿地，最深 0.080 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            46,
+            134
+          ],
+          "detail": "RightFoot 有 89 帧穿地，最深 0.291 stud",
+          "severity": "error"
+        }
+      ],
+      "hard_after": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            55,
+            134
+          ],
+          "detail": "LeftFoot 有 80 帧穿地，最深 0.080 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            46,
+            134
+          ],
+          "detail": "RightFoot 有 89 帧穿地，最深 0.291 stud",
+          "severity": "error"
+        }
+      ],
+      "proposed": false,
+      "sha256": "28dabb9c524ebfc2a541e75c7546a504f83bc3cd452cafdab55550a1d560ec0c"
+    },
+    {
+      "id": "examc_x07_r0_c5",
+      "task": 7,
+      "joint": "RightHand",
+      "frame": 44,
+      "axis": "X",
+      "degrees": 35,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "折返幅度不在 20–120° 内，或周边手腕姿势不稳定"
+      ],
+      "proposed": false,
+      "sha256": "366159e74c7987e016e73ea36d952af6679e6c05e5954038b037e0a62b5c3514"
+    },
+    {
+      "id": "examc_x08_r0_c0",
+      "task": 8,
+      "joint": "LeftHand",
+      "frame": 39,
+      "axis": "Z",
+      "degrees": 20,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "邻近手臂或躯干快速运动，需人工判断动作意图"
+      ],
+      "proposed": false,
+      "sha256": "8b9783f582bc777db02ca56879260567c59e8c22bf842c9ee5c9b280e8586750"
+    },
+    {
+      "id": "examc_x08_r0_c1",
+      "task": 8,
+      "joint": "RightHand",
+      "frame": 22,
+      "axis": "X",
+      "degrees": -20,
+      "old": {
+        "base": [],
+        "localized": false,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "折返幅度不在 20–120° 内，或周边手腕姿势不稳定"
+      ],
+      "proposed": false,
+      "sha256": "3b29e37a8bc9d5e05d1eff2ec8500e3d92e9deafab9d024e79dd69c8142ea5d2"
+    },
+    {
+      "id": "examc_x08_r0_c2",
+      "task": 8,
+      "joint": "LeftHand",
+      "frame": 37,
+      "axis": "Y",
+      "degrees": 25,
+      "old": {
+        "base": [],
+        "localized": false,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": false,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "没有待复核事件"
+      ],
+      "proposed": false,
+      "sha256": "8337194a6dbf9cb60e386ab144e656ead24e429e5ef501938d1c4965f5d82d98"
+    },
+    {
+      "id": "examc_x08_r0_c3",
+      "task": 8,
+      "joint": "RightHand",
+      "frame": 25,
+      "axis": "Z",
+      "degrees": -25,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "折返幅度不在 20–120° 内，或周边手腕姿势不稳定"
+      ],
+      "proposed": false,
+      "sha256": "9edc4b45f50d9728af5c58aad280f70eda3d8775e0a91d44928e56dfa89b440c"
+    },
+    {
+      "id": "examc_x08_r0_c4",
+      "task": 8,
+      "joint": "LeftHand",
+      "frame": 2,
+      "axis": "X",
+      "degrees": 35,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "原有硬检查错误仍在，撤回建议"
+      ],
+      "hard_before": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            46,
+            59
+          ],
+          "detail": "LeftFoot 有 14 帧穿地，最深 0.191 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            31,
+            57
+          ],
+          "detail": "RightFoot 有 19 帧穿地，最深 0.157 stud",
+          "severity": "error"
+        }
+      ],
+      "hard_after": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            46,
+            59
+          ],
+          "detail": "LeftFoot 有 14 帧穿地，最深 0.191 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            31,
+            57
+          ],
+          "detail": "RightFoot 有 19 帧穿地，最深 0.157 stud",
+          "severity": "error"
+        }
+      ],
+      "proposed": false,
+      "sha256": "7e884c1071649d1f958a03fd07c898f14b9db86e972c757d94553e7b062c0373"
+    },
+    {
+      "id": "examc_x08_r0_c5",
+      "task": 8,
+      "joint": "RightHand",
+      "frame": 15,
+      "axis": "Y",
+      "degrees": -35,
+      "old": {
+        "base": [],
+        "localized": false,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "折返幅度不在 20–120° 内，或周边手腕姿势不稳定"
+      ],
+      "proposed": false,
+      "sha256": "966fd3f8cf23fa06bef4a83d6498fc4df2b91c09c3135d2b344deb0398e1f1c4"
+    },
+    {
+      "id": "examc_x09_r0_c0",
+      "task": 9,
+      "joint": "LeftHand",
+      "frame": 88,
+      "axis": "X",
+      "degrees": -20,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "两侧各需两帧参照，采样率至少 24 fps"
+      ],
+      "proposed": false,
+      "sha256": "77c24a47899d306d197d8a3dc094ab773ee6fc60a6df96c7376a779366979593"
+    },
+    {
+      "id": "examc_x09_r0_c1",
+      "task": 9,
+      "joint": "RightHand",
+      "frame": 8,
+      "axis": "Y",
+      "degrees": 20,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "折返幅度不在 20–120° 内，或周边手腕姿势不稳定"
+      ],
+      "proposed": false,
+      "sha256": "f63edcae1c89f115b2228fca1c58179fb61ded5aa194fc66af9c627fe22596a0"
+    },
+    {
+      "id": "examc_x09_r0_c2",
+      "task": 9,
+      "joint": "LeftHand",
+      "frame": 49,
+      "axis": "Z",
+      "degrees": -25,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [],
+      "hard_before": [],
+      "hard_after": [],
+      "proposed": true,
+      "correct_target": true,
+      "residual_deg": 0.1390166215168005,
+      "sha256": "371f4888a997bf3aa5bdf0d771892b390e5f2bfa2e57b2679fa6efe3b272bbc3"
+    },
+    {
+      "id": "examc_x09_r0_c3",
+      "task": 9,
+      "joint": "RightHand",
+      "frame": 39,
+      "axis": "X",
+      "degrees": 25,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [],
+      "hard_before": [],
+      "hard_after": [],
+      "proposed": true,
+      "correct_target": true,
+      "residual_deg": 0.1587816393532118,
+      "sha256": "b4dbaf1b9bc7ba78201b2822f001ef9fde9fcd9bbe99753daa11d429bbef8524"
+    },
+    {
+      "id": "examc_x09_r0_c4",
+      "task": 9,
+      "joint": "LeftHand",
+      "frame": 1,
+      "axis": "Y",
+      "degrees": -35,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "两侧各需两帧参照，采样率至少 24 fps"
+      ],
+      "proposed": false,
+      "sha256": "517eadcf0117903527b76ef38cbcafc51a2d05afa953439654cf66e05236d4a7"
+    },
+    {
+      "id": "examc_x09_r0_c5",
+      "task": 9,
+      "joint": "RightHand",
+      "frame": 16,
+      "axis": "Z",
+      "degrees": 35,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "折返幅度不在 20–120° 内，或周边手腕姿势不稳定"
+      ],
+      "proposed": false,
+      "sha256": "39dcb22a24d34b7e1c1942071fd1cd82dddac309ae33100a73d750f6ed1195a0"
+    },
+    {
+      "id": "examc_x10_r0_c0",
+      "task": 10,
+      "joint": "LeftHand",
+      "frame": 54,
+      "axis": "Y",
+      "degrees": 20,
+      "old": {
+        "base": [],
+        "localized": false,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "折返幅度不在 20–120° 内，或周边手腕姿势不稳定"
+      ],
+      "proposed": false,
+      "sha256": "b186f32d6674c6310dafd47657132250cc2755044994d3a34fab9ed6e8accb28"
+    },
+    {
+      "id": "examc_x10_r0_c1",
+      "task": 10,
+      "joint": "RightHand",
+      "frame": 80,
+      "axis": "Z",
+      "degrees": -20,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "折返幅度不在 20–120° 内，或周边手腕姿势不稳定"
+      ],
+      "proposed": false,
+      "sha256": "1e63a9e85604fd136a9efdc5679f2c9db2be468a87973a58306aeb2f217506fc"
+    },
+    {
+      "id": "examc_x10_r0_c2",
+      "task": 10,
+      "joint": "LeftHand",
+      "frame": 82,
+      "axis": "X",
+      "degrees": 25,
+      "old": {
+        "base": [
+          [
+            "joint_jump",
+            "RightHand",
+            31
+          ]
+        ],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [
+          [
+            "joint_jump",
+            "RightHand",
+            31
+          ]
+        ],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "多处或相邻事件需分开复核"
+      ],
+      "proposed": false,
+      "sha256": "1c2dc54a6c5205dba43e92a4e3288265012443ee1208d0b3851c1b0a0bf4336a"
+    },
+    {
+      "id": "examc_x10_r0_c3",
+      "task": 10,
+      "joint": "RightHand",
+      "frame": 58,
+      "axis": "Y",
+      "degrees": -25,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "折返幅度不在 20–120° 内，或周边手腕姿势不稳定"
+      ],
+      "proposed": false,
+      "sha256": "6e94c737fcaf17de3c4d90ec264a41fb74c11b2f6c010ff392dac7e03c9c1132"
+    },
+    {
+      "id": "examc_x10_r0_c4",
+      "task": 10,
+      "joint": "LeftHand",
+      "frame": 16,
+      "axis": "Z",
+      "degrees": 35,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "邻近手臂或躯干快速运动，需人工判断动作意图"
+      ],
+      "proposed": false,
+      "sha256": "464dd5b404464cbdbc56c241b1302a608c3565cfa82650bd4827ca1a3c62700b"
+    },
+    {
+      "id": "examc_x10_r0_c5",
+      "task": 10,
+      "joint": "RightHand",
+      "frame": 75,
+      "axis": "X",
+      "degrees": -35,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "原有硬检查错误仍在，撤回建议"
+      ],
+      "hard_before": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            20,
+            37
+          ],
+          "detail": "RightFoot 有 15 帧穿地，最深 0.068 stud",
+          "severity": "error"
+        }
+      ],
+      "hard_after": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            20,
+            37
+          ],
+          "detail": "RightFoot 有 15 帧穿地，最深 0.068 stud",
+          "severity": "error"
+        }
+      ],
+      "proposed": false,
+      "sha256": "118617e4d50a0ff6f2dba698086cb312f408b2ff8f247b64ddbbac0037994ddb"
+    },
+    {
+      "id": "examc_x11_r0_c0",
+      "task": 11,
+      "joint": "LeftHand",
+      "frame": 20,
+      "axis": "Z",
+      "degrees": -20,
+      "old": {
+        "base": [],
+        "localized": false,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": false,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "没有待复核事件"
+      ],
+      "proposed": false,
+      "sha256": "6301f82174938f8fd131d5e56e6283bd120c14ee456c9b78bec159bae6d94aab"
+    },
+    {
+      "id": "examc_x11_r0_c1",
+      "task": 11,
+      "joint": "RightHand",
+      "frame": 115,
+      "axis": "X",
+      "degrees": 20,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "折返幅度不在 20–120° 内，或周边手腕姿势不稳定"
+      ],
+      "proposed": false,
+      "sha256": "aa4b11e9996b6fdbd65ee7bccf2f7d8c09414e27ffe8d1a67971c4832a61e60b"
+    },
+    {
+      "id": "examc_x11_r0_c2",
+      "task": 11,
+      "joint": "LeftHand",
+      "frame": 57,
+      "axis": "Y",
+      "degrees": -25,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "折返幅度不在 20–120° 内，或周边手腕姿势不稳定"
+      ],
+      "proposed": false,
+      "sha256": "c8d3ddf449537edc89d3f8c205c090989af63f175d0e49d0e668cea194b3262d"
+    },
+    {
+      "id": "examc_x11_r0_c3",
+      "task": 11,
+      "joint": "RightHand",
+      "frame": 91,
+      "axis": "Z",
+      "degrees": 25,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "原有硬检查错误仍在，撤回建议"
+      ],
+      "hard_before": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            3,
+            119
+          ],
+          "detail": "LeftFoot 有 94 帧穿地，最深 1.141 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            8,
+            119
+          ],
+          "detail": "RightFoot 有 112 帧穿地，最深 0.574 stud",
+          "severity": "error"
+        }
+      ],
+      "hard_after": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            3,
+            119
+          ],
+          "detail": "LeftFoot 有 94 帧穿地，最深 1.141 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            8,
+            119
+          ],
+          "detail": "RightFoot 有 112 帧穿地，最深 0.574 stud",
+          "severity": "error"
+        }
+      ],
+      "proposed": false,
+      "sha256": "424f20aa39fe6f4f54a5d082b2d46152ec4e818b3da0abc2a96140340cba5f39"
+    },
+    {
+      "id": "examc_x11_r0_c4",
+      "task": 11,
+      "joint": "LeftHand",
+      "frame": 17,
+      "axis": "X",
+      "degrees": -35,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "折返幅度不在 20–120° 内，或周边手腕姿势不稳定"
+      ],
+      "proposed": false,
+      "sha256": "d4a990377460abcd185abc81d6223f78a2ea99f75008ed7509f72a662e684ef4"
+    },
+    {
+      "id": "examc_x11_r0_c5",
+      "task": 11,
+      "joint": "RightHand",
+      "frame": 65,
+      "axis": "Y",
+      "degrees": 35,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "折返幅度不在 20–120° 内，或周边手腕姿势不稳定"
+      ],
+      "proposed": false,
+      "sha256": "1c3e951e54401ea7bc6199cda1d54b30a58124522a9ae3f4d4acefe23d3598ac"
+    },
+    {
+      "id": "examc_x12_r0_c0",
+      "task": 12,
+      "joint": "LeftHand",
+      "frame": 25,
+      "axis": "X",
+      "degrees": 20,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "折返幅度不在 20–120° 内，或周边手腕姿势不稳定"
+      ],
+      "proposed": false,
+      "sha256": "6c123f442d547f7b83e8361cf9f2701e0f18552504820e83f6f4026571a444e9"
+    },
+    {
+      "id": "examc_x12_r0_c1",
+      "task": 12,
+      "joint": "RightHand",
+      "frame": 22,
+      "axis": "Y",
+      "degrees": -20,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "折返幅度不在 20–120° 内，或周边手腕姿势不稳定"
+      ],
+      "proposed": false,
+      "sha256": "a608454dcd780f8ecf7552ecaef687c2320fa286163fad62c897f0d145c0c87d"
+    },
+    {
+      "id": "examc_x12_r0_c2",
+      "task": 12,
+      "joint": "LeftHand",
+      "frame": 63,
+      "axis": "Z",
+      "degrees": 25,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "原有硬检查错误仍在，撤回建议"
+      ],
+      "hard_before": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            13,
+            64
+          ],
+          "detail": "LeftFoot 有 15 帧穿地，最深 0.103 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            10,
+            59
+          ],
+          "detail": "RightFoot 有 50 帧穿地，最深 0.276 stud",
+          "severity": "error"
+        }
+      ],
+      "hard_after": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            13,
+            64
+          ],
+          "detail": "LeftFoot 有 15 帧穿地，最深 0.103 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            10,
+            59
+          ],
+          "detail": "RightFoot 有 50 帧穿地，最深 0.276 stud",
+          "severity": "error"
+        }
+      ],
+      "proposed": false,
+      "sha256": "8126ebe26bf1936c79d0849626e01529edc69de68bd2f872f0293806ff2840a6"
+    },
+    {
+      "id": "examc_x12_r0_c3",
+      "task": 12,
+      "joint": "RightHand",
+      "frame": 47,
+      "axis": "X",
+      "degrees": -25,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "邻近手臂或躯干快速运动，需人工判断动作意图"
+      ],
+      "proposed": false,
+      "sha256": "a05bcd8699c457be9228c26cdd0d5d2b81434e0fd9052e6a3248ab55e4d5dfc2"
+    },
+    {
+      "id": "examc_x12_r0_c4",
+      "task": 12,
+      "joint": "LeftHand",
+      "frame": 4,
+      "axis": "Y",
+      "degrees": 35,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "原有硬检查错误仍在，撤回建议"
+      ],
+      "hard_before": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            16,
+            60
+          ],
+          "detail": "LeftFoot 有 32 帧穿地，最深 0.269 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            13,
+            59
+          ],
+          "detail": "RightFoot 有 23 帧穿地，最深 0.117 stud",
+          "severity": "error"
+        }
+      ],
+      "hard_after": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            16,
+            60
+          ],
+          "detail": "LeftFoot 有 32 帧穿地，最深 0.269 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            13,
+            59
+          ],
+          "detail": "RightFoot 有 23 帧穿地，最深 0.117 stud",
+          "severity": "error"
+        }
+      ],
+      "proposed": false,
+      "sha256": "53f48988bf9e906fd604ffa17e04c3ec4ce6f0e41e5e8659278791ed9c26c65c"
+    },
+    {
+      "id": "examc_x12_r0_c5",
+      "task": 12,
+      "joint": "RightHand",
+      "frame": 28,
+      "axis": "Z",
+      "degrees": -35,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "折返幅度不在 20–120° 内，或周边手腕姿势不稳定"
+      ],
+      "proposed": false,
+      "sha256": "d6d0e1a88d549bdba804b2250a12cf1209f1fcf83d8ca4f612d47e54ddafa968"
+    },
+    {
+      "id": "examc_x13_r0_c0",
+      "task": 13,
+      "joint": "LeftHand",
+      "frame": 50,
+      "axis": "Y",
+      "degrees": -20,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "折返幅度不在 20–120° 内，或周边手腕姿势不稳定"
+      ],
+      "proposed": false,
+      "sha256": "0b25364ec8466994a97fb00862ddf8ba9eefea406337599464b9a1492be7b6c0"
+    },
+    {
+      "id": "examc_x13_r0_c1",
+      "task": 13,
+      "joint": "RightHand",
+      "frame": 63,
+      "axis": "Z",
+      "degrees": 20,
+      "old": {
+        "base": [],
+        "localized": false,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "折返幅度不在 20–120° 内，或周边手腕姿势不稳定"
+      ],
+      "proposed": false,
+      "sha256": "cba51a142b73aacdac3e97a6edd7dfb25bcdc303995ad80da1348ac4642e82c0"
+    },
+    {
+      "id": "examc_x13_r0_c2",
+      "task": 13,
+      "joint": "LeftHand",
+      "frame": 17,
+      "axis": "X",
+      "degrees": -25,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "原有硬检查错误仍在，撤回建议"
+      ],
+      "hard_before": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            32,
+            74
+          ],
+          "detail": "LeftFoot 有 29 帧穿地，最深 0.148 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            32,
+            74
+          ],
+          "detail": "RightFoot 有 43 帧穿地，最深 0.298 stud",
+          "severity": "error"
+        }
+      ],
+      "hard_after": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            32,
+            74
+          ],
+          "detail": "LeftFoot 有 29 帧穿地，最深 0.148 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            32,
+            74
+          ],
+          "detail": "RightFoot 有 43 帧穿地，最深 0.298 stud",
+          "severity": "error"
+        }
+      ],
+      "proposed": false,
+      "sha256": "eaf4cc098e99580244d3319c836266db28eaf54c7ad947a5f2eb1e616ab0c819"
+    },
+    {
+      "id": "examc_x13_r0_c3",
+      "task": 13,
+      "joint": "RightHand",
+      "frame": 42,
+      "axis": "Y",
+      "degrees": 25,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "折返幅度不在 20–120° 内，或周边手腕姿势不稳定"
+      ],
+      "proposed": false,
+      "sha256": "50bc305c671e9319fb0f8c5c3a4a51096c41301625a3f2a6557eb7b5e1af6885"
+    },
+    {
+      "id": "examc_x13_r0_c4",
+      "task": 13,
+      "joint": "LeftHand",
+      "frame": 38,
+      "axis": "Z",
+      "degrees": -35,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "折返幅度不在 20–120° 内，或周边手腕姿势不稳定"
+      ],
+      "proposed": false,
+      "sha256": "54f286191bec4d81d660b85daf8f5be62ef3865ac22ab2cb0a6e31b3a5b67a3e"
+    },
+    {
+      "id": "examc_x13_r0_c5",
+      "task": 13,
+      "joint": "RightHand",
+      "frame": 42,
+      "axis": "X",
+      "degrees": 35,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "邻近手臂或躯干快速运动，需人工判断动作意图"
+      ],
+      "proposed": false,
+      "sha256": "9db9d91a1ff211121f9a7096c46b98adf0195087fb24287064c7774da2c15853"
+    },
+    {
+      "id": "examc_x14_r0_c0",
+      "task": 14,
+      "joint": "LeftHand",
+      "frame": 142,
+      "axis": "Z",
+      "degrees": 20,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "折返幅度不在 20–120° 内，或周边手腕姿势不稳定"
+      ],
+      "proposed": false,
+      "sha256": "c9b5f17330a08a4ef1cff0939beb9fb1cf01b8aa752c31a576d517cf6ac2ef72"
+    },
+    {
+      "id": "examc_x14_r0_c1",
+      "task": 14,
+      "joint": "RightHand",
+      "frame": 41,
+      "axis": "X",
+      "degrees": -20,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "折返幅度不在 20–120° 内，或周边手腕姿势不稳定"
+      ],
+      "proposed": false,
+      "sha256": "f98ee0057fba97556cc92c5ba238fee0d29b05e52071e6597f2a4e2691f5db89"
+    },
+    {
+      "id": "examc_x14_r0_c2",
+      "task": 14,
+      "joint": "LeftHand",
+      "frame": 31,
+      "axis": "Y",
+      "degrees": 25,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "原有硬检查错误仍在，撤回建议"
+      ],
+      "hard_before": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            0,
+            179
+          ],
+          "detail": "LeftFoot 有 180 帧穿地，最深 0.550 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            0,
+            179
+          ],
+          "detail": "RightFoot 有 180 帧穿地，最深 0.604 stud",
+          "severity": "error"
+        }
+      ],
+      "hard_after": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            0,
+            179
+          ],
+          "detail": "LeftFoot 有 180 帧穿地，最深 0.550 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            0,
+            179
+          ],
+          "detail": "RightFoot 有 180 帧穿地，最深 0.604 stud",
+          "severity": "error"
+        }
+      ],
+      "proposed": false,
+      "sha256": "611325e5152e81ac6752c3085fa8a71efb6f969f6e19b2124f5db988869fbbdf"
+    },
+    {
+      "id": "examc_x14_r0_c3",
+      "task": 14,
+      "joint": "RightHand",
+      "frame": 34,
+      "axis": "Z",
+      "degrees": -25,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "原有硬检查错误仍在，撤回建议"
+      ],
+      "hard_before": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            0,
+            179
+          ],
+          "detail": "LeftFoot 有 180 帧穿地，最深 0.613 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            0,
+            179
+          ],
+          "detail": "RightFoot 有 180 帧穿地，最深 0.590 stud",
+          "severity": "error"
+        }
+      ],
+      "hard_after": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            0,
+            179
+          ],
+          "detail": "LeftFoot 有 180 帧穿地，最深 0.613 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            0,
+            179
+          ],
+          "detail": "RightFoot 有 180 帧穿地，最深 0.590 stud",
+          "severity": "error"
+        }
+      ],
+      "proposed": false,
+      "sha256": "d21c834a0c95f870bf0f71b92eac215726df91b122e6ec79102f37e35e2bc241"
+    },
+    {
+      "id": "examc_x14_r0_c4",
+      "task": 14,
+      "joint": "LeftHand",
+      "frame": 110,
+      "axis": "X",
+      "degrees": 35,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "原有硬检查错误仍在，撤回建议"
+      ],
+      "hard_before": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            0,
+            179
+          ],
+          "detail": "LeftFoot 有 180 帧穿地，最深 0.647 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            0,
+            179
+          ],
+          "detail": "RightFoot 有 180 帧穿地，最深 0.632 stud",
+          "severity": "error"
+        }
+      ],
+      "hard_after": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            0,
+            179
+          ],
+          "detail": "LeftFoot 有 180 帧穿地，最深 0.647 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            0,
+            179
+          ],
+          "detail": "RightFoot 有 180 帧穿地，最深 0.632 stud",
+          "severity": "error"
+        }
+      ],
+      "proposed": false,
+      "sha256": "e2810bb52794fe693fa0378609fbbe957a0cb23a452c2d26569fff5648ba0411"
+    },
+    {
+      "id": "examc_x14_r0_c5",
+      "task": 14,
+      "joint": "RightHand",
+      "frame": 64,
+      "axis": "Y",
+      "degrees": -35,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "原有硬检查错误仍在，撤回建议"
+      ],
+      "hard_before": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            0,
+            179
+          ],
+          "detail": "LeftFoot 有 180 帧穿地，最深 0.627 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            0,
+            179
+          ],
+          "detail": "RightFoot 有 180 帧穿地，最深 0.632 stud",
+          "severity": "error"
+        }
+      ],
+      "hard_after": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            0,
+            179
+          ],
+          "detail": "LeftFoot 有 180 帧穿地，最深 0.627 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            0,
+            179
+          ],
+          "detail": "RightFoot 有 180 帧穿地，最深 0.632 stud",
+          "severity": "error"
+        }
+      ],
+      "proposed": false,
+      "sha256": "d34d77ce34af594d29dc745245f453f8440bc337e794873696b5e130cd670ec0"
+    },
+    {
+      "id": "examc_x15_r0_c0",
+      "task": 15,
+      "joint": "LeftHand",
+      "frame": 34,
+      "axis": "X",
+      "degrees": -20,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "折返幅度不在 20–120° 内，或周边手腕姿势不稳定"
+      ],
+      "proposed": false,
+      "sha256": "b8819bc21a4003e592b1704362d35fdcf91da1f9671e460a45fb3e624486a94b"
+    },
+    {
+      "id": "examc_x15_r0_c1",
+      "task": 15,
+      "joint": "RightHand",
+      "frame": 42,
+      "axis": "Y",
+      "degrees": 20,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "原有硬检查错误仍在，撤回建议"
+      ],
+      "hard_before": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            0,
+            74
+          ],
+          "detail": "LeftFoot 有 75 帧穿地，最深 0.095 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            0,
+            74
+          ],
+          "detail": "RightFoot 有 65 帧穿地，最深 0.107 stud",
+          "severity": "error"
+        }
+      ],
+      "hard_after": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            0,
+            74
+          ],
+          "detail": "LeftFoot 有 75 帧穿地，最深 0.095 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            0,
+            74
+          ],
+          "detail": "RightFoot 有 65 帧穿地，最深 0.107 stud",
+          "severity": "error"
+        }
+      ],
+      "proposed": false,
+      "sha256": "b6f99a8ec28fc21cf274dd381983b1d8ec9ba0989b01232d9f77ff42a6ded5ee"
+    },
+    {
+      "id": "examc_x15_r0_c2",
+      "task": 15,
+      "joint": "LeftHand",
+      "frame": 4,
+      "axis": "Z",
+      "degrees": -25,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "原有硬检查错误仍在，撤回建议"
+      ],
+      "hard_before": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            12,
+            74
+          ],
+          "detail": "LeftFoot 有 49 帧穿地，最深 0.087 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            14,
+            74
+          ],
+          "detail": "RightFoot 有 57 帧穿地，最深 0.171 stud",
+          "severity": "error"
+        }
+      ],
+      "hard_after": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            12,
+            74
+          ],
+          "detail": "LeftFoot 有 49 帧穿地，最深 0.087 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            14,
+            74
+          ],
+          "detail": "RightFoot 有 57 帧穿地，最深 0.171 stud",
+          "severity": "error"
+        }
+      ],
+      "proposed": false,
+      "sha256": "cd1ad0d2a4aef9c4de70ff409df32a23106f403b120d3f0eb4053e819d42de49"
+    },
+    {
+      "id": "examc_x15_r0_c3",
+      "task": 15,
+      "joint": "RightHand",
+      "frame": 62,
+      "axis": "X",
+      "degrees": 25,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "原有硬检查错误仍在，撤回建议"
+      ],
+      "hard_before": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            0,
+            74
+          ],
+          "detail": "LeftFoot 有 75 帧穿地，最深 0.131 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            0,
+            74
+          ],
+          "detail": "RightFoot 有 75 帧穿地，最深 0.121 stud",
+          "severity": "error"
+        }
+      ],
+      "hard_after": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            0,
+            74
+          ],
+          "detail": "LeftFoot 有 75 帧穿地，最深 0.131 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            0,
+            74
+          ],
+          "detail": "RightFoot 有 75 帧穿地，最深 0.121 stud",
+          "severity": "error"
+        }
+      ],
+      "proposed": false,
+      "sha256": "d509bcaef14e70d26bf904d4532d436ca9a9167738a8a4597e9c3677bfcd2321"
+    },
+    {
+      "id": "examc_x15_r0_c4",
+      "task": 15,
+      "joint": "LeftHand",
+      "frame": 52,
+      "axis": "Y",
+      "degrees": -35,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "邻近手臂或躯干快速运动，需人工判断动作意图"
+      ],
+      "proposed": false,
+      "sha256": "694d26d35e6e1e1b707b790910fe6af7efb6e256d6b8f8f80df61ff2952cb645"
+    },
+    {
+      "id": "examc_x15_r0_c5",
+      "task": 15,
+      "joint": "RightHand",
+      "frame": 21,
+      "axis": "Z",
+      "degrees": 35,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "折返幅度不在 20–120° 内，或周边手腕姿势不稳定"
+      ],
+      "proposed": false,
+      "sha256": "b760a5e3cb3dd2c5c0943832ed94df27fa2d0bc0da6c639dac9a57ae8215b21d"
+    },
+    {
+      "id": "examc_x16_r0_c0",
+      "task": 16,
+      "joint": "LeftHand",
+      "frame": 45,
+      "axis": "Y",
+      "degrees": 20,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "折返幅度不在 20–120° 内，或周边手腕姿势不稳定"
+      ],
+      "proposed": false,
+      "sha256": "6d46b27238cf9ae1f750065d618546911f31fe1330b2eac1342b9d902880f48a"
+    },
+    {
+      "id": "examc_x16_r0_c1",
+      "task": 16,
+      "joint": "RightHand",
+      "frame": 116,
+      "axis": "Z",
+      "degrees": -20,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "折返幅度不在 20–120° 内，或周边手腕姿势不稳定"
+      ],
+      "proposed": false,
+      "sha256": "fbfaf2957b5422669861f452f6f6c32891729cb29461f8c8d345c3f8f1e8ffd1"
+    },
+    {
+      "id": "examc_x16_r0_c2",
+      "task": 16,
+      "joint": "LeftHand",
+      "frame": 110,
+      "axis": "X",
+      "degrees": 25,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [],
+      "hard_before": [],
+      "hard_after": [],
+      "proposed": true,
+      "correct_target": true,
+      "residual_deg": 0.290656202497148,
+      "sha256": "e1a46a0ca4d58e143e8837180a1c6b094d8e633b79525aa1c9c17df307fda719"
+    },
+    {
+      "id": "examc_x16_r0_c3",
+      "task": 16,
+      "joint": "RightHand",
+      "frame": 58,
+      "axis": "Y",
+      "degrees": -25,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "原有硬检查错误仍在，撤回建议"
+      ],
+      "hard_before": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            34,
+            39
+          ],
+          "detail": "RightFoot 有 6 帧穿地，最深 0.052 stud",
+          "severity": "error"
+        }
+      ],
+      "hard_after": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            34,
+            39
+          ],
+          "detail": "RightFoot 有 6 帧穿地，最深 0.052 stud",
+          "severity": "error"
+        }
+      ],
+      "proposed": false,
+      "sha256": "4630bf68dff8575b1ef847a22a3cabdc3d91bd5c4a3fa978de6e6139c13b4be1"
+    },
+    {
+      "id": "examc_x16_r0_c4",
+      "task": 16,
+      "joint": "LeftHand",
+      "frame": 33,
+      "axis": "Z",
+      "degrees": 35,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "原有硬检查错误仍在，撤回建议"
+      ],
+      "hard_before": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            31,
+            51
+          ],
+          "detail": "RightFoot 有 21 帧穿地，最深 0.052 stud",
+          "severity": "error"
+        }
+      ],
+      "hard_after": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            31,
+            51
+          ],
+          "detail": "RightFoot 有 21 帧穿地，最深 0.052 stud",
+          "severity": "error"
+        }
+      ],
+      "proposed": false,
+      "sha256": "b42da8dd626d9b93b112cc1a71616eacc8555c3ebfb269a91ec2dba43c728442"
+    },
+    {
+      "id": "examc_x16_r0_c5",
+      "task": 16,
+      "joint": "RightHand",
+      "frame": 54,
+      "axis": "X",
+      "degrees": -35,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "原有硬检查错误仍在，撤回建议"
+      ],
+      "hard_before": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            17,
+            34
+          ],
+          "detail": "LeftFoot 有 17 帧穿地，最深 0.070 stud",
+          "severity": "error"
+        }
+      ],
+      "hard_after": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            17,
+            34
+          ],
+          "detail": "LeftFoot 有 17 帧穿地，最深 0.070 stud",
+          "severity": "error"
+        }
+      ],
+      "proposed": false,
+      "sha256": "1a5e0857af2449495e396d742563850e908d08e3a41f36ee3b258c8f0728e09d"
+    },
+    {
+      "id": "examc_x17_r0_c0",
+      "task": 17,
+      "joint": "LeftHand",
+      "frame": 2,
+      "axis": "Z",
+      "degrees": -20,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "折返幅度不在 20–120° 内，或周边手腕姿势不稳定"
+      ],
+      "proposed": false,
+      "sha256": "51be26323779d1087df5471ac46ad44a4d2c756dd0277f2f345b81ac5340687d"
+    },
+    {
+      "id": "examc_x17_r0_c1",
+      "task": 17,
+      "joint": "RightHand",
+      "frame": 11,
+      "axis": "X",
+      "degrees": 20,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "折返幅度不在 20–120° 内，或周边手腕姿势不稳定"
+      ],
+      "proposed": false,
+      "sha256": "db3d5fb2f535205d6883cf02282b56d6583d8eb6373c0ccb0a497e36859a4195"
+    },
+    {
+      "id": "examc_x17_r0_c2",
+      "task": 17,
+      "joint": "LeftHand",
+      "frame": 12,
+      "axis": "Y",
+      "degrees": -25,
+      "old": {
+        "base": [],
+        "localized": false,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "折返幅度不在 20–120° 内，或周边手腕姿势不稳定"
+      ],
+      "proposed": false,
+      "sha256": "4244d5fe9119fcd915eff8fd0a50a40b3608b35debcc097d87aecf7e44951be0"
+    },
+    {
+      "id": "examc_x17_r0_c3",
+      "task": 17,
+      "joint": "RightHand",
+      "frame": 24,
+      "axis": "Z",
+      "degrees": 25,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "邻近手臂或躯干快速运动，需人工判断动作意图"
+      ],
+      "proposed": false,
+      "sha256": "9483b5b382a2e9fc8cbc51e672e0eb74b76584692a0937a9a05823ff20997790"
+    },
+    {
+      "id": "examc_x17_r0_c4",
+      "task": 17,
+      "joint": "LeftHand",
+      "frame": 28,
+      "axis": "X",
+      "degrees": -35,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "原有硬检查错误仍在，撤回建议"
+      ],
+      "hard_before": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            3,
+            67
+          ],
+          "detail": "LeftFoot 有 34 帧穿地，最深 0.273 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            2,
+            68
+          ],
+          "detail": "RightFoot 有 54 帧穿地，最深 0.276 stud",
+          "severity": "error"
+        }
+      ],
+      "hard_after": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            3,
+            67
+          ],
+          "detail": "LeftFoot 有 34 帧穿地，最深 0.273 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            2,
+            68
+          ],
+          "detail": "RightFoot 有 54 帧穿地，最深 0.276 stud",
+          "severity": "error"
+        }
+      ],
+      "proposed": false,
+      "sha256": "4a88e566d8ba89504e752b1090e62cc30e19bbb6869e119d9581ff8293a27e14"
+    },
+    {
+      "id": "examc_x17_r0_c5",
+      "task": 17,
+      "joint": "RightHand",
+      "frame": 26,
+      "axis": "Y",
+      "degrees": 35,
+      "old": {
+        "base": [],
+        "localized": false,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "折返幅度不在 20–120° 内，或周边手腕姿势不稳定"
+      ],
+      "proposed": false,
+      "sha256": "00a9ed1670f1121b67f3ee5ef79a8600b1e7dae8bdf0af8bae465ac7a8d4f891"
+    },
+    {
+      "id": "examc_x18_r0_c0",
+      "task": 18,
+      "joint": "LeftHand",
+      "frame": 69,
+      "axis": "X",
+      "degrees": 20,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "折返幅度不在 20–120° 内，或周边手腕姿势不稳定"
+      ],
+      "proposed": false,
+      "sha256": "c747504e904398652358b0828409ed2096726706efc19208a2dbcb0533e17387"
+    },
+    {
+      "id": "examc_x18_r0_c1",
+      "task": 18,
+      "joint": "RightHand",
+      "frame": 80,
+      "axis": "Y",
+      "degrees": -20,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "折返幅度不在 20–120° 内，或周边手腕姿势不稳定"
+      ],
+      "proposed": false,
+      "sha256": "f68751c383334291cf07c4467d3df325275a089403f86cb42bc6b0834d397805"
+    },
+    {
+      "id": "examc_x18_r0_c2",
+      "task": 18,
+      "joint": "LeftHand",
+      "frame": 101,
+      "axis": "Z",
+      "degrees": 25,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "原有硬检查错误仍在，撤回建议"
+      ],
+      "hard_before": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            0,
+            119
+          ],
+          "detail": "LeftFoot 有 104 帧穿地，最深 0.157 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            17,
+            119
+          ],
+          "detail": "RightFoot 有 101 帧穿地，最深 0.252 stud",
+          "severity": "error"
+        }
+      ],
+      "hard_after": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            0,
+            119
+          ],
+          "detail": "LeftFoot 有 104 帧穿地，最深 0.157 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            17,
+            119
+          ],
+          "detail": "RightFoot 有 101 帧穿地，最深 0.252 stud",
+          "severity": "error"
+        }
+      ],
+      "proposed": false,
+      "sha256": "c1266c831f8f11cf6ab27a1c0211f478fa8df0c2f7e0a18722bfd8a22a975e9d"
+    },
+    {
+      "id": "examc_x18_r0_c3",
+      "task": 18,
+      "joint": "RightHand",
+      "frame": 27,
+      "axis": "X",
+      "degrees": -25,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "原有硬检查错误仍在，撤回建议"
+      ],
+      "hard_before": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            21,
+            119
+          ],
+          "detail": "RightFoot 有 96 帧穿地，最深 0.217 stud",
+          "severity": "error"
+        }
+      ],
+      "hard_after": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            21,
+            119
+          ],
+          "detail": "RightFoot 有 96 帧穿地，最深 0.217 stud",
+          "severity": "error"
+        }
+      ],
+      "proposed": false,
+      "sha256": "1c0284e5b0059aa9a8e79502ec37b9ee6216736372b266c1aed85f8fa927c6cc"
+    },
+    {
+      "id": "examc_x18_r0_c4",
+      "task": 18,
+      "joint": "LeftHand",
+      "frame": 105,
+      "axis": "Y",
+      "degrees": 35,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [],
+      "hard_before": [],
+      "hard_after": [],
+      "proposed": true,
+      "correct_target": true,
+      "residual_deg": 0.07676243701157213,
+      "sha256": "32a868c93d21ed6e4f8e7b1b064b9a2f211a7f8850cc062b40ffbf4ec657bf66"
+    },
+    {
+      "id": "examc_x18_r0_c5",
+      "task": 18,
+      "joint": "RightHand",
+      "frame": 4,
+      "axis": "Z",
+      "degrees": -35,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "原有硬检查错误仍在，撤回建议"
+      ],
+      "hard_before": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            20,
+            29
+          ],
+          "detail": "LeftFoot 有 10 帧穿地，最深 0.103 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            0,
+            17
+          ],
+          "detail": "RightFoot 有 11 帧穿地，最深 0.153 stud",
+          "severity": "error"
+        }
+      ],
+      "hard_after": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            20,
+            29
+          ],
+          "detail": "LeftFoot 有 10 帧穿地，最深 0.103 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            0,
+            17
+          ],
+          "detail": "RightFoot 有 11 帧穿地，最深 0.153 stud",
+          "severity": "error"
+        }
+      ],
+      "proposed": false,
+      "sha256": "cecbce3c93432b0ddbb14a1fc16302adece69ae074c07dfd9e4a563ae372de4b"
+    },
+    {
+      "id": "examc_x19_r0_c0",
+      "task": 19,
+      "joint": "LeftHand",
+      "frame": 114,
+      "axis": "Y",
+      "degrees": -20,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "折返幅度不在 20–120° 内，或周边手腕姿势不稳定"
+      ],
+      "proposed": false,
+      "sha256": "2673a74a94add757e6cadff1bced9a0038bdac9f03e2072d96f4e079794b0130"
+    },
+    {
+      "id": "examc_x19_r0_c1",
+      "task": 19,
+      "joint": "RightHand",
+      "frame": 195,
+      "axis": "Z",
+      "degrees": 20,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "原有硬检查错误仍在，撤回建议"
+      ],
+      "hard_before": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            111,
+            123
+          ],
+          "detail": "LeftFoot 有 12 帧穿地，最深 0.053 stud",
+          "severity": "error"
+        }
+      ],
+      "hard_after": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            111,
+            123
+          ],
+          "detail": "LeftFoot 有 12 帧穿地，最深 0.053 stud",
+          "severity": "error"
+        }
+      ],
+      "proposed": false,
+      "sha256": "74a355ce1f7113caae535739ebf89c1e5043df4f6818211c475911893bbb5c53"
+    },
+    {
+      "id": "examc_x19_r0_c2",
+      "task": 19,
+      "joint": "LeftHand",
+      "frame": 171,
+      "axis": "X",
+      "degrees": -25,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [],
+      "hard_before": [],
+      "hard_after": [],
+      "proposed": true,
+      "correct_target": true,
+      "residual_deg": 0.013101787250314948,
+      "sha256": "1113a67d78eb3fd72a9cb561fcd74800858517cca0d11cab9bc07b58a0af4a4b"
+    },
+    {
+      "id": "examc_x19_r0_c3",
+      "task": 19,
+      "joint": "RightHand",
+      "frame": 30,
+      "axis": "Y",
+      "degrees": 25,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [],
+      "hard_before": [],
+      "hard_after": [],
+      "proposed": true,
+      "correct_target": true,
+      "residual_deg": 0.07179569664363325,
+      "sha256": "112557e22f00aad06c886ca9eb860286472571393800cf97b9167d5fe05d622d"
+    },
+    {
+      "id": "examc_x19_r0_c4",
+      "task": 19,
+      "joint": "LeftHand",
+      "frame": 88,
+      "axis": "Z",
+      "degrees": -35,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [],
+      "hard_before": [],
+      "hard_after": [],
+      "proposed": true,
+      "correct_target": true,
+      "residual_deg": 0.07209064874955438,
+      "sha256": "fb81251bacac7adf787705afb4aee4d3883eacbbd263871dc58492e1e782ef0d"
+    },
+    {
+      "id": "examc_x19_r0_c5",
+      "task": 19,
+      "joint": "RightHand",
+      "frame": 95,
+      "axis": "X",
+      "degrees": 35,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "原有硬检查错误仍在，撤回建议"
+      ],
+      "hard_before": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            43,
+            46
+          ],
+          "detail": "RightFoot 有 4 帧穿地，最深 0.068 stud",
+          "severity": "error"
+        }
+      ],
+      "hard_after": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            43,
+            46
+          ],
+          "detail": "RightFoot 有 4 帧穿地，最深 0.068 stud",
+          "severity": "error"
+        }
+      ],
+      "proposed": false,
+      "sha256": "429a96dec12705c29b830b738bd7874989960e7dc59df2cb63cd1d123173f177"
+    },
+    {
+      "id": "examc_x20_r0_c0",
+      "task": 20,
+      "joint": "LeftHand",
+      "frame": 68,
+      "axis": "Z",
+      "degrees": 20,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "折返幅度不在 20–120° 内，或周边手腕姿势不稳定"
+      ],
+      "proposed": false,
+      "sha256": "4c127c98d514916460cdba536ce3a6c50a6cf0f9a9ecfcefb4fe2456039992d3"
+    },
+    {
+      "id": "examc_x20_r0_c1",
+      "task": 20,
+      "joint": "RightHand",
+      "frame": 144,
+      "axis": "X",
+      "degrees": -20,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "折返幅度不在 20–120° 内，或周边手腕姿势不稳定"
+      ],
+      "proposed": false,
+      "sha256": "05612fc0541c731af29505471cbbf6eeba88cd1a56a2fc8cd8306a4023704997"
+    },
+    {
+      "id": "examc_x20_r0_c2",
+      "task": 20,
+      "joint": "LeftHand",
+      "frame": 70,
+      "axis": "Y",
+      "degrees": 25,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "折返幅度不在 20–120° 内，或周边手腕姿势不稳定"
+      ],
+      "proposed": false,
+      "sha256": "2e90880706fd3f6754afb0cd4b9652f4b1fb0ea82e4954f9c23e401ceb2f31e2"
+    },
+    {
+      "id": "examc_x20_r0_c3",
+      "task": 20,
+      "joint": "RightHand",
+      "frame": 10,
+      "axis": "Z",
+      "degrees": -25,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "原有硬检查错误仍在，撤回建议"
+      ],
+      "hard_before": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            8,
+            179
+          ],
+          "detail": "LeftFoot 有 120 帧穿地，最深 0.215 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            0,
+            175
+          ],
+          "detail": "RightFoot 有 16 帧穿地，最深 0.074 stud",
+          "severity": "error"
+        }
+      ],
+      "hard_after": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            8,
+            179
+          ],
+          "detail": "LeftFoot 有 120 帧穿地，最深 0.215 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            0,
+            175
+          ],
+          "detail": "RightFoot 有 16 帧穿地，最深 0.074 stud",
+          "severity": "error"
+        }
+      ],
+      "proposed": false,
+      "sha256": "61fc1b446b44d44d953ff3ef68738bd06c85e3a438e2567097d7cf1bbaa77db8"
+    },
+    {
+      "id": "examc_x20_r0_c4",
+      "task": 20,
+      "joint": "LeftHand",
+      "frame": 168,
+      "axis": "X",
+      "degrees": 35,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "原有硬检查错误仍在，撤回建议"
+      ],
+      "hard_before": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            3,
+            170
+          ],
+          "detail": "LeftFoot 有 44 帧穿地，最深 0.106 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            1,
+            151
+          ],
+          "detail": "RightFoot 有 77 帧穿地，最深 0.142 stud",
+          "severity": "error"
+        }
+      ],
+      "hard_after": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            3,
+            170
+          ],
+          "detail": "LeftFoot 有 44 帧穿地，最深 0.106 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            1,
+            151
+          ],
+          "detail": "RightFoot 有 77 帧穿地，最深 0.142 stud",
+          "severity": "error"
+        }
+      ],
+      "proposed": false,
+      "sha256": "784b8c3885aae9adc66e3c80d5d3c7ce898fca13c9df04d406ab3787d74a27a8"
+    },
+    {
+      "id": "examc_x20_r0_c5",
+      "task": 20,
+      "joint": "RightHand",
+      "frame": 78,
+      "axis": "Y",
+      "degrees": -35,
+      "old": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "new": {
+        "base": [],
+        "localized": true,
+        "extra": [],
+        "base_match": false
+      },
+      "reasons": [
+        "原有硬检查错误仍在，撤回建议"
+      ],
+      "hard_before": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            0,
+            179
+          ],
+          "detail": "LeftFoot 有 71 帧穿地，最深 0.177 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            12,
+            149
+          ],
+          "detail": "RightFoot 有 47 帧穿地，最深 0.123 stud",
+          "severity": "error"
+        }
+      ],
+      "hard_after": [
+        {
+          "check": "ground_penetration",
+          "frames": [
+            0,
+            179
+          ],
+          "detail": "LeftFoot 有 71 帧穿地，最深 0.177 stud",
+          "severity": "error"
+        },
+        {
+          "check": "ground_penetration",
+          "frames": [
+            12,
+            149
+          ],
+          "detail": "RightFoot 有 47 帧穿地，最深 0.123 stud",
+          "severity": "error"
+        }
+      ],
+      "proposed": false,
+      "sha256": "44a3b0502e3084c7887964a1428cd5bddfc78bdacf0459383e38f46720078259"
+    }
+  ]
+}

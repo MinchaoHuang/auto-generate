@@ -67,6 +67,8 @@ PYTHONPATH=src python3 -m animgen bench trace benchmarks/trace_v1/combat.json do
 
 ## 回归与接手
 
+要定位两张静帧之间的动作问题，或对照按键和实拍录像，请看[动态评审与回放](dynamic-review.md)。新生成的动作评审任务会附带逐帧证据。
+
 ```sh
 ANIMGEN_TEST_BLENDER=1 PYTHONPATH=src python3 -m unittest discover -s tests -p 'test_benchmark.py'
 PYTHONPATH=src python3 -m unittest discover -s tests -p 'test_mesh_judge.py'

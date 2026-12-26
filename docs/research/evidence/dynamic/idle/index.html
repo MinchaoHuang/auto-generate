@@ -1,0 +1,54 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>动作盲评 · A / B</title>
+<style>
+*{box-sizing:border-box}body{background:#0d1621;color:#f4f7fa;font:15px/1.6 system-ui;
+max-width:1050px;margin:auto;padding:20px}h1{font-size:24px;margin:0}p,small{color:#acc2d5}
+nav,header{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+header{justify-content:space-between}nav{position:sticky;top:0;background:#0d1621;padding:12px 0}
+b,output,a{color:#85edcc}a{text-decoration:none}button,select{font:inherit;background:#1b3043;color:white;
+border:1px solid #436075;padding:6px 12px;border-radius:8px;cursor:pointer}button:hover{border-color:#85edcc}
+#run{background:#85edcc;color:#0d1621}input{width:100%;accent-color:#85edcc}
+main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}article{background:#172738;
+border-radius:10px;padding:8px}canvas{width:100%;display:block;border-radius:6px;margin-top:5px}
+@media(max-width:600px){body{padding:9px}article{padding:3px}button,select{padding:4px}}
+</style><header><h1>三体型同步对照</h1><b>R15　/　Studio</b></header>
+<p>每行对比同一体型。左右键逐帧，点 A 或 B 展开连续帧。画面来自编辑模式定位，循环处不代表原动作接缝。</p>
+<nav><button id="run" disabled>播放</button><button id="prev">上一帧</button><button id="next">下一帧</button>
+<select aria-label="倍速"><option value=".125">⅛ 倍</option><option selected value=".25">¼ 倍</option>
+<option value=".5">½ 倍</option><option value="1">原速</option></select><output></output>
+<input type="range" min="0" aria-label="帧号"></nav><main></main>
+<script>
+const data={"frames": [85, 86, 87, 88, 89, 90, 91], "fps": 30}, n=data.frames.length, $=s=>document.querySelector(s);
+let i=Math.floor(n/2), timer;
+const slider=$('input'), cards=[], images=['A','B'].map(name=>{const im=new Image();im.src=name+'.png';return im});
+slider.max=n-1;
+for(const [row,body] of ['Masculine','Feminine','Block'].entries()){
+ images.forEach((im,col)=>{
+  const box=document.createElement('article'),a=document.createElement('a'),canvas=document.createElement('canvas');
+  a.href=im.src;a.target='_blank';a.rel='noopener';a.textContent='AB'[col]+'　/　'+body;
+  box.append(a,canvas);$('main').append(box);cards.push({row,canvas,im});
+ });
+}
+function show(at){
+ i=(at+n)%n;slider.value=i;$('output').textContent='第 '+data.frames[i]+' 帧　·　'+(data.frames[i]/data.fps).toFixed(3)+' 秒';
+ for(const {row,canvas,im} of cards){
+  const gap=4,w=(im.naturalWidth-gap*(n-1))/n,h=(im.naturalHeight-2*gap)/3;
+  canvas.width=w;canvas.height=h;
+  canvas.getContext('2d').drawImage(im,i*(w+gap),row*(h+gap),w,h,0,0,w,h);
+ }
+}
+function pause(){clearInterval(timer);timer=null;$('#run').textContent='播放'}
+function play(){timer=setInterval(()=>show(i+1),1000/(data.fps*Number($('select').value)));$('#run').textContent='暂停'}
+Promise.all(images.map(im=>im.decode())).then(()=>{
+ show(i);$('#run').disabled=false;
+ $('#run').onclick=()=>timer?pause():play();
+ $('#prev').onclick=()=>{pause();show(i-1)};$('#next').onclick=()=>{pause();show(i+1)};
+ slider.oninput=()=>{pause();show(Number(slider.value))};
+ $('select').onchange=()=>{if(timer){pause();play()}};
+ document.onkeydown=e=>{
+  if(['INPUT','SELECT'].includes(e.target.tagName))return;
+  if(e.key==='ArrowRight')$('#next').click();
+  if(e.key==='ArrowLeft')$('#prev').click();
+ };
+}).catch(()=>{$('output').textContent='无法解码连续帧，请检查 A.png、B.png'});
+</script></html>

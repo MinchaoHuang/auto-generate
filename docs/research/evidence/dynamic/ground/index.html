@@ -1,0 +1,67 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>动作盲评 · A / B</title>
+<style>
+*{box-sizing:border-box}body{background:#0d1621;color:#f4f7fa;font:15px/1.6 system-ui;
+max-width:1050px;margin:auto;padding:20px}h1{font-size:24px;margin:0}p,small{color:#acc2d5}
+nav,header{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+header{justify-content:space-between}nav{position:sticky;top:0;background:#0d1621;padding:12px 0}
+b,output,a{color:#85edcc}a{text-decoration:none}button,select{font:inherit;background:#1b3043;color:white;
+border:1px solid #436075;padding:6px 12px;border-radius:8px;cursor:pointer}button:hover{border-color:#85edcc}
+#run{background:#85edcc;color:#0d1621}input{width:100%;accent-color:#85edcc}
+main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}article{background:#172738;
+border-radius:10px;padding:8px}canvas{width:100%;display:block;border-radius:6px;margin-top:5px}
+@media(max-width:600px){body{padding:9px}article{padding:3px}button,select{padding:4px}}
+</style><header><h1>三体型同步对照</h1><b>R15　/　Studio</b></header>
+<p>每行对比同一体型。左右键逐帧，点 A 或 B 展开连续帧。画面来自编辑模式定位，循环处不代表原动作接缝。</p>
+<nav><button id="run" disabled>播放</button><button id="prev">上一帧</button><button id="next">下一帧</button>
+<select aria-label="倍速"><option value=".125">⅛ 倍</option><option selected value=".25">¼ 倍</option>
+<option value=".5">½ 倍</option><option value="1">原速</option></select><output></output>
+<input type="range" min="0" aria-label="帧号"></nav><main></main>
+<script>
+const data={"frames": [15, 16, 17, 18, 19, 20, 21], "fps": 30, "ground": {"Masculine": [[[0.05298346058199799, 0.07448814692248484, ""], [0.05513154049297486, 0.07693928378205955, ""], [0.05638316938199606, 0.07888840779747591, ""], [0.056996022308126726, 0.07972336795808616, ""], [0.05691063274387265, 0.0795284183606152, ""], [0.05669288245793758, 0.07797836707302008, ""], [0.05703722396160926, 0.07562523743801286, ""]], [[0.12758177295992768, 0.14908645930041453, "\u5931\u53bb\u652f\u6491"], [0.13373099346538697, 0.15553873675447166, "\u5931\u53bb\u652f\u6491"], [0.13878158399381246, 0.16128682240929232, "\u5931\u53bb\u652f\u6491"], [0.14139667614723805, 0.16412402179719748, "\u5931\u53bb\u652f\u6491"], [0.14070904125217343, 0.16332682686891598, "\u5931\u53bb\u652f\u6491"], [0.13719348518010555, 0.15847896979518805, "\u5931\u53bb\u652f\u6491"], [0.13263856330181922, 0.15122657677822282, "\u5931\u53bb\u652f\u6491"]]], "Feminine": [[[0.016983824568805206, 0.028718514607390888, ""], [0.017295785882809833, 0.029366578917441793, ""], [0.017264457661733457, 0.03007930404994208, ""], [0.017263189881205843, 0.03056295799259451, ""], [0.01737919248982739, 0.0307981861544403, ""], [0.01803400572582342, 0.030325983477901608, ""], [0.019657802927277535, 0.029423490532272945, ""]], [[0.091582375365314, 0.10331706540389968, "\u5931\u53bb\u652f\u6491"], [0.09589523885522194, 0.1079660318898539, "\u5931\u53bb\u652f\u6491"], [0.09966287227354986, 0.11247771866175849, "\u5931\u53bb\u652f\u6491"], [0.10166384372031717, 0.11496361183170584, "\u5931\u53bb\u652f\u6491"], [0.10117760099812817, 0.11459659466274108, "\u5931\u53bb\u652f\u6491"], [0.09853460844799139, 0.11082658620006958, "\u5931\u53bb\u652f\u6491"], [0.0952593806860666, 0.1050248298724829, "\u5931\u53bb\u652f\u6491"]]], "Block": [[[-0.08212767833322232, -0.04537957915624702, "\u7a7f\u5730\u8d85\u9650"], [-0.08646547993237164, -0.04670596414018746, "\u7a7f\u5730\u8d85\u9650"], [-0.09048502456153074, -0.047589990247729475, "\u7a7f\u5730\u8d85\u9650"], [-0.09257483190833682, -0.048445095415445394, "\u7a7f\u5730\u8d85\u9650"], [-0.09205046743784351, -0.048981250012047894, "\u7a7f\u5730\u8d85\u9650"], [-0.0886568645466923, -0.04896625521450915, "\u7a7f\u5730\u8d85\u9650"], [-0.08370218652146377, -0.04874464597037331, "\u7a7f\u5730\u8d85\u9650"]], [[-0.007529127536713531, 0.02921897164026177, ""], [-0.007866265378538628, 0.031893250413645546, ""], [-0.00808660994971433, 0.03480842436408693, ""], [-0.00817417806922549, 0.035955558423665934, ""], [-0.008252297348121829, 0.034816920077673785, ""], [-0.008156261824524336, 0.03153434750765882, ""], [-0.008100847181253812, 0.02685669336983665, ""]]]}}, n=data.frames.length, $=s=>document.querySelector(s);
+let i=Math.floor(n/2), timer;
+const slider=$('input'), cards=[], images=['A','B'].map(name=>{const im=new Image();im.src=name+'.png';return im});
+slider.max=n-1;
+if(data.ground){
+ document.title=$('h1').textContent='三体型脚底对照';
+ $('p').textContent='左侧为原片，右侧为建议版。左右键逐帧查看。读数来自同一动作、体型和时刻的独立测量，按脚部包围盒计算。负值表示穿地。';
+ const link=document.createElement('a');link.href='summary.md';link.textContent='查看窗口验收记录 ↗';
+ $('header').append(link);
+}
+for(const [row,body] of ['Masculine','Feminine','Block'].entries()){
+ images.forEach((im,col)=>{
+  const box=document.createElement('article'),a=document.createElement('a'),canvas=document.createElement('canvas');
+  a.href=im.src;a.target='_blank';a.rel='noopener';a.textContent='AB'[col]+'　/　'+body;
+  const note=document.createElement('div');
+  if(data.ground)a.textContent=['原片','建议版'][col]+'　/　'+body;
+  box.append(a,canvas,note);$('main').append(box);cards.push({row,canvas,im,note,body,col});
+ });
+}
+function show(at){
+ i=(at+n)%n;slider.value=i;$('output').textContent='第 '+data.frames[i]+' 帧　·　'+(data.frames[i]/data.fps).toFixed(3)+' 秒';
+ for(const {row,canvas,im,note,body,col} of cards){
+  if(data.ground){
+   const [l,r,status]=data.ground[body][col][i];
+   note.style.color=status?'#ffb26d':'#b6ebde';
+   note.textContent='左 '+l.toFixed(3)+'　右 '+r.toFixed(3)+' stud　'+status;
+  }
+  const gap=4,w=(im.naturalWidth-gap*(n-1))/n,h=(im.naturalHeight-2*gap)/3;
+  canvas.width=w;canvas.height=h;
+  canvas.getContext('2d').drawImage(im,i*(w+gap),row*(h+gap),w,h,0,0,w,h);
+ }
+}
+function pause(){clearInterval(timer);timer=null;$('#run').textContent='播放'}
+function play(){timer=setInterval(()=>show(i+1),1000/(data.fps*Number($('select').value)));$('#run').textContent='暂停'}
+Promise.all(images.map(im=>im.decode())).then(()=>{
+ show(i);$('#run').disabled=false;
+ $('#run').onclick=()=>timer?pause():play();
+ $('#prev').onclick=()=>{pause();show(i-1)};$('#next').onclick=()=>{pause();show(i+1)};
+ slider.oninput=()=>{pause();show(Number(slider.value))};
+ $('select').onchange=()=>{if(timer){pause();play()}};
+ document.onkeydown=e=>{
+  if(['INPUT','SELECT'].includes(e.target.tagName))return;
+  if(e.key==='ArrowRight')$('#next').click();
+  if(e.key==='ArrowLeft')$('#prev').click();
+ };
+}).catch(()=>{$('output').textContent='无法解码连续帧，请检查 A.png、B.png'});
+</script></html>

@@ -9,6 +9,12 @@
   animgen mesh [spec.json] [--patch FILE] [--out DIR] [--no-render]   参数化建模、局部改稿和 GLB 回读
   animgen bench list|run|score|trace|compare       任务、回归、独立验收和配对比较
   animgen trial [--out DIR]                   生成 Emberfall 本地战斗试玩场景
+  animgen dynamic motion A.json [B.json] --out DIR [--holds FILE]  逐帧复核、同步对比、掌向检查
+  animgen dynamic play RECORDING --out DIR    复核本地试玩录像和时间戳
+  animgen dynamic bodies A.json --studio-name NAME --frame N [--radius 3] --out DIR  三体型窗口
+  animgen dynamic fix A.json [--spec FILE] [--holds FILE] --out DIR   生成手腕折返修复建议并复核
+  animgen dynamic contact A.json [--spec FILE] [--wrist] --out DIR  脚底穿地修正，可联动腕部返工
+  animgen dynamic ground-check A.json B.json --studio-name NAME --frame N --out DIR  三体型脚底实测
   animgen geode [prop.json] [--hand Right|Left] [--studio]  生成本地试玩场景和脚本，可选编辑模式实拍
   animgen preview <spec.json>... [--seed N]  出候选 → 硬指标 → Studio 截帧 → 联系表 → 评审任务
   animgen rank <clip> [--reviews FILE]       读 agent 写的 reviews.json，出 ranking.json 和 review.md
@@ -57,6 +63,37 @@ def main(argv: list[str] | None = None) -> int:
     c = sub.add_parser("context", help="写 spec 用的参考")
     c.add_argument("request")
     benchmark.register(sub)
+    dynamic = sub.add_parser("dynamic", help="动态评审与离线回放")
+    modes = dynamic.add_subparsers(dest="mode", required=True)
+    motion = modes.add_parser("motion", help="逐帧分析一或两个 R15 候选")
+    motion.add_argument("files", nargs="+", type=Path)
+    motion.add_argument("--holds", type=Path, help="JSON 数组，声明最终帧上的掌向约束")
+    play = modes.add_parser("play", help="复核 Studio 录像目录中的输入、回调和关键画面")
+    play.add_argument("source", type=Path)
+    bodies = modes.add_parser("bodies", help="在指定测试场景逐帧定位，三体型并排回放")
+    bodies.add_argument("source", type=Path)
+    bodies.add_argument("--studio-name", help="已打开的 animgen_test 空场景副本名称")
+    bodies.add_argument("--frame", required=True, type=int)
+    bodies.add_argument("--radius", default=3, type=int)
+    fix = modes.add_parser("fix", help="仅对孤立的手腕折返生成建议版本")
+    fix.add_argument("source", type=Path)
+    fix.add_argument("--holds", type=Path, help="额外保护的最终掌向区间 JSON")
+    fix.add_argument("--spec", type=Path, help="原动作规格，提供关键帧、接触等保护条件")
+    contact = modes.add_parser("contact", help="诊断地面接触，尝试局部修正并复核整片")
+    contact.add_argument("source", type=Path)
+    contact.add_argument("--spec", type=Path, help="动作规格，提供姿态与接触保护条件")
+    contact.add_argument("--wrist", action="store_true", help="同时修复一处手腕折返，两步均成功才保留")
+    contact.add_argument("--studio-name", help="追加三体型实测，最深帧及前后各三帧通过才导出")
+    contact.add_argument("--all-edits", action="store_true", help="实测覆盖所有抬升帧和两侧邻帧")
+    contact.add_argument("--retry", action="store_true", help="按实测反馈回调一次，并扩大窗口复测")
+    ground = modes.add_parser("ground-check", help="在指定测试副本实测三种体型的脚底位置")
+    ground.add_argument("source", type=Path)
+    ground.add_argument("fixed", type=Path)
+    ground.add_argument("--studio-name", required=True)
+    ground.add_argument("--frame", required=True, type=int)
+    ground.add_argument("--radius", default=3, type=int)
+    for mode in (motion, play, bodies, fix, contact, ground):
+        mode.add_argument("--out", required=True, type=Path, help="新的或空的评审目录")
     mesh = sub.add_parser("mesh", help="用 Blender 生成具名部件或长杖，回读 GLB")
     mesh.add_argument("spec", type=Path, nargs="?")
     mesh.add_argument("--out", type=Path)
@@ -139,6 +176,37 @@ def main(argv: list[str] | None = None) -> int:
             ap.error(str(exc))
         _print(result)
         return 0 if ok else 1
+    elif a.cmd == "dynamic":
+        from animgen.dynamic_review import review_motion
+        from animgen.play_review import review_play
+
+        try:
+            if a.mode == "contact":
+                from animgen.contact_review import run
+                result = run(cfg, a.source, a.out, a.spec, a.wrist, a.studio_name, a.retry, a.all_edits)
+                _print(result)
+                return 0 if result["accepted"] else 1
+            elif a.mode == "ground-check":
+                from animgen.ground_studio import compare_studio
+                result = compare_studio(cfg.studio, a.studio_name, a.source, a.fixed, a.out, a.frame, a.radius)
+                _print(result)
+                return 0 if result["verdict"]["accepted"] else 1
+            elif a.mode == "bodies":
+                from animgen.body_review import capture_window
+                _print(capture_window(cfg.studio, a.studio_name, a.source, a.out, a.frame, a.radius))
+            elif a.mode == "fix":
+                from animgen.dynamic_fix import repair_motion
+                holds = json.loads(a.holds.read_text(encoding="utf-8")) if a.holds else []
+                result = repair_motion(a.source, a.out, holds, a.spec, cfg=cfg)
+                _print(result)
+                return 0 if result["accepted"] else 1
+            elif a.mode == "motion":
+                holds = json.loads(a.holds.read_text(encoding="utf-8")) if a.holds else []
+                _print(review_motion(a.files, a.out, holds))
+            else:
+                _print(review_play(a.source, a.out))
+        except (OSError, ValueError, RuntimeError) as exc:
+            ap.error(str(exc))
     elif a.cmd == "mesh":
         from animgen.mesh import build, EXAMPLE
 

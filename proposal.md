@@ -4,6 +4,8 @@ Dec 16, 2026 · @Max Huang · 最后更新 Dec 22, 2026
 
 ## 项目概述
 
+下一阶段的[游戏制作工具路线与验证计划](docs/frontier-roadmap.md)从动态视觉反馈和自动评审开始。主线仍以本立项书为准。
+
 本项目为 Roblox 游戏 Infinity Elements Incremental 搭一个不训练模型的 agentic 动作生产系统：用现成的人体动作生成模型批量出候选，自动重定向到 Roblox R15 骨架并自动质检，动画师审核通过后上传为 Roblox Animation 资产。运行本仓库的 agent 会话（Claude Code、Codex 或 Antigravity）负责所有判断，同时用 Luau 给动作配上绑定特效和程序化修饰，让一个动作成为完整的“技能”或“展示”。第一期只做人形角色，怪物放到后续。
 
 **游戏现状**（2026-12-16 查看 [Roblox 游戏页](https://www.roblox.com/games/90203655609942/Infinity-Elements-Incremental)）：

@@ -19,6 +19,7 @@ import time
 from pathlib import Path
 from typing import Any
 
+from animgen import dynamic_review
 from animgen.config import REPO_ROOT, Config
 from animgen.datatypes import Capture, MotionSpec
 from animgen.tools import delivery, evidence
@@ -165,6 +166,7 @@ def _capture_one(studio, c, spec: MotionSpec, out: Path, n_frames: int, chk,
         sampling = "events"
     ev = evidence.plan(c, n_frames, sampling)
     ev["captured"] = {}
+    ev["dynamic"] = dynamic_review.capture(c, out / "captures" / c.id, spec.palm_holds)
     times = [f / c.fps for f in ev["frames"]] if sampling == "events" else None
     frames = studio.capture(tid, spec.test_bodies, out / "captures" / c.id, n_frames=n_frames,
                             times=times, trace=ev["captured"])
@@ -282,6 +284,7 @@ def _write_critic_task(out: Path, spec: MotionSpec, state: dict[str, Any], lib: 
                   f"- 硬指标：{c['hard_check'] or '无问题'}", *_power_line(c), *_timeline_lines(c), f"- 图：{img}", ""]
     from animgen.tools.autofix import load_tag_table
 
+    lines.extend(dynamic_review.task_section(out, state["candidates"]))
     act = {"repair": "自动局部修复", "reject": "淘汰", "ignore": "只记录"}
     tags = load_tag_table(lib.root)["tags"]
     lines += ["## Rubric", "", lib.rubric(spec.category), "",

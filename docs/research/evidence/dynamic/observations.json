@@ -1,0 +1,1210 @@
+{
+  "idle": {
+    "order": {
+      "seat1": {
+        "A": {
+          "id": "examc_x19_r0_c4_injected_wrist",
+          "source": "13dd523f4af26ee289813f9a4d72d2195c4b3ebfb6380a7bef9742b20ca19d86",
+          "images": [
+            [
+              "a09a8554745dcd8e61b026171760d1f7a251e07ab6ceff03c75d41b6dc1c575e",
+              "cc2aed493c6f89c68fe7f03d265b2da6da735cff2c4be3ec0b24e7f4b1e22aa4",
+              "51cc9cffa9c9a7d17e0fe4dddac73ff621e2520ecf13634a11e80f16cf655455",
+              "b18f23d728d4bcf7e459f5c3e5876f50be52ec2bd287f7bcfb2606e19501b1e7",
+              "f50f158dc781f414c2417dc1b481e85a7db4ded31f2b532bf77c2aa3d3263713",
+              "2c1a5d452260c067378a6aa7ed330c7da7410d9e649ff0f01e4abb44630b505c",
+              "8d190172c640d40a7af236f01dc6cb4592247326addafe86cf0fb94ef5df2202"
+            ],
+            [
+              "6cf154f96e3dcc6bc958832ee46ef60d825c2a187aa94fdcf5422eb1f01123cc",
+              "615aa8287fe859236a954e0754e1ef61c52b24ff60c8c89070dd48a510955b11",
+              "a92284a648869cc38ec953eed17d8db9661e4a128935ab82581125e3fdf002a4",
+              "2ac172e07785792d3f672710a10b3954561d6e022553335aa5b5046406449881",
+              "05c443513b6d14796a0a1c65f6f59372507e757372980b1a65d5731ee86a87c3",
+              "0b2be468dabb432ffa1aa70516fe6e459fb7d03f3ed7b4a9f38f2ccbf87aeecc",
+              "b02ff2bac9e6ab20c1b140e3419074bf6bf515f7e4115d0881fe84f5048ef518"
+            ],
+            [
+              "e956d9682084001ffb98042f8c94dff071078b115ca7c680abe61fbf6a118922",
+              "2a8b9774abdfc918b412f922270f5b09a8bdc820d442a58ab636e0d41d54146c",
+              "956b06bae01d7c05525a884901e4ae04340becde0df5a63ed9df13ec9e6ca7d3",
+              "d8f1cf60645b6e913a850f6609a0b3cf71df9786f29fcb489dc66eabb19616d8",
+              "25d7555e075d066ee8af80cdbd04714e4562288a2a8c3f3cadeacb0ba55b47eb",
+              "81168da6fbe0896edd630a3c3f91598231548f5a2e30cdd1bf5c6d66283bc71c",
+              "3064ec0d4be4c6a742e5c096b8cbe68a4b00567a6039d19b67fc42062aa7a6db"
+            ]
+          ],
+          "sheet": "3d900a60e4af6db7e0e53ea344205bf3f5e74f1ad41a5ad8dfee4e8ce0cde7d2"
+        },
+        "B": {
+          "id": "examc_x19_r0_c4_injected",
+          "source": "39597a1c9b02224b25d2f500e75774f294da58dd4671f6a096291116fc8b142b",
+          "images": [
+            [
+              "ffb7e2f62c281080e4ed93d7ecefd1681f4bcfcf60541f0d8c7efd413e547448",
+              "fa43326508b45701ebc1bf7209845f0ed088ad7fd230d649767b73f1448a39b0",
+              "7eece9b2224c21012ea2e5b3b4aadf22f8f315643baf10ee57c6cf8d7b2ee655",
+              "baf257a9a64b6f2326cfed7d07b094bf996bfb267621318b4d54bed590058753",
+              "d8f7812ea1d327bba60856796d497c5ecffa2a171e45e8ab3c0c96be13d74854",
+              "d3d2c85d238ef8e445d120d00525a6436db0af242208f607ef98b359e97c7675",
+              "5a01a0a040f58a7ea5312346c33ab124f35500d2f825732cdb1a6d642e1c4ae9"
+            ],
+            [
+              "4321c4b6074f168d3d22344702018f7d091b612e86b4059362c8a08d99eaf2ce",
+              "5f462e549a7c669ea3f41a0fb13d77dada7719713a75f6fa12f71785863d5154",
+              "ea99b4aba33baec510c87da7958ffb2b3093b4765cb893aeadcd20382e06ba40",
+              "76a032bac1310b1bc0521b0b32b22405d06d7e254e1b65a165e2ed06b1b7884f",
+              "cf76b15069f8ba69eaf68502d8f164cded09776cc509a08524c38aac19015dd3",
+              "28454f3e70fd1f83423abce669f2c2aebb814240c0cce4ae8ae445ff7095c34b",
+              "9ef28ac09cd91408107a54ed79db3915d939ca2c867fdf554c80f0beb7786558"
+            ],
+            [
+              "2caaf883875c5fd44d98874363dd4553dca74ac41bcb2c9c9dff0cbe62988bfd",
+              "6f171b898f915ba4650abddf813bc912752f3f692e4cf4f03e11aaffe160039a",
+              "1223c5a880ec04461b8d1958995b83f47278688897ffbe570fd033f926e149c2",
+              "2b9053e67bf7e9b43a4657074c4f1f308613bdd6ff047fb34f5be67f650b90aa",
+              "99ae88e61bd58ff40919d79b35fcb3a2b2aed43250b6cab093c8ab2911469039",
+              "ea98ab13496248c5cbdbe50428a17552189092f86cd72e26806b5c532fb562a4",
+              "92136c0e51d935defde393eff6bcfe48f833bacfc39e087b67f5bfa5b1c22b60"
+            ]
+          ],
+          "sheet": "6282386c3399948363fbd26a6e8ed4b893fd7b8d7dd1da6b4e86cd3605e8c428"
+        }
+      },
+      "seat2": {
+        "A": {
+          "id": "examc_x19_r0_c4_injected",
+          "source": "39597a1c9b02224b25d2f500e75774f294da58dd4671f6a096291116fc8b142b",
+          "images": [
+            [
+              "ffb7e2f62c281080e4ed93d7ecefd1681f4bcfcf60541f0d8c7efd413e547448",
+              "fa43326508b45701ebc1bf7209845f0ed088ad7fd230d649767b73f1448a39b0",
+              "7eece9b2224c21012ea2e5b3b4aadf22f8f315643baf10ee57c6cf8d7b2ee655",
+              "baf257a9a64b6f2326cfed7d07b094bf996bfb267621318b4d54bed590058753",
+              "d8f7812ea1d327bba60856796d497c5ecffa2a171e45e8ab3c0c96be13d74854",
+              "d3d2c85d238ef8e445d120d00525a6436db0af242208f607ef98b359e97c7675",
+              "5a01a0a040f58a7ea5312346c33ab124f35500d2f825732cdb1a6d642e1c4ae9"
+            ],
+            [
+              "4321c4b6074f168d3d22344702018f7d091b612e86b4059362c8a08d99eaf2ce",
+              "5f462e549a7c669ea3f41a0fb13d77dada7719713a75f6fa12f71785863d5154",
+              "ea99b4aba33baec510c87da7958ffb2b3093b4765cb893aeadcd20382e06ba40",
+              "76a032bac1310b1bc0521b0b32b22405d06d7e254e1b65a165e2ed06b1b7884f",
+              "cf76b15069f8ba69eaf68502d8f164cded09776cc509a08524c38aac19015dd3",
+              "28454f3e70fd1f83423abce669f2c2aebb814240c0cce4ae8ae445ff7095c34b",
+              "9ef28ac09cd91408107a54ed79db3915d939ca2c867fdf554c80f0beb7786558"
+            ],
+            [
+              "2caaf883875c5fd44d98874363dd4553dca74ac41bcb2c9c9dff0cbe62988bfd",
+              "6f171b898f915ba4650abddf813bc912752f3f692e4cf4f03e11aaffe160039a",
+              "1223c5a880ec04461b8d1958995b83f47278688897ffbe570fd033f926e149c2",
+              "2b9053e67bf7e9b43a4657074c4f1f308613bdd6ff047fb34f5be67f650b90aa",
+              "99ae88e61bd58ff40919d79b35fcb3a2b2aed43250b6cab093c8ab2911469039",
+              "ea98ab13496248c5cbdbe50428a17552189092f86cd72e26806b5c532fb562a4",
+              "92136c0e51d935defde393eff6bcfe48f833bacfc39e087b67f5bfa5b1c22b60"
+            ]
+          ],
+          "sheet": "6282386c3399948363fbd26a6e8ed4b893fd7b8d7dd1da6b4e86cd3605e8c428"
+        },
+        "B": {
+          "id": "examc_x19_r0_c4_injected_wrist",
+          "source": "13dd523f4af26ee289813f9a4d72d2195c4b3ebfb6380a7bef9742b20ca19d86",
+          "images": [
+            [
+              "a09a8554745dcd8e61b026171760d1f7a251e07ab6ceff03c75d41b6dc1c575e",
+              "cc2aed493c6f89c68fe7f03d265b2da6da735cff2c4be3ec0b24e7f4b1e22aa4",
+              "51cc9cffa9c9a7d17e0fe4dddac73ff621e2520ecf13634a11e80f16cf655455",
+              "b18f23d728d4bcf7e459f5c3e5876f50be52ec2bd287f7bcfb2606e19501b1e7",
+              "f50f158dc781f414c2417dc1b481e85a7db4ded31f2b532bf77c2aa3d3263713",
+              "2c1a5d452260c067378a6aa7ed330c7da7410d9e649ff0f01e4abb44630b505c",
+              "8d190172c640d40a7af236f01dc6cb4592247326addafe86cf0fb94ef5df2202"
+            ],
+            [
+              "6cf154f96e3dcc6bc958832ee46ef60d825c2a187aa94fdcf5422eb1f01123cc",
+              "615aa8287fe859236a954e0754e1ef61c52b24ff60c8c89070dd48a510955b11",
+              "a92284a648869cc38ec953eed17d8db9661e4a128935ab82581125e3fdf002a4",
+              "2ac172e07785792d3f672710a10b3954561d6e022553335aa5b5046406449881",
+              "05c443513b6d14796a0a1c65f6f59372507e757372980b1a65d5731ee86a87c3",
+              "0b2be468dabb432ffa1aa70516fe6e459fb7d03f3ed7b4a9f38f2ccbf87aeecc",
+              "b02ff2bac9e6ab20c1b140e3419074bf6bf515f7e4115d0881fe84f5048ef518"
+            ],
+            [
+              "e956d9682084001ffb98042f8c94dff071078b115ca7c680abe61fbf6a118922",
+              "2a8b9774abdfc918b412f922270f5b09a8bdc820d442a58ab636e0d41d54146c",
+              "956b06bae01d7c05525a884901e4ae04340becde0df5a63ed9df13ec9e6ca7d3",
+              "d8f1cf60645b6e913a850f6609a0b3cf71df9786f29fcb489dc66eabb19616d8",
+              "25d7555e075d066ee8af80cdbd04714e4562288a2a8c3f3cadeacb0ba55b47eb",
+              "81168da6fbe0896edd630a3c3f91598231548f5a2e30cdd1bf5c6d66283bc71c",
+              "3064ec0d4be4c6a742e5c096b8cbe68a4b00567a6039d19b67fc42062aa7a6db"
+            ]
+          ],
+          "sheet": "3d900a60e4af6db7e0e53ea344205bf3f5e74f1ad41a5ad8dfee4e8ce0cde7d2"
+        }
+      }
+    },
+    "judgments": [
+      {
+        "seat": "seat1",
+        "choice": "A",
+        "selected": "examc_x19_r0_c4_injected_wrist",
+        "confidence": "high"
+      },
+      {
+        "seat": "seat2",
+        "choice": "B",
+        "selected": "examc_x19_r0_c4_injected_wrist",
+        "confidence": "high"
+      }
+    ],
+    "recordings": [
+      {
+        "mode": "edit",
+        "clock_verified": true,
+        "frames": [
+          85,
+          86,
+          87,
+          88,
+          89,
+          90,
+          91
+        ],
+        "frame": 88,
+        "max_error_ms": 0.000111,
+        "id": "examc_x19_r0_c4_injected",
+        "source_sha256": "39597a1c9b02224b25d2f500e75774f294da58dd4671f6a096291116fc8b142b",
+        "fps": 30,
+        "requested_s": [
+          2.8333333333333335,
+          2.8666666666666667,
+          2.9,
+          2.933333333333333,
+          2.966666666666667,
+          3.0,
+          3.033333333333333
+        ],
+        "traces": {
+          "Masculine": {
+            "mode": "edit",
+            "length_s": 7.966667,
+            "requested_s": [
+              2.8333333333333335,
+              2.8666666666666667,
+              2.9,
+              2.933333333333333,
+              2.966666666666667,
+              3.0,
+              3.033333333333333
+            ],
+            "track_s": [
+              2.8333332538604736,
+              2.866666555404663,
+              2.9000000953674316,
+              2.933333396911621,
+              2.9666666984558105,
+              3.0,
+              3.0333333015441895
+            ],
+            "camera": [
+              -194.780796,
+              5.417605999999999,
+              -9.786007499999998
+            ],
+            "look_at": [
+              -200.0,
+              3.4604045,
+              0.0
+            ]
+          },
+          "Feminine": {
+            "mode": "edit",
+            "length_s": 7.966667,
+            "requested_s": [
+              2.8333333333333335,
+              2.8666666666666667,
+              2.9,
+              2.933333333333333,
+              2.966666666666667,
+              3.0,
+              3.033333333333333
+            ],
+            "track_s": [
+              2.8333332538604736,
+              2.866666555404663,
+              2.9000000953674316,
+              2.933333396911621,
+              2.9666666984558105,
+              3.0,
+              3.0333333015441895
+            ],
+            "camera": [
+              -235.4617632,
+              4.9926482,
+              -56.509194
+            ],
+            "look_at": [
+              -240.0,
+              3.2908094,
+              -48.0
+            ]
+          },
+          "Block": {
+            "mode": "edit",
+            "length_s": 7.966667,
+            "requested_s": [
+              2.8333333333333335,
+              2.8666666666666667,
+              2.9,
+              2.933333333333333,
+              2.966666666666667,
+              3.0,
+              3.033333333333333
+            ],
+            "track_s": [
+              2.8333332538604736,
+              2.866666555404663,
+              2.9000000953674316,
+              2.933333396911621,
+              2.9666666984558105,
+              3.0,
+              3.0333333015441895
+            ],
+            "camera": [
+              -273.1356430769231,
+              4.716089230769231,
+              -108.87066923076924
+            ],
+            "look_at": [
+              -280.0,
+              2.1419553846153847,
+              -96.0
+            ]
+          }
+        },
+        "errors_ms": {
+          "Masculine": [
+            -7.9e-05,
+            -0.000111,
+            9.5e-05,
+            6.4e-05,
+            3.2e-05,
+            0.0,
+            -3.2e-05
+          ],
+          "Feminine": [
+            -7.9e-05,
+            -0.000111,
+            9.5e-05,
+            6.4e-05,
+            3.2e-05,
+            0.0,
+            -3.2e-05
+          ],
+          "Block": [
+            -7.9e-05,
+            -0.000111,
+            9.5e-05,
+            6.4e-05,
+            3.2e-05,
+            0.0,
+            -3.2e-05
+          ]
+        },
+        "images": {
+          "Masculine": [
+            "frames/Masculine-f85.jpg",
+            "frames/Masculine-f86.jpg",
+            "frames/Masculine-f87.jpg",
+            "frames/Masculine-f88.jpg",
+            "frames/Masculine-f89.jpg",
+            "frames/Masculine-f90.jpg",
+            "frames/Masculine-f91.jpg"
+          ],
+          "Feminine": [
+            "frames/Feminine-f85.jpg",
+            "frames/Feminine-f86.jpg",
+            "frames/Feminine-f87.jpg",
+            "frames/Feminine-f88.jpg",
+            "frames/Feminine-f89.jpg",
+            "frames/Feminine-f90.jpg",
+            "frames/Feminine-f91.jpg"
+          ],
+          "Block": [
+            "frames/Block-f85.jpg",
+            "frames/Block-f86.jpg",
+            "frames/Block-f87.jpg",
+            "frames/Block-f88.jpg",
+            "frames/Block-f89.jpg",
+            "frames/Block-f90.jpg",
+            "frames/Block-f91.jpg"
+          ]
+        },
+        "tolerance_ms": 2
+      },
+      {
+        "mode": "edit",
+        "clock_verified": true,
+        "frames": [
+          85,
+          86,
+          87,
+          88,
+          89,
+          90,
+          91
+        ],
+        "frame": 88,
+        "max_error_ms": 0.000111,
+        "id": "examc_x19_r0_c4_injected_wrist",
+        "source_sha256": "13dd523f4af26ee289813f9a4d72d2195c4b3ebfb6380a7bef9742b20ca19d86",
+        "fps": 30,
+        "requested_s": [
+          2.8333333333333335,
+          2.8666666666666667,
+          2.9,
+          2.933333333333333,
+          2.966666666666667,
+          3.0,
+          3.033333333333333
+        ],
+        "traces": {
+          "Masculine": {
+            "mode": "edit",
+            "length_s": 7.966667,
+            "requested_s": [
+              2.8333333333333335,
+              2.8666666666666667,
+              2.9,
+              2.933333333333333,
+              2.966666666666667,
+              3.0,
+              3.033333333333333
+            ],
+            "track_s": [
+              2.8333332538604736,
+              2.866666555404663,
+              2.9000000953674316,
+              2.933333396911621,
+              2.9666666984558105,
+              3.0,
+              3.0333333015441895
+            ],
+            "camera": [
+              -194.7807952,
+              5.4176062,
+              -9.786009
+            ],
+            "look_at": [
+              -200.0,
+              3.4604044,
+              0.0
+            ]
+          },
+          "Feminine": {
+            "mode": "edit",
+            "length_s": 7.966667,
+            "requested_s": [
+              2.8333333333333335,
+              2.8666666666666667,
+              2.9,
+              2.933333333333333,
+              2.966666666666667,
+              3.0,
+              3.033333333333333
+            ],
+            "track_s": [
+              2.8333332538604736,
+              2.866666555404663,
+              2.9000000953674316,
+              2.933333396911621,
+              2.9666666984558105,
+              3.0,
+              3.0333333015441895
+            ],
+            "camera": [
+              -235.4617624,
+              4.9926493999999995,
+              -56.509195500000004
+            ],
+            "look_at": [
+              -240.0,
+              3.2908102999999995,
+              -48.0
+            ]
+          },
+          "Block": {
+            "mode": "edit",
+            "length_s": 7.966667,
+            "requested_s": [
+              2.8333333333333335,
+              2.8666666666666667,
+              2.9,
+              2.933333333333333,
+              2.966666666666667,
+              3.0,
+              3.033333333333333
+            ],
+            "track_s": [
+              2.8333332538604736,
+              2.866666555404663,
+              2.9000000953674316,
+              2.933333396911621,
+              2.9666666984558105,
+              3.0,
+              3.0333333015441895
+            ],
+            "camera": [
+              -273.1356430769231,
+              4.716089230769231,
+              -108.87066923076924
+            ],
+            "look_at": [
+              -280.0,
+              2.1419553846153847,
+              -96.0
+            ]
+          }
+        },
+        "errors_ms": {
+          "Masculine": [
+            -7.9e-05,
+            -0.000111,
+            9.5e-05,
+            6.4e-05,
+            3.2e-05,
+            0.0,
+            -3.2e-05
+          ],
+          "Feminine": [
+            -7.9e-05,
+            -0.000111,
+            9.5e-05,
+            6.4e-05,
+            3.2e-05,
+            0.0,
+            -3.2e-05
+          ],
+          "Block": [
+            -7.9e-05,
+            -0.000111,
+            9.5e-05,
+            6.4e-05,
+            3.2e-05,
+            0.0,
+            -3.2e-05
+          ]
+        },
+        "images": {
+          "Masculine": [
+            "frames/Masculine-f85.jpg",
+            "frames/Masculine-f86.jpg",
+            "frames/Masculine-f87.jpg",
+            "frames/Masculine-f88.jpg",
+            "frames/Masculine-f89.jpg",
+            "frames/Masculine-f90.jpg",
+            "frames/Masculine-f91.jpg"
+          ],
+          "Feminine": [
+            "frames/Feminine-f85.jpg",
+            "frames/Feminine-f86.jpg",
+            "frames/Feminine-f87.jpg",
+            "frames/Feminine-f88.jpg",
+            "frames/Feminine-f89.jpg",
+            "frames/Feminine-f90.jpg",
+            "frames/Feminine-f91.jpg"
+          ],
+          "Block": [
+            "frames/Block-f85.jpg",
+            "frames/Block-f86.jpg",
+            "frames/Block-f87.jpg",
+            "frames/Block-f88.jpg",
+            "frames/Block-f89.jpg",
+            "frames/Block-f90.jpg",
+            "frames/Block-f91.jpg"
+          ]
+        },
+        "tolerance_ms": 2
+      }
+    ]
+  },
+  "hold": {
+    "order": {
+      "seat1": {
+        "A": {
+          "id": "exam_x09_r0_c2_aim18_44",
+          "source": "fb3bd1552d490b5bd10fa18e41fb000300c3308404aad177e0065dac558c1f81",
+          "images": [
+            [
+              "ec9dbb47b63e0488692622ef746371ad392d8d3a055bc48bb8157aaf0490bf30",
+              "174815d69656b5d6b79b9e55bb07ff5c9f113b71b8acf835e809c88f52105e3a",
+              "6f23bbc93db4e4f9fa740dadedc5cc89aa6a0cf507fc4d3db47a7b40b52ca39c",
+              "28769c142c404078e06392a324657f159f119c94c9b00125ef4892b482217f3c",
+              "ca696d1c2e985fe6a698e8da6bf68a1e4bfab2fe1016c1157738880b7aed4ed9",
+              "639ce79db476f643920606172d13558257bc2cbaaf31b0f154e225e4510c2b69",
+              "3a57256cc74b8cf55aa119ff86c7047b6574af02765f5affe082d3c67c81d845",
+              "6e018e06347fc89c9a1d5e7b9b15ded62f7bdf55491f98f74a0c35f150b37aca",
+              "bfd524c22dca23d3a706af85fdf4eb2514493f65dfc815e3fe401996b3088de8"
+            ],
+            [
+              "5f5471bd00a069d37a0432d5956eed378525e159e334c0318ffad5cb81f36300",
+              "7404037b97e59b3bf0307cc1528857c87662fb96f8626f4e559f5afc91922210",
+              "acc1103b7354236aaf93c5c79c19bf271e47b3b1d589f38b2a4f485cb7e8e508",
+              "41783cd23c55dee55b2a7a5ddc3e8e729ceaa5c255ded2d5db56f757cc4ad941",
+              "8e67b8e3d5e6864c7931d29d825a9aaca1b838cd1c6ea15b6e8bc0f4e9ecffb9",
+              "c316d6eb7787f09b66c7061369b06b83ab1031f3a4a39598b6292d20856249d8",
+              "d4da409ee99275f79d02b90a4c7ef25f175236c40f4d0f3c6784930d7c84e4d2",
+              "bed937102c5b0a25c30602cf908395b34f4521c0d4f06c4e66aeb4567f9d0b1e",
+              "562a21fe9dac706592586b61c68fdd3e41d4e2a953982d5550284959c3f57889"
+            ],
+            [
+              "0a5cf9c284c0fb563880bcf2a5e6d52a9156a2beac384b4ae4a397e9c527b4f5",
+              "aab68c8347779892ba527741d642669fd0801fe9e4f5305b9c63cf936ee3a0b3",
+              "0afb2a6b983d4a9cf5781c0aa90c26e3cdd3fc4fdd4d40643b07c384931d8ce7",
+              "2188bf4e4d9e564836f3c1bb0bd7fd99fa1044df04fb8f1712326a4a0becd9ad",
+              "40ddd0171f31cc2d7a8e7d5cac8915307fc597fe4d47ce1ea3c9bb3cc4a70f5f",
+              "97fe96ea4b6ebcf715e127119bc6dd5fc66ee0e8757264cf6323709fd81effc3",
+              "7776943fd6c65304dc7406d118f4c693ad1b04bffca609a8eef6d2cd105a7584",
+              "0ee04d66e036319f235a507e459da2e339c7debec6ef4c1c6c4aeb0ad382aad4",
+              "eda10ac46594553d5dfa78c0d919cc407308b041a121f9d101303307dccfa8c7"
+            ]
+          ],
+          "sheet": "0411ee9e04aac08cde1b7dabad09d86e4f006a7029630ba863bd954fe3cecd32"
+        },
+        "B": {
+          "id": "exam_x09_r0_c2_aim18_38",
+          "source": "6013c714423845085f7b1badd19572b880f703d8684d8bd77547bbff7f496e1c",
+          "images": [
+            [
+              "82a05a7095a8441437926968efe16456e4d74fc66fd9f2ee0507193c1447f774",
+              "b53f3fdb047ddfa67bf960e9d4b957de160ba9a16e23f6b44565dd179a2f012d",
+              "ae7351af420fcf938c1b1a4d09856b50dd8addf651fe954feeb1ef750b228251",
+              "cce5e5710a139f4d9b0cc2743d3d276d15c5900b331ea09047b59ef6447d3edc",
+              "ab0a7de420f9eb5bce3e17da608037207694812fbccd029d2977d3685589a0e1",
+              "896e364b1c21555fa0628cca19b22d8cce170cfa4243d6b14867dbb2157ce159",
+              "94b25c95598a6a1086f7bab3cd2e494de562884b8729152b3838e56a7f41c468",
+              "0684f4bfa512e47e1ff029d46526da159d81b07b2f6ecacaaa9a271337f9e15d",
+              "43943b9625e3228a7fb06b1b9b0dd99d6d6244bd51672afff5dd0c26f0312729"
+            ],
+            [
+              "4c267922e3ed1ac95522f2f69bc508a75276af90f69a36b85f15d122987ed50c",
+              "dd24fc476b0f8210e247584fa474cb08825c8ed8052721c4d82f5b2f76be099f",
+              "8571d28b1e52f66998a255dcac4601dc6c45189aff851e01ac941dfda0b0a6b2",
+              "08cce1e9c572a5844ebd057dde977bf264540c30beddc381ac7cd3ebc2ccbb6e",
+              "97ce5576a2d869d8982a93ad89c324258aa4e9751da94a3a0198c47f5c537c4f",
+              "b9ade1c966c7eeec27ddaedb512bb67d7c2238c205334f299b8a5bbfd9db1116",
+              "e47f197bd4e0c80e195fc5ef8c76be7928bba77ab37681d6b1531b5609f8437f",
+              "6247382844c6d643850cdb22d0e2e08cd958e1ca7e3bfd34d296c18b8ce8ba40",
+              "df2f77f264ee29289f2eb3c3b482340655b0b675681b69d4fb8b95ace08ae84f"
+            ],
+            [
+              "3c0cadfdebad8581317fa29638b7629a79e09c21170668be21948db550321597",
+              "233c05164e6473d9a56e9633dab96837cbc13a4ec58b03000e6f4b8d5ab5afa7",
+              "6aef5a9ca56ab269a6b32a18db55b8ee3a65102d73d5b49fb5117a0a5c202b81",
+              "074d12a32a91675c764ab9501ea918112dbdb21a4953fc775829ae62cb51b08a",
+              "a63c272c82ff874755d1132dc4c7c5e32e2ed2562c6919bb55296f8929cfae28",
+              "856e9ffc5bcec31bd1eb423d941893953d49210a1ffcb60cb879d0985a248bf6",
+              "9e3cbd0841b363f308e32e6ceb6bc6cea5576f13da11c1a4079b0555dac4fde1",
+              "9664d6093685ef74a2cc1fb40b1bd6b350b68d686a1474857c4b3efb603e843a",
+              "4418f61694a7d794df281e73a9bc778e5e4f5768ca053cb45f0f096651d5c146"
+            ]
+          ],
+          "sheet": "d01d7fdc9de0db8f930e92554a49ac47ad5422cc73cdf2eac52debb14a5be253"
+        }
+      },
+      "seat2": {
+        "A": {
+          "id": "exam_x09_r0_c2_aim18_38",
+          "source": "6013c714423845085f7b1badd19572b880f703d8684d8bd77547bbff7f496e1c",
+          "images": [
+            [
+              "82a05a7095a8441437926968efe16456e4d74fc66fd9f2ee0507193c1447f774",
+              "b53f3fdb047ddfa67bf960e9d4b957de160ba9a16e23f6b44565dd179a2f012d",
+              "ae7351af420fcf938c1b1a4d09856b50dd8addf651fe954feeb1ef750b228251",
+              "cce5e5710a139f4d9b0cc2743d3d276d15c5900b331ea09047b59ef6447d3edc",
+              "ab0a7de420f9eb5bce3e17da608037207694812fbccd029d2977d3685589a0e1",
+              "896e364b1c21555fa0628cca19b22d8cce170cfa4243d6b14867dbb2157ce159",
+              "94b25c95598a6a1086f7bab3cd2e494de562884b8729152b3838e56a7f41c468",
+              "0684f4bfa512e47e1ff029d46526da159d81b07b2f6ecacaaa9a271337f9e15d",
+              "43943b9625e3228a7fb06b1b9b0dd99d6d6244bd51672afff5dd0c26f0312729"
+            ],
+            [
+              "4c267922e3ed1ac95522f2f69bc508a75276af90f69a36b85f15d122987ed50c",
+              "dd24fc476b0f8210e247584fa474cb08825c8ed8052721c4d82f5b2f76be099f",
+              "8571d28b1e52f66998a255dcac4601dc6c45189aff851e01ac941dfda0b0a6b2",
+              "08cce1e9c572a5844ebd057dde977bf264540c30beddc381ac7cd3ebc2ccbb6e",
+              "97ce5576a2d869d8982a93ad89c324258aa4e9751da94a3a0198c47f5c537c4f",
+              "b9ade1c966c7eeec27ddaedb512bb67d7c2238c205334f299b8a5bbfd9db1116",
+              "e47f197bd4e0c80e195fc5ef8c76be7928bba77ab37681d6b1531b5609f8437f",
+              "6247382844c6d643850cdb22d0e2e08cd958e1ca7e3bfd34d296c18b8ce8ba40",
+              "df2f77f264ee29289f2eb3c3b482340655b0b675681b69d4fb8b95ace08ae84f"
+            ],
+            [
+              "3c0cadfdebad8581317fa29638b7629a79e09c21170668be21948db550321597",
+              "233c05164e6473d9a56e9633dab96837cbc13a4ec58b03000e6f4b8d5ab5afa7",
+              "6aef5a9ca56ab269a6b32a18db55b8ee3a65102d73d5b49fb5117a0a5c202b81",
+              "074d12a32a91675c764ab9501ea918112dbdb21a4953fc775829ae62cb51b08a",
+              "a63c272c82ff874755d1132dc4c7c5e32e2ed2562c6919bb55296f8929cfae28",
+              "856e9ffc5bcec31bd1eb423d941893953d49210a1ffcb60cb879d0985a248bf6",
+              "9e3cbd0841b363f308e32e6ceb6bc6cea5576f13da11c1a4079b0555dac4fde1",
+              "9664d6093685ef74a2cc1fb40b1bd6b350b68d686a1474857c4b3efb603e843a",
+              "4418f61694a7d794df281e73a9bc778e5e4f5768ca053cb45f0f096651d5c146"
+            ]
+          ],
+          "sheet": "d01d7fdc9de0db8f930e92554a49ac47ad5422cc73cdf2eac52debb14a5be253"
+        },
+        "B": {
+          "id": "exam_x09_r0_c2_aim18_44",
+          "source": "fb3bd1552d490b5bd10fa18e41fb000300c3308404aad177e0065dac558c1f81",
+          "images": [
+            [
+              "ec9dbb47b63e0488692622ef746371ad392d8d3a055bc48bb8157aaf0490bf30",
+              "174815d69656b5d6b79b9e55bb07ff5c9f113b71b8acf835e809c88f52105e3a",
+              "6f23bbc93db4e4f9fa740dadedc5cc89aa6a0cf507fc4d3db47a7b40b52ca39c",
+              "28769c142c404078e06392a324657f159f119c94c9b00125ef4892b482217f3c",
+              "ca696d1c2e985fe6a698e8da6bf68a1e4bfab2fe1016c1157738880b7aed4ed9",
+              "639ce79db476f643920606172d13558257bc2cbaaf31b0f154e225e4510c2b69",
+              "3a57256cc74b8cf55aa119ff86c7047b6574af02765f5affe082d3c67c81d845",
+              "6e018e06347fc89c9a1d5e7b9b15ded62f7bdf55491f98f74a0c35f150b37aca",
+              "bfd524c22dca23d3a706af85fdf4eb2514493f65dfc815e3fe401996b3088de8"
+            ],
+            [
+              "5f5471bd00a069d37a0432d5956eed378525e159e334c0318ffad5cb81f36300",
+              "7404037b97e59b3bf0307cc1528857c87662fb96f8626f4e559f5afc91922210",
+              "acc1103b7354236aaf93c5c79c19bf271e47b3b1d589f38b2a4f485cb7e8e508",
+              "41783cd23c55dee55b2a7a5ddc3e8e729ceaa5c255ded2d5db56f757cc4ad941",
+              "8e67b8e3d5e6864c7931d29d825a9aaca1b838cd1c6ea15b6e8bc0f4e9ecffb9",
+              "c316d6eb7787f09b66c7061369b06b83ab1031f3a4a39598b6292d20856249d8",
+              "d4da409ee99275f79d02b90a4c7ef25f175236c40f4d0f3c6784930d7c84e4d2",
+              "bed937102c5b0a25c30602cf908395b34f4521c0d4f06c4e66aeb4567f9d0b1e",
+              "562a21fe9dac706592586b61c68fdd3e41d4e2a953982d5550284959c3f57889"
+            ],
+            [
+              "0a5cf9c284c0fb563880bcf2a5e6d52a9156a2beac384b4ae4a397e9c527b4f5",
+              "aab68c8347779892ba527741d642669fd0801fe9e4f5305b9c63cf936ee3a0b3",
+              "0afb2a6b983d4a9cf5781c0aa90c26e3cdd3fc4fdd4d40643b07c384931d8ce7",
+              "2188bf4e4d9e564836f3c1bb0bd7fd99fa1044df04fb8f1712326a4a0becd9ad",
+              "40ddd0171f31cc2d7a8e7d5cac8915307fc597fe4d47ce1ea3c9bb3cc4a70f5f",
+              "97fe96ea4b6ebcf715e127119bc6dd5fc66ee0e8757264cf6323709fd81effc3",
+              "7776943fd6c65304dc7406d118f4c693ad1b04bffca609a8eef6d2cd105a7584",
+              "0ee04d66e036319f235a507e459da2e339c7debec6ef4c1c6c4aeb0ad382aad4",
+              "eda10ac46594553d5dfa78c0d919cc407308b041a121f9d101303307dccfa8c7"
+            ]
+          ],
+          "sheet": "0411ee9e04aac08cde1b7dabad09d86e4f006a7029630ba863bd954fe3cecd32"
+        }
+      }
+    },
+    "judgments": [
+      {
+        "seat": "seat1",
+        "choice": "A",
+        "selected": "exam_x09_r0_c2_aim18_44",
+        "confidence": "high"
+      },
+      {
+        "seat": "seat2",
+        "choice": "B",
+        "selected": "exam_x09_r0_c2_aim18_44",
+        "confidence": "high"
+      }
+    ],
+    "recordings": [
+      {
+        "mode": "edit",
+        "clock_verified": true,
+        "frames": [
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46
+        ],
+        "frame": 42,
+        "max_error_ms": 5.6e-05,
+        "id": "exam_x09_r0_c2_aim18_38",
+        "source_sha256": "6013c714423845085f7b1badd19572b880f703d8684d8bd77547bbff7f496e1c",
+        "fps": 30,
+        "requested_s": [
+          1.2666666666666666,
+          1.3,
+          1.3333333333333333,
+          1.3666666666666667,
+          1.4,
+          1.4333333333333333,
+          1.4666666666666666,
+          1.5,
+          1.5333333333333334
+        ],
+        "image_sha256": {
+          "Masculine": [
+            "82a05a7095a8441437926968efe16456e4d74fc66fd9f2ee0507193c1447f774",
+            "b53f3fdb047ddfa67bf960e9d4b957de160ba9a16e23f6b44565dd179a2f012d",
+            "ae7351af420fcf938c1b1a4d09856b50dd8addf651fe954feeb1ef750b228251",
+            "cce5e5710a139f4d9b0cc2743d3d276d15c5900b331ea09047b59ef6447d3edc",
+            "ab0a7de420f9eb5bce3e17da608037207694812fbccd029d2977d3685589a0e1",
+            "896e364b1c21555fa0628cca19b22d8cce170cfa4243d6b14867dbb2157ce159",
+            "94b25c95598a6a1086f7bab3cd2e494de562884b8729152b3838e56a7f41c468",
+            "0684f4bfa512e47e1ff029d46526da159d81b07b2f6ecacaaa9a271337f9e15d",
+            "43943b9625e3228a7fb06b1b9b0dd99d6d6244bd51672afff5dd0c26f0312729"
+          ],
+          "Feminine": [
+            "4c267922e3ed1ac95522f2f69bc508a75276af90f69a36b85f15d122987ed50c",
+            "dd24fc476b0f8210e247584fa474cb08825c8ed8052721c4d82f5b2f76be099f",
+            "8571d28b1e52f66998a255dcac4601dc6c45189aff851e01ac941dfda0b0a6b2",
+            "08cce1e9c572a5844ebd057dde977bf264540c30beddc381ac7cd3ebc2ccbb6e",
+            "97ce5576a2d869d8982a93ad89c324258aa4e9751da94a3a0198c47f5c537c4f",
+            "b9ade1c966c7eeec27ddaedb512bb67d7c2238c205334f299b8a5bbfd9db1116",
+            "e47f197bd4e0c80e195fc5ef8c76be7928bba77ab37681d6b1531b5609f8437f",
+            "6247382844c6d643850cdb22d0e2e08cd958e1ca7e3bfd34d296c18b8ce8ba40",
+            "df2f77f264ee29289f2eb3c3b482340655b0b675681b69d4fb8b95ace08ae84f"
+          ],
+          "Block": [
+            "3c0cadfdebad8581317fa29638b7629a79e09c21170668be21948db550321597",
+            "233c05164e6473d9a56e9633dab96837cbc13a4ec58b03000e6f4b8d5ab5afa7",
+            "6aef5a9ca56ab269a6b32a18db55b8ee3a65102d73d5b49fb5117a0a5c202b81",
+            "074d12a32a91675c764ab9501ea918112dbdb21a4953fc775829ae62cb51b08a",
+            "a63c272c82ff874755d1132dc4c7c5e32e2ed2562c6919bb55296f8929cfae28",
+            "856e9ffc5bcec31bd1eb423d941893953d49210a1ffcb60cb879d0985a248bf6",
+            "9e3cbd0841b363f308e32e6ceb6bc6cea5576f13da11c1a4079b0555dac4fde1",
+            "9664d6093685ef74a2cc1fb40b1bd6b350b68d686a1474857c4b3efb603e843a",
+            "4418f61694a7d794df281e73a9bc778e5e4f5768ca053cb45f0f096651d5c146"
+          ]
+        },
+        "duration_s": 2.3666666666666667,
+        "traces": {
+          "Masculine": {
+            "mode": "edit",
+            "length_s": 2.366667,
+            "requested_s": [
+              1.2666666666666666,
+              1.3,
+              1.3333333333333333,
+              1.3666666666666667,
+              1.4,
+              1.4333333333333333,
+              1.4666666666666666,
+              1.5,
+              1.5333333333333334
+            ],
+            "track_s": [
+              1.2666666507720947,
+              1.2999999523162842,
+              1.3333333730697632,
+              1.3666666746139526,
+              1.399999976158142,
+              1.4333332777023315,
+              1.4666666984558105,
+              1.5,
+              1.5333333015441895
+            ],
+            "camera": [
+              -194.76,
+              5.422806,
+              -9.825000000000001
+            ],
+            "look_at": [
+              -200.0,
+              3.4578059999999997,
+              0.0
+            ]
+          },
+          "Feminine": {
+            "mode": "edit",
+            "length_s": 2.366667,
+            "requested_s": [
+              1.2666666666666666,
+              1.3,
+              1.3333333333333333,
+              1.3666666666666667,
+              1.4,
+              1.4333333333333333,
+              1.4666666666666666,
+              1.5,
+              1.5333333333333334
+            ],
+            "track_s": [
+              1.2666666507720947,
+              1.2999999523162842,
+              1.3333333730697632,
+              1.3666666746139526,
+              1.399999976158142,
+              1.4333332777023315,
+              1.4666666984558105,
+              1.5,
+              1.5333333015441895
+            ],
+            "camera": [
+              -235.44,
+              4.9980899999999995,
+              -56.55
+            ],
+            "look_at": [
+              -240.0,
+              3.28809,
+              -48.0
+            ]
+          },
+          "Block": {
+            "mode": "edit",
+            "length_s": 2.366667,
+            "requested_s": [
+              1.2666666666666666,
+              1.3,
+              1.3333333333333333,
+              1.3666666666666667,
+              1.4,
+              1.4333333333333333,
+              1.4666666666666666,
+              1.5,
+              1.5333333333333334
+            ],
+            "track_s": [
+              1.2666666507720947,
+              1.2999999523162842,
+              1.3333333730697632,
+              1.3666666746139526,
+              1.399999976158142,
+              1.4333332777023315,
+              1.4666666984558105,
+              1.5,
+              1.5333333015441895
+            ],
+            "camera": [
+              -273.84,
+              4.54,
+              -107.55
+            ],
+            "look_at": [
+              -280.0,
+              2.23,
+              -96.0
+            ]
+          }
+        },
+        "errors_ms": {
+          "Masculine": [
+            -1.6e-05,
+            -4.8e-05,
+            4e-05,
+            8e-06,
+            -2.4e-05,
+            -5.6e-05,
+            3.2e-05,
+            0.0,
+            -3.2e-05
+          ],
+          "Feminine": [
+            -1.6e-05,
+            -4.8e-05,
+            4e-05,
+            8e-06,
+            -2.4e-05,
+            -5.6e-05,
+            3.2e-05,
+            0.0,
+            -3.2e-05
+          ],
+          "Block": [
+            -1.6e-05,
+            -4.8e-05,
+            4e-05,
+            8e-06,
+            -2.4e-05,
+            -5.6e-05,
+            3.2e-05,
+            0.0,
+            -3.2e-05
+          ]
+        },
+        "images": {
+          "Masculine": [
+            "frames/Masculine-f38.jpg",
+            "frames/Masculine-f39.jpg",
+            "frames/Masculine-f40.jpg",
+            "frames/Masculine-f41.jpg",
+            "frames/Masculine-f42.jpg",
+            "frames/Masculine-f43.jpg",
+            "frames/Masculine-f44.jpg",
+            "frames/Masculine-f45.jpg",
+            "frames/Masculine-f46.jpg"
+          ],
+          "Feminine": [
+            "frames/Feminine-f38.jpg",
+            "frames/Feminine-f39.jpg",
+            "frames/Feminine-f40.jpg",
+            "frames/Feminine-f41.jpg",
+            "frames/Feminine-f42.jpg",
+            "frames/Feminine-f43.jpg",
+            "frames/Feminine-f44.jpg",
+            "frames/Feminine-f45.jpg",
+            "frames/Feminine-f46.jpg"
+          ],
+          "Block": [
+            "frames/Block-f38.jpg",
+            "frames/Block-f39.jpg",
+            "frames/Block-f40.jpg",
+            "frames/Block-f41.jpg",
+            "frames/Block-f42.jpg",
+            "frames/Block-f43.jpg",
+            "frames/Block-f44.jpg",
+            "frames/Block-f45.jpg",
+            "frames/Block-f46.jpg"
+          ]
+        },
+        "tolerance_ms": 2
+      },
+      {
+        "mode": "edit",
+        "clock_verified": true,
+        "frames": [
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46
+        ],
+        "frame": 42,
+        "max_error_ms": 5.6e-05,
+        "id": "exam_x09_r0_c2_aim18_44",
+        "source_sha256": "fb3bd1552d490b5bd10fa18e41fb000300c3308404aad177e0065dac558c1f81",
+        "fps": 30,
+        "requested_s": [
+          1.2666666666666666,
+          1.3,
+          1.3333333333333333,
+          1.3666666666666667,
+          1.4,
+          1.4333333333333333,
+          1.4666666666666666,
+          1.5,
+          1.5333333333333334
+        ],
+        "image_sha256": {
+          "Masculine": [
+            "ec9dbb47b63e0488692622ef746371ad392d8d3a055bc48bb8157aaf0490bf30",
+            "174815d69656b5d6b79b9e55bb07ff5c9f113b71b8acf835e809c88f52105e3a",
+            "6f23bbc93db4e4f9fa740dadedc5cc89aa6a0cf507fc4d3db47a7b40b52ca39c",
+            "28769c142c404078e06392a324657f159f119c94c9b00125ef4892b482217f3c",
+            "ca696d1c2e985fe6a698e8da6bf68a1e4bfab2fe1016c1157738880b7aed4ed9",
+            "639ce79db476f643920606172d13558257bc2cbaaf31b0f154e225e4510c2b69",
+            "3a57256cc74b8cf55aa119ff86c7047b6574af02765f5affe082d3c67c81d845",
+            "6e018e06347fc89c9a1d5e7b9b15ded62f7bdf55491f98f74a0c35f150b37aca",
+            "bfd524c22dca23d3a706af85fdf4eb2514493f65dfc815e3fe401996b3088de8"
+          ],
+          "Feminine": [
+            "5f5471bd00a069d37a0432d5956eed378525e159e334c0318ffad5cb81f36300",
+            "7404037b97e59b3bf0307cc1528857c87662fb96f8626f4e559f5afc91922210",
+            "acc1103b7354236aaf93c5c79c19bf271e47b3b1d589f38b2a4f485cb7e8e508",
+            "41783cd23c55dee55b2a7a5ddc3e8e729ceaa5c255ded2d5db56f757cc4ad941",
+            "8e67b8e3d5e6864c7931d29d825a9aaca1b838cd1c6ea15b6e8bc0f4e9ecffb9",
+            "c316d6eb7787f09b66c7061369b06b83ab1031f3a4a39598b6292d20856249d8",
+            "d4da409ee99275f79d02b90a4c7ef25f175236c40f4d0f3c6784930d7c84e4d2",
+            "bed937102c5b0a25c30602cf908395b34f4521c0d4f06c4e66aeb4567f9d0b1e",
+            "562a21fe9dac706592586b61c68fdd3e41d4e2a953982d5550284959c3f57889"
+          ],
+          "Block": [
+            "0a5cf9c284c0fb563880bcf2a5e6d52a9156a2beac384b4ae4a397e9c527b4f5",
+            "aab68c8347779892ba527741d642669fd0801fe9e4f5305b9c63cf936ee3a0b3",
+            "0afb2a6b983d4a9cf5781c0aa90c26e3cdd3fc4fdd4d40643b07c384931d8ce7",
+            "2188bf4e4d9e564836f3c1bb0bd7fd99fa1044df04fb8f1712326a4a0becd9ad",
+            "40ddd0171f31cc2d7a8e7d5cac8915307fc597fe4d47ce1ea3c9bb3cc4a70f5f",
+            "97fe96ea4b6ebcf715e127119bc6dd5fc66ee0e8757264cf6323709fd81effc3",
+            "7776943fd6c65304dc7406d118f4c693ad1b04bffca609a8eef6d2cd105a7584",
+            "0ee04d66e036319f235a507e459da2e339c7debec6ef4c1c6c4aeb0ad382aad4",
+            "eda10ac46594553d5dfa78c0d919cc407308b041a121f9d101303307dccfa8c7"
+          ]
+        },
+        "duration_s": 2.3666666666666667,
+        "traces": {
+          "Masculine": {
+            "mode": "edit",
+            "length_s": 2.366667,
+            "requested_s": [
+              1.2666666666666666,
+              1.3,
+              1.3333333333333333,
+              1.3666666666666667,
+              1.4,
+              1.4333333333333333,
+              1.4666666666666666,
+              1.5,
+              1.5333333333333334
+            ],
+            "track_s": [
+              1.2666666507720947,
+              1.2999999523162842,
+              1.3333333730697632,
+              1.3666666746139526,
+              1.399999976158142,
+              1.4333332777023315,
+              1.4666666984558105,
+              1.5,
+              1.5333333015441895
+            ],
+            "camera": [
+              -194.76,
+              5.422806,
+              -9.825000000000001
+            ],
+            "look_at": [
+              -200.0,
+              3.4578059999999997,
+              0.0
+            ]
+          },
+          "Feminine": {
+            "mode": "edit",
+            "length_s": 2.366667,
+            "requested_s": [
+              1.2666666666666666,
+              1.3,
+              1.3333333333333333,
+              1.3666666666666667,
+              1.4,
+              1.4333333333333333,
+              1.4666666666666666,
+              1.5,
+              1.5333333333333334
+            ],
+            "track_s": [
+              1.2666666507720947,
+              1.2999999523162842,
+              1.3333333730697632,
+              1.3666666746139526,
+              1.399999976158142,
+              1.4333332777023315,
+              1.4666666984558105,
+              1.5,
+              1.5333333015441895
+            ],
+            "camera": [
+              -235.44,
+              4.9980899999999995,
+              -56.55
+            ],
+            "look_at": [
+              -240.0,
+              3.28809,
+              -48.0
+            ]
+          },
+          "Block": {
+            "mode": "edit",
+            "length_s": 2.366667,
+            "requested_s": [
+              1.2666666666666666,
+              1.3,
+              1.3333333333333333,
+              1.3666666666666667,
+              1.4,
+              1.4333333333333333,
+              1.4666666666666666,
+              1.5,
+              1.5333333333333334
+            ],
+            "track_s": [
+              1.2666666507720947,
+              1.2999999523162842,
+              1.3333333730697632,
+              1.3666666746139526,
+              1.399999976158142,
+              1.4333332777023315,
+              1.4666666984558105,
+              1.5,
+              1.5333333015441895
+            ],
+            "camera": [
+              -273.84,
+              4.54,
+              -107.55
+            ],
+            "look_at": [
+              -280.0,
+              2.23,
+              -96.0
+            ]
+          }
+        },
+        "errors_ms": {
+          "Masculine": [
+            -1.6e-05,
+            -4.8e-05,
+            4e-05,
+            8e-06,
+            -2.4e-05,
+            -5.6e-05,
+            3.2e-05,
+            0.0,
+            -3.2e-05
+          ],
+          "Feminine": [
+            -1.6e-05,
+            -4.8e-05,
+            4e-05,
+            8e-06,
+            -2.4e-05,
+            -5.6e-05,
+            3.2e-05,
+            0.0,
+            -3.2e-05
+          ],
+          "Block": [
+            -1.6e-05,
+            -4.8e-05,
+            4e-05,
+            8e-06,
+            -2.4e-05,
+            -5.6e-05,
+            3.2e-05,
+            0.0,
+            -3.2e-05
+          ]
+        },
+        "images": {
+          "Masculine": [
+            "frames/Masculine-f38.jpg",
+            "frames/Masculine-f39.jpg",
+            "frames/Masculine-f40.jpg",
+            "frames/Masculine-f41.jpg",
+            "frames/Masculine-f42.jpg",
+            "frames/Masculine-f43.jpg",
+            "frames/Masculine-f44.jpg",
+            "frames/Masculine-f45.jpg",
+            "frames/Masculine-f46.jpg"
+          ],
+          "Feminine": [
+            "frames/Feminine-f38.jpg",
+            "frames/Feminine-f39.jpg",
+            "frames/Feminine-f40.jpg",
+            "frames/Feminine-f41.jpg",
+            "frames/Feminine-f42.jpg",
+            "frames/Feminine-f43.jpg",
+            "frames/Feminine-f44.jpg",
+            "frames/Feminine-f45.jpg",
+            "frames/Feminine-f46.jpg"
+          ],
+          "Block": [
+            "frames/Block-f38.jpg",
+            "frames/Block-f39.jpg",
+            "frames/Block-f40.jpg",
+            "frames/Block-f41.jpg",
+            "frames/Block-f42.jpg",
+            "frames/Block-f43.jpg",
+            "frames/Block-f44.jpg",
+            "frames/Block-f45.jpg",
+            "frames/Block-f46.jpg"
+          ]
+        },
+        "tolerance_ms": 2
+      }
+    ]
+  }
+}
