@@ -55,16 +55,15 @@
 
 ### HY-Motion 的商用风险
 
-HY-Motion 用的是腾讯 HY-Motion 1.0 社区许可。字面上一般公司和个人可以免费商用（[CGWORLD](https://cgworld.jp/flashnews/01-202601-HY-Motion.html)），但套到 Roblox 游戏上，有三处说不清：
+**按许可原文，它不能用在全球上线的游戏里**（[License.txt](https://github.com/Tencent-Hunyuan/HY-Motion-1.0/blob/master/License.txt)，2026-12-26 核对，不是法律意见）：
 
-1. **地域限制。** 许可地域不包括欧盟、英国和韩国（[issue #49](https://github.com/Tencent-Hunyuan/HY-Motion-1.0/issues/49)）。Roblox 游戏面向全球，欧盟、英国和韩国的玩家也能进来玩。用它生成的动画在这些地区播放算不算超出许可地域，官方没有正面回答，只让发邮件到 hunyuan3d@tencent.com 由法务合规团队答复。
-2. **1 亿月活门槛。** 许可规定月活超过 1 亿的平台不能免费商用。游戏自身的月活远低于这个数，但 Roblox 平台 2026 年第三季度日活约 1.38 亿（[GGRecon](https://www.ggrecon.com/articles/roblox-daily-players-fall-q3-2026/)），月活只会更高。如果条款按"内容所在的平台"算，就超线了。
-3. **许可全文没有逐条核对。** 本清单只看了二手转述和 issue。腾讯混元系列许可通常还有可接受使用政策和其他附加条款，要拿 `License.txt` 原文给法务看。
+1. **地域限制（§5c）。** 模型和它的产出都不能在欧盟、英国、韩国使用、分发或展示，而 Roblox 游戏面向全球。
+2. **月活门槛（§4）。** 模型发布时，被许可方全部产品的月活超过 100 万，就要另外向腾讯申请。之前写的 1 亿是错的。
 
 **处理方式：**
 - 在拿到腾讯或法务的**书面**确认之前，HY-Motion 生成的动作不能进审核队列的发布环节，也不能进范例库和姿势库（否则会经过检索复用"洗"进其他动作）。
 - 管线里每个 clip 都记录 `source_model`；`submit` 遇到许可状态为暂缓的来源，直接拦截。
-- 立项书里 HY-Motion 负责的"表情动作、庆祝、杂项"，先由 Roblox `generate_animation` 和 Kimodo 顶上。
+- 立项书原来分给 HY-Motion 的"表情动作、庆祝、杂项"，现在由动作程序做。
 - 是否发邮件问腾讯，由 Max 或游戏团队决定；这一步不会由 agent 自动去做。
 
 ## 3. PC 端（Windows + RTX 3090）
@@ -232,7 +231,7 @@ uv init && uv add numpy scipy requests fastapi
 
 ## 6. 待确认 / 不确定项
 
-- [ ] **HY-Motion 能否商用**：地域限制、1 亿月活怎么算、许可全文（法务，或发邮件问腾讯；暂缓期间不上线）
+- [x] **HY-Motion 能否商用**：按许可原文不能用于全球上线的游戏；除非拿到腾讯书面许可
 - [ ] Llama 3 的 "Built with Meta Llama 3" 标注对我们是否必需（保守做法：先写进使用文档）
 - [ ] CLIP-L 的 license（只在 HY-Motion 用到）
 - [ ] HY-Motion 在 3090 上能否跑通，用哪套省显存组合（第 3.4 节；只在决定做内部对比时才需要）
