@@ -118,8 +118,10 @@ local function strips(env, L, anchor, n)
 		local u = (i - 1) / (layers - 1)
 		add(1.8 - 1.5 * u, 1 - (1 - 0.9) ^ ((0.3 + 1.2 * u) / layers), 0.08 + 0.24 * u, 1)
 	end
-	for _, k in { { 0.42, 0.22 }, { 0.26, 0.35 }, { 0.12, 0.85 } } do -- 亮芯也化开，不然像一根灯管
-		add(k[1], k[2], 0.4, 2.2, true)
+	local cores = if env.quality >= 0.5 then 6 else 2
+	for i = 1, cores do -- 亮芯也化开，不然像一根灯管
+		local u = i / cores
+		add(0.55 - 0.45 * u, 0.12 + 0.5 * u * u, 0.4, 1 + u, true)
 	end
 	return out -- {画法, 宽度倍数, 不透明度倍数, 往外沿偏多少}
 end
@@ -206,24 +208,33 @@ function BUILD.ribbon(env, L)
 	local bands = strips(env, L, a, n)
 	local hist: { { any } } = {}
 	return function(t, alpha, cf, s)
-		table.insert(hist, { t, cf.Position })
+		if #hist > 0 and t - hist[#hist][1] < 1e-4 then -- 同一时刻重画（换机位）不重复记点
+			hist[#hist][2] = cf.Position
+		else
+			table.insert(hist, { t, cf.Position })
+		end
 		a.CFrame = CFrame.new(cf.Position)
 		while #hist > 2 and hist[2][1] < t - L.life do
 			table.remove(hist, 1)
 		end
 		local pts, k = {}, 1
 		for i = 0, n do -- 从尾到头
-			local q = math.max(t - L.life * (1 - i / n), hist[1][1])
+			local from = math.max(t - L.life, hist[1][1]) -- 刚起步时路还短，按已有的路摊开，尾巴才收得尖
+			local q = from + (t - from) * i / n
 			while k < #hist - 1 and hist[k + 1][1] < q do
 				k += 1
 			end
 			local p0, p1 = hist[k], hist[math.min(k + 1, #hist)]
-			pts[i + 1] = p0[2]:Lerp(p1[2], math.clamp((q - p0[1]) / math.max(p1[1] - p0[1], 1e-4), 0, 1))
+			-- 过每个点的平滑曲线，动作快时一帧走很远，直线连会有折角
+			local a0, a3 = hist[math.max(k - 1, 1)][2], hist[math.min(k + 2, #hist)][2]
+			local b1, b2 = p0[2], p1[2]
+			local w = math.clamp((q - p0[1]) / math.max(p1[1] - p0[1], 1e-4), 0, 1)
+			pts[i + 1] = b1 + (b2 - a0) * (w / 2) + (a0 * 2 - b1 * 5 + b2 * 4 - a3) * (w * w / 2) + (b1 * 3 - a0 - b2 * 3 + a3) * (w ^ 3 / 2)
 		end
 		local W = sample(L.width, t) * s
 		for _, band in bands do
 			band[1](facing(a, pts, function(i)
-				return W * band[2] * ((i - 1) / n) ^ 0.7 * math.min(1, (n + 1 - i) / 3) -- 头尾都收尖
+				return W * band[2] * ((i - 1) / n) ^ 0.7 * (1 - ((i - 1) / n) ^ 5) ^ 0.5 -- 头尾都收尖
 			end, function(i)
 				return alpha * band[3] * ((i - 1) / n)
 			end))

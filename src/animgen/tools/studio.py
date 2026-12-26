@@ -497,6 +497,13 @@ return 'ok'
                         # front：右前方看动作；game：玩家在游戏里的视角，在角色背后偏上
                         cam, look = ([4.5, 1.6, -8.5], [0, 0.3, -0.8]) if v == "front" else ([1.5, 4.2, 10.5], [0, 0.6, -2.5])
                         eye, at = ([x + c[0] * k, hrp_y + c[1] * k, c[2] * k] for c in (cam, look))
+                        # 拖尾、电弧要朝着镜头：先摆好这个机位再重画一次，不然截到的是按上一个机位画的
+                        err = self.mcp.luau(
+                            self._capture_guard() + "local cam = workspace.CurrentCamera cam.CameraType = Enum.CameraType.Scriptable "
+                            f"cam.CFrame = CFrame.lookAt(Vector3.new({eye[0]}, {eye[1]}, {eye[2]}), Vector3.new({at[0]}, {at[1]}, {at[2]})) "
+                            "for _, s in table.clone(_G.AnimgenFxStage.steps) do s() end return _G.AnimgenFxStage.error or ''").strip()
+                        if err:
+                            raise RuntimeError(f"特效程序在 Studio 里出错：{err}")
                         self.mcp.screenshot(p, f"vfx_{out_dir.parent.name}_{el}_{body}_{v}_{f}_{self._session[:8]}", eye, at)
                         rows[v].append(str(p))
                 fired[key] = _json.loads(self.mcp.luau(
