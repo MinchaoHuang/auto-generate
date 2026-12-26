@@ -250,8 +250,11 @@ def hard_check(cand: Candidate, spec: MotionSpec, th: dict[str, Any], library_di
         fr = [k["frames"][0], k["frames"][-1]]
         what = "双臂没有交叉（手没越过身体中线）" if k["part"] == "hands_cross" else f"离写的位置最远 {k['off']} stud（第 {k['at']} 帧，容差 {k['tol']}）"
         issues.append(Issue("keep", fr, f"标了要保住的 {k['part']}{'（' + k['why'] + '）' if k['why'] else ''}有 {len(k['frames'])} 帧没保住：{what}"))
+    for k in cand.meta.get("keep") or []:
+        if k.get("short"):
+            issues.append(Issue("keep", [k["short"][1]] * 2, f"标了要保住的 {k['part']} 写得比手脚能到的远 {k['short'][0]} stud，保住的是能到的最远处", "warn"))
     for s, (deep, f) in (cand.meta.get("keep_depth") or {}).items():
-        issues.append(Issue("keep", [f, f], f"{s} 手的位置按 keep 保住了，但手臂还压进身体 {deep} stud：把目标往外挪，或放宽 keep", "warn"))
+        issues.append(Issue("keep", [f, f], f"{s} 手的位置按 keep 保住了，但手臂还压进身体或地面 {deep} stud：把目标往外挪，或放宽 keep", "warn"))
 
     if spec.loop:
         issues += _loop_checks(cand, spec, th, metrics)

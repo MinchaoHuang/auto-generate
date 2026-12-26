@@ -562,6 +562,9 @@ def authored(prog: dict[str, Any], track: str) -> dict[int, list[float]]:
             for k in prog["tracks"].get(track) or [] if int(k[0]) == k[0]}
 
 
+SHORT_OK = 0.3
+
+
 def _keep_rows(prog: dict[str, Any], c: Candidate) -> list[dict[str, Any]]:
     """keep → meta["keep"]：带上逐帧目标。关键帧用作者写的位置，中间帧用初始编译的位置。"""
     from . import protect
@@ -574,8 +577,15 @@ def _keep_rows(prog: dict[str, Any], c: Candidate) -> list[dict[str, Any]]:
             ref, at = ref_at(prog, k["part"], a), authored(prog, k["part"])
             same = all(ref_at(prog, k["part"], f) == ref for f in range(a, b + 1))
             ref = ref if same else "c"
-            row.update(ref=ref, tol=float(k.get("tol", 0.1)),
-                       goal=[[round(x, 4) for x in (at[f] if same and f in at else protect.where(mo.fk_frame(c, f), k["part"], ref))] for f in range(a, b + 1)])
+            tol, goal, short = float(k.get("tol", 0.1)), [], (0.0, a)
+            for f in range(a, b + 1):
+                now = protect.where(mo.fk_frame(c, f), k["part"], ref)
+                want = at[f] if same and f in at else now
+                miss = math.dist(want, now)
+                if tol < miss <= SHORT_OK:  # 手臂伸直了还差一点（拳打直时常见）：保住能到的位置，只提醒；差得多才算没做到
+                    short, want = max(short, (round(miss, 2), f)), now
+                goal.append([round(x, 4) for x in want])
+            row.update(ref=ref, tol=tol, goal=goal, **({"short": list(short)} if short[0] else {}))
         rows.append(row)
     return rows
 

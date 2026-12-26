@@ -187,7 +187,8 @@ def hold_arms(cand: Candidate, keep: dict[str, dict[int, list[list[float]]]], cy
         soft = {}
         for f in found:  # 逐帧解会抖，段内平滑
             ks = [(3 - abs(d), found[f + d]) for d in range(-2, 3) if f + d in found]
-            soft[f] = [sum(k * x[i] for k, x in ks) / sum(k for k, _ in ks) for i in range(4)]
+            x = [sum(k * x[i] for k, x in ks) / sum(k for k, _ in ks) for i in range(4)]
+            soft[f] = [x[0], *(max(lo, min(hi, v)) for v, (lo, hi) in zip(x[1:], want[f]))]
         for f in range(n):
             d, g = min((min(abs(f - g), n - abs(f - g)) if cyclic else abs(f - g), g) for g in soft)
             w = 1.0 if d == 0 else _ramp(1 - d / (ease + 1))
