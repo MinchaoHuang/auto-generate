@@ -261,9 +261,30 @@ def find_blender(explicit: str | None = None) -> str:
     raise RuntimeError("找不到 Blender，Mac 上装在 /Applications/Blender.app 或在配置里写 blender 路径")
 
 
+def blender_cmd(script: str, args: list[str], explicit: str | None = None) -> list[str]:
+    """用 Blender 无界面跑 scripts/ 下脚本的命令行。没装 Blender 时用装了 bpy 包的 Python（云端没有 Blender，见 SETUP.md 4.6）。"""
+    path = str(REPO / "scripts" / script)
+    try:
+        return [find_blender(explicit), "-b", "--factory-startup", "--python-exit-code", "1", "-P", path, "--", *args]
+    except RuntimeError as e:
+        py = bpy_python()
+        if py:
+            return [py, path, "--", *args]
+        raise RuntimeError(f"{e}；没有 Blender 的机器运行 bash scripts/setup_offline.sh") from None
+
+
+def bpy_python() -> str | None:
+    import importlib.util
+    import sys
+
+    if importlib.util.find_spec("bpy"):
+        return sys.executable
+    venv = REPO / ".venv-bpy" / "bin" / "python"
+    return str(venv) if venv.exists() else None
+
+
 def convert_fbx(fbx: Path, out_json: Path, blender: str | None = None) -> Path:
-    cmd = [find_blender(blender), "-b", "--factory-startup", "-P", str(REPO / "scripts" / "mixamo_dump.py"),
-           "--", str(fbx), str(out_json)]
+    cmd = blender_cmd("mixamo_dump.py", [str(fbx), str(out_json)], blender)
     r = subprocess.run(cmd, capture_output=True, text=True)
     if r.returncode != 0 or not out_json.exists():
         raise RuntimeError(f"Blender 转换失败：{fbx.name}\n{r.stdout[-2000:]}\n{r.stderr[-2000:]}")

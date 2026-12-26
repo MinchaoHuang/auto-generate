@@ -34,6 +34,10 @@ class AutoTest(unittest.TestCase):
         self.spec.write_text(json.dumps({"clip": "t_auto", "category": "emote", "text": "测试", "router_hint": "fake",
                                          "frames": 30, "n_candidates": 3, "start_pose": None, "end_pose": None}))
         self.out = self.tmp / "t_auto"
+        for name, val in (("contact_sheet", None), ("_strike_sheets", {})):  # 不开 Blender
+            q = mock.patch(f"animgen.steps.{name}", return_value=val)
+            q.start()
+            self.addCleanup(q.stop)
         p = mock.patch.dict(sys.modules, _beats_stub())
         p.start()
         self.addCleanup(p.stop)

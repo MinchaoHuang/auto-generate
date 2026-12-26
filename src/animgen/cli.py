@@ -3,6 +3,7 @@
   animgen auto start <spec.json>... [--seed N] 全自动主入口：出候选（Mac 上经 PC 队列）→ 自动修复 → 截帧 → 等评审
   animgen auto next <clip>...                评审写好后推进：排序 → 按评审标签修复 → 自动选定 → 写 selected.json → 等特效 → done
   animgen exam brief|control|final|report <考题.json> --sha <hash>  新动作考试（完整流程对裸模型）
+  animgen auto resume <clip>.json...         接着做云端选定的动作（library/selected/ 里的文件），本机要有 Studio
   animgen auto confirm|report [<clip>...]     自动返工模式：全部结束后出确认评审任务 / 成绩单
   animgen auto status [<clip>...]            各 clip 的状态和下一步
   animgen program check <spec.json|程序.json>... [--variant 0,1] [--frames A B] [--cells N] [--no-render]
@@ -78,8 +79,8 @@ def main(argv: list[str] | None = None) -> int:
 
     sub.add_parser("check", help="检查环境")
     au = sub.add_parser("auto", help="全自动状态机")
-    au.add_argument("action", choices=["start", "next", "status", "confirm", "report"])
-    au.add_argument("items", nargs="*", help="start：spec 文件；next/status：clip 名")
+    au.add_argument("action", choices=["start", "next", "status", "resume", "confirm", "report"])
+    au.add_argument("items", nargs="*", help="start：spec 文件；next/status：clip 名；resume：library/selected/ 里的文件名")
     au.add_argument("--seed", type=int, default=0)
     au.add_argument("--only", help="start：只截这几个候选，比如 0,1,4（先用 animgen boxes 筛过）")
     ex = sub.add_parser("exam", help="新动作考试：完整流程和裸模型对照，见 src/animgen/exam.py")
@@ -341,6 +342,10 @@ def main(argv: list[str] | None = None) -> int:
                 ap.error("auto start 要给 spec 文件")
             _print(auto.start(cfg, [Path(s) for s in a.items], a.seed,
                               only=[int(x) for x in a.only.split(",")] if a.only else None))
+        elif a.action == "resume":
+            if not a.items:
+                ap.error("auto resume 要给 library/selected/ 里的文件")
+            _print(auto.resume(cfg, [Path(x) for x in a.items]))
         elif a.action in ("confirm", "report"):
             from animgen import rework
             clips = a.items or sorted(p.parent.name for p in cfg.resolve("out_dir").glob("*/auto.json"))

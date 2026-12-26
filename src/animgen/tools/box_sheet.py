@@ -13,7 +13,7 @@ from pathlib import Path
 from .. import r15
 from ..datatypes import Candidate
 from . import motion_ops as mo
-from .mixamo import REPO, find_blender
+from .mixamo import blender_cmd
 
 
 def sample_frames(n: int, count: int) -> list[int]:
@@ -53,8 +53,7 @@ def _run(sheets: list[dict], out_dir: Path, blender: str | None) -> None:
         Path(s["out"]).unlink(missing_ok=True)
     job = out_dir / "job.json"
     job.write_text(json.dumps({"sheets": sheets, "sizes": r15.PART_SIZES, "ground": mo.ground_y()}), encoding="utf-8")
-    p = subprocess.run([find_blender(blender), "-b", "--factory-startup", "--python-exit-code", "1", "-P",
-                        str(REPO / "scripts" / "box_sheet.py"), "--", str(job)], capture_output=True, text=True)
+    p = subprocess.run(blender_cmd("box_sheet.py", [str(job)], blender), capture_output=True, text=True)
     if p.returncode or not all(Path(s["out"]).exists() for s in sheets):
         raise RuntimeError(f"方块人联系表渲染失败：{(p.stderr or p.stdout)[-800:]}")
     job.unlink()

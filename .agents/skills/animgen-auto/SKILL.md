@@ -23,7 +23,8 @@ description: 全自动做动作（主入口）：用户给一句或几句自然�
 | `done` / `vfx_failed` / `failed` | 汇报 |
 
 每做完一步跑 `animgen auto next <clip>...`，返回的 `next_action` 写着下一步做什么；条件不满足时原地不动，可以反复运行。几个 clip 并行派。
-开工前跑 `animgen check`。Studio 只能开**未发布的空 place**。开着多个 Studio 时在配置里写 `studio_name`。
+开工前跑 `animgen check`，看截帧用的是 Studio 还是离线渲染：本机没装 Studio（比如云端）时自动用离线渲染，动作的编写、评审、返工照常跑完，
+特效要换到 Mac（下面“换到 Mac”）。没有 Blender 的 Linux 机器先跑 `bash scripts/setup_offline.sh`。Studio 只能开**未发布的空 place**。开着多个 Studio 时在配置里写 `studio_name`。
 
 ## 改用 Kimodo
 整个项目换：`[generators] default = "kimodo"`。单个动作换：spec 里写 `"router_hint": "kimodo"`。spec 由 `animgen-rework-planner` 写，
@@ -33,11 +34,16 @@ description: 全自动做动作（主入口）：用户给一句或几句自然�
 
 ## 5. 配特效（needs_vfx）
 1. 每个动作派一个 `animgen-vfx-author`（不能是评审），按 `animgen-vfx` skill 写特效程序、看图改、用 `animgen vfx <clip>` 导出。
-   `candidate` 必须是选定的候选。几个作者可以同时跑，Studio 截图会自动排队。没有 Studio 的机器只能写 `library/vfx_plans/<clip>.json`，由 Mac 跑。
+   `candidate` 必须是选定的候选。几个作者可以同时跑，Studio 截图会自动排队。
 2. `animgen auto next <clip>` → `needs_vfx_review`：派**两个互相独立的** `animgen-vfx-judge`，各做一份 `out/<clip>/vfx_rounds/rN/task_a.md`、`task_b.md`（几个 clip 可以合给同一个）。
 3. 都写完再 `next`：平均到 0.7 → `done`；没到 → `needs_vfx_edit`，派作者按 `edit_task.md` 改，再 `next` 重评，最多评 3 轮。
    还没过是 `vfx_failed`：留下分数最高的那版导出，**汇报时说明特效没过线，不算完成**。走跑、待机循环不评特效。
    配置里 `vfx_review = false` 时不评审，导出就算 `done`。
+
+### 换到 Mac
+没有 Studio 的机器到 `needs_vfx` 就停，不要硬写看不到效果的特效，也不要说整个动作已完成。选定的动作自动存成 `library/selected/<clip>.json`，
+把它和 spec 一起提交、推送。在装了 Studio 的 Mac 上拉下来跑 `animgen auto resume <clip>.json`：用 Studio 重新截一次帧，状态接在 `needs_vfx`。
+先看新截的联系表，和评审过的动作一致再写特效；动作不用重评。
 
 ## 6. 失败（failed）
 `reason` 是“出候选出错”时先查环境（Studio 连接、PC worker），不要改 spec。改过、重写过仍没到 0.7 就停下，把原因、最高分和图交给人，不要手工放行。
@@ -54,6 +60,7 @@ description: 全自动做动作（主入口）：用户给一句或几句自然�
 - `animgen auto start <spec.json>... [--seed N]`
 - `animgen auto next <clip>...`
 - `animgen auto status [<clip>...]`
+- `animgen auto resume <clip>.json...`（接着做别的机器上选定的动作）
 
 ## 规矩
 同 `animgen-produce-clip`：Mixamo 原始文件不进 git、HY-Motion 产出不进 `library/`、不碰游戏正式 place。

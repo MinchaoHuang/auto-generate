@@ -1,6 +1,7 @@
 """Studio 端客户端：生成、搭 KeyframeSequence、播放截帧。
 
 - FakeStudio：不连 Studio，写 1×1 占位 PNG。
+- OfflineStudio（offline_studio.py）：不连 Studio，用 Blender 按同样的体型和机位渲染，只能截动作。
 - MCPStudio：通过 Roblox Studio 内置 MCP server 调用（execute_luau、screen_capture、start_stop_play）。
   Studio 必须开着。具体 Luau 在仓库根目录 studio/src/。
   实测（2026-12-17，Studio 0.751 / StudioMCP 1.0.0）：
@@ -45,10 +46,11 @@ class StudioClient(ABC):
     @abstractmethod
     def capture(self, temp_id: str, bodies: list[str], out_dir: Path, n_frames: int = 6,
                 loop: bool = False, *, times: list[float] | None = None, trace: dict | None = None,
-                side: bool = False) -> dict[str, list[str]]:
+                side: bool = False, view: View | None = None) -> dict[str, list[str]]:
         """在每种体型上播放并截帧，返回 体型 → 图片路径。loop=True（走跑待机循环）：从侧面拍，
         n_frames 帧均匀取在一个周期里（不含和第 0 帧相同的最后一帧）。
-        times 指定秒数，省略时按实际轨道时长等分。trace 记录截帧前的轨道读数。side=True 从正侧面补拍。"""
+        times 指定秒数，省略时按实际轨道时长等分。trace 记录截帧前的轨道读数。side=True 从正侧面补拍。
+        view 是 capture_view 给的机位，省略时用 CAPTURE_CAM。"""
 
     def preview_vfx(self, temp_id: str, plan: dict[str, Any], bodies: list[str], elements: list[str],
                     out_dir: Path, shot_frames: list[int], fps: int) -> dict[str, Any]:
@@ -91,14 +93,45 @@ CAPTURE_CAM = {"clip": ((4.0, 1.0, -7.5), (0.0, -0.5, 0.0)), "loop": ((8.0, 0.6,
 CAPTURE_FOV_DEG = 70.0  # Studio 编辑相机默认竖直 FOV
 
 
-def sheet_crop(cand: Candidate, loop: bool = False, margin: float = 0.75) -> list[float]:
-    """整段动作里角色在截帧画面上的范围（FK 投影，四周留 margin stud），给联系表裁剪用。
+def camera_scale(height: float, width: float) -> float:
+    """高个或宽的体型拉远镜头。"""
+    return max(1.0, height / 5.0, width / 2.6)
+
+
+View = tuple[tuple[float, float, float], tuple[float, float, float]]
+
+
+def capture_view(cand: Candidate, loop: bool = False) -> View:
+    """截这个动作用的机位 (位置, 看向)。整段都在画面里就用 CAPTURE_CAM；往前冲、跳得远会出画的，
+    相机对准路线中点再往后拉，角度不变（2026-12-26 冲撞动作在真人体型上后半段全在画外，评审没图可看）。"""
+    cam, look = CAPTURE_CAM["loop" if loop else "clip"]
+
+    def fits(view: View) -> bool:
+        x0, y0, x1, y1 = sheet_crop(cand, loop, view=view)
+        return x0 > -0.85 and x1 < 0.85 and y0 > -0.5 and y1 < 0.5
+
+    if not cand.root or fits((cam, look)):
+        return cam, look
+    mid = [1.1 * (min(v) + max(v)) / 2 for v in zip(*cand.root)]
+    for i in range(21):
+        k = 1 + 0.1 * i
+        view = (tuple(round(m + k * v, 3) for m, v in zip((mid[0], 0.0, mid[2]), cam)), (round(mid[0], 3), look[1], round(mid[2], 3)))
+        if fits(view):
+            break
+    return view
+
+
+def sheet_crop(cand: Candidate, loop: bool = False, margin: float = 0.75, view: View | None = None) -> list[float]:
+    """整段动作里角色在截帧画面上的范围（FK 投影，四周留 margin stud），给联系表裁剪用。view 是 capture_view 给的机位。
     返回 [x0, y0, x1, y1]：以画面中心为原点、画面高为单位，x 向右、y 向下。所有帧共用一个范围，位移和腾空仍看得出来。"""
     import math
 
     from animgen.tools.motion_ops import fk_frame
 
-    cam, look = CAPTURE_CAM["loop" if loop else "clip"]
+    fixed = CAPTURE_CAM["loop" if loop else "clip"]
+    cam, look = view or fixed
+    # 真人体型腿长，除掉 camera_scale 之后位移和脚的位置仍比标准骨架远到 1.2 倍；机位跟着位移调过的动作按这个留余地
+    far = 1.0 if (cam, look) == fixed else 1.2
     unit = lambda v: [c / math.sqrt(sum(x * x for x in v)) for c in v]  # noqa: E731
     cross = lambda a, b: [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]  # noqa: E731
     fwd = unit([look[i] - cam[i] for i in range(3)])
@@ -107,8 +140,11 @@ def sheet_crop(cand: Candidate, loop: bool = False, margin: float = 0.75) -> lis
     scale = 0.5 / math.tan(math.radians(CAPTURE_FOV_DEG) / 2)
     xs, ys = [], []
     for f in range(cand.frames):
-        for _, pos in fk_frame(cand, f).values():
-            d = [pos[i] - cam[i] for i in range(3)]
+        extra = [(far - 1) * v for v in cand.root[f]] if cand.root else [0.0] * 3
+        for name, (_, pos) in fk_frame(cand, f).items():
+            if name == "HumanoidRootPart":  # 看不见，也不跟着动作走
+                continue
+            d = [pos[0] + extra[0] - cam[0], pos[1] * (far if pos[1] < 0 else 1.0) - cam[1], pos[2] + extra[2] - cam[2]]
             z = max(1.0, sum(a * b for a, b in zip(d, fwd)))
             px, py, m = (sum(a * b for a, b in zip(d, right)) * scale / z,
                          -sum(a * b for a, b in zip(d, up)) * scale / z, margin * scale / z)
@@ -131,7 +167,7 @@ class FakeStudio(StudioClient):
 
     def capture(self, temp_id: str, bodies: list[str], out_dir: Path, n_frames: int = 6,
                 loop: bool = False, *, times: list[float] | None = None, trace: dict | None = None,
-                side: bool = False) -> dict[str, list[str]]:
+                side: bool = False, view: View | None = None) -> dict[str, list[str]]:
         out_dir.mkdir(parents=True, exist_ok=True)
         frames: dict[str, list[str]] = {}
         for body in bodies:
@@ -361,24 +397,24 @@ return string.format('%f %f %f %f', st.track.Length, rig.HumanoidRootPart.Positi
 
     def capture(self, temp_id: str, bodies: list[str], out_dir: Path, n_frames: int = 6, loop: bool = False,
                 *, times: list[float] | None = None, trace: dict | None = None,
-                side: bool = False) -> dict[str, list[str]]:
+                side: bool = False, view: View | None = None) -> dict[str, list[str]]:
         """截帧。屏幕熄过或 Studio 窗口被挡住后，视口会停在白屏（2026-12-22 实测），这时把 Studio 叫到前台再截一次。"""
         try:
-            return self._capture(temp_id, bodies, out_dir, n_frames, loop, times, trace, side)
+            return self._capture(temp_id, bodies, out_dir, n_frames, loop, times, trace, side, view)
         except BlankCapture:
             subprocess.run(["open", "-a", "RobloxStudio"], check=False)
             time.sleep(4)
-            return self._capture(temp_id, bodies, out_dir, n_frames, loop, times, trace, side)
+            return self._capture(temp_id, bodies, out_dir, n_frames, loop, times, trace, side, view)
 
     def _capture(self, temp_id: str, bodies: list[str], out_dir: Path, n_frames: int, loop: bool,
-                 times: list[float] | None, trace: dict | None, side: bool) -> dict[str, list[str]]:
+                 times: list[float] | None, trace: dict | None, side: bool, view: View | None) -> dict[str, list[str]]:
         out_dir.mkdir(parents=True, exist_ok=True)
         frames: dict[str, list[str]] = {}
         for bi, body in enumerate(bodies):
             # 轴向错开各体型，侧拍时其他角色不会重叠在手臂后面。
             z = -48.0 * bi
             length, hrp_y, height, width, x = self._setup_rig(temp_id, body, bi, preview=True, z=z)
-            k = max(1.0, height / 5.0, width / 2.6)  # 高个或宽的体型拉远镜头
+            k = camera_scale(height, width)
             paths = []
             requested = times if times is not None else [length * i / (n_frames if loop else max(1, n_frames - 1)) for i in range(n_frames)]
             readings = []
@@ -390,7 +426,7 @@ return string.format('%f %f %f %f', st.track.Length, rig.HumanoidRootPart.Positi
                 readings.append(self._seek(t))
                 p = out_dir / f"{body}_{i:02d}.png"
                 # 循环（走跑）从正侧面看步幅和抬腿；其它动作从右前方看
-                cam, look = CAPTURE_CAM["loop" if side or loop else "clip"]
+                cam, look = view or CAPTURE_CAM["loop" if side or loop else "clip"]
                 origin = (x, hrp_y, z)
                 eye = [a + k*b for a, b in zip(origin, cam)]
                 target = [a + k*b for a, b in zip(origin, look)]
@@ -1002,6 +1038,18 @@ def _planted_rate(samples: list[dict[str, Any]], slow: float = 1.0, frac: float 
     return out
 
 
-def make_studio(cfg_studio: dict[str, Any]) -> StudioClient:
+def client_kind(cfg_studio: dict[str, Any]) -> str:
+    """fake、mcp、offline。auto：本机装了 Roblox Studio 就用它，没装就离线渲染。
+    只看装没装，不看开没开：Mac 上 Studio 没开应该报错提醒，不能悄悄换成另一种图。"""
+    from animgen.tools.mcp_stdio import STUDIO_MCP
+
     kind = cfg_studio.get("client", "fake")
-    return {"fake": FakeStudio, "mcp": MCPStudio}[kind](cfg_studio)
+    if kind == "auto":
+        return "mcp" if Path(cfg_studio.get("mcp_binary", STUDIO_MCP)).exists() else "offline"
+    return kind
+
+
+def make_studio(cfg_studio: dict[str, Any]) -> StudioClient:
+    from animgen.tools.offline_studio import OfflineStudio
+
+    return {"fake": FakeStudio, "mcp": MCPStudio, "offline": OfflineStudio}[client_kind(cfg_studio)](cfg_studio)

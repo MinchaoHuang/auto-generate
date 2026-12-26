@@ -221,6 +221,15 @@ uv init && uv add numpy scipy requests fastapi
 
 硬指标脚本（脚滑、穿模、循环接缝）和调 PC 的客户端都放这里。
 
+### 4.6 没有 Studio 和 Blender 的机器（云端）
+
+```bash
+bash scripts/setup_offline.sh
+```
+
+它装系统的 EGL 库，并在 `.venv-bpy/` 里装 pip 上的 [`bpy`](https://pypi.org/project/bpy/)（Blender 官方的 Python 包，GPL，和 Blender 本体一样只当工具用，不随游戏分发）。
+`[studio] client = "auto"` 时没装 Studio 就用离线渲染截帧，不用改配置。`bpy` 每个版本只支持一个 Python 小版本（5.3 是 3.13），报找不到包时用 `PYTHON=python3.13 bash scripts/setup_offline.sh`。
+
 ## 5. 装完的验收
 
 | 检查 | 怎么测 | 通过标准 |
