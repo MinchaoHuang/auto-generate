@@ -53,7 +53,7 @@ class ExamTest(unittest.TestCase):
         with mock.patch.object(exam, "arms_of", return_value=arms), mock.patch.object(exam, "_caps", side_effect=lambda *a: self.fake_caps(0)), \
                 mock.patch.object(exam, "_same_camera", side_effect=lambda cfg, c, *a: c):
             t = Path(exam.final(self.cfg, ITEMS[:1])[0])
-        text = t.read_text()
+        text = t.read_text().replace(str(self.tmp), "")  # 随机的临时目录名里偶尔会带 f1、p3
         for w in ("examc_", "f1", "p3", "full", "plain"):
             self.assertNotIn(w, text)
         key = json.loads((t.parent / "key.json").read_text())

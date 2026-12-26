@@ -91,8 +91,6 @@ def _warp(c: Candidate, knots: list[tuple[float, float]]) -> Candidate:
             out.rotations[j].append([round(v, 5) for v in mx.euler_xyz(mo.q_to_m(mo.slerp(q[a], q[a + 1], x - a)))])
         out.root.append([round(c.root[a][i] + (c.root[a + 1][i] - c.root[a][i]) * (x - a), 4) for i in range(3)])
     mo.remap_planted(out.meta, w.to_new, out.frames)
-    if out.meta.get("strike_at") is not None:
-        out.meta["strike_at"] = int(round(w.to_new(out.meta["strike_at"])))
     segs = out.meta.get("kimodo_segments")
     if segs:  # 评审看的分段按候选帧号换算好，不再走 src_window
         from animgen.tools.timeline import candidate_segments
@@ -119,8 +117,14 @@ def _smooth(c: Candidate, joints: list[str], a: int, b: int, half: int, keep: tu
     n, cyc = c.frames, _looped(c)
     m = n - 1 if cyc else n
 
-    def width(f: int) -> int:
+    from animgen.tools.protect import locked
+
+    hold = locked(c)
+
+    def width(f: int, fixed: set[int]) -> int:
         w = half if cyc and b - a >= m - 2 else min(half, f - a, b - f)
+        if fixed:  # 命中帧和 keep 的帧不动，越靠近窗口越窄
+            w = min(w, min(abs(f - x) for x in fixed))
         if keep:
             w = min(w, max(0, keep[0] - f, f - keep[1]))
         return max(0, w)
@@ -128,7 +132,7 @@ def _smooth(c: Candidate, joints: list[str], a: int, b: int, half: int, keep: tu
     for j in joints:
         qs = _qs(c, j)
         for f in range(max(0, a), min(m - 1, b) + 1):
-            w = width(f)
+            w = width(f, hold.get(j, set()))
             if not w:
                 continue
             acc = [0.0] * 4
@@ -141,7 +145,7 @@ def _smooth(c: Candidate, joints: list[str], a: int, b: int, half: int, keep: tu
     if root:
         src = [list(r) for r in c.root]
         for f in range(max(0, a), min(m - 1, b) + 1):
-            w = min(2, width(f))
+            w = min(2, width(f, hold.get("LowerTorso", set())))
             idx = [i % m if cyc else max(0, min(n - 1, i)) for i in range(f - w, f + w + 1)]
             c.root[f] = [round(sum(src[i][k] for i in idx) / len(idx), 4) for k in range(3)]
     _close(c)
