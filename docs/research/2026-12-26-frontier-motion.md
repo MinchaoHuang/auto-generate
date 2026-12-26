@@ -14,11 +14,11 @@
 
 | 版本 | 已有能力 | 对决策的影响 |
 |---|---|---|
-| 当前工作区 `feature/game-toolkit-benchmarks` 的 `842bde3` 加未提交变更 | [自动流程](../../src/animgen/auto.py)门槛 0.5，已有[动态评审](../dynamic-review.md)、[局部修复](../../src/animgen/dynamic_fix.py)、[三体型接地回读](../../src/animgen/ground_studio.py)、[配对比较](../paired-benchmark.md) | 动态工具能定位具体的帧和关节。这里的默认流程与下面两个版本不同。 |
+| 当前工作区 `feature/game-toolkit-benchmarks` 的 `842bde3` 加未提交变更 | [自动流程](../../src/animgen/auto.py)门槛 0.5，已有[动态评审](../dynamic-review.md)、[局部修复](https://github.com/MinchaoHuang/auto-generate/blob/604c2bf/src/animgen/dynamic_fix.py)、[三体型接地回读](https://github.com/MinchaoHuang/auto-generate/blob/604c2bf/src/animgen/ground_studio.py)、[配对比较](../paired-benchmark.md) | 动态工具能定位具体的帧和关节。这里的默认流程与下面两个版本不同。 |
 | 本地 [main · ee599bb](https://github.com/MinchaoHuang/auto-generate/blob/ee599bb/proposal.md#L622-L729) | Kimodo、姿势目标、力度层、循环、匿名复评、20 题考试 | 终版 14/20 达到 0.70，裸模型单次 0/20。六选一同候选数的首轮分差约 +0.08，区间跨零。终版平均 11.3 个候选，不能把全部增益归给策划。 |
 | 本地 [origin/claude/motion-programs · fb1349a](https://github.com/MinchaoHuang/auto-generate/blob/fb1349a/proposal.md#L735-L828)，基于上述 main | 会话写分轨 JSON，编译成 R15。默认走 program、两位评审、0.70 过线、改程序复评，另有特效程序和评审 | 6 个旧题同轮均分 0.71 对 0.63，预算和迭代方式不同。另 5 题首轮 3 题、最终 5 题过线，题目由开发会话选定，未与 Kimodo 同轮比较。支持继续试验，不能据此取消其他来源。 |
 
-**最容易误读的地方**是把三个版本的能力相加，当成已经打通的默认流程。例如程序分支的特效终评中，团身跳在预算内三轮没过，修模板后额外评审才过。建议分别统计预算内成功和后续救回。现有[路线图](../frontier-roadmap.md)涉及造型、玩法与评测，本文聚焦动作生产。道具和玩法优先用来检验动作能不能工作。
+**最容易误读的地方**是把三个版本的能力相加，当成已经打通的默认流程。例如程序分支的特效终评中，团身跳在预算内三轮没过，修模板后额外评审才过。建议分别统计预算内成功和后续救回。现有[路线图](https://github.com/MinchaoHuang/auto-generate/blob/604c2bf/docs/frontier-roadmap.md)涉及造型、玩法与评测，本文聚焦动作生产。道具和玩法优先用来检验动作能不能工作。
 
 ## 二、本次新做的离线实验
 
@@ -73,7 +73,7 @@
 
 | 优先级 | 发现与影响 | 最小修改及回归 |
 |---|---|---|
-| P0 · 跨分支接入 | 程序的 `hit` 写入 `meta.strike_at`。[当前腕部修复](../../src/animgen/dynamic_fix.py#L22-L43)和[根高度保护](../../src/animgen/tools/ground_repair.py#L11-L37)主要读其他字段。合成 31 帧候选，f15 设为命中并注入右腕 30° 折返。仅有 `strike_at` 时修复器建议改 f15，重复写入 `spec.keyframes` 就拒绝。[复现](evidence/motion-program-audit/bridge.json) | 在工具交接处统一生成保护区间，覆盖命中、接触、保持、特效和裁剪变速。把同一事件的两种写法纳入等价测试。此例针对候选文件互通，当前两条分支并未自动串接，没有发生线上覆盖。 |
+| P0 · 跨分支接入 | 程序的 `hit` 写入 `meta.strike_at`。[当前腕部修复](https://github.com/MinchaoHuang/auto-generate/blob/604c2bf/src/animgen/dynamic_fix.py#L22-L43)和[根高度保护](https://github.com/MinchaoHuang/auto-generate/blob/604c2bf/src/animgen/tools/ground_repair.py#L11-L37)主要读其他字段。合成 31 帧候选，f15 设为命中并注入右腕 30° 折返。仅有 `strike_at` 时修复器建议改 f15，重复写入 `spec.keyframes` 就拒绝。[复现](evidence/motion-program-audit/bridge.json) | 在工具交接处统一生成保护区间，覆盖命中、接触、保持、特效和裁剪变速。把同一事件的两种写法纳入等价测试。此例针对候选文件互通，当前两条分支并未自动串接，没有发生线上覆盖。 |
 | P0 · 循环评测 | 程序[直接写入零](https://github.com/MinchaoHuang/auto-generate/blob/fb1349a/src/animgen/tools/program.py#L523-L535)作为额外接缝加速度，[硬检查](https://github.com/MinchaoHuang/auto-generate/blob/fb1349a/src/animgen/tools/hard_check.py#L69-L104)沿用该字段。合成转头最后一帧取 0°、10°、20°、30°，均通过且额外量都报 0。独立调用 [seam_jerk](https://github.com/MinchaoHuang/auto-generate/blob/fb1349a/src/animgen/tools/loop.py#L268-L291) 实测接缝绝对量约 0.13、10.13、20.08、30.07 °/帧²。 | 绝对量与相对源片的额外量定义不同。程序无源片时，额外量记未知，另算同关节接缝两侧角速度差与片内分布，按帧率换算，先报警。保留正常落脚对照，不能直接搬用 6° 阈值。 |
 | P1 · 程序输入 | [validate](https://github.com/MinchaoHuang/auto-generate/blob/fb1349a/src/animgen/tools/program.py#L438-L494) 接受 `head_r` 但动作和零转头完全相同，`fps=0` 通过后编译除零，`hit=true` 被当作帧号。三项均有[最小输入](evidence/motion-program-audit/results.json)。 | 精确枚举轨道名，帧率验证正整数和允许范围，排除布尔帧号。错误附 JSON 路径与可选值，让作者只修相应字段。 |
 
@@ -131,9 +131,9 @@
 | 1 · 统一基础 | 从包含程序分支能力的独立集成工作树接入当前动态工具，保留未提交改动。核对 `datatypes`、`steps._capture_one`、`rework.write_round`、`dynamic_review.task_section` 与两套 skill | 旧 Kimodo、程序两种来源均能做匿名复评。不同长度变体有各自的事件时间，不能拿顶层 96 帧拒绝合法的 76 帧变体。合成命中保护、循环和输入校验反例全部进入测试。 |
 | 2 · 编译反馈 | 在 `program.build`、`program_check`、`bodies.fit` 记录阶段差异，复用[动态回放](../../src/animgen/dynamic_review.py) | 正蹬能定位到平滑，风刃能定位到避穿。按事件同时显示默认骨架与两个额外体型，报告最差值。未指定接触的普通引导键不自动淘汰。 |
 | 3 · 小范围改稿 | 在 `rework.apply_edits` 前后接入有预算的试算与差异记录，复用[局部编辑](../../src/animgen/tools/local_edit.py) | 给出父版本、可回放补丁、受影响窗口、每条约束的前后值和回退理由。验收包括“只强化第三拳，前两拳不变”和“只延长摊掌，不推迟特效”。 |
-| 4 · 游戏内验收 | [地面回读](../../src/animgen/ground_studio.py)、[试玩录像](../../src/animgen/play_review.py)、[配对验证钩子](../../src/animgen/paired.py) | 先做开晶石。手从接近到握住，再跟随旋转的盖把手，释放后触发光效。换高台、换体型、半途取消再来一次。固定物体的挂点不随手改，未采样的阶段列为未知。 |
+| 4 · 游戏内验收 | [地面回读](https://github.com/MinchaoHuang/auto-generate/blob/604c2bf/src/animgen/ground_studio.py)、[试玩录像](../../src/animgen/play_review.py)、[配对验证钩子](../../src/animgen/paired.py) | 先做开晶石。手从接近到握住，再跟随旋转的盖把手，释放后触发光效。换高台、换体型、半途取消再来一次。固定物体的挂点不随手改，未采样的阶段列为未知。 |
 
-支持先做多体型复测的另一条证据来自工作区已有[地面修复记录](evidence/dynamic/ground-chain.json)。44 条带人工注入腕部异常且原有硬错误的旧候选中，本地提出 10 个改版，三体型短窗检查通过 4 个，扩大到修改范围再核查仅 1 个通过。这里的分母经过筛选，部分撤回涉及修改范围或约束冲突，不能外推为日常修复成功率。
+支持先做多体型复测的另一条证据来自工作区已有[地面修复记录](https://github.com/MinchaoHuang/auto-generate/blob/604c2bf/docs/research/evidence/dynamic/ground-chain.json)。44 条带人工注入腕部异常且原有硬错误的旧候选中，本地提出 10 个改版，三体型短窗检查通过 4 个，扩大到修改范围再核查仅 1 个通过。这里的分母经过筛选，部分撤回涉及修改范围或约束冲突，不能外推为日常修复成功率。
 
 ## 五、怎样证明模型能力真的提高了
 

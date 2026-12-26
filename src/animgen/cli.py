@@ -21,6 +21,8 @@
   animgen mesh [spec.json] [--patch FILE] [--out DIR] [--no-render]   参数化建模、局部改稿和 GLB 回读
   animgen bench list|run|score|trace|compare       任务、回归、独立验收和配对比较
   animgen trial [--out DIR]                   生成 Emberfall 本地战斗试玩场景
+  animgen dynamic motion A.json [B.json] --out DIR [--holds FILE]  逐帧回放、两版同步对比，标出静帧之间的单帧折返和跳变（不需要 Studio）
+  animgen dynamic play RECORDING --out DIR    核对本地试玩录像的时间戳，按输入和命中事件定位画面（要 ffmpeg）
   animgen geode [prop.json] [--hand Right|Left] [--studio]  生成本地试玩场景和脚本，可选编辑模式实拍
   animgen preview <spec.json>... [--seed N]  出候选 → 硬指标 → Studio 截帧 → 联系表 → 评审任务
   animgen rank <clip> [--reviews FILE]       读 agent 写的 reviews.json，出 ranking.json 和 review.md
@@ -113,6 +115,15 @@ def main(argv: list[str] | None = None) -> int:
     bx.add_argument("clip", nargs="+")
     bx.add_argument("--frames", type=int, default=12)
     benchmark.register(sub)
+    dynamic = sub.add_parser("dynamic", help="逐帧动作复核和试玩录像复核（离线）")
+    modes = dynamic.add_subparsers(dest="mode", required=True)
+    motion = modes.add_parser("motion", help="逐帧分析一或两个 R15 候选")
+    motion.add_argument("files", nargs="+", type=Path)
+    motion.add_argument("--holds", type=Path, help="JSON 数组，声明最终时间轴上的掌向要求")
+    play = modes.add_parser("play", help="复核录像目录中的输入、回调和关键画面")
+    play.add_argument("source", type=Path)
+    for mode in (motion, play):
+        mode.add_argument("--out", required=True, type=Path, help="新的或空的评审目录")
     mesh = sub.add_parser("mesh", help="用 Blender 生成具名部件或长杖，回读 GLB")
     mesh.add_argument("spec", type=Path, nargs="?")
     mesh.add_argument("--out", type=Path)
@@ -231,6 +242,19 @@ def main(argv: list[str] | None = None) -> int:
             ap.error(str(exc))
         _print(result)
         return 0 if ok else 1
+    elif a.cmd == "dynamic":
+        try:
+            if a.mode == "motion":
+                from animgen.dynamic_review import review_motion
+
+                holds = json.loads(a.holds.read_text(encoding="utf-8")) if a.holds else []
+                _print(review_motion(a.files, a.out, holds))
+            else:
+                from animgen.play_review import review_play
+
+                _print(review_play(a.source, a.out))
+        except (OSError, ValueError, RuntimeError) as exc:
+            ap.error(str(exc))
     elif a.cmd == "mesh":
         from animgen.mesh import build, EXAMPLE
 
