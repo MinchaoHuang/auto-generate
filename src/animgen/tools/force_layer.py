@@ -644,6 +644,8 @@ def auto_plan(spec: Any) -> dict[str, Any]:
         return {}
     if f.get("preset"):
         return {"mode": "both", **f}
+    if spec.program:  # 动作程序自己写了重心和出手，不再套一层
+        return {}
     if spec.category != "combat":
         return {}
     t = f"{spec.clip} {spec.text}".lower()

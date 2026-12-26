@@ -382,6 +382,27 @@ def kimodo_contacts(dump: dict) -> dict[str, str] | None:
             "RightFoot": "".join("1" if any(r[h:]) else "0" for r in fc)}
 
 
+class ProgramGenerator(Generator):
+    """动作程序：agent 会话（任何前沿模型）自己写分轨道的节奏和目标，这里编译成 R15 动作。
+    不需要 PC、不联网、不调 API；换 seed 没有意义，要新候选就多写一个 variant 或改程序。"""
+
+    name = "program"
+
+    @staticmethod
+    def programs(spec: MotionSpec) -> list[dict[str, Any]]:
+        p = spec.program or {}
+        vs = p.get("variants") if "variants" in p else [p] if p else []
+        if not vs:
+            raise ValueError(f"{spec.clip} 没有写动作程序：在 spec 里加 program.variants，写法见 .agents/skills/animgen-program/SKILL.md")
+        base = {"fps": spec.fps, "frames": spec.frames, "loop": spec.loop}
+        return [{**base, **v} for v in vs]
+
+    def generate(self, spec: MotionSpec, n: int, seed: int = 0) -> list[Candidate]:
+        from animgen.tools.program import build
+
+        return [build(p, f"{spec.clip}_r{seed}_c{i}") for i, p in enumerate(self.programs(spec))]
+
+
 class MotionBricksGenerator(Generator):
     name = "motionbricks"
     outputs_r15 = False
@@ -391,7 +412,7 @@ class MotionBricksGenerator(Generator):
 
 
 REGISTRY: dict[str, type[Generator]] = {
-    g.name: g for g in (FakeGenerator, RobloxGenerateAnimation, MixamoGenerator, KimodoGenerator, MotionBricksGenerator)
+    g.name: g for g in (FakeGenerator, RobloxGenerateAnimation, MixamoGenerator, KimodoGenerator, ProgramGenerator, MotionBricksGenerator)
 }
 
 
@@ -402,6 +423,27 @@ def make_generators(cfg_generators: dict[str, Any], studio) -> dict[str, Generat
             raise ValueError(f"未知生成器 {name!r}，可选：{', '.join(REGISTRY)}")
         gens[name] = REGISTRY[name](cfg_generators.get(name, {}), studio)
     return gens
+
+
+def default_generator(cfg_generators: dict[str, Any]) -> str:
+    """spec 没指定时用哪个：配置的 default，没写就是 enabled 里的第一个。"""
+    on = cfg_generators.get("enabled", [])
+    d = cfg_generators.get("default") or (on[0] if on else "")
+    if d not in on:
+        raise ValueError(f"[generators] default = {d!r} 不在 enabled {on} 里")
+    return d
+
+
+def route(gens: dict[str, Generator], spec: MotionSpec, cfg_generators: dict[str, Any]) -> Generator:
+    """这个 spec 由谁生成：spec 点名的优先；没点名就看写了动作程序还是 Kimodo 参数；都没有用配置的默认。"""
+    if spec.router_hint in gens:
+        return gens[spec.router_hint]
+    if spec.router_hint in ("program", "kimodo"):
+        raise ValueError(f"spec 指定了生成器 {spec.router_hint}，但配置 [generators] enabled 里没有它")
+    for name in ("program", "kimodo"):
+        if getattr(spec, name) and name in gens:
+            return gens[name]
+    return gens[default_generator(cfg_generators)]
 
 
 # ---------------------------------------------------------------------------

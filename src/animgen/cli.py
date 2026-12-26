@@ -5,6 +5,8 @@
   animgen exam brief|control|final|report <考题.json> --sha <hash>  新动作考试（完整流程对裸模型）
   animgen auto confirm|report [<clip>...]     自动返工模式：全部结束后出确认评审任务 / 成绩单
   animgen auto status [<clip>...]            各 clip 的状态和下一步
+  animgen program check <spec.json|程序.json>... [--variant 0,1] [--frames A B] [--cells N] [--no-render]
+                                             写动作程序时自查：写法、硬指标、实测数据、方块人图（不需要 Studio，约几秒）
   animgen worker [--once]                    PC 上跑：处理 Mac 经 git 队列发来的 Kimodo 生成和修复任务
   animgen check                              检查 Blender、动作库、Studio 连接
   animgen context "<需求>"                    写 spec 用的参考（相似 spec、rubric、姿势、动作库）
@@ -80,6 +82,13 @@ def main(argv: list[str] | None = None) -> int:
     ex.add_argument("action", choices=["brief", "control", "final", "report"])
     ex.add_argument("items", help="封存的考题 JSON")
     ex.add_argument("--sha", required=True, help="封存时记下的 sha256，对不上就不开")
+    pg = sub.add_parser("program", help="动作程序：写完自查")
+    pg.add_argument("action", choices=["check"])
+    pg.add_argument("items", nargs="+", help="spec，或返工时的单个程序 JSON")
+    pg.add_argument("--variant", help="只看这几个，比如 0,1")
+    pg.add_argument("--frames", type=int, nargs=2, metavar=("A", "B"), help="只画这一段的每一帧")
+    pg.add_argument("--cells", type=int, default=16)
+    pg.add_argument("--no-render", action="store_true")
     wk = sub.add_parser("worker", help="PC 端队列 worker")
     wk.add_argument("--once", action="store_true")
     wk.add_argument("--poll", type=float, default=10)
@@ -317,6 +326,16 @@ def main(argv: list[str] | None = None) -> int:
             _print(auto.advance(cfg, a.items))
         else:
             _print(auto.status(cfg, a.items or None))
+    elif a.cmd == "program":
+        res = {}
+        for p in a.items:
+            try:
+                res[p] = steps.program_check(cfg, Path(p), [int(x) for x in a.variant.split(",")] if a.variant else None,
+                                             a.frames, a.cells, not a.no_render)
+            except (ValueError, OSError) as e:
+                res[p] = [{"problems": [str(e)]}]
+        _print(res)
+        return 1 if any(r["problems"] or r.get("errors") for rows in res.values() for r in rows) else 0
     elif a.cmd == "exam":
         from animgen import auto, exam
         items = exam.load_items(Path(a.items), a.sha)

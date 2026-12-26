@@ -29,6 +29,8 @@ class DeliveryTest(unittest.TestCase):
         self.assertEqual(delivery.check_markers(report, plan), "playtest_failed")
         report["procedural"]["with"]["marker_sync"] = rows
         self.assertEqual(delivery.check_markers(report, plan), "edit_and_playtest_passed")
+        report["procedural"] = {"cases": {}}  # 循环动作：playtest 只测走路脚滑
+        self.assertEqual(delivery.check_markers(report, plan), "edit_passed")
         report["sync_mode"] = "fake"
         self.assertEqual(delivery.check_markers(report, plan), "unmeasured")
 

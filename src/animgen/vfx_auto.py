@@ -278,7 +278,7 @@ def plan_from_beats(clip: str, cand_id: str, beats: list[dict[str, Any]], c: dic
             if rel["frame"] != strike_at:
                 rel = {**rel, "frame": strike_at, "t": round(strike_at / fps, 3), "joint": h, "from_beat": rel["frame"]}
         fs = (c or {}).get("foot_speed")
-        if rel and fs and any(w in text.lower() for w in ("踢", "kick")):
+        if rel and fs and any(w in text.lower() for w in ("踢", "蹬", "踹", "kick")):
             # 踢腿：出招的是脚。命中取已知帧，没有就取脚最快那帧；特效挂脚上，手不去够目标
             k = strike_at if strike_at is not None else max(range(frames), key=lambda i: max(v[i] for v in fs.values()))
             solo = max(fs, key=lambda x: max(fs[x][max(0, k - 4):k + 3]))

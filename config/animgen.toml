@@ -6,7 +6,10 @@
 # mixamo：本地 Mixamo 库检索（第 1 步）；kimodo：3090 PC 上生成、存成 library/kimodo_runs/ 的 run（第 4 步）。
 # roblox_generate：Studio 0.751 的 MCP 没有 generate_animation（2026-12-17 实测），暂不可用。
 # HY-Motion 许可未确认，暂不接入。
-enabled = ["mixamo", "kimodo"]
+# program：动作程序。运行本仓库的 agent（任何前沿模型）自己写分轨道的节奏和目标，本机编译成 R15 动作，不需要 PC、不调 API。
+enabled = ["program", "mixamo", "kimodo"]
+# spec 没点名时用哪个。想默认用 Kimodo 就改成 "kimodo"；单个动作也可以在 spec 里写 router_hint = "kimodo"。
+default = "program"
 
 [generators.mixamo]
 dir = "library/mixamo_raw"      # 原始 FBX，不进 git（再分发许可不明确）
@@ -37,7 +40,8 @@ allowed_place_ids = [73307446451168]   # "auto test"：Max 个人名下的私有
 [pipeline]
 library_dir = "library"
 out_dir = "out"
-frames_per_body = 6       # 每个体型截几帧
+frames_per_body = 12      # 每个体型截几帧
+rework = true             # 自动返工：两位独立评审取平均，0.7 过线；没过就改动作（动作程序直接改程序）再和原版同轮复评
 
 [hard_check]
 # 阈值要用前 50 个 clip 标定，现在是占位值

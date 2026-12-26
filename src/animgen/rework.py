@@ -9,6 +9,8 @@
   3. 没过：取最高的两个候选，按标签挑修法（library/rubric/error_tags.json 的 fixes，按账本里的实际成效排序），
      每个做一到两个修改版，截帧，和原版一起进下一轮（同一轮里比较，评审之间、轮次之间的漂移就抵消了）。最多 MAX_FIX_ROUNDS 轮。
   4. 还没过：状态 needs_rewrite，写 rewrite_task.md（哪里不行、试过什么），策划子代理改 spec，换 seed 重新生成。最多 MAX_REWRITES 次。
+     动作程序（spec 写 program）不走第 3 步的修法：状态 needs_edit，把最高的两个候选的程序各复制一份到 out/<clip>/edits/rN/，
+     写 edit_task.md，作者子代理按评审意见直接改程序；改完编译、过硬指标、截帧，再和原版同一轮匿名复评。
   5. 每个修改版相对原版的分数变化、标签消没消，记进账本 library/rework/ledger.jsonl，以后同样的毛病先试成效好的。
 """
 
@@ -237,7 +239,10 @@ def advance(cfg: Config, st: dict[str, Any], min_score: float) -> tuple[str, dic
     ok = [c for c in ranked if score_of(st, c) >= min_score and not any(t["tag"] == "wrong_action" for t in st["seen"][c][-1]["tags"])]
     if ok:
         return "select", {"candidate": ok[0], "score": score_of(st, ok[0])}
-    if st["fix_rounds"] < MAX_FIX_ROUNDS:
+    if st["fix_rounds"] < MAX_FIX_ROUNDS and st.get("generator") == "program":
+        if write_edit_task(cfg, st, ranked):
+            return "edit", {"candidates": list(st["edits"])}
+    elif st["fix_rounds"] < MAX_FIX_ROUNDS:
         new = _make_children(cfg, st, ranked, load_tag_table(cfg.resolve("library_dir")), read_ledger(ledger_read))
         if new:
             st["fix_rounds"] += 1
@@ -315,6 +320,103 @@ def _make_children(cfg: Config, st: dict[str, Any], ranked: list[str], table: di
     return new
 
 
+# ------------------------------------------------------------------ 动作程序：直接改程序
+def _notes(st: dict[str, Any], cid: str, out: Path) -> list[str]:
+    r = st["seen"][cid][-1]
+    ch = st["children"].get(cid)
+    how = "、".join(ch["worked"]) or "改程序" if ch else ""
+    return [f"## {cid}：{score_of(st, cid):.2f}" + (f"（由 {ch['parent']} 改来：{how}）" if ch else ""),
+            *[f"- [{t['tag']}] 第 {t['frames'][0]}–{t['frames'][1]} 帧（{t['votes']} 人提到）{t['note']}" for t in r["tags"]],
+            *[f"- {n}" for n in r["notes"]], f"- 图：{out / 'captures' / cid / 'sheet.png'}", ""]
+
+
+def _sha(p: Path) -> str:
+    import hashlib
+
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+
+
+def write_edit_task(cfg: Config, st: dict[str, Any], ranked: list[str]) -> Path | None:
+    """最高的几个候选各复制一份程序给作者改。两位评审都说动作不对的不改，留给重写。"""
+    out = cfg.resolve("out_dir") / st["clip"]
+    spec = json.loads((out / "preview.json").read_text(encoding="utf-8"))["spec"]
+    d = out / "edits" / f"r{st['round'] + 1}"
+    if d.exists():
+        shutil.rmtree(d)
+    d.mkdir(parents=True)
+    st["edits"] = {}
+    lines = [f"# 改动作程序：{st['clip']}（第 {st['fix_rounds'] + 1} 轮，最多 {MAX_FIX_ROUNDS} 轮）", "",
+             f"需求：{st.get('request') or spec['text']}", "",
+             "这几个候选没到 0.7。下面每个候选有两位评审的意见和一份程序副本，**直接改副本**，写法见 `.agents/skills/animgen-program/SKILL.md`。",
+             "先看图，弄清评审说的毛病出在哪条轨道、哪几帧，再动手；没被批评的部分保留。改完要能看出区别，只挪一两个数通常没用。",
+             "改后的版本会和原版放在同一轮里匿名复评。不想改的副本可以删掉，至少留一个。不要改代码，不要看 `key.json` 和 `reviews_*.json`。",
+             "帧号要是变了（加长、缩短），程序里的 `frames` 一起改。", ""]
+    for cid in ranked:
+        if len(st["edits"]) >= PARENTS:
+            break
+        if any(t["tag"] == "wrong_action" and t["votes"] >= 2 for t in st["seen"][cid][-1]["tags"]):
+            continue
+        prog = json.loads((out / "candidates" / f"{cid}.json").read_text(encoding="utf-8"))["meta"].get("program_src")
+        if not prog:
+            continue
+        nid = f"{cid}_e{st['round']}"
+        p = d / f"{nid}.json"
+        steps._dump(p, prog)
+        st["edits"][nid] = {"parent": cid, "file": str(p), "sha": _sha(p)}
+        lines += [*_notes(st, cid, out), f"改这份：`{p}`", f"自查：`animgen program check {p}`（出图和实测数据，反复看到满意为止）", ""]
+    if not st["edits"]:
+        return None
+    t = out / "edit_task.md"
+    t.write_text("\n".join(lines), encoding="utf-8")
+    st["edit_task"] = str(t)
+    return t
+
+
+def apply_edits(cfg: Config, st: dict[str, Any]) -> tuple[str, dict[str, Any]]:
+    """作者改完后：编译、过硬指标、截帧，和原版一起开新一轮。返回 wait（没改完或有错，附原因）或 review。"""
+    from animgen.tools.hard_check import hard_check
+    from animgen.tools.motion_ops import conform
+    from animgen.tools.program import build
+    from animgen.tools.studio import make_studio
+
+    out = cfg.resolve("out_dir") / st["clip"]
+    left = {n: e for n, e in st["edits"].items() if Path(e["file"]).exists()}
+    if not left:
+        return "wait", {"reason": "副本全删了，至少要留一个改好的"}
+    same = [e["file"] for e in left.values() if _sha(Path(e["file"])) == e["sha"]]
+    if same:
+        return "wait", {"reason": "还没改：" + "、".join(same)}
+    state = json.loads((out / "preview.json").read_text(encoding="utf-8"))
+    spec = MotionSpec.from_dict(state["spec"])
+    poses = steps.load_spec_poses(cfg, spec)
+    ready, bad = {}, []
+    for nid, e in left.items():
+        try:
+            c = conform(build(json.loads(Path(e["file"]).read_text(encoding="utf-8")), nid), spec, poses)
+        except ValueError as x:  # JSON 写坏了也是 ValueError
+            bad.append(f"{e['file']}：{x}")
+            continue
+        chk = hard_check(c, spec, cfg.hard_check, cfg.resolve("library_dir"))
+        if not chk.ok:
+            bad.append(f"{e['file']} 硬指标没过：" + "；".join(i.detail for i in chk.issues if i.severity == "error"))
+        ready[nid] = (c, chk)
+    if bad:
+        return "wait", {"reason": " | ".join(bad)}
+    studio = make_studio(cfg.studio)
+    for nid, (c, chk) in ready.items():
+        steps._dump(out / "candidates" / f"{nid}.json", c.to_dict())
+        state["candidates"][nid] = steps._capture_one(studio, c, spec, out, int(cfg.pipeline.get("frames_per_body", 6)), chk)
+        st["children"][nid] = {"parent": left[nid]["parent"], "plan": [], "worked": []}
+        st["history"].append({"event": "edit", "parent": left[nid]["parent"], "child": nid})
+    steps._dump(out / "preview.json", state)
+    st["fix_rounds"] += 1
+    st["round"] += 1
+    ids = list(dict.fromkeys(left[n]["parent"] for n in ready)) + list(ready)
+    st.pop("edits")
+    write_round(cfg, st, ids)
+    return "review", {"candidates": ids}
+
+
 def write_rewrite_task(cfg: Config, st: dict[str, Any]) -> Path:
     """给策划子代理的改写任务：原句、现在的 spec、每个候选哪里不行、试过哪些修法。"""
     out = cfg.resolve("out_dir") / st["clip"]
@@ -324,12 +426,12 @@ def write_rewrite_task(cfg: Config, st: dict[str, Any]) -> Path:
              "自动修法已经试过、没到 0.7，问题多半在生成的说法或关键姿势上。看下面的评审意见，**直接改这个 spec 文件**"
              "（写法照 `.agents/skills/animgen-produce-clip/SKILL.md` 第 1 步）：针对反复出现的毛病改 prompt、分段、关键姿势或时长，"
              "没问题的部分保留；clip 名不变。改完跑 `animgen pose check <spec>` 到没有问题为止。不要改代码，不要看别的动作的 spec。", ""]
+    if st.get("generator") == "program":
+        lines[5] = ("动作程序改了几轮还没到 0.7，小修小补不够，要换一种演法：重心路线、节奏、镜头里最清楚的那个姿势都重新想。看下面的意见，"
+                    "**重写这个 spec 文件里的 `program.variants`**（写法照 `.agents/skills/animgen-program/SKILL.md`），clip 名和 `request` 不变。"
+                    "改完跑 `animgen program check <spec>`，看图满意为止。不要改代码，不要看别的动作的 spec。")
     for cid in sorted(st["seen"], key=lambda c: -score_of(st, c)):
-        r = st["seen"][cid][-1]
-        ch = st["children"].get(cid)
-        lines += [f"## {cid}：{score_of(st, cid):.2f}" + (f"（由 {ch['parent']} 修来：{'、'.join(ch['worked'])}）" if ch else ""),
-                  *[f"- [{t['tag']}] 第 {t['frames'][0]}–{t['frames'][1]} 帧（{t['votes']} 人提到）{t['note']}" for t in r["tags"]],
-                  *[f"- {n}" for n in r["notes"]], f"- 图：{out / 'captures' / cid / 'sheet.png'}", ""]
+        lines += _notes(st, cid, out)
     old = [h for h in st["history"] if h.get("event") == "rewrite"]
     if old:
         lines += ["## 之前几版的最好成绩", *[f"- 第 {h['attempt'] + 1} 版：{h['score']:.2f}；毛病：{'、'.join(h['tags']) or '无标签'}" for h in old], ""]
@@ -376,7 +478,7 @@ def report(cfg: Config, clips: list[str], min_score: float) -> dict[str, Any]:
         row = {"clip": clip, "category": st.get("category"), "state": st["state"], "first": first and first[2], "final": final and final[2],
                "passed": st["state"] in ("needs_vfx", "done"), "rewrites": st["attempt"],
                "fix_rounds": sum(1 for h in st["history"] if h.get("event") == "round" and h["round"] > 1),
-               "how": ("首轮" if final and first and final[:2] == first[:2] else "自动修" if final and "_w" in final[1] else "改写") if final else None}
+               "how": ("首轮" if final and first and final[:2] == first[:2] else "自动修" if final and "_w" in final[1] else "改程序" if final and "_e" in final[1].rsplit("_c", 1)[-1] else "改写") if final else None}
         cdir = cfg.resolve("out_dir") / clip / "rounds" / "confirm"
         if cdir.exists():
             got, why = _read_round(cfg, st, "confirm")

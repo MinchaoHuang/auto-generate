@@ -11,6 +11,7 @@ reviews.json → `animgen auto next` → ……直到每个 clip 是 done 或 fa
   done          out/<clip>/export/<clip>.vfx.luau 已导出，特效计划的 candidate 就是选定的候选
   needs_rewrite （只在 [pipeline] rework = true 时）自动修法用完还没过线，等策划子代理按 rewrite_task.md 改 spec，
                 改完再 next 就自动换 seed 重新生成
+  needs_edit    （动作程序）没过线，等作者子代理按 edit_task.md 改程序副本，改完再 next 就编译、截帧、和原版同轮复评
   failed        候选全被淘汰或最高分太低，reason 写原因；agent 改写 spec 换 seed 重来（最多 2 次）
 
 评审合并：每次 advance 都把 reviews.json 和 auto.json 里存档的评审按 candidate_id 合并（新的覆盖旧的），
@@ -148,7 +149,7 @@ def start(cfg: Config, spec_paths: list[Path], seed: int = 0, verbose: bool = Tr
             if rw:
                 bad = sorted({i["check"] + "：" + i["detail"] for v in prev.get("rejected_by_hard_check", {}).values() for i in v
                               if i.get("severity") == "error"})
-                st.update(seen={}, tried={}, children={}, hard=bad[:8])
+                st.update(seen={}, tried={}, children={}, hard=bad[:8], generator=prev.get("generator"))
                 _rewrite(cfg, st, {"best": None, "score": 0.0})
                 _save_auto(cfg, st)
                 res.append({"clip": clip, "state": st["state"], "critic_task": None, "reason": st["reason"]})
@@ -159,7 +160,8 @@ def start(cfg: Config, spec_paths: list[Path], seed: int = 0, verbose: bool = Tr
             continue
         st["pending"] = list(prev["candidates"])
         if rw:
-            st["category"] = prev["spec"].get("category")
+            st.update(category=prev["spec"].get("category"), generator=prev.get("generator"),
+                      request=json.loads(sp.read_text(encoding="utf-8")).get("request"))
             rework.begin(cfg, st, st["pending"])
             _set_state(st, "needs_review", seed=seed, candidates=st["pending"])
             _save_auto(cfg, st)
@@ -175,7 +177,7 @@ def start(cfg: Config, spec_paths: list[Path], seed: int = 0, verbose: bool = Tr
 def _archive(out: Path, attempt: int) -> None:
     d = out / f"attempt{attempt}"
     d.mkdir(exist_ok=True)
-    for name in ("candidates", "captures", "rounds", "preview.json", "rewrite_task.md"):
+    for name in ("candidates", "captures", "rounds", "edits", "preview.json", "rewrite_task.md", "edit_task.md"):
         if (out / name).exists() and not (d / name).exists():
             (out / name).replace(d / name)
 
@@ -213,6 +215,8 @@ def _advance_rework(cfg: Config, st: dict[str, Any]) -> None:
     elif act == "review":
         st["pending"] = info["candidates"]
         _set_state(st, "needs_review", candidates=info["candidates"])
+    elif act == "edit":
+        _set_state(st, "needs_edit", candidates=info["candidates"])
     elif act == "select":
         cid = info["candidate"]
         st["best"] = {"candidate": cid, "score": info["score"], "attempt": st["attempt"]}
@@ -220,6 +224,17 @@ def _advance_rework(cfg: Config, st: dict[str, Any]) -> None:
         _handoff(cfg, st, cid, {**st["seen"][cid][-1], "score": info["score"]})
     else:
         _rewrite(cfg, st, info)
+    _save_auto(cfg, st)
+
+
+def _advance_edit(cfg: Config, st: dict[str, Any]) -> None:
+    act, info = rework.apply_edits(cfg, st)
+    st.pop("edit_error", None)
+    if act == "wait":
+        st["edit_error"] = info["reason"]
+    else:
+        st["pending"] = info["candidates"]
+        _set_state(st, "needs_review", candidates=info["candidates"])
     _save_auto(cfg, st)
 
 
@@ -393,9 +408,15 @@ def _report(cfg: Config, st: dict[str, Any]) -> dict[str, Any]:
                f"不要告诉它们哪个是修改版；都写完后 animgen auto next {clip}")
         if st.get("review_error"):
             nxt += f"。现在：{st['review_error']}"
+    elif s == "needs_edit":
+        files = [st["edit_task"], *(e["file"] for e in st["edits"].values())]
+        nxt = f"派 animgen-program-author 子代理按 {st['edit_task']} 改动作程序，改完 animgen auto next {clip}"
+        if st.get("edit_error"):
+            nxt += f"。现在：{st['edit_error']}"
     elif s == "needs_rewrite":
         files = [st["rewrite_task"], st["spec_path"]]
-        nxt = f"派策划子代理按 {st['rewrite_task']} 改 spec，改完 animgen auto next {clip}（自动换 seed 重新生成）"
+        who = "animgen-program-author" if st.get("generator") == "program" else "animgen-rework-planner"
+        nxt = f"派 {who} 子代理按 {st['rewrite_task']} 改 spec，改完 animgen auto next {clip}（自动换 seed 重新生成）"
     elif s == "needs_review":
         files = [str(out / "critic_task.md"), str(out / "reviews.json")]
         if st.get("review_error"):
@@ -454,6 +475,8 @@ def advance(cfg: Config, clips: list[str]) -> list[dict[str, Any]]:
             if _sha(st["spec_path"]) != st["spec_sha"]:
                 start(cfg, [Path(st["spec_path"])], seed=int(st["seed"]) + 1, verbose=False)
                 st = _load_auto(cfg, clip)
+        elif st["state"] == "needs_edit":
+            _advance_edit(cfg, st)
         elif st["state"] == "needs_review" and st.get("rework"):
             _advance_rework(cfg, st)
         elif st["state"] == "needs_review":

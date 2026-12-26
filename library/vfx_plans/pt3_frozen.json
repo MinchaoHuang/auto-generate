@@ -1,0 +1,94 @@
+{
+  "candidate": "pt3_frozen_r0_c0",
+  "note": "animgen vfx-auto 草稿（动作类型 hit）。impact@76 → hit_react：上身速度峰（第 79 帧）前 3 帧，全片最重",
+  "markers": [
+    {
+      "name": "impact",
+      "frame": 76
+    }
+  ],
+  "effects": [
+    {
+      "marker": "impact",
+      "recipe": "hit_react"
+    }
+  ],
+  "procedural": [
+    {
+      "layer": "foot_plant"
+    }
+  ],
+  "auto": {
+    "kind": "hit",
+    "beats": [
+      {
+        "kind": "release",
+        "frame": 5,
+        "t": 0.167,
+        "joint": "LeftHand",
+        "strength": 0.246,
+        "note": "from_rest"
+      },
+      {
+        "kind": "hold_start",
+        "frame": 8,
+        "t": 0.267,
+        "joint": "BothHands",
+        "strength": 1.0
+      },
+      {
+        "kind": "impact",
+        "frame": 8,
+        "t": 0.267,
+        "joint": "LeftHand",
+        "strength": 0.246
+      },
+      {
+        "kind": "hold_end",
+        "frame": 62,
+        "t": 2.067,
+        "joint": "BothHands",
+        "strength": 1.0
+      },
+      {
+        "kind": "windup",
+        "frame": 72,
+        "t": 2.4,
+        "joint": "BothHands",
+        "strength": 0.958
+      },
+      {
+        "kind": "release",
+        "frame": 77,
+        "t": 2.567,
+        "joint": "BothHands",
+        "strength": 1.0
+      },
+      {
+        "kind": "impact",
+        "frame": 79,
+        "t": 2.633,
+        "joint": "BothHands",
+        "strength": 1.0
+      },
+      {
+        "kind": "hold_start",
+        "frame": 80,
+        "t": 2.667,
+        "joint": "BothHands",
+        "strength": 0.4
+      },
+      {
+        "kind": "hold_end",
+        "frame": 91,
+        "t": 3.033,
+        "joint": "BothHands",
+        "strength": 0.4
+      }
+    ],
+    "decisions": [
+      "impact@76 → hit_react：上身速度峰（第 79 帧）前 3 帧，全片最重"
+    ],
+    "source": "selected.json"
+  }
+}

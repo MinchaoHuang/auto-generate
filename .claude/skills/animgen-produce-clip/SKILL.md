@@ -5,6 +5,7 @@ description: 为 Infinity Elements 做一个 R15 人形动作：输入只是一�
 
 # 做一个动作（主流程）
 
+> **默认生成方式是动作程序**（`router_hint: "program"`），写法见 `animgen-program` skill。下面第 1 步讲的是 Mixamo 和 Kimodo 的 spec，只在换用它们时看。
 > 全自动（一句话进、成品出，中间不用人跑命令、不用人挑）走 `animgen-auto` skill（`animgen auto start/next/status`）；本文件是各步的细节和手动做法。
 
 你就是这条流水线里的策划、编排者和评审。**系统的输入只有一句话**（Max 2026-12-20）：不要让人写 JSON、挑姿势或填参数，spec 和 variants 都由你从这句话推出来，把原句记在 spec 的 `request` 字段。**不要调用任何大模型 API**，判断都由你自己做；

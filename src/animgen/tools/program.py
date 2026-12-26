@@ -18,6 +18,9 @@
   line              [[起, 止], ...]：这些帧里手走直线（直拳）；其余绕肩走弧线
 其他：follow {"head": [频率Hz, 阻尼]} 让这条轨道带惯性（会轻微过冲再稳住，已补偿延迟）；shake 冲击后的衰减抖动
 [{"track","axis","at","amp","hz","decay"}]；life 呼吸和微小晃动的强度；drag 手腕拖后的强度；loop 首尾相接。
+循环：frames 是一圈加 1（最后一帧等于第 0 帧），关键帧写在 0 到 frames−2；走跑另写 speed（stud/s），脚着地时按这个速度往后退。
+allow：手可以压进躯干多深（stud），捂肚子这类贴身动作写大一点，默认 0.12。
+hit：命中帧（打直、砸到、蹬到头那一帧）。评审的出手逐帧图和特效挂点按它找出招的手或脚。
 """
 
 from __future__ import annotations
@@ -159,7 +162,7 @@ def leg(hip: V3, ankle: V3, pole: V3) -> tuple[mx.M3, mx.M3, float]:
     ca = max(-1.0, min(1.0, (THIGH ** 2 + n * n - SHIN ** 2) / (2 * THIGH * n)))
     th = _add([ca * x for x in u], b, math.sqrt(1 - ca * ca))
     sh = mx.norm(mx.sub([n * x for x in u], [THIGH * x for x in th]))
-    x = mx.norm(mx.cross(b, u))  # 直立时 b=前(-z)，u=下(-y)：x 轴向右
+    x = mx.norm(mx.cross(u, b))  # 直立时 u=下(-y)，b=前(-z)：x 轴向右。反了的话腿会绕自身转 180°，方块人图上看不出来
 
     def seg(a: V3) -> mx.M3:
         y = [-k for k in a]
@@ -420,3 +423,121 @@ def _hands(prog, tr, worlds, fps: int, loop: bool, n: int) -> None:
                     Rh = mx.mul(pg._about(ax, math.radians(28 * math.tanh(drag * ang / 28))), Rh)
             wr = _add(pl, mx.mv(Rl, OFF[f"{s}Hand"][0]))
             w[f"{s}Hand"] = (Rh, _add(wr, mx.mv(Rh, OFF[f"{s}Hand"][1]), -1.0))
+
+
+# ---------------------------------------------------------------- 检查和收尾
+SIZE = {"pelvis": 3, "hips": 3, "chest": 3, "head": 3, "foot": 5, "hand": 3, "elbow": 3, "knee": 3, "palm": 3}
+FIELDS = {"name", "fps", "frames", "loop", "tracks", "line", "follow", "shake", "life", "drag", "smooth", "elbow_smooth", "speed", "allow", "hit", "note"}
+MAX_FRAMES = 300
+
+
+def _num(x: Any) -> bool:
+    return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
+
+
+def validate(prog: dict[str, Any]) -> list[str]:
+    """写法有没有问题，返回能直接照着改的句子。空列表 = 可以编译。"""
+    out = [f"不认识的字段 {k!r}，可用：{'、'.join(sorted(FIELDS))}" for k in prog if k not in FIELDS]
+    n, tr = prog.get("frames"), prog.get("tracks")
+    if not isinstance(n, int) or not 2 <= n <= MAX_FRAMES:
+        return [*out, f"frames 要是 2 到 {MAX_FRAMES} 的整数，现在是 {n!r}"]
+    if not isinstance(tr, dict) or not tr:
+        return [*out, "tracks 要是非空的 {轨道名: 关键帧列表}"]
+    last = n - 2 if prog.get("loop") else n - 1
+    for name, keys in tr.items():
+        size = SIZE.get(name.split("_")[0]) if name in (*ROT, "pelvis") or name[-2:] in ("_l", "_r") else None
+        if size is None:
+            out.append(f"不认识的轨道 {name!r}")
+            continue
+        if not isinstance(keys, list) or not keys:
+            out.append(f"{name} 要至少有一个关键帧")
+            continue
+        seen: set[float] = set()
+        for k in keys:
+            if not isinstance(k, list) or len(k) not in (2, 3) or not _num(k[0]) or not isinstance(k[1], list):
+                out.append(f"{name} 的关键帧 {k!r} 要写成 [帧, [值…], 缓动?]")
+                continue
+            t, v = k[0], k[1]
+            if not 0 <= t <= last:
+                out.append(f"{name} 第 {t} 帧超出 0 到 {last}")
+            if t in seen:
+                out.append(f"{name} 第 {t} 帧写了两次")
+            seen.add(t)
+            ref = v[3] if name.startswith("hand_") and len(v) == 4 else None
+            if ref is not None and ref not in ("c", "w", "h", "p"):
+                out.append(f"{name} 第 {t} 帧的参考系 {ref!r} 只能是 c、w、h、p")
+            if len(v) - (ref is not None) != size or not all(_num(x) for x in v[:size]):
+                out.append(f"{name} 第 {t} 帧要 {size} 个数，现在是 {v!r}")
+            if len(k) == 3 and k[2] is not None and k[2] not in EASE:
+                out.append(f"{name} 第 {t} 帧的缓动 {k[2]!r} 只能是 {'、'.join(EASE)}")
+    for k, v in (prog.get("follow") or {}).items():
+        if k not in ("pelvis", *ROT) or not isinstance(v, list) or len(v) != 2 or not all(_num(x) and x > 0 for x in v):
+            out.append(f"follow 的 {k!r} 要写成 pelvis/hips/chest/head: [频率Hz, 阻尼]，都大于 0")
+    for x in prog.get("shake") or []:
+        if not isinstance(x, dict) or {"track", "axis", "at", "amp", "hz", "decay"} - set(x):
+            out.append("shake 每项要有 track、axis、at、amp、hz、decay")
+        elif x["track"] not in ("pelvis", *ROT) or x["axis"] not in (0, 1, 2) or x["decay"] <= 0 or not 0 <= x["at"] < n:
+            out.append(f"shake {x!r}：track 是 pelvis/hips/chest/head，axis 是 0/1/2，decay 大于 0，at 在动作里")
+    for x in prog.get("line") or []:
+        if not isinstance(x, list) or len(x) != 2 or not all(_num(y) for y in x) or x[0] > x[1]:
+            out.append(f"line 的 {x!r} 要写成 [起, 止]")
+    life = prog.get("life", 1.0)
+    if not _num(life) and not (isinstance(life, list) and life and all(isinstance(x, list) and len(x) == 2 and all(map(_num, x)) for x in life)):
+        out.append("life 要是数字，或 [[帧, 强度], ...]")
+    hit = prog.get("hit")
+    if hit is not None and (not isinstance(hit, int) or not 0 < hit < n):
+        out.append(f"hit 要是命中那一帧（1 到 {n - 1} 的整数），现在是 {hit!r}")
+    for k in ("drag", "smooth", "elbow_smooth", "speed", "allow"):
+        if k in prog and (not _num(prog[k]) or prog[k] < 0):
+            out.append(f"{k} 要是不小于 0 的数")
+    return out
+
+
+def _planted(prog: dict[str, Any], n: int) -> dict[str, str]:
+    """每帧踩没踩住（"1"/"0"），直接从脚轨道读：离地 0，而且前后帧的位置和俯仰没怎么变（循环走跑按 speed 往后退的算没变）。"""
+    loop = bool(prog.get("loop"))
+    back = float(prog.get("speed", 0.0)) / int(prog.get("fps", 30)) if loop else 0.0
+    out = {}
+    for foot, k, x in (("LeftFoot", "foot_l", 0.55), ("RightFoot", "foot_r", -0.55)):
+        tr = _keys(prog["tracks"].get(k) or [[0, [x, 0, 0, 0, 0]]], n - 1 if loop else 0)
+        v = [curve(tr, f) for f in range(n)]
+        still = [abs(b[0] - a[0]) < 0.01 and abs(b[1] - a[1] + back) < 0.02 and max(a[2], b[2]) < 0.01
+                 and abs(b[4] - a[4]) < 6 for a, b in zip(v, v[1:])]
+        out[foot] = "".join("1" if (still[f] if f < n - 1 else False) or (f > 0 and still[f - 1]) else "0" for f in range(n))
+    return out
+
+
+def build(prog: dict[str, Any], cid: str) -> Candidate:
+    """编译 + 收尾：手臂不压进身体，抹掉单帧跳变，循环补上周期信息。硬指标、截帧、返工都用这个结果。"""
+    from . import arm_clear
+
+    bad = validate(prog)
+    if bad:
+        raise ValueError(f"{cid} 的动作程序写法有问题：" + "；".join(bad))
+    c = compile_program(prog, cid)
+    loop = bool(prog.get("loop"))
+    done = arm_clear.clear_arms(c, cyclic=loop, allow={**arm_clear.ALLOW, "UpperTorso": prog.get("allow", 0.12), "Head": 0.08})
+    if done:
+        c.meta["cleared_arms"] = done
+    flips = mo.smooth_flips(c)
+    if flips:
+        c.meta["smoothed_flips"] = flips
+    c.foot_pos = mo.compute_feet(c)
+    on = _planted(prog, c.frames)
+    if loop:
+        from .loop import contact_steps
+
+        per, sp = c.frames - 1, float(prog.get("speed", 0.0))
+        c.meta["loop"] = {"period_s": round(per / c.fps, 3), "period_frames": per, "speed": sp, "heading_deg": 0.0, "in_place": True,
+                          "drift": [0.0, round(-sp * per / c.fps, 4)], "window": [0, per], "match_pose_rad": 0.0,
+                          "seam_extra_deg": 0.0, "seam_worst_joint": ""}
+        if sp > 0.5:
+            cs = {k: v[:per] for k, v in on.items()}
+            c.meta["loop"].update(contacts=cs, footsteps=contact_steps(cs))
+    else:
+        c.meta["planted"] = {k: mo.true_spans([x == "1" for x in v]) for k, v in on.items()}
+    if prog.get("hit") is not None:
+        c.meta["strike_at"] = prog["hit"]  # 评审的出手逐帧图、力度卡和特效都按它找命中的手或脚
+    c.meta["program_src"] = prog
+    c.meta["conform"] = "动作程序，按写好的帧数直接算出"
+    return c

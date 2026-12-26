@@ -384,6 +384,15 @@ def conform(cand: Candidate, spec: MotionSpec, poses: dict[str, Any]) -> Candida
       clear_arms: 手臂压进头、胸口、地面时转开，生成的动作默认 true
       loop: spec.loop 为真时的周期查找参数（min_s、max_s、skip_s、in_place……），见 tools/loop.py
     """
+    if cand.source == "program":  # 动作程序按写好的帧数直接算出来，不裁剪、不变速，只算建议的淡入淡出时长
+        rate = math.radians(float((spec.conform or {}).get("blend_max_deg_per_frame", 5)))
+        fade = {"in": 0.2, "out": 0.2}
+        for key, name, f in (("in", "start", 0), ("out", "end", cand.frames - 1)):
+            if not spec.loop and poses.get(name):
+                far = max(angle_between(euler_m(cand.rotations[j][f]), euler_m(poses[name].get(j, [0, 0, 0]))) for j in cand.rotations)
+                fade[key] = round(max(3, min(cand.frames // 4, math.ceil(far / rate))) / cand.fps, 2)
+        cand.meta["fade"] = fade
+        return cand
     if spec.loop:  # 走、跑、待机这类循环动作：自动找周期，见 tools/loop.py
         from animgen.tools.loop import conform_loop
 

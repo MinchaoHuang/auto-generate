@@ -41,6 +41,8 @@ def check_markers(report: dict, plan: dict) -> str:
     proc = report.get("procedural")
     if not proc:
         return "playtest_missing"
+    if "cases" in proc:  # 循环动作的 playtest 测走路脚滑，不记 marker，只有编辑模式的结果
+        return "edit_passed"
     if not all(passed(proc.get(side, {}).get("marker_sync", [])) for side in ("with", "without")):
         return "playtest_failed"
     return "edit_and_playtest_passed"

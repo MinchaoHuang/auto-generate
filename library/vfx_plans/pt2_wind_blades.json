@@ -1,0 +1,110 @@
+{
+  "candidate": "pt2_wind_blades_r0_c0",
+  "note": "animgen vfx-auto 草稿（动作类型 strike）。windup@16 → windup：出手前手收得最近（第 19 帧）；swing 并进 windup（delay 0.03s）→ swing：出手前 8 帧挂拖尾；release@25 → impact：BothHands 速度峰后伸到最远（第 25 帧），全片最重",
+  "markers": [
+    {
+      "name": "windup",
+      "frame": 16
+    },
+    {
+      "name": "release",
+      "frame": 25
+    }
+  ],
+  "effects": [
+    {
+      "marker": "windup",
+      "recipe": "windup",
+      "intensity": 0.7
+    },
+    {
+      "marker": "windup",
+      "recipe": "swing",
+      "attach": "BothHands",
+      "params": {
+        "trail_layers": {
+          "duration": 0.4
+        }
+      },
+      "delay": 0.03
+    },
+    {
+      "marker": "release",
+      "recipe": "impact",
+      "attach": "BothHands"
+    }
+  ],
+  "procedural": [
+    {
+      "layer": "foot_plant"
+    }
+  ],
+  "auto": {
+    "kind": "strike",
+    "beats": [
+      {
+        "kind": "release",
+        "frame": 8,
+        "t": 0.267,
+        "joint": "RightHand",
+        "strength": 0.228,
+        "note": "from_rest"
+      },
+      {
+        "kind": "hold_start",
+        "frame": 12,
+        "t": 0.4,
+        "joint": "BothHands",
+        "strength": 0.3
+      },
+      {
+        "kind": "windup",
+        "frame": 19,
+        "t": 0.633,
+        "joint": "BothHands",
+        "strength": 0.963
+      },
+      {
+        "kind": "hold_end",
+        "frame": 20,
+        "t": 0.667,
+        "joint": "BothHands",
+        "strength": 0.3
+      },
+      {
+        "kind": "release",
+        "frame": 25,
+        "t": 0.833,
+        "joint": "BothHands",
+        "strength": 1.0
+      },
+      {
+        "kind": "hold_start",
+        "frame": 28,
+        "t": 0.933,
+        "joint": "BothHands",
+        "strength": 0.567
+      },
+      {
+        "kind": "impact",
+        "frame": 28,
+        "t": 0.933,
+        "joint": "BothHands",
+        "strength": 1.0
+      },
+      {
+        "kind": "hold_end",
+        "frame": 44,
+        "t": 1.467,
+        "joint": "BothHands",
+        "strength": 0.567
+      }
+    ],
+    "decisions": [
+      "windup@16 → windup：出手前手收得最近（第 19 帧）",
+      "swing 并进 windup（delay 0.03s）→ swing：出手前 8 帧挂拖尾",
+      "release@25 → impact：BothHands 速度峰后伸到最远（第 25 帧），全片最重"
+    ],
+    "source": "selected.json"
+  }
+}

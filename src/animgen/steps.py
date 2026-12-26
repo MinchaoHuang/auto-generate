@@ -26,7 +26,7 @@ from animgen.config import REPO_ROOT, Config
 from animgen.datatypes import Capture, MotionSpec
 from animgen.tools.timeline import retimed
 from animgen.tools import delivery, evidence, pose_check
-from animgen.tools.generators import make_generators
+from animgen.tools.generators import default_generator, make_generators, route
 from animgen.tools.hard_check import hard_check
 from animgen.vfx_recipes import expand as expand_recipes
 from animgen.vfx_recipes import list_recipes
@@ -69,12 +69,74 @@ def context(cfg: Config, request: str) -> dict[str, Any]:
         "vfx_templates": lib.vfx_templates(),
         "vfx_recipes": {k: v.get("beat", "") for k, v in list_recipes(lib.root / "vfx_recipes").items()},
         "generators": cfg.generators.get("enabled", []),
+        "default_generator": default_generator(cfg.generators),
     }
     if "mixamo" in out["generators"]:
         from animgen.tools.generators import MixamoGenerator
 
         out["mixamo_library"] = [f.name for f in MixamoGenerator(cfg.generators.get("mixamo", {})).lib.files()]
     return out
+
+
+def load_spec_poses(cfg: Config, spec: MotionSpec) -> dict[str, Any]:
+    from animgen.tools.hard_check import load_pose
+
+    poses: dict[str, Any] = {}
+    for k, name in (("start", spec.start_pose), ("end", spec.end_pose)):
+        if name:
+            poses[k], poses[k + "_root"] = load_pose(cfg.resolve("library_dir"), name, with_root=True)
+    return poses
+
+
+def program_check(cfg: Config, path: Path, only: list[int] | None = None, frames: list[int] | None = None, cells: int = 16,
+                  render: bool = True) -> list[dict[str, Any]]:
+    """作者自查动作程序：写法、硬指标、实测数据，加方块人图。path 是 spec，或返工时的单个程序文件。不需要 Studio。
+    frames = [起, 止] 时只画这一段的每一帧（最多 cells 格）。"""
+    from animgen.tools import box_sheet, program
+    from animgen.tools.beats import curves
+    from animgen.tools.generators import ProgramGenerator
+
+    raw = json.loads(Path(path).read_text(encoding="utf-8"))
+    if "tracks" in raw:
+        spec = MotionSpec(clip=Path(path).stem, category="", text="", frames=int(raw.get("frames", 0)), loop=bool(raw.get("loop")))
+        progs = [raw]
+    else:
+        spec = MotionSpec.from_dict(raw)
+        progs = ProgramGenerator.programs(spec)
+    out = cfg.resolve("out_dir") / "program_check" / spec.clip
+    from animgen.tools.motion_ops import conform
+
+    poses = load_spec_poses(cfg, spec)
+    res, draw = [], []
+    for i, prog in enumerate(progs):
+        if only is not None and i not in only:
+            continue
+        row: dict[str, Any] = {"variant": i, "name": prog.get("name", ""), "problems": program.validate(prog)}
+        res.append(row)
+        if row["problems"]:
+            continue
+        c = conform(program.build(prog, f"v{i}"), spec, poses)
+        chk = hard_check(c, spec, cfg.hard_check, cfg.resolve("library_dir"))
+        m = c.meta["program"]
+        speed = {h: max(range(len(v)), key=v.__getitem__) for h, v in curves(c)["hand_speed"].items()}
+        row.update(ok=chk.ok, errors=[f"{x.frames} {x.detail}" for x in chk.issues if x.severity == "error"],
+                   warnings=[f"{x.frames} {x.detail}" for x in chk.issues if x.severity != "error"],
+                   measured={"单帧最大转角_度": chk.metrics.get("max_joint_step_deg"), "骨盆自动放低_stud": [m["dropped"], f"第 {m['dropped_at']} 帧"],
+                             "身体自动抬高_stud": m["lifted"], "手够不到目标_stud和帧": m["arm_short"], "腿够不到_stud": m["leg_short"],
+                             "手速最快在第几帧": speed})
+        ks = box_sheet.sample_frames(c.frames, cells)
+        if frames:
+            a, b = max(0, frames[0]), min(c.frames - 1, frames[1])
+            ks = [a + k for k in box_sheet.sample_frames(b - a + 1, min(cells, b - a + 1))]
+        row["cells"] = ks
+        d = dataclasses.replace(c, id=f"v{i}" + (f"_f{ks[0]}-{ks[-1]}" if frames else ""), frames=len(ks), root=[c.root[k] for k in ks],
+                                rotations={j: [t[k] for k in ks] for j, t in c.rotations.items()})
+        draw.append((row, d))
+    if render and draw:
+        files = box_sheet.render([d for _, d in draw], out, cells)
+        for row, d in draw:
+            row["sheet"] = str(files[d.id])
+    return res
 
 
 def preview(cfg: Config, spec_path: Path, seed: int = 0, verbose: bool = True, autofix: bool = False,
@@ -89,7 +151,7 @@ def preview(cfg: Config, spec_path: Path, seed: int = 0, verbose: bool = True, a
     lib = Library(cfg.resolve("library_dir"))
     studio = make_studio(cfg.studio)
     gens = make_generators(cfg.generators, studio)
-    gen = gens.get(spec.router_hint) or next(iter(gens.values()))
+    gen = route(gens, spec, cfg.generators)
     n_frames = int(cfg.pipeline.get("frames_per_body", 6))
     sampling = cfg.pipeline.get("sampling", "uniform")
     side = cfg.pipeline.get("side", False)
@@ -99,7 +161,7 @@ def preview(cfg: Config, spec_path: Path, seed: int = 0, verbose: bool = True, a
     hint = palm_hint(json.loads(Path(spec_path).read_text(encoding="utf-8")))
     if hint:
         say(f"⚠ {hint}")
-    for row in pose_check.check_spec(json.loads(Path(spec_path).read_text(encoding="utf-8"))):
+    for row in [] if gen.name == "program" else pose_check.check_spec(json.loads(Path(spec_path).read_text(encoding="utf-8"))):
         for prob in row["problems"]:
             say(f"⚠ keypose {row['variant']} 第 {row['frame']} 帧：{prob}（用 animgen pose solve 重算手臂朝向）")
 
@@ -108,13 +170,9 @@ def preview(cfg: Config, spec_path: Path, seed: int = 0, verbose: bool = True, a
     timing["generate_s"] = round(time.time() - t0, 2)
     say(f"{gen.name} 出了 {len(cands)} 个候选")
 
-    from animgen.tools.hard_check import load_pose
     from animgen.tools.motion_ops import conform
 
-    poses: dict[str, Any] = {}
-    for k, name in (("start", spec.start_pose), ("end", spec.end_pose)):
-        if name:
-            poses[k], poses[k + "_root"] = load_pose(lib.root, name, with_root=True)
+    poses = load_spec_poses(cfg, spec)
     from animgen.tools.force_layer import auto_plan
 
     raw = {}

@@ -1,0 +1,92 @@
+{
+  "candidate": "pt4_tuck_jump_r0_c0",
+  "note": "animgen vfx-auto 草稿（动作类型 jump）。windup@14 → windup：起跳前蹲到最低（第 14 帧）；takeoff 并进 windup（delay 0.27s）→ swing：双脚离地（第 22 帧）挂脚下拖尾；land@45 → land：落地（第 45 帧），全片最重",
+  "markers": [
+    {
+      "name": "windup",
+      "frame": 14
+    },
+    {
+      "name": "land",
+      "frame": 45
+    }
+  ],
+  "effects": [
+    {
+      "marker": "windup",
+      "recipe": "windup",
+      "intensity": 0.8
+    },
+    {
+      "marker": "windup",
+      "recipe": "swing",
+      "attach": "$feet",
+      "intensity": 0.7,
+      "params": {
+        "trail_layers": {
+          "duration": 0.35,
+          "width": 0.5
+        }
+      },
+      "delay": 0.27
+    },
+    {
+      "marker": "land",
+      "recipe": "land"
+    }
+  ],
+  "procedural": [
+    {
+      "layer": "foot_plant"
+    }
+  ],
+  "auto": {
+    "kind": "jump",
+    "beats": [
+      {
+        "kind": "windup",
+        "frame": 14,
+        "t": 0.467,
+        "joint": "Root",
+        "strength": 0.786,
+        "note": "crouch"
+      },
+      {
+        "kind": "release",
+        "frame": 20,
+        "t": 0.667,
+        "joint": "BothHands",
+        "strength": 0.6,
+        "note": "from_rest"
+      },
+      {
+        "kind": "airborne",
+        "frame": 22,
+        "t": 0.733,
+        "joint": "Root",
+        "strength": 1.0
+      },
+      {
+        "kind": "peak",
+        "frame": 23,
+        "t": 0.767,
+        "joint": "BothHands",
+        "strength": 1.0,
+        "height": 3.172
+      },
+      {
+        "kind": "land",
+        "frame": 45,
+        "t": 1.5,
+        "joint": "Root",
+        "strength": 1.0
+      }
+    ],
+    "decisions": [
+      "windup@14 → windup：起跳前蹲到最低（第 14 帧）",
+      "takeoff 并进 windup（delay 0.27s）→ swing：双脚离地（第 22 帧）挂脚下拖尾",
+      "land@45 → land：落地（第 45 帧），全片最重"
+    ],
+    "source": "selected.json"
+  }
+}
