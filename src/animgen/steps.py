@@ -897,7 +897,7 @@ def _vfx(cfg: Config, clip: str, elements: list[str] | None = None, bodies: list
 
 def _vfx_sheet(shots: dict[str, list[str]], out: Path, per_row: int = 6) -> Path | None:
     """特效联系表：一种元素、体型、机位一组，组内每行最多 per_row 格，裁到角色和特效附近。"""
-    rows = [ps[i:i + per_row] for ps in shots.values() for i in range(0, len(ps), per_row)]
+    rows = [ps[i:i + per_row] for ps in fx_program.sheet_rows(shots).values() for i in range(0, len(ps), per_row)]
     return contact_sheet(rows, out, 400, [-0.75, -0.5, 0.75, 0.5])
 
 

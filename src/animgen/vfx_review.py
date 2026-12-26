@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from animgen.config import Config
+from animgen.fx_program import sheet_rows
 
 PASS = 0.7
 MAX_ROUNDS = 3
@@ -63,14 +64,12 @@ def begin(cfg: Config, st: dict[str, Any], state: dict[str, Any]) -> None:
     spec = (_load(out / "preview.json") or {}).get("spec", {})
     fps, frames = spec.get("fps", 30), state["shot_frames"]
     rows = [f"- {key.replace('/front', '')}：第 {'、'.join(Path(p).stem.rsplit('_', 1)[1].lstrip('0') or '0' for p in ps)} 帧"
-            for key, ps in state["shots"].items()]
+            for key, ps in sheet_rows(state["shots"]).items()]
     rows += ["- 单帧原图：" + str(d / "vfx")]
     text = f"""# 特效评审：{st['clip']}（{{j}}）
 
-先打开联系表 `{d / 'vfx' / 'sheet.png'}`，**在看下面的需求之前**，写下你看到了什么（填进 `saw`）。
-
-## 需求原句
-{spec.get('request') or spec.get('text')}
+1. 先只打开联系表 `{d / 'vfx' / 'sheet.png'}`，把你看到了什么写进输出文件的 `saw`。这时还不要打开需求。
+2. 写完 `saw` 再打开需求 `{d / 'request.md'}`，然后看细节、打分、补全输出文件。
 
 ## 联系表怎么读
 {fps} 帧 = 1 秒。每组一种元素/体型/机位，按下面的顺序从上到下排，每行最多 6 格，满了换行。
@@ -86,10 +85,11 @@ def begin(cfg: Config, st: dict[str, Any], state: dict[str, Any]) -> None:
 分数封顶：认不出需求里的主体 ≤ 0.4；有明显穿帮或挂错部位 ≤ 0.55；几乎看不见 ≤ 0.3。
 
 ## 输出
-只看这份任务列出的图，独立打分，不看别的评审和 `out` 里的其他文件，不运行 animgen 命令，不动 Studio。
+只看这份任务列出的文件，独立打分，不看别的评审和 `out` 里的其他文件，不运行 animgen 命令，不动 Studio。
 没到 0.7 必须写 `problems`，最妨碍过线的放最前，说清哪几帧、哪里、差在什么。写进 `{d}/reviews_{{j}}.json`：
-{{"saw": "看需求前写的", "score": 0.0, "problems": [{{"frames": [20, 28], "note": "……"}}], "good": ["要保留的地方"]}}
+{{"saw": "打开需求前写的", "score": 0.0, "problems": [{{"frames": [20, 28], "note": "……"}}], "good": ["要保留的地方"]}}
 """
+    (d / "request.md").write_text((st.get("request") or spec.get("request") or spec.get("text") or "") + "\n", encoding="utf-8")
     tasks = []
     for j in JUDGES:
         t = d / f"task_{j}.md"

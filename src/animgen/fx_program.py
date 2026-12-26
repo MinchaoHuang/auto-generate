@@ -8,23 +8,23 @@ from typing import Any
 
 EASES = {"lin", "in", "in3", "out", "out3", "io"}
 MATERIALS = {"Neon", "Ice", "Glass", "ForceField", "SmoothPlastic", "Slate", "Rock", "Basalt", "CrackedLava", "Sand", "Metal", "Wood"}
-TEXTURES = {"sparkle", "spark", "fire", "smoke", "flash", "shockwave", "glow", "vortex", "square"}
+TEXTURES = {"sparkle", "spark", "fire", "smoke", "flash", "shockwave", "glow", "vortex", "square", "element", "element_spark"}
 PARTS = {"root", "Head", "UpperTorso", "LowerTorso",
          *(f"{s}{p}" for s in ("Left", "Right") for p in ("UpperArm", "LowerArm", "Hand", "UpperLeg", "LowerLeg", "Foot"))}
 ALIASES = {"wind": "air", "rock": "earth", "stone": "earth", "thunder": "lightning", "electric": "lightning", "frost": "ice"}
 COMMON = {"id", "note", "kind", "frames", "at", "follow", "pos", "rot", "scale", "alpha", "color", "color2", "seed", "min_quality"}
 # 每种层：{字段: 每帧的值有几个数（0 = 单个数，None = 不随时间变）}
-KEYED = {"arc": {"radius": 0, "span": 0, "width": 0, "head": 0, "tail": 0}, "ribbon": {"width": 0}, "bolt": {"width": 0, "to": 3},
+KEYED = {"arc": {"radius": 0, "span": 0, "width": 0, "head": 0, "tail": 0, "spin": 0}, "ribbon": {"width": 0}, "bolt": {"width": 0, "to": 3},
          "solid": {"size": 3}, "shards": {"grow": 0}, "shell": {"grow": 0}, "light": {"range": 0, "power": 0}, "particles": {}}
-FIXED = {"arc": {"tilt", "taper", "core", "glow", "strands"}, "ribbon": {"life", "core", "glow"}, "bolt": {"to_at", "jag", "rate", "core", "glow"},
+FIXED = {"arc": {"tilt", "taper", "core", "glow", "strands", "thin"}, "ribbon": {"life", "core", "glow"}, "bolt": {"to_at", "jag", "rate", "core", "glow"},
          "solid": {"shape", "material"},
          "shards": {"count", "area", "r", "size", "shape", "material", "parts", "vary", "lean", "stagger", "fly", "speed", "gravity", "fly_dir"},
          "shell": {"parts", "chunks", "pad", "material", "stagger", "fly", "speed", "gravity", "fly_dir"},
          "light": set(),
          "particles": {"texture", "rate", "burst", "size", "life", "speed", "dir", "spread", "accel", "drag", "stretch", "spin", "area_size",
-                       "opacity", "glow", "bright", "front"}}
+                       "opacity", "glow", "bright", "front", "outward"}}
 DEFAULTS: dict[str, dict[str, Any]] = {
-    "arc": {"radius": 2.5, "span": 120, "width": 0.8, "head": 1, "tail": 0}, "ribbon": {"width": 0.6}, "bolt": {"width": 0.25},
+    "arc": {"radius": 2.5, "span": 120, "width": 0.8, "head": 1, "tail": 0, "spin": 0}, "ribbon": {"width": 0.6}, "bolt": {"width": 0.25},
     "solid": {"size": [1, 1, 1]}, "shards": {"grow": 1}, "shell": {"grow": 1}, "light": {"range": 8, "power": 4}, "particles": {}}
 NEEDS = {"bolt": ["to"], "shards": ["count", "size"], "particles": ["size", "life", "speed"]}
 VEC3 = {"dir", "accel", "fly_dir", "area_size"}
@@ -211,3 +211,9 @@ def shot_frames(plan: dict[str, Any], frames: int, n: int = 10) -> list[int]:
         if not out or f - out[-1] >= max(2, (b - a) / (n * 1.6)):
             out.append(f)
     return [f for f in out if f < max(b, frames)][: n + 2]
+
+
+def sheet_rows(shots: dict[str, list[str]]) -> dict[str, list[str]]:
+    """联系表放哪几组：第一种元素全放，其余元素只换颜色，放第一个体型的右前方就够，图小一半看得更清楚。"""
+    first = next(iter(shots), "").split("/")[:2]
+    return {k: v for k, v in shots.items() if k.split("/")[0] == first[0] or k.split("/")[1:] == first[1:]}

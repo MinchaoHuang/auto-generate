@@ -1,149 +1,575 @@
 {
   "candidate": "pt1_push_kick_r0_c0_e1",
-  "note": "右脚正蹬：windup@25 提膝蓄力；拖尾和命中都挂右脚；release@33 是腿蹬直那一帧（草稿按手的速度挂到了左手，审稿时改）",
-  "markers": [
+  "note": "直线正蹬，原句没有特效，只加强力度：起腿时脚后有一点拖尾；腿蹬直那一帧脚底撞出闪光、冲击环和往前喷的锥形气浪，腿停住的那段慢慢变淡，风丝和火星陪到收腿；支撑脚蹭起一圈尘，收脚落地一点轻尘。颜色跟玩家光环。",
+  "layers": [
     {
-      "name": "windup",
-      "frame": 25
+      "id": "蹬腿拖尾",
+      "kind": "ribbon",
+      "at": "RightFoot",
+      "frames": [
+        24,
+        42
+      ],
+      "life": 0.3,
+      "width": [
+        [
+          24,
+          0.15
+        ],
+        [
+          28,
+          0.45
+        ],
+        [
+          31,
+          1.1
+        ],
+        [
+          35,
+          0.9
+        ],
+        [
+          42,
+          0.1
+        ]
+      ],
+      "glow": 0.35,
+      "color2": "deep"
     },
     {
-      "name": "release",
-      "frame": 33
-    }
-  ],
-  "effects": [
-    {
-      "marker": "windup",
-      "recipe": "windup",
-      "intensity": 0.7
+      "id": "脚底冲击环",
+      "kind": "arc",
+      "frames": [
+        32,
+        42
+      ],
+      "pos": [
+        [
+          32,
+          [
+            0.1,
+            2.4,
+            3.35
+          ]
+        ],
+        [
+          42,
+          [
+            0.1,
+            2.4,
+            4.6
+          ],
+          "out"
+        ]
+      ],
+      "rot": [
+        0,
+        90,
+        0
+      ],
+      "span": 360,
+      "taper": "none",
+      "radius": [
+        [
+          32,
+          0.5
+        ],
+        [
+          35,
+          1.45,
+          "out"
+        ],
+        [
+          42,
+          1.8,
+          "out"
+        ]
+      ],
+      "width": [
+        [
+          32,
+          0.35
+        ],
+        [
+          35,
+          0.3
+        ],
+        [
+          42,
+          0.05
+        ]
+      ],
+      "alpha": [
+        [
+          32,
+          1
+        ],
+        [
+          35,
+          0.9
+        ],
+        [
+          42,
+          0
+        ]
+      ],
+      "core": "accent",
+      "glow": 0.3,
+      "color2": "deep"
     },
     {
-      "marker": "windup",
-      "recipe": "swing",
-      "attach": "RightFoot",
-      "params": {
-        "trail_layers": {
-          "duration": 0.4
-        }
-      },
-      "delay": 0.03
+      "id": "锥形气浪",
+      "kind": "arc",
+      "frames": [
+        32,
+        46
+      ],
+      "pos": [
+        [
+          32,
+          [
+            0.1,
+            2.4,
+            3.4
+          ]
+        ],
+        [
+          46,
+          [
+            0.1,
+            2.4,
+            4.1
+          ],
+          "out"
+        ]
+      ],
+      "rot": [
+        0,
+        90,
+        0
+      ],
+      "span": 360,
+      "taper": "none",
+      "tilt": 55,
+      "radius": [
+        [
+          32,
+          0.4
+        ],
+        [
+          35,
+          0.95,
+          "out"
+        ],
+        [
+          46,
+          1.25,
+          "out"
+        ]
+      ],
+      "width": [
+        [
+          32,
+          0.5
+        ],
+        [
+          35,
+          1.5,
+          "out"
+        ],
+        [
+          46,
+          1.7
+        ]
+      ],
+      "alpha": [
+        [
+          32,
+          0.6
+        ],
+        [
+          36,
+          0.4
+        ],
+        [
+          42,
+          0.22
+        ],
+        [
+          46,
+          0
+        ]
+      ],
+      "core": "main",
+      "glow": 0.3,
+      "color2": "deep"
     },
     {
-      "marker": "release",
-      "recipe": "impact",
-      "attach": "RightFoot"
+      "id": "锥形风丝",
+      "kind": "arc",
+      "frames": [
+        31,
+        47
+      ],
+      "pos": [
+        [
+          31,
+          [
+            0.1,
+            2.4,
+            3.2
+          ]
+        ],
+        [
+          47,
+          [
+            0.1,
+            2.4,
+            4.4
+          ],
+          "out"
+        ]
+      ],
+      "rot": [
+        0,
+        90,
+        0
+      ],
+      "span": 320,
+      "tilt": 55,
+      "strands": 10,
+      "thin": 0.35,
+      "spin": [
+        [
+          31,
+          0
+        ],
+        [
+          47,
+          110,
+          "out"
+        ]
+      ],
+      "radius": [
+        [
+          31,
+          0.4
+        ],
+        [
+          35,
+          1.2,
+          "out"
+        ],
+        [
+          47,
+          1.7,
+          "out"
+        ]
+      ],
+      "width": [
+        [
+          31,
+          0.6
+        ],
+        [
+          35,
+          2.0,
+          "out"
+        ],
+        [
+          47,
+          2.4
+        ]
+      ],
+      "alpha": [
+        [
+          31,
+          0.9
+        ],
+        [
+          37,
+          0.9
+        ],
+        [
+          43,
+          0.65
+        ],
+        [
+          47,
+          0
+        ]
+      ],
+      "core": "accent",
+      "glow": 0.35,
+      "color2": "deep"
+    },
+    {
+      "id": "脚底撞击",
+      "kind": "particles",
+      "at": "root",
+      "frames": [
+        32,
+        43
+      ],
+      "pos": [
+        0.1,
+        2.4,
+        3.3
+      ],
+      "texture": "flash",
+      "rate": 18,
+      "burst": 2,
+      "size": [
+        1.5,
+        0.6
+      ],
+      "life": [
+        0.12,
+        0.2
+      ],
+      "speed": [
+        0,
+        0.2
+      ],
+      "opacity": 0.8,
+      "front": 0.6
+    },
+    {
+      "id": "前喷火星",
+      "kind": "particles",
+      "at": "root",
+      "frames": [
+        32,
+        45
+      ],
+      "pos": [
+        0.1,
+        2.4,
+        3.3
+      ],
+      "texture": "sparkle",
+      "rate": 70,
+      "burst": 14,
+      "area_size": [
+        0.6,
+        0.3,
+        0.6
+      ],
+      "size": [
+        0.32,
+        0.08
+      ],
+      "life": [
+        0.25,
+        0.5
+      ],
+      "speed": [
+        7,
+        14
+      ],
+      "dir": [
+        0,
+        0.1,
+        1
+      ],
+      "spread": 30,
+      "accel": [
+        0,
+        -9,
+        0
+      ],
+      "drag": 2,
+      "color2": "deep",
+      "front": 1.0
+    },
+    {
+      "id": "支撑脚尘环",
+      "kind": "arc",
+      "frames": [
+        32,
+        42
+      ],
+      "pos": [
+        0.7,
+        0.1,
+        0.1
+      ],
+      "span": 360,
+      "strands": 7,
+      "taper": "none",
+      "radius": [
+        [
+          32,
+          0.4
+        ],
+        [
+          36,
+          1.1,
+          "out"
+        ],
+        [
+          42,
+          1.4,
+          "out"
+        ]
+      ],
+      "width": [
+        [
+          32,
+          0.3
+        ],
+        [
+          36,
+          0.5
+        ],
+        [
+          42,
+          0.3
+        ]
+      ],
+      "alpha": [
+        [
+          32,
+          0.4
+        ],
+        [
+          36,
+          0.25
+        ],
+        [
+          42,
+          0
+        ]
+      ],
+      "color": [
+        200,
+        192,
+        178
+      ],
+      "color2": [
+        200,
+        192,
+        178
+      ],
+      "core": [
+        200,
+        192,
+        178
+      ],
+      "glow": 0.0
+    },
+    {
+      "id": "支撑脚扬尘",
+      "kind": "particles",
+      "frames": [
+        32,
+        42
+      ],
+      "pos": [
+        0.7,
+        0.55,
+        0.0
+      ],
+      "texture": "smoke",
+      "rate": 60,
+      "area_size": [
+        1.1,
+        0.1,
+        1.1
+      ],
+      "size": [
+        0.5,
+        1.0
+      ],
+      "life": [
+        0.3,
+        0.5
+      ],
+      "speed": [
+        2,
+        4
+      ],
+      "drag": 4,
+      "opacity": 0.35,
+      "color": [
+        200,
+        192,
+        178
+      ],
+      "outward": 1
+    },
+    {
+      "id": "落脚轻尘",
+      "kind": "particles",
+      "frames": [
+        59,
+        68
+      ],
+      "pos": [
+        -0.7,
+        0.4,
+        0
+      ],
+      "texture": "smoke",
+      "rate": 45,
+      "area_size": [
+        0.8,
+        0.1,
+        1.0
+      ],
+      "size": [
+        0.4,
+        0.8
+      ],
+      "life": [
+        0.25,
+        0.4
+      ],
+      "speed": [
+        1.2,
+        2.2
+      ],
+      "drag": 4,
+      "opacity": 0.4,
+      "color": [
+        200,
+        192,
+        178
+      ],
+      "outward": 1
+    },
+    {
+      "id": "命中光",
+      "kind": "light",
+      "at": "RightFoot",
+      "frames": [
+        31,
+        39
+      ],
+      "range": 6,
+      "power": [
+        [
+          31,
+          0
+        ],
+        [
+          33,
+          0.5,
+          "out"
+        ],
+        [
+          39,
+          0
+        ]
+      ]
     }
   ],
   "procedural": [
     {
       "layer": "foot_plant"
-    },
-    {
-      "layer": "look_at",
-      "params": {
-        "target": "enemy",
-        "offset": [
-          0.0,
-          1.48,
-          -6.0
-        ],
-        "weight": 0.5
-      }
-    },
-    {
-      "layer": "hand_reach",
-      "params": {
-        "side": "Left",
-        "target": "enemy",
-        "offset": [
-          -1.819,
-          0.663,
-          -1.092
-        ],
-        "window": {
-          "start": 26,
-          "peak": 34,
-          "release": 36,
-          "finish": 42
-        }
-      }
     }
   ],
-  "auto": {
-    "kind": "strike",
-    "beats": [
-      {
-        "kind": "release",
-        "frame": 6,
-        "t": 0.2,
-        "joint": "BothHands",
-        "strength": 0.415,
-        "note": "from_rest"
-      },
-      {
-        "kind": "hold_start",
-        "frame": 13,
-        "t": 0.433,
-        "joint": "BothHands",
-        "strength": 0.5
-      },
-      {
-        "kind": "windup",
-        "frame": 26,
-        "t": 0.867,
-        "joint": "LeftHand",
-        "strength": 0.723
-      },
-      {
-        "kind": "hold_end",
-        "frame": 27,
-        "t": 0.9,
-        "joint": "BothHands",
-        "strength": 0.5
-      },
-      {
-        "kind": "release",
-        "frame": 31,
-        "t": 1.033,
-        "joint": "LeftHand",
-        "strength": 0.741
-      },
-      {
-        "kind": "impact",
-        "frame": 34,
-        "t": 1.133,
-        "joint": "LeftHand",
-        "strength": 0.741
-      },
-      {
-        "kind": "windup",
-        "frame": 41,
-        "t": 1.367,
-        "joint": "RightHand",
-        "strength": 0.223
-      },
-      {
-        "kind": "release",
-        "frame": 51,
-        "t": 1.7,
-        "joint": "RightHand",
-        "strength": 0.239,
-        "note": "from_rest"
-      },
-      {
-        "kind": "impact",
-        "frame": 55,
-        "t": 1.833,
-        "joint": "RightHand",
-        "strength": 0.239
-      }
-    ],
-    "decisions": [
-      "windup@25 → windup：出手前手收得最近（第 26 帧）",
-      "swing 并进 windup（delay 0.03s）→ swing：出手前 8 帧挂拖尾",
-      "release@34 → impact：LeftHand 速度峰后伸到最远（第 34 帧），全片最重",
-      "程序化：Left 手第 26–42 帧拉向 enemy（命中第 34 帧），看向 enemy"
-    ],
-    "source": "selected.json"
+  "view": {
+    "zoom": 1.2
   }
 }

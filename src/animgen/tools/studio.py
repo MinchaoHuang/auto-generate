@@ -483,10 +483,12 @@ return 'ok'
                         self._capture_guard() + "local st, stage = _G.AnimgenPlayState, _G.AnimgenFxStage "
                         f"while stage.now < {f / fps} - 1e-4 do local t0 = os.clock() "
                         # 停在末帧前一点：播到头的轨道会淡出，特效比动作长时角色要保持最后的姿势
+                        f"stage.now += 1/{fps} "
                         f"if st.track.TimePosition < st.track.Length - 1.5/{fps} then st.animator:StepAnimations(1/{fps}) _G.AnimgenP.fit() end "
-                        f"stage.now += 1/{fps} for _, s in table.clone(stage.steps) do s() end "
-                        f"if stage.now < {first if realtime else 1e9} then if math.random() < 0.3 then task.wait() end else "
-                        f"repeat task.wait() until os.clock() - t0 >= {1 / fps / ts} end end "
+                        "task.wait() "  # marker 回调是延迟派发的，每步都要让出一次，不然会攒到后面一起触发
+                        "for _, s in table.clone(stage.steps) do s() end "
+                        f"if stage.now >= {first if realtime else 1e9} then "
+                        f"while os.clock() - t0 < {1 / fps / ts} do task.wait() end end end "
                         "task.wait() return stage.error or ''", timeout=120).strip()
                     if err:
                         raise RuntimeError(f"特效程序在 Studio 里出错：{err}")

@@ -37,13 +37,13 @@ description: 给选定的 R15 动作写特效和程序化修饰：按描述写�
 
 | kind | 画什么 | 字段 |
 |---|---|---|
-| `arc` | 弧刃、斩击、冲击环、风环。默认平躺在水平面，圆心在 `pos`，弧的中点朝前；`rot` 左倾 90 就立起来 | **`radius`** **`span`**（度，360 是整圈） **`width`**；**`head`** **`tail`**（0–1，画到哪、从哪开始，用来“划出来”和“擦掉”）；`taper` `both` 两头尖、`tail` 只有尾尖、`none`；`tilt` 90 时带子立着，像一圈墙；`strands` 4–10 时画成很多细丝（风、速度线、水流），和实心的叠着用最像风 |
+| `arc` | 弧刃、斩击、冲击环、风环。默认平躺在水平面，圆心在 `pos`，弧的中点朝前；`rot` 左倾 90 就立起来 | **`radius`** **`span`**（度，360 是整圈） **`width`**；**`head`** **`tail`**（0–1，画到哪、从哪开始，用来“划出来”和“擦掉”）；`taper` `both` 两头尖、`tail` 只有尾尖、`none`；**`spin`** 绕自己的轴转多少度；`tilt` 90 时带子立着像一圈墙，30–60 是张开的喇叭口（整圈加 `rot` 前倾 +90 就是往前张开的锥形气浪，-90 朝后）；`strands` 4–10 时画成很多细丝（风、速度线、水流），和实心的叠着用最像风，`thin` 0.3 让每根更细而整束照样散开。整圈时 `color2` 是靠里的颜色 |
 | `ribbon` | 跟着部位走过的路线留下的拖尾 | **`width`**；`life` 拖多久（秒） |
 | `shards` | 一堆尖刺或碎块：冰刺、岩石、碎片 | `count`、`size` `[粗, 长]`；`area` `ring` 脚下一圈、`disc`、`ball`、`body` 长在身上（可配 `parts`）；`r`、`lean` 往外倒多少度；`shape` `spike` 或 `chunk`；**`grow`** 0–1 长出来；`stagger` 先后错开；`fly` 从哪一帧炸开，`speed`、`gravity`、`fly_dir` |
 | `shell` | 贴着身体的硬壳，动作时跟着动 | `parts`（不写就是全身）、`pad` 多厚、`chunks`、**`grow`**、`fly` 同上 |
 | `solid` | 光球、光柱、方块 | `shape` `ball`、`cylinder`（竖着）、`box`；**`size`** `[左右, 高, 前后]` |
 | `bolt` | `pos` 到 **`to`** 的电弧（`to_at` 另一头的挂点） | **`width`**、`jag` 多曲折、`rate` 每秒跳几次 |
-| `particles` | 陪衬的火星、烟、雾 | `rate` 或 `burst`；`size` `[起, 止]`、`life` `[短, 长]` 秒、`speed` `[慢, 快]`；`texture` sparkle、spark、fire、smoke、flash、glow、square；`dir`、`spread`、`accel`、`drag`、`stretch`、`area_size`、`opacity` |
+| `particles` | 陪衬的火星、烟、雾 | `rate` 或 `burst`；`size` `[起, 止]`、`life` `[短, 长]` 秒、`speed` `[慢, 快]`；`texture` sparkle、spark、fire、smoke、flash、glow、square，或 `element`（跟元素换：火是火苗，水、冰是闪点，土是碎块）、`element_spark`（跟元素换的火星）；`dir`、`spread`、`accel`、`drag`、`stretch`、`area_size`、`opacity`；`outward: 1` 从 `area_size` 那么大的一圈边上贴地往外喷（尘浪） |
 | `light` | 把颜色打到角色和地面上 | **`range`** 6–10、**`power`** 1–2.5，再高角色就被染成一片 |
 
 `shards`、`shell`、`solid` 用 `material`：Neon（发光，默认）、Ice、Glass、ForceField、Slate、Rock、CrackedLava……实体感强的东西别用 Neon。
@@ -55,6 +55,9 @@ description: 给选定的 R15 动作写特效和程序化修饰：按描述写�
 - 飞出去的东西要真的离开身体，边飞边变薄变淡，不要在原地消失。
 - 物体的“前后”要合理：冰先长出来、停住、再炸开，碎块落地后留一会儿再淡掉。
 - 人不能被挡住，除非原句就是要盖住（冰封），那也要看得出里面的人。
+- 没固定元素的特效要在火和水上都看得出是火、是水：至少一层用 `element` 贴图，不能只换颜色。普通的跳、落地用细环加尘，环别又宽又实。
+- 命中后动作停多久，主特效就要陪多久（可以变淡），不要人还停着特效已经没了。玩家视角常被身体挡住，主体要大到能从背后露出来。
+- 贴地的烟尘 `pos` 抬高到粒子半径左右，不然会被地面切出一条直边。
 - 层数 4–9 层够了。同时存在的部件和粒子有上限，超了命令会报错。
 
 ### 按 edit_task.md 改

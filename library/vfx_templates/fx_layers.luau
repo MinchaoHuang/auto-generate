@@ -77,13 +77,19 @@ local function strip(anchor: BasePart, n: number, color: Color3, color2: Color3,
 		b.Parent = anchor
 		beams[i] = b
 	end
-	return function(joints: { any })
+	-- bend：每段转过多少弧度，按圆弧弯过去，大环就不会看出折线
+	return function(joints: { any }, bend: number?)
+		local half = math.tan((bend or 0) / 4) * 4 / 3
 		for i, j in joints do
 			atts[i].CFrame = j[1]
 		end
 		for i, b in beams do
 			local a, c = joints[i], joints[i + 1]
 			b.Width0, b.Width1 = a[2], c[2]
+			if bend then
+				local reach = (a[1].Position - c[1].Position).Magnitude / math.max(2 * math.sin(bend / 2), 1e-3)
+				b.CurveSize0, b.CurveSize1, b.Segments = half * reach, half * reach, 4
+			end
 			b.Transparency = NumberSequence.new(1 - a[3], 1 - c[3])
 			b.Enabled = a[3] > 0.01 or c[3] > 0.01
 		end
@@ -96,19 +102,25 @@ local function strips(env, L, anchor, n)
 	local g = L.glow or 0.4
 	local out = {}
 	local function add(w: number, o: number, off: number, bright: number, isCore: boolean?)
-		local z = #out * 0.02
-		table.insert(out, { strip(anchor, n, if isCore then core else c1, if isCore then core else c2, g, bright, z), w, o, off })
+		local z = #out * 0.01
+		local a, b = c1, c2
+		if isCore then
+			a, b = core, core
+		elseif (L.span_max or 0) >= 350 then -- 整圈的环沿弧长渐变会有接缝，改成从外沿 color 到里面 color2
+			a = c1:Lerp(c2, math.clamp((0.32 - off) / 0.24, 0, 1))
+			b = a
+		end
+		table.insert(out, { strip(anchor, n, a, b, g, bright, z), w, o, off })
 	end
-	if env.quality >= 0.5 then
-		add(1.9, 0.1, 0.1, 1)
-		add(1.4, 0.16, 0.05, 1)
-		add(1, 0.3, 0, 1.3)
-		add(0.7, 0.4, 0.14, 1.5)
-		add(0.42, 0.55, 0.27, 1.8)
-	else
-		add(1, 0.55, 0, 1.4)
+	-- 一层比一层窄、往外沿靠，每层只加一点点，叠起来就是平滑的渐变，看不出色带
+	local layers = if env.quality >= 0.5 then 10 else 4
+	for i = 1, layers do
+		local u = (i - 1) / (layers - 1)
+		add(1.8 - 1.5 * u, 1 - (1 - 0.9) ^ ((0.3 + 1.2 * u) / layers), 0.08 + 0.24 * u, 1)
 	end
-	add(0.15, 1, 0.4, 2.5, true)
+	for _, k in { { 0.42, 0.22 }, { 0.26, 0.35 }, { 0.12, 0.85 } } do -- 亮芯也化开，不然像一根灯管
+		add(k[1], k[2], 0.4, 2.2, true)
+	end
 	return out -- {画法, 宽度倍数, 不透明度倍数, 往外沿偏多少}
 end
 
@@ -141,7 +153,7 @@ local BUILD: { [string]: (any, any) -> (number, number, CFrame, number) -> () } 
 -- 弧刃、斩击、冲击环：带子躺在水平面上，圆心在 pos，弧的中点朝前；rot 把它立起来或斜过来
 function BUILD.arc(env, L)
 	local a = anchorPart(env, L)
-	local n = math.clamp(math.ceil(L.span_max / 10), 6, 36)
+	local n = math.clamp(math.ceil(L.span_max / 15), 8, 24)
 	local bands = if L.strands then {} else strips(env, L, a, n)
 	-- 丝状：很多条细带，长短、快慢、离圆心的远近各不相同（风、速度线、水流）
 	local rng = Random.new(L.seed)
@@ -149,19 +161,27 @@ function BUILD.arc(env, L)
 		local bright = i % 3 == 0
 		local c = env.color(if bright then (L.core or "core") else L.color)
 		table.insert(bands, { strip(a, n, c, env.color(L.color2 or L.color), L.glow or 0.4, if bright then 2 else 1.3, i * 0.01),
-			rng:NextNumber(0.05, 0.2), rng:NextNumber(0.45, 1), rng:NextNumber(-0.5, 0.5),
-			from = rng:NextNumber(0, 0.35), to = rng:NextNumber(0.65, 1), rise = rng:NextNumber(-0.2, 0.2), flow = rng:NextNumber(0.5, 1.5) })
+			rng:NextNumber(0.05, 0.2) * (L.thin or 1), rng:NextNumber(0.45, 1), rng:NextNumber(-0.5, 0.5),
+			from = 0, to = 1, rise = rng:NextNumber(-0.2, 0.2), flow = rng:NextNumber(0.5, 1.5) })
+		local b = bands[#bands]
+		if L.span_max >= 350 then -- 整圈的丝从任意角度起头，不然缺口都挤在一侧，看着偏心
+			b.from = rng:NextNumber()
+			b.to = b.from + rng:NextNumber(0.35, 0.75)
+		else
+			b.from, b.to = rng:NextNumber(0, 0.35), rng:NextNumber(0.65, 1)
+		end
 	end
 	return function(t, alpha, cf, s)
 		a.CFrame = cf
 		local R, span, W = sample(L.radius, t) * s, math.rad(sample(L.span, t)), sample(L.width, t) * s
+		local spin = math.rad(sample(L.spin, t))
 		local head, tail, tilt = sample(L.head, t), sample(L.tail, t), math.rad(L.tilt or 0)
 		for _, band in bands do
 			local joints = {}
 			for i = 0, n do
 				local u = i / n
 				local along = if band.from then band.from + (band.to - band.from) * u else u
-				local ang = (tail + (head - tail) * along - 0.5) * span
+				local ang = (tail + (head - tail) * along - 0.5) * span + spin
 				local radial = Vector3.new(-math.sin(ang), 0, -math.cos(ang))
 				local tangent = Vector3.new(-math.cos(ang), 0, math.sin(ang))
 				local across = radial * math.cos(tilt) + Vector3.yAxis * math.sin(tilt)
@@ -174,7 +194,7 @@ function BUILD.arc(env, L)
 				joints[i + 1] = { CFrame.fromMatrix(radial * R + off, tangent, across), w * band[2],
 					if head - tail < 0.01 then 0 else alpha * band[3] }
 			end
-			band[1](joints)
+			band[1](joints, math.max((head - tail) * span * (if band.from then band.to - band.from else 1) / n, 1e-3))
 		end
 	end
 end
@@ -272,17 +292,28 @@ local function pieces(env, L, list)
 			if fly and t >= fly then
 				if not r.p0 then
 					r.p0 = home
+					for _, p in r.wedges or { r.box } do
+						p.CastShadow = true -- 飞散和落地的碎块要有影子，才看得出离地多高
+					end
 					local out = home.Position - env.center()
 					out = if L.fly_dir then env.dir(L.fly_dir) else (if out.Magnitude > 0.05 then out.Unit else Vector3.yAxis)
 					out = if L.fly_dir then out else Vector3.new(out.X, math.max(out.Y, 0.2), out.Z).Unit -- 比胯低的也往外飞，不往地里钻
 					r.v = (out + r.jit * 0.45 + Vector3.yAxis * 0.35) * (L.speed or 10) * r.k * s
 				end
-				local tau, g, y0 = t - fly, (L.gravity or 30) * s, r.p0.Position.Y - env.groundY - r.size.Z * 0.4
+				local tau, g, y0 = t - fly, (L.gravity or 30) * s, r.p0.Position.Y - env.groundY
+				local flat = r.p0.Rotation
 				if g > 0 then
-					tau = math.min(tau, (r.v.Y + math.sqrt(math.max(0, r.v.Y ^ 2 + 2 * g * math.max(y0, 0)))) / g)
+					local z = r.size * (if r.part then 1 else s)
+					local thin = if r.wedges then z.X else math.min(z.X, z.Y, z.Z)
+					local land = (r.v.Y + math.sqrt(math.max(0, r.v.Y ^ 2 + 2 * g * math.max(y0 - thin * 0.45, 0)))) / g
+					tau = math.min(tau, land)
+					-- 落地前翻平，最薄的一面贴地躺着，不竖着悬在地上
+					flat = CFrame.Angles(0, r.spin * 7, 0) * (if thin == z.X then CFrame.Angles(0, 0, math.pi / 2)
+						elseif thin == z.Z then CFrame.Angles(math.pi / 2, 0, 0) else CFrame.identity)
+					r.settle = math.clamp(1 - (land - tau) / math.min(0.25, math.max(land, 0.01)), 0, 1)
 				end
-				home = CFrame.new(r.p0.Position + r.v * tau - Vector3.yAxis * (g * tau * tau / 2)) * r.p0.Rotation
-					* CFrame.fromAxisAngle(r.axis, tau * r.spin)
+				home = CFrame.new(r.p0.Position + r.v * tau - Vector3.yAxis * (g * tau * tau / 2)) * (r.p0.Rotation
+					* CFrame.fromAxisAngle(r.axis, tau * r.spin)):Lerp(flat, (r.settle or 0) ^ 2)
 			end
 			local z = r.size * (if r.part then 1 else s)
 			local vis = if k <= 0.02 then 0 else alpha
@@ -400,7 +431,7 @@ function BUILD.particles(env, L)
 	local r = L.area_size or { 0.2, 0.2, 0.2 }
 	a.Size = Vector3.new(math.max(r[1], 0.05), math.max(r[2], 0.05), math.max(r[3], 0.05)) * s
 	local pe = Instance.new("ParticleEmitter")
-	pe.Texture = env.kit.textures[L.texture or "glow"] or env.kit.textures.glow
+	pe.Texture = env.kit.textures[if L.texture == "element" then env.style.ember elseif L.texture == "element_spark" then env.style.spark else L.texture or "glow"] or env.kit.textures.glow
 	pe.Color = ColorSequence.new(env.color(L.color), env.color(L.color2 or L.color))
 	pe.LightEmission, pe.LightInfluence = L.glow or 0.5, 0
 	local z = L.size
@@ -418,14 +449,19 @@ function BUILD.particles(env, L)
 		pe.Orientation = Enum.ParticleOrientation.VelocityParallel
 		pe.Squash = NumberSequence.new(-L.stretch)
 	end
+	if L.outward then -- 从一圈边上贴地往外喷（尘浪），area_size 是这一圈的大小
+		pe.Shape, pe.ShapeStyle = Enum.ParticleEmitterShape.Cylinder, Enum.ParticleEmitterShapeStyle.Surface
+		pe.ShapeInOut = Enum.ParticleEmitterShapeInOut.Outward
+		a.Size = Vector3.new(a.Size.X, math.min(a.Size.Y, 0.2 * s), a.Size.Z)
+	end
 	pe.Rate, pe.Enabled = 0, true
 	pe.TimeScale = env.timeScale
-	pe.ZOffset = L.front or 0.3
+	pe.ZOffset = L.front or (if L.texture == "smoke" then 1.2 else 0.3) -- 烟往镜头前挪，贴地时不会被地面切出直边
 	pe.Parent = a
 	local q = 0.35 + 0.65 * env.quality
 	local fired = false
 	return function(t, alpha, cf)
-		local d = env.dir(L.dir or { 0, 1, 0 })
+		local d = if L.outward then Vector3.yAxis else env.dir(L.dir or { 0, 1, 0 })
 		a.CFrame = CFrame.new(cf.Position) * CFrame.fromMatrix(Vector3.zero, d:Cross(Vector3.new(0.31, 0.17, 0.94)).Unit, d.Unit)
 		if not fired and L.burst then
 			pe:Emit(math.ceil(L.burst * q))
@@ -460,6 +496,7 @@ function Template.play(ctx, params)
 		local env
 		env = { kit = K, character = ctx.character, folder = folder, scale = scale, groundY = groundY, quality = K.quality(ctx),
 			timeScale = ctx.timeScale or 1,
+			style = ctx.palette,
 			color = function(c) return K.color(ctx, c) end,
 			dir = function(v): Vector3 return (start.Rotation * Vector3.new(-v[1], v[2], -v[3])) end,
 			center = function(): Vector3

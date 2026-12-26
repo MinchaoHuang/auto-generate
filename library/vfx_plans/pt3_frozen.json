@@ -1,16 +1,614 @@
 {
   "candidate": "pt3_frozen_r0_c0",
-  "note": "animgen vfx-auto 草稿（动作类型 hit）。impact@76 → hit_react：上身速度峰（第 79 帧）前 3 帧，全片最重",
-  "markers": [
+  "element": "ice",
+  "note": "突然被冰冻住再挣开。四拍：①1–10 帧寒气贴地收拢，冰刺从脚边长出、冰壳封住全身；②10–58 帧封在透明冰里看得见人，三阵哆嗦各抖下一把冰屑，一阵比一阵多；③58–75 帧蓄力，胸前背后裂缝发亮；④76 帧炸开，冰壳和冰刺崩飞，冲击环扫开，碎块落地再淡掉。",
+  "view": {
+    "zoom": 1.1
+  },
+  "layers": [
     {
-      "name": "impact",
-      "frame": 76
-    }
-  ],
-  "effects": [
+      "id": "寒气卷来",
+      "kind": "arc",
+      "frames": [
+        1,
+        14
+      ],
+      "pos": [
+        0,
+        0.25,
+        0
+      ],
+      "radius": [
+        [
+          1,
+          4.2
+        ],
+        [
+          8,
+          1.5,
+          "in"
+        ],
+        [
+          14,
+          1.3
+        ]
+      ],
+      "span": 360,
+      "width": [
+        [
+          1,
+          0.6
+        ],
+        [
+          8,
+          1.3
+        ],
+        [
+          14,
+          0.4
+        ]
+      ],
+      "taper": "none",
+      "strands": 9,
+      "color2": "deep",
+      "glow": 0.3
+    },
     {
-      "marker": "impact",
-      "recipe": "hit_react"
+      "id": "冰壳",
+      "kind": "shell",
+      "frames": [
+        4,
+        112
+      ],
+      "pad": 0.3,
+      "chunks": 1,
+      "material": "Ice",
+      "color": [
+        150,
+        215,
+        245
+      ],
+      "color2": [
+        215,
+        242,
+        255
+      ],
+      "grow": [
+        [
+          4,
+          0
+        ],
+        [
+          10,
+          1,
+          "out"
+        ],
+        [
+          75,
+          1
+        ],
+        [
+          79,
+          0.5,
+          "out"
+        ]
+      ],
+      "stagger": 0.25,
+      "alpha": [
+        [
+          4,
+          0.42
+        ],
+        [
+          75,
+          0.42
+        ],
+        [
+          77,
+          0.75
+        ],
+        [
+          100,
+          0.75
+        ],
+        [
+          112,
+          0
+        ]
+      ],
+      "fly": 76,
+      "speed": 17,
+      "gravity": 60
+    },
+    {
+      "id": "身上冰刺",
+      "kind": "shards",
+      "frames": [
+        6,
+        112
+      ],
+      "area": "body",
+      "parts": [
+        "UpperTorso",
+        "LeftUpperArm",
+        "RightUpperArm",
+        "LeftLowerArm",
+        "RightLowerArm",
+        "LowerTorso"
+      ],
+      "count": 12,
+      "size": [
+        0.28,
+        0.7
+      ],
+      "material": "Ice",
+      "color": "main",
+      "color2": "accent",
+      "grow": [
+        [
+          6,
+          0
+        ],
+        [
+          12,
+          1,
+          "out"
+        ]
+      ],
+      "stagger": 0.4,
+      "alpha": [
+        [
+          6,
+          0.85
+        ],
+        [
+          100,
+          0.85
+        ],
+        [
+          112,
+          0
+        ]
+      ],
+      "fly": 76,
+      "speed": 18,
+      "gravity": 60
+    },
+    {
+      "id": "脚下冰刺",
+      "kind": "shards",
+      "frames": [
+        4,
+        114
+      ],
+      "area": "ring",
+      "count": 18,
+      "r": 1.7,
+      "size": [
+        0.34,
+        1.35
+      ],
+      "lean": 30,
+      "material": "Ice",
+      "color": "main",
+      "color2": "deep",
+      "grow": [
+        [
+          4,
+          0
+        ],
+        [
+          10,
+          1,
+          "out3"
+        ]
+      ],
+      "stagger": 0.5,
+      "alpha": [
+        [
+          4,
+          0.9
+        ],
+        [
+          102,
+          0.9
+        ],
+        [
+          114,
+          0
+        ]
+      ],
+      "fly": 77,
+      "speed": 13,
+      "gravity": 60
+    },
+    {
+      "id": "第一阵哆嗦",
+      "kind": "shards",
+      "frames": [
+        24,
+        44
+      ],
+      "at": "UpperTorso",
+      "pos": [
+        0,
+        -0.2,
+        0.2
+      ],
+      "area": "ball",
+      "shape": "chunk",
+      "r": 1.5,
+      "count": 9,
+      "size": [
+        0.17,
+        0.22100000000000003
+      ],
+      "material": "Ice",
+      "color": "accent",
+      "color2": "main",
+      "grow": [
+        [
+          24,
+          0
+        ],
+        [
+          25,
+          1
+        ]
+      ],
+      "stagger": 0.1,
+      "fly": 25,
+      "speed": 6,
+      "gravity": 38,
+      "alpha": [
+        [
+          24,
+          1
+        ],
+        [
+          38,
+          1
+        ],
+        [
+          44,
+          0
+        ]
+      ],
+      "seed": 24
+    },
+    {
+      "id": "第二阵哆嗦",
+      "kind": "shards",
+      "frames": [
+        36,
+        56
+      ],
+      "at": "UpperTorso",
+      "pos": [
+        0,
+        -0.2,
+        0.2
+      ],
+      "area": "ball",
+      "shape": "chunk",
+      "r": 1.5,
+      "count": 13,
+      "size": [
+        0.2,
+        0.26
+      ],
+      "material": "Ice",
+      "color": "accent",
+      "color2": "main",
+      "grow": [
+        [
+          36,
+          0
+        ],
+        [
+          37,
+          1
+        ]
+      ],
+      "stagger": 0.1,
+      "fly": 37,
+      "speed": 7,
+      "gravity": 38,
+      "alpha": [
+        [
+          36,
+          1
+        ],
+        [
+          50,
+          1
+        ],
+        [
+          56,
+          0
+        ]
+      ],
+      "seed": 36
+    },
+    {
+      "id": "第三阵哆嗦",
+      "kind": "shards",
+      "frames": [
+        49,
+        69
+      ],
+      "at": "UpperTorso",
+      "pos": [
+        0,
+        -0.2,
+        0.2
+      ],
+      "area": "ball",
+      "shape": "chunk",
+      "r": 1.5,
+      "count": 18,
+      "size": [
+        0.23,
+        0.29900000000000004
+      ],
+      "material": "Ice",
+      "color": "accent",
+      "color2": "main",
+      "grow": [
+        [
+          49,
+          0
+        ],
+        [
+          50,
+          1
+        ]
+      ],
+      "stagger": 0.1,
+      "fly": 50,
+      "speed": 8.5,
+      "gravity": 38,
+      "alpha": [
+        [
+          49,
+          1
+        ],
+        [
+          63,
+          1
+        ],
+        [
+          69,
+          0
+        ]
+      ],
+      "seed": 49
+    },
+    {
+      "id": "胸前裂缝",
+      "kind": "bolt",
+      "frames": [
+        58,
+        76
+      ],
+      "at": "UpperTorso",
+      "pos": [
+        0.35,
+        0.55,
+        1.0
+      ],
+      "to": [
+        -0.35,
+        -0.8,
+        1.0
+      ],
+      "width": [
+        [
+          58,
+          0.05
+        ],
+        [
+          72,
+          0.24
+        ],
+        [
+          76,
+          0.3
+        ]
+      ],
+      "jag": 0.22,
+      "rate": 1,
+      "color": "accent",
+      "glow": 0.5,
+      "seed": 5,
+      "alpha": [
+        [
+          58,
+          0
+        ],
+        [
+          64,
+          0.8
+        ],
+        [
+          73,
+          1
+        ],
+        [
+          75,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "背后裂缝",
+      "kind": "bolt",
+      "frames": [
+        58,
+        76
+      ],
+      "at": "UpperTorso",
+      "pos": [
+        -0.35,
+        0.55,
+        -0.85
+      ],
+      "to": [
+        0.35,
+        -0.8,
+        -0.85
+      ],
+      "width": [
+        [
+          58,
+          0.05
+        ],
+        [
+          72,
+          0.24
+        ],
+        [
+          76,
+          0.3
+        ]
+      ],
+      "jag": 0.22,
+      "rate": 1,
+      "color": "accent",
+      "glow": 0.5,
+      "seed": 8,
+      "alpha": [
+        [
+          58,
+          0
+        ],
+        [
+          64,
+          0.8
+        ],
+        [
+          73,
+          1
+        ],
+        [
+          75,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "崩开冲击环",
+      "kind": "arc",
+      "frames": [
+        76,
+        90
+      ],
+      "pos": [
+        0,
+        0.5,
+        0
+      ],
+      "radius": [
+        [
+          76,
+          1
+        ],
+        [
+          81,
+          4.2,
+          "out"
+        ],
+        [
+          90,
+          5.6,
+          "out"
+        ]
+      ],
+      "span": 360,
+      "width": [
+        [
+          76,
+          0.6
+        ],
+        [
+          79,
+          1.2
+        ],
+        [
+          90,
+          0.15
+        ]
+      ],
+      "taper": "none",
+      "color2": "deep",
+      "glow": 0.35,
+      "alpha": [
+        [
+          76,
+          0.9
+        ],
+        [
+          81,
+          0.7
+        ],
+        [
+          90,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "冷光",
+      "kind": "light",
+      "frames": [
+        4,
+        90
+      ],
+      "pos": [
+        0,
+        2.5,
+        1.5
+      ],
+      "range": [
+        [
+          4,
+          7
+        ],
+        [
+          76,
+          7
+        ],
+        [
+          77,
+          10
+        ],
+        [
+          90,
+          7
+        ]
+      ],
+      "power": [
+        [
+          4,
+          0
+        ],
+        [
+          10,
+          1
+        ],
+        [
+          70,
+          0.8
+        ],
+        [
+          77,
+          2.4
+        ],
+        [
+          90,
+          0
+        ]
+      ]
     }
   ],
   "procedural": [
@@ -18,77 +616,18 @@
       "layer": "foot_plant"
     }
   ],
-  "auto": {
-    "kind": "hit",
-    "beats": [
-      {
-        "kind": "release",
-        "frame": 5,
-        "t": 0.167,
-        "joint": "LeftHand",
-        "strength": 0.246,
-        "note": "from_rest"
-      },
-      {
-        "kind": "hold_start",
-        "frame": 8,
-        "t": 0.267,
-        "joint": "BothHands",
-        "strength": 1.0
-      },
-      {
-        "kind": "impact",
-        "frame": 8,
-        "t": 0.267,
-        "joint": "LeftHand",
-        "strength": 0.246
-      },
-      {
-        "kind": "hold_end",
-        "frame": 62,
-        "t": 2.067,
-        "joint": "BothHands",
-        "strength": 1.0
-      },
-      {
-        "kind": "windup",
-        "frame": 72,
-        "t": 2.4,
-        "joint": "BothHands",
-        "strength": 0.958
-      },
-      {
-        "kind": "release",
-        "frame": 77,
-        "t": 2.567,
-        "joint": "BothHands",
-        "strength": 1.0
-      },
-      {
-        "kind": "impact",
-        "frame": 79,
-        "t": 2.633,
-        "joint": "BothHands",
-        "strength": 1.0
-      },
-      {
-        "kind": "hold_start",
-        "frame": 80,
-        "t": 2.667,
-        "joint": "BothHands",
-        "strength": 0.4
-      },
-      {
-        "kind": "hold_end",
-        "frame": 91,
-        "t": 3.033,
-        "joint": "BothHands",
-        "strength": 0.4
-      }
-    ],
-    "decisions": [
-      "impact@76 → hit_react：上身速度峰（第 79 帧）前 3 帧，全片最重"
-    ],
-    "source": "selected.json"
-  }
+  "shots": [
+    3,
+    7,
+    16,
+    28,
+    40,
+    53,
+    72,
+    77,
+    79,
+    82,
+    90,
+    104
+  ]
 }
