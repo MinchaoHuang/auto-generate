@@ -46,6 +46,34 @@ class CompileTest(unittest.TestCase):
         self.assertLessEqual(len(fr), 12)
 
 
+class CostTest(unittest.TestCase):
+    def test_beams_are_counted(self):
+        got = fx_program.cost({"layers": [{**ARC, "id": "刃"}, {**ARC, "frames": [30, 40]}, {"kind": "ribbon", "at": "LeftHand", "frames": [12, 20]}]})
+        self.assertEqual((got["pc"]["beams"], got["pc"]["frame"]), (8 * 16 + 16 * 16, 12))  # 不同时出现的不加在一起
+        self.assertEqual(got["phone"]["beams"], (8 + 16) * 6)
+        self.assertNotIn("warning", got)
+
+    def test_warns_about_phones_and_min_quality_helps(self):
+        ring = {**ARC, "span": 360}
+        got = fx_program.cost({"layers": [{**ring, "id": f"环{i}"} for i in range(4)]})
+        self.assertIn("环0", got["warning"])
+        got = fx_program.cost({"layers": [ring, *[{**ring, "min_quality": 0.6}] * 3]})
+        self.assertEqual((got["phone"]["beams"], got["pc"]["beams"]), (144, 4 * 384))
+        self.assertNotIn("warning", got)
+
+    def test_numbers_match_the_luau_template(self):
+        """条数写在两处，改一处忘了另一处时这里会报。"""
+        import re
+
+        src = (REPO_ROOT / "library/vfx_templates/fx_layers.luau").read_text(encoding="utf-8")
+        self.assertIn("local rich = env.quality > 0.5", src)  # 手机正好是 0.5，要落在省的一档
+        tiers = [tuple(map(int, re.search(rf"local {k} = if rich then (\d+) else (\d+)", src).groups())) for k in ("layers", "cores")]
+        self.assertEqual({"pc": sum(x[0] for x in tiers), "phone": sum(x[1] for x in tiers)}, fx_program.BANDS)
+        for kind, n in fx_program.SEGMENTS.items():
+            self.assertRegex(src.split(f"function BUILD.{kind}(")[1][:120], rf"local n = {n}\b")
+        self.assertIn("math.clamp(math.ceil(L.span_max / 15), 8, 24)", src)
+
+
 class ReviewGateTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

@@ -838,7 +838,7 @@ def _vfx(cfg: Config, clip: str, elements: list[str] | None = None, bodies: list
     res = studio.preview_vfx(tid, plan, bodies, elements, vdir, shot_frames, cand.fps, ("front", "game"))
     sheet = _vfx_sheet(res["shots"], vdir / "sheet.png")
     if draft:
-        return {"clip": clip, "draft": True, "sheet": str(sheet) if sheet else None, "sheet_frames": shot_frames,
+        return {"clip": clip, "draft": True, **({"cost": fx_program.cost(raw)} if raw.get("layers") else {}), "sheet": str(sheet) if sheet else None, "sheet_frames": shot_frames,
                 "sheet_rows": list(res["shots"])}
 
     # 触发时刻：回调里读到的 TimePosition 和 marker 帧号比
@@ -892,12 +892,12 @@ def _vfx(cfg: Config, clip: str, elements: list[str] | None = None, bodies: list
              "sync_mode": "fake" if cfg.studio.get("client") == "fake" else "edit",
              "shot_frames": shot_frames, "plan": raw, "sync": sync, "max_sync_error_frames": worst,
              "sheet": str(sheet) if sheet else None, "shots": res["shots"], "procedural": proc,
-             "export": str(exp), "spec_text": spec.get("text")}
+             "export": str(exp), "spec_text": spec.get("text"), "cost": fx_program.cost(raw) if raw.get("layers") else None}
     state["marker_check"] = delivery.check_markers(state, plan)
     _dump(out / "vfx_preview.json", state)
     if shared.exists() or raw.get("layers"):  # 定稿的计划进 git
         _dump(shared, raw)
-    return {k: state[k] for k in ("clip", "candidate", "marker_check", "max_sync_error_frames", "sheet", "procedural", "export")}
+    return {k: state[k] for k in ("clip", "candidate", "marker_check", "max_sync_error_frames", "sheet", "procedural", "cost", "export")}
 
 
 def _vfx_sheet(shots: dict[str, list[str]], out: Path, per_row: int = 6) -> Path | None:
