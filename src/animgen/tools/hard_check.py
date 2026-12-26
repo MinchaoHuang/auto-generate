@@ -172,6 +172,17 @@ def hard_check(cand: Candidate, spec: MotionSpec, th: dict[str, Any], library_di
             issues.append(Issue("limb_penetration", [bad_f[0], bad_f[-1]],
                                 f"{part} 有 {len(bad_f)} 帧穿地，最深 {-min(low):.2f} stud（定格段把同一 keypose 每 5 帧重复一次）", "warn"))
 
+    from animgen.tools import airborne
+
+    for i, r in enumerate(airborne.check(frames_fk, cand.fps)):
+        metrics.update({f"air{i}_{k}": r[k] for k in ("gravity", "off_arc", "stall")})
+        if airborne.floaty(r):
+            a, b = r["frames"]
+            slow = f"，第 {r['stall_at']} 帧附近下落中途慢了 {r['stall']} stud/s" if r["stall"] > airborne.STALL else ""
+            fix = f"：动作程序加 \"air\": [[{max(0, a - 1)}, {min(cand.frames - 1, b + 1)}]] 让高度按重力算" if cand.source == "program" else ""
+            issues.append(Issue("air_arc", [a, b], f"腾空 {r['seconds']} 秒，重心没走抛物线（最多偏 {r['off_arc']} stud，在第 {r['off_at']} 帧{slow}），"
+                                                   f"播放时会像被吊着{fix}。有意悬浮的不用管", "warn"))
+
     slide_tol = th.get("foot_slide_tol", 0.05)
     contact_h = th.get("contact_height", 0.08)
     feet_xyz = cand.foot_pos

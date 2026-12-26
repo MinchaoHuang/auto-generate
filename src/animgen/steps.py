@@ -127,6 +127,7 @@ def program_check(cfg: Config, path: Path, only: list[int] | None = None, frames
                    warnings=[f"{x.frames} {x.detail}" for x in chk.issues if x.severity != "error"],
                    measured={"单帧最大转角_度": chk.metrics.get("max_joint_step_deg"), "骨盆自动放低_stud": [m["dropped"], f"第 {m['dropped_at']} 帧"],
                              "身体自动抬高_stud": m["lifted"], "手够不到目标_stud和帧": m["arm_short"], "腿够不到_stud": m["leg_short"],
+                             **({"腾空段_按重力挪了多少_stud": m["air"]} if "air" in m else {}),
                              "手速最快在第几帧": speed})
         row["compile"] = stages.report(prog, c, trace)
         ks = box_sheet.sample_frames(c.frames, cells)

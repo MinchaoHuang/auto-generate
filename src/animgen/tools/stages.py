@@ -30,6 +30,7 @@ def key_errors(prog: dict[str, Any], trace: list[tuple[str, Candidate]]) -> list
     for track in ("hand_l", "hand_r", "foot_l", "foot_r"):
         for f, goal in sorted(program.authored(prog, track).items()):
             ref, at = program.ref_at(prog, track, f), []
+            goal = program.lifted(trace[0][1], goal, f, ref)
             for i, (_, c) in enumerate(trace):
                 if (i, f) not in fk:
                     fk[i, f] = mo.fk_frame(c, f)
