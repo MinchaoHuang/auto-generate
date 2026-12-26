@@ -1,0 +1,38 @@
+[
+  {
+    "strike_at": 15,
+    "keyframes": [],
+    "proposed": true,
+    "edits": [
+      {
+        "joint": "RightHand",
+        "frame": 15,
+        "from": [
+          -0.0,
+          0.0,
+          0.5235987755982988
+        ],
+        "to": [
+          -0.0,
+          0.0,
+          -0.0
+        ]
+      }
+    ],
+    "reasons": []
+  },
+  {
+    "strike_at": 15,
+    "keyframes": [
+      {
+        "frame": 15,
+        "name": "impact"
+      }
+    ],
+    "proposed": false,
+    "edits": [],
+    "reasons": [
+      "靠近关键姿势或特效标记"
+    ]
+  }
+]
