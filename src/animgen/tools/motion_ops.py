@@ -311,10 +311,11 @@ def blend_to_pose(cand: Candidate, pose: dict[str, V3] | None, at_start: bool, n
 
 
 def smooth_flips(cand: Candidate, flip_deg: float = 45, hinge_deg: float = 75, step_deg: float = 32,
-                 max_pad: int = 5) -> dict[str, list[list[int]]]:
+                 max_pad: int = 5, locked: dict[str, set[int]] | None = None) -> dict[str, list[list[int]]]:
     """单帧跳变（hard_check 的 joint_flip）就地抹平：跳变前后各让出几帧，用 slerp 匀速转过去。原地改 cand。
     只动出问题的那个关节，其他关节和姿势约束都不变；整段重新生成会把约束好的动作一起丢掉。
-    前后各 max_pad 帧还匀不到每帧 step_deg 以内的不动，留给硬指标报。返回 {关节: [[起, 止], ...]}。"""
+    前后各 max_pad 帧还匀不到每帧 step_deg 以内的不动，留给硬指标报。
+    locked（见 protect.locked）里的帧不许改：窗口整个挪到它前面或后面，比如命中帧之前提前几帧开始转；挪不开就不动。返回 {关节: [[起, 止], ...]}。"""
     from animgen.tools.hard_check import HINGE_JOINTS, _twist_share
 
     done: dict[str, list[list[int]]] = {}
@@ -332,8 +333,15 @@ def smooth_flips(cand: Candidate, flip_deg: float = 45, hinge_deg: float = 75, s
             else:
                 groups.append([f, f])
         for g0, g1 in groups:
-            for pad in range(1, max_pad + 1):
-                a, b = max(0, g0 - 1 - pad), min(len(ms) - 1, g1 + pad)
+            keep = (locked or {}).get(j)
+            tries = [(p, p) for p in range(1, max_pad + 1)]
+            if keep:  # 对称的窗口都碰到不许改的帧时，再试两边不对称的，单边最多让出 2 * max_pad 帧
+                tries += sorted(((p, q) for p in range(2 * max_pad + 1) for q in range(2 * max_pad + 1) if p + q),
+                               key=lambda x: (x[0] + x[1], abs(x[0] - x[1])))
+            for before, after in tries:
+                a, b = max(0, g0 - 1 - before), min(len(ms) - 1, g1 + after)
+                if keep and not keep.isdisjoint(range(a + 1, b)):
+                    continue
                 if math.degrees(angle_between(ms[a], ms[b])) / (b - a) <= step_deg:
                     qa, qb = m_to_q(ms[a]), m_to_q(ms[b])
                     for f in range(a + 1, b):
@@ -356,7 +364,10 @@ def true_spans(flags: list[bool]) -> list[list[int]]:
 
 
 def remap_planted(meta: dict[str, Any], to_new: Any, n: int) -> None:
-    """裁剪、变速后把 meta["planted"]（脚踩住的帧段）换算到新帧号，两端往里取整，裁掉的丢弃。原地修改。"""
+    """裁剪、变速后把 meta 里按帧号记的东西换算到新帧号：脚踩住的帧段（两端往里取整）、命中帧、keep。原地修改。"""
+    from animgen.tools.protect import remap
+
+    remap(meta, to_new, n)
     if "planted" not in meta:
         return
     res = {}
@@ -413,7 +424,9 @@ def conform(cand: Candidate, spec: MotionSpec, poses: dict[str, Any]) -> Candida
                     root=root, meta={**cand.meta, "conform": how, "src_frames": src,
                                      "src_window": [round(start, 3), round(start + length, 3)]})
     remap_planted(out.meta, lambda f: (f - start) * (n - 1) / max(1e-6, length), n)
-    flips = smooth_flips(out) if opt.get("smooth_flips", True) else {}
+    from animgen.tools.protect import locked
+
+    flips = smooth_flips(out, locked=locked(out)) if opt.get("smooth_flips", True) else {}
     if flips:
         out.meta["smoothed_flips"] = flips
         out.meta["conform"] += f"，抹平单帧跳变 {sum(len(v) for v in flips.values())} 处（{'、'.join(flips)}）"

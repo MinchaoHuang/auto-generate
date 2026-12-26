@@ -96,7 +96,13 @@ def _loop_checks(cand: Candidate, spec: MotionSpec, th: dict[str, Any], metrics:
         out.append(Issue("loop_seam", [0, last],
                          f"找到的周期首尾差 {math.degrees(lp['match_pose_rad']):.1f}°（源帧 {lp['window']}），摊开后整段会漂"))
     jt = th.get("loop_seam_jerk_deg", 6.0)
-    if metrics["loop_seam_extra_deg"] > jt:
+    if lp.get("seam_ref") == "self":  # 动作程序没有原动作可比，参照是循环自己的其余部分：左右不对称的步子能到 12，先提醒，明显急转才拦
+        if metrics["loop_seam_extra_deg"] > jt:
+            hard = metrics["loop_seam_extra_deg"] > th.get("loop_self_seam_deg", 18.0)
+            out.append(Issue("loop_seam", [last - 1, last],
+                             f"接缝处 {lp['seam_worst_joint']} 比这个循环其余部分多出 {metrics['loop_seam_extra_deg']:.1f}°/帧² 的角加速度，"
+                             f"接回第 0 帧时会{'急转' if hard else '抽一下'}：让最后几帧的值慢慢走回第 0 帧", "error" if hard else "warn"))
+    elif metrics["loop_seam_extra_deg"] > jt:
         out.append(Issue("loop_seam", [0, min(3, last)],
                          f"接缝处 {lp.get('seam_worst_joint', '')} 比原动作多出 {metrics['loop_seam_extra_deg']:.1f}°/帧² 的角加速度，"
                          f"循环时会抽一下"))
@@ -237,6 +243,15 @@ def hard_check(cand: Candidate, spec: MotionSpec, th: dict[str, Any], library_di
         worst_flip = (over[1], over[2], over[3])
         issues.append(Issue("joint_flip", [worst_flip[2] - 1, worst_flip[2]],
                             f"{worst_flip[1]} 单帧转了 {math.degrees(worst_flip[0]):.0f}°"))
+
+    from animgen.tools.protect import broken
+
+    for k in broken(cand):
+        fr = [k["frames"][0], k["frames"][-1]]
+        what = "双臂没有交叉（手没越过身体中线）" if k["part"] == "hands_cross" else f"离写的位置最远 {k['off']} stud（第 {k['at']} 帧，容差 {k['tol']}）"
+        issues.append(Issue("keep", fr, f"标了要保住的 {k['part']}{'（' + k['why'] + '）' if k['why'] else ''}有 {len(k['frames'])} 帧没保住：{what}"))
+    for s, (deep, f) in (cand.meta.get("keep_depth") or {}).items():
+        issues.append(Issue("keep", [f, f], f"{s} 手的位置按 keep 保住了，但手臂还压进身体 {deep} stud：把目标往外挪，或放宽 keep", "warn"))
 
     if spec.loop:
         issues += _loop_checks(cand, spec, th, metrics)

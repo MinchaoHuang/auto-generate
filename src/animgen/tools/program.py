@@ -20,7 +20,10 @@
 [{"track","axis","at","amp","hz","decay"}]；life 呼吸和微小晃动的强度；drag 手腕拖后的强度；loop 首尾相接。
 循环：frames 是一圈加 1（最后一帧等于第 0 帧），关键帧写在 0 到 frames−2；走跑另写 speed（stud/s），脚着地时按这个速度往后退。
 allow：手可以压进躯干多深（stud），捂肚子这类贴身动作写大一点，默认 0.12。
-hit：命中帧（打直、砸到、蹬到头那一帧）。评审的出手逐帧图和特效挂点按它找出招的手或脚。
+hit：命中帧（打直、砸到、蹬到头那一帧）。评审的出手逐帧图和特效挂点按它找出招的手或脚；这一帧的姿势后处理不许改。
+keep：必须保住的帧和部位 [{"part": "foot_r", "frames": 35, "tol": 0.1, "why": "蹬到"}, {"part": "hands_cross", "frames": [12, 21]}]。
+  part 是 hand_l/hand_r/foot_l/foot_r（离写的位置不超过 tol stud），或 hands_cross（两只手都越过身体中线）。
+  避穿和平滑会绕开它们，绕不开就报冲突（硬指标 keep），不会悄悄改掉。只标真正要紧的，不要整段全标。
 """
 
 from __future__ import annotations
@@ -427,8 +430,24 @@ def _hands(prog, tr, worlds, fps: int, loop: bool, n: int) -> None:
 
 # ---------------------------------------------------------------- 检查和收尾
 SIZE = {"pelvis": 3, "hips": 3, "chest": 3, "head": 3, "foot": 5, "hand": 3, "elbow": 3, "knee": 3, "palm": 3}
-FIELDS = {"name", "fps", "frames", "loop", "tracks", "line", "follow", "shake", "life", "drag", "smooth", "elbow_smooth", "speed", "allow", "hit", "note"}
+FIELDS = {"name", "fps", "frames", "loop", "tracks", "line", "follow", "shake", "life", "drag", "smooth", "elbow_smooth", "speed", "allow", "hit", "keep", "note"}
+TRACKS = ("pelvis", *ROT, *(f"{limb}_{k}" for limb in ("foot", "hand", "elbow", "knee", "palm") for k in "lr"))
+KEEP_PARTS = ("hand_l", "hand_r", "foot_l", "foot_r", "hands_cross")
 MAX_FRAMES = 300
+FPS = (10, 60)
+
+
+def _int(x: Any) -> bool:
+    return isinstance(x, int) and not isinstance(x, bool)
+
+
+def _near(name: Any, options: Any) -> str:
+    """写错的名字最像哪个。"""
+    import difflib
+
+    stem = str(name).rsplit("_", 1)[0]
+    hit = [stem] if stem in options else difflib.get_close_matches(str(name), list(options), 1, 0.5)
+    return f"，是不是 {hit[0]!r}？" if hit else ""
 
 
 def _num(x: Any) -> bool:
@@ -437,18 +456,22 @@ def _num(x: Any) -> bool:
 
 def validate(prog: dict[str, Any]) -> list[str]:
     """写法有没有问题，返回能直接照着改的句子。空列表 = 可以编译。"""
-    out = [f"不认识的字段 {k!r}，可用：{'、'.join(sorted(FIELDS))}" for k in prog if k not in FIELDS]
-    n, tr = prog.get("frames"), prog.get("tracks")
-    if not isinstance(n, int) or not 2 <= n <= MAX_FRAMES:
+    out = [f"不认识的字段 {k!r}{_near(k, FIELDS)} 可用：{'、'.join(sorted(FIELDS))}" for k in prog if k not in FIELDS]
+    n, tr, fps = prog.get("frames"), prog.get("tracks"), prog.get("fps", 30)
+    if not _int(fps) or not FPS[0] <= fps <= FPS[1]:
+        out.append(f"fps 要是 {FPS[0]} 到 {FPS[1]} 的整数，现在是 {fps!r}")
+    if not isinstance(prog.get("loop", False), bool):
+        out.append(f"loop 要是 true 或 false，现在是 {prog['loop']!r}")
+    if not _int(n) or not 2 <= n <= MAX_FRAMES:
         return [*out, f"frames 要是 2 到 {MAX_FRAMES} 的整数，现在是 {n!r}"]
     if not isinstance(tr, dict) or not tr:
         return [*out, "tracks 要是非空的 {轨道名: 关键帧列表}"]
     last = n - 2 if prog.get("loop") else n - 1
     for name, keys in tr.items():
-        size = SIZE.get(name.split("_")[0]) if name in (*ROT, "pelvis") or name[-2:] in ("_l", "_r") else None
-        if size is None:
-            out.append(f"不认识的轨道 {name!r}")
+        if name not in TRACKS:
+            out.append(f"不认识的轨道 {name!r}{_near(name, TRACKS)} 可用：{'、'.join(TRACKS)}")
             continue
+        size = SIZE[name.split("_")[0]]
         if not isinstance(keys, list) or not keys:
             out.append(f"{name} 要至少有一个关键帧")
             continue
@@ -470,23 +493,40 @@ def validate(prog: dict[str, Any]) -> list[str]:
                 out.append(f"{name} 第 {t} 帧要 {size} 个数，现在是 {v!r}")
             if len(k) == 3 and k[2] is not None and k[2] not in EASE:
                 out.append(f"{name} 第 {t} 帧的缓动 {k[2]!r} 只能是 {'、'.join(EASE)}")
+    for name, kind in (("follow", dict), ("shake", list), ("line", list), ("keep", list)):
+        if prog.get(name) is not None and not isinstance(prog[name], kind):
+            return [*out, f"{name} 要写成{'{...}' if kind is dict else '[...]'}，现在是 {prog[name]!r}"]
     for k, v in (prog.get("follow") or {}).items():
         if k not in ("pelvis", *ROT) or not isinstance(v, list) or len(v) != 2 or not all(_num(x) and x > 0 for x in v):
             out.append(f"follow 的 {k!r} 要写成 pelvis/hips/chest/head: [频率Hz, 阻尼]，都大于 0")
     for x in prog.get("shake") or []:
         if not isinstance(x, dict) or {"track", "axis", "at", "amp", "hz", "decay"} - set(x):
             out.append("shake 每项要有 track、axis、at、amp、hz、decay")
+        elif not all(_num(x[k]) for k in ("axis", "at", "amp", "hz", "decay")):
+            out.append(f"shake {x!r}：除了 track 都要是数")
         elif x["track"] not in ("pelvis", *ROT) or x["axis"] not in (0, 1, 2) or x["decay"] <= 0 or not 0 <= x["at"] < n:
             out.append(f"shake {x!r}：track 是 pelvis/hips/chest/head，axis 是 0/1/2，decay 大于 0，at 在动作里")
     for x in prog.get("line") or []:
-        if not isinstance(x, list) or len(x) != 2 or not all(_num(y) for y in x) or x[0] > x[1]:
-            out.append(f"line 的 {x!r} 要写成 [起, 止]")
+        if not isinstance(x, list) or len(x) != 2 or not all(_num(y) for y in x) or not 0 <= x[0] <= x[1] <= n - 1:
+            out.append(f"line 的 {x!r} 要写成 [起, 止]，在 0 到 {n - 1} 里")
     life = prog.get("life", 1.0)
     if not _num(life) and not (isinstance(life, list) and life and all(isinstance(x, list) and len(x) == 2 and all(map(_num, x)) for x in life)):
         out.append("life 要是数字，或 [[帧, 强度], ...]")
     hit = prog.get("hit")
-    if hit is not None and (not isinstance(hit, int) or not 0 < hit < n):
+    if hit is not None and (not _int(hit) or not 0 < hit < n):
         out.append(f"hit 要是命中那一帧（1 到 {n - 1} 的整数），现在是 {hit!r}")
+    for x in prog.get("keep") or []:
+        if not isinstance(x, dict) or x.get("part") not in KEEP_PARTS or set(x) - {"part", "frames", "tol", "why"}:
+            out.append(f"keep 的 {x!r} 要写成 {{\"part\", \"frames\", \"tol\"?, \"why\"?}}，part 是 {'、'.join(KEEP_PARTS)}")
+            continue
+        fr = x.get("frames")
+        ab = [fr, fr] if _int(fr) else fr
+        if not isinstance(ab, list) or len(ab) != 2 or not all(map(_int, ab)) or not 0 <= ab[0] <= ab[1] <= last:
+            out.append(f"keep {x['part']} 的 frames 要是帧号或 [起, 止]，在 0 到 {last} 里，现在是 {fr!r}")
+        if "tol" in x and (not _num(x["tol"]) or not 0.02 <= x["tol"] <= 0.5):
+            out.append(f"keep {x['part']} 的 tol 要在 0.02 到 0.5 stud 之间，现在是 {x['tol']!r}")
+        if not isinstance(x.get("why", ""), str):
+            out.append(f"keep {x['part']} 的 why 要是一句话")
     for k in ("drag", "smooth", "elbow_smooth", "speed", "allow"):
         if k in prog and (not _num(prog[k]) or prog[k] < 0):
             out.append(f"{k} 要是不小于 0 的数")
@@ -507,37 +547,123 @@ def _planted(prog: dict[str, Any], n: int) -> dict[str, str]:
     return out
 
 
-def build(prog: dict[str, Any], cid: str) -> Candidate:
-    """编译 + 收尾：手臂不压进身体，抹掉单帧跳变，循环补上周期信息。硬指标、截帧、返工都用这个结果。"""
+def ref_at(prog: dict[str, Any], track: str, f: float) -> str:
+    """手这条轨道在第 f 帧用的参考系（上一个关键帧写的）。脚都是世界坐标。"""
+    if not track.startswith("hand"):
+        return "w"
+    rows = sorted(prog["tracks"].get(track) or [], key=lambda k: k[0])
+    v = next((k[1] for k in reversed(rows) if k[0] <= f), rows[0][1] if rows else [])
+    return v[3] if len(v) > 3 else "c"
+
+
+def authored(prog: dict[str, Any], track: str) -> dict[int, list[float]]:
+    """整数帧的关键帧 → 作者写的手或脚中心 [左, 上, 前]（各自的参考系）。"""
+    return {int(k[0]): _w(foot_part(k[1])[1]) if track.startswith("foot") else [float(x) for x in k[1][:3]]
+            for k in prog["tracks"].get(track) or [] if int(k[0]) == k[0]}
+
+
+def _keep_rows(prog: dict[str, Any], c: Candidate) -> list[dict[str, Any]]:
+    """keep → meta["keep"]：带上逐帧目标。关键帧用作者写的位置，中间帧用初始编译的位置。"""
+    from . import protect
+
+    rows = []
+    for k in prog.get("keep") or []:
+        a, b = protect.frames_of(k["frames"])
+        row = {"part": k["part"], "frames": [a, b], "why": k.get("why", ""), "ref": "c"}
+        if k["part"] != "hands_cross":
+            ref, at = ref_at(prog, k["part"], a), authored(prog, k["part"])
+            same = all(ref_at(prog, k["part"], f) == ref for f in range(a, b + 1))
+            ref = ref if same else "c"
+            row.update(ref=ref, tol=float(k.get("tol", 0.1)),
+                       goal=[[round(x, 4) for x in (at[f] if same and f in at else protect.where(mo.fk_frame(c, f), k["part"], ref))] for f in range(a, b + 1)])
+        rows.append(row)
+    return rows
+
+
+CROSS_BOX = (0.15, 0.25, 0.25, 0.6)  # 双臂交叉时手能挪多少：横向、上下、往后、往前（前后挪不影响看得出交叉）
+
+
+def _hand_boxes(c: Candidate) -> dict[str, dict[int, list[list[float]]]]:
+    """meta["keep"] 里和手有关的 → arm_clear 要的 {手: {帧: 胸坐标里各轴能挪的 [最小, 最大]}}。"""
+    from . import protect
+
+    out: dict[str, dict[int, list[list[float]]]] = {}
+    for k in sorted(c.meta.get("keep") or [], key=lambda k: k["part"] != "hands_cross"):  # 写了具体位置的更严，后写覆盖
+        a, b = k["frames"]
+        for f in range(a, b + 1):
+            parts = mo.fk_frame(c, f)
+            if k["part"] == "hands_cross":
+                side_, up, back, fwd = CROSS_BOX
+                for s, sg in (("Left", 1), ("Right", -1)):
+                    x = protect.where(parts, f"hand_{s[0].lower()}", "c")[0] * sg  # 负的是越过中线
+                    room = max(0.0, min(side_, -x - 0.06))
+                    out.setdefault(s, {})[f] = [sorted([-side_ * sg, room * sg]), [-up, up], [-back, fwd]]
+            elif k["part"].startswith("hand"):
+                now, want = protect.where(parts, k["part"], k["ref"]), k["goal"][f - a]
+                base = {"c": "UpperTorso", "h": "Head", "p": "LowerTorso"}.get(k["ref"])
+                d = _w(mx.sub(want, now))
+                d = _w(mx.mv(mx.tr(parts["UpperTorso"][0]), mx.mv(parts[base][0], d) if base else d))
+                h = 0.55 * k["tol"]
+                d = [max(-0.5, min(0.5, x)) for x in d]
+                out.setdefault(protect.SIDE[k["part"][-1]], {})[f] = [[x - h, x + h] for x in d]
+    return out
+
+
+def arm_allow(prog: dict[str, Any]) -> dict[str, float]:
     from . import arm_clear
+
+    return {**arm_clear.ALLOW, "UpperTorso": prog.get("allow", 0.12), "Head": 0.08}
+
+
+def build(prog: dict[str, Any], cid: str, trace: list[tuple[str, Candidate]] | None = None) -> Candidate:
+    """编译 + 收尾：手臂不压进身体，抹掉单帧跳变，循环补上周期信息。硬指标、截帧、返工都用这个结果。
+    命中帧和 keep 的帧不许被收尾改掉。trace：给个空列表就依次放进 (阶段名, 当时的动作)，见 tools/stages.py。"""
+    import copy
+
+    from . import arm_clear, protect
+
+    def mark(stage: str) -> None:
+        if trace is not None:
+            trace.append((stage, copy.deepcopy(c)))
 
     bad = validate(prog)
     if bad:
         raise ValueError(f"{cid} 的动作程序写法有问题：" + "；".join(bad))
     c = compile_program(prog, cid)
     loop = bool(prog.get("loop"))
-    done = arm_clear.clear_arms(c, cyclic=loop, allow={**arm_clear.ALLOW, "UpperTorso": prog.get("allow", 0.12), "Head": 0.08})
+    if prog.get("hit") is not None:
+        c.meta["strike_at"] = prog["hit"]  # 评审的出手逐帧图、力度卡和特效都按它找命中的手或脚
+    if prog.get("keep"):
+        c.meta["keep"] = _keep_rows(prog, c)
+    mark("编译")
+    allow = arm_allow(prog)
+    boxes = _hand_boxes(c)
+    done = arm_clear.clear_arms(c, cyclic=loop, allow=allow, keep=boxes)
     if done:
         c.meta["cleared_arms"] = done
-    flips = mo.smooth_flips(c)
+    mark("避穿")
+    flips = mo.smooth_flips(c, locked=protect.locked(c))
     if flips:
         c.meta["smoothed_flips"] = flips
+    mark("平滑")
+    left = {s: max(((round(arm_clear.excess(mo.fk_frame(c, f), s, None, allow), 2), f) for f in fs), default=(0, 0)) for s, fs in boxes.items()}
+    left = {s: list(x) for s, x in left.items() if x[0] > 0.06}
+    if left:
+        c.meta["keep_depth"] = left  # 手保住了，但手臂还压进身体：{手: [多深, 最深在哪帧]}
     c.foot_pos = mo.compute_feet(c)
     on = _planted(prog, c.frames)
     if loop:
-        from .loop import contact_steps
+        from .loop import contact_steps, self_seam
 
         per, sp = c.frames - 1, float(prog.get("speed", 0.0))
         c.meta["loop"] = {"period_s": round(per / c.fps, 3), "period_frames": per, "speed": sp, "heading_deg": 0.0, "in_place": True,
                           "drift": [0.0, round(-sp * per / c.fps, 4)], "window": [0, per], "match_pose_rad": 0.0,
-                          "seam_extra_deg": 0.0, "seam_worst_joint": ""}
+                          **self_seam(c)}
         if sp > 0.5:
             cs = {k: v[:per] for k, v in on.items()}
             c.meta["loop"].update(contacts=cs, footsteps=contact_steps(cs))
     else:
         c.meta["planted"] = {k: mo.true_spans([x == "1" for x in v]) for k, v in on.items()}
-    if prog.get("hit") is not None:
-        c.meta["strike_at"] = prog["hit"]  # 评审的出手逐帧图、力度卡和特效都按它找命中的手或脚
     c.meta["program_src"] = prog
     c.meta["conform"] = "动作程序，按写好的帧数直接算出"
     return c

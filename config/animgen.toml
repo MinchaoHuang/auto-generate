@@ -50,6 +50,7 @@ pose_match_tol = 0.15       # 起止姿势与 pose_ref 的平均关节角差（�
 foot_slide_tol = 0.05       # 接触帧内脚的水平位移（stud/帧）
 loop_seam_tol = 0.10        # 循环：找到的周期首尾平均关节角差（弧度）
 loop_seam_jerk_deg = 6.0    # 循环：接缝处比原动作多出的角加速度（°/帧²）
+loop_self_seam_deg = 18.0    # 同上，动作程序没有原动作，和循环自己的其余部分比：超过 loop_seam_jerk_deg 提醒，超过这个算错
 loop_foot_slide_tol = 0.2   # 原地走跑循环：按自然速度推着走时，一个站立段里脚在世界里滑了多少 stud 算脚滑
 loop_heading_deg = 20       # 原地移动循环：移动方向偏离正前方多少度算斜着走（warn）
 loop_min_motion_deg = 3.0   # 循环：周期里动得最多的关节转不到这么多度就算定住了（warn，主要防待机像雕像）

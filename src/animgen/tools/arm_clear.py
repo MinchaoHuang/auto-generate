@@ -3,6 +3,9 @@
 生成模型的骨架比 R15 方块身体细，照搬过来手臂常常穿进头或胸口（盲评里最常见的扣分点）。每帧单独找最小的转动：
 优先不转、举过肩的手不往下压（蓄力时本来就要举高）、和上一帧接近；全部帧解完再平滑，平滑后又碰到的帧重解。
 只改上臂一个关节，手肘和手腕的弯法不变。实在躲不开的帧停在压得最浅的位置，留给评审。
+
+作者标了 keep 的帧换一种躲法（hold_arms）：手留在容差里，只绕“肩—手”轴转肘、把手稍微挪一点；还躲不开就保住手的位置，
+由 program.build 报出冲突。前后几帧渐渐过渡回上面那种躲法。
 """
 
 from __future__ import annotations
@@ -78,6 +81,135 @@ def excess(parts: dict[str, Any], side: str, turn: V3 | None = None, allow: dict
     return sum(max(0.0, v - allow[k]) for k, v in arm_depth(parts, side, turn, -9.0 if min(allow.values()) < 0 else 0.0).items())
 
 
+# ---------------------------------------------------------------- 手不动的躲法：转肘、微挪
+def move_arm(parts: dict[str, Any], side: str, swivel: float, shift: V3) -> dict[str, tuple[mx.M3, V3]]:
+    """手中心挪 shift（世界坐标），再绕“肩—手”轴转 swivel 度，返回新的三节手臂。手离肩的远近变了就改肘的弯度。"""
+    names = [f"{side}{x}" for x in ("UpperArm", "LowerArm", "Hand")]
+    off = [r15.JOINT_OFFSETS[n] for n in names]
+    Ru, Rl, Rh = (parts[n][0] for n in names)
+    E, W = mx.mul(mx.tr(Ru), Rl), mx.mul(mx.tr(Rl), Rh)
+    sh = shoulder(parts, side)
+
+    def chain(Ra: mx.M3, bend: float) -> list[tuple[mx.M3, V3]]:
+        out, at = [], sh
+        R = Ra
+        for i, (c0, c1) in enumerate(off):
+            if i:
+                at = [p + v for p, v in zip(out[-1][1], mx.mv(R, c0))]
+                R = mx.mul(R, mx.mul(mx.angles_to_m(bend, 0, 0), E) if i == 1 else W)
+            out.append((R, [p - v for p, v in zip(at, mx.mv(R, c1))]))
+        return out
+
+    goal = [h + s - o for h, s, o in zip(parts[names[2]][1], shift, sh)]
+    want = max(0.3, math.sqrt(mx.dot(goal, goal)))
+    reach = lambda b: math.dist(chain(Ru, b)[2][1], sh)  # noqa: E731
+    bend = 0.0
+    if any(abs(x) > 1e-6 for x in shift):
+        for _ in range(12):  # 手离肩多远随弯度单调变化，牛顿几步就到
+            now = reach(bend)
+            slope = (reach(bend + 1e-3) - now) / 1e-3
+            if abs(now - want) < 1e-4 or abs(slope) < 1e-3:
+                break
+            bend += max(-0.3, min(0.3, (want - now) / slope))
+    hand = mx.sub(chain(Ru, bend)[2][1], sh)
+    u, v = mx.norm(hand), mx.norm(goal)
+    ax = mx.cross(u, v)
+    s = math.sqrt(mx.dot(ax, ax))
+    aim = _turn([math.degrees(math.atan2(s, mx.dot(u, v))) * x / s for x in ax]) if s > 1e-9 else mo.I3
+    new = chain(mx.mul(_turn([swivel * x for x in v]), mx.mul(aim, Ru)), bend)
+    return dict(zip(names, new))
+
+
+def hold_box(parts: dict[str, Any], side: str, box: list[list[float]], near: list[float], allow: dict[str, float],
+             other: list[tuple[str, tuple[mx.M3, V3]]] | None = None) -> list[float]:
+    """[转肘度数, 左, 上, 前]（胸坐标）：手在 box（各轴 [最小, 最大] 偏移）里，让手臂压进身体最浅、改动最小。
+    other：另一只手臂的部件，也不要互相压进去。"""
+    Rc = parts["UpperTorso"][0]
+
+    def cost(x: list[float]) -> float:
+        arm = move_arm(parts, side, x[0], mx.mv(Rc, [-x[1], x[2], -x[3]]))
+        return (400 * excess({**parts, **arm}, side, None, allow) + (120 * max(0.0, arms_depth(arm, other) - ARMS_ALLOW) if other else 0.0)
+                + 0.25 * abs(x[0]) + 40 * math.dist(x[1:], [0, 0, 0]) + 0.1 * abs(x[0] - near[0]) + 15 * math.dist(x[1:], near[1:]))
+
+    best, low = [0.0] * 4, 9e9
+    for x in ([0.0] * 4, list(near), [30.0, 0, 0, 0], [-30.0, 0, 0, 0], [0.0, 0, 0, box[2][1]]):
+        c = cost(x)
+        if c < low:
+            best, low = list(x), c
+    for step in (20.0, 10.0, 5.0, 2.0):
+        for _ in range(6):
+            hit = False
+            for i in range(4):
+                for sgn in (1, -1):
+                    x = list(best)
+                    x[i] += sgn * (step if i == 0 else step / 80)
+                    x[i] = max(-80.0, min(80.0, x[i])) if i == 0 else max(box[i - 1][0], min(box[i - 1][1], x[i]))
+                    c = cost(x)
+                    if c < low - 1e-6:
+                        best, low, hit = x, c, True
+            if not hit:
+                break
+    return best
+
+
+ARMS_ALLOW = 0.25  # R15 方块手臂粗 1 stud，双臂交叉时难免咬进去一点；真人体型的手臂细得多
+
+
+def arms_depth(a: dict[str, tuple[mx.M3, V3]], b: list[tuple[str, tuple[mx.M3, V3]]]) -> float:
+    """手臂 a 的手和前臂压进另一只手臂 b 多深（stud）。"""
+    deep = 0.0
+    for na, (Ra, pa) in a.items():
+        if na.endswith("UpperArm"):
+            continue
+        for nb, (Rb, pb) in b:
+            half = [x / 2 for x in r15.PART_SIZES[nb]]
+            rel, R = mx.mv(mx.tr(Rb), mx.sub(pa, pb)), mx.mul(mx.tr(Rb), Ra)
+            for q in _surface(na):
+                v = mx.mv(R, q)
+                deep = max(deep, min(half[i] - abs(rel[i] + v[i]) for i in range(3)))
+    return deep
+
+
+def hold_arms(cand: Candidate, keep: dict[str, dict[int, list[list[float]]]], cyclic: bool, allow: dict[str, float], ease: int = 4) -> None:
+    """keep：{手: {帧: box}}。这些帧用 hold_box 躲，前后 ease 帧渐入渐出。原地修改手臂三节的旋转。"""
+    n = cand.frames - 1 if cyclic else cand.frames
+    for s in SIDES:
+        want = keep.get(s) or {}
+        if not want:
+            continue
+        found: dict[int, list[float]] = {}
+        near = [0.0] * 4
+        for f in sorted(want):
+            parts = mo.fk_frame(cand, f)
+            o = "Right" if s == "Left" else "Left"
+            other = [(o + x, parts[o + x]) for x in ("LowerArm", "Hand")] if f in (keep.get(o) or {}) else None
+            found[f] = near = hold_box(parts, s, want[f], near, allow, other)
+        soft = {}
+        for f in found:  # 逐帧解会抖，段内平滑
+            ks = [(3 - abs(d), found[f + d]) for d in range(-2, 3) if f + d in found]
+            soft[f] = [sum(k * x[i] for k, x in ks) / sum(k for k, _ in ks) for i in range(4)]
+        for f in range(n):
+            d, g = min((min(abs(f - g), n - abs(f - g)) if cyclic else abs(f - g), g) for g in soft)
+            w = 1.0 if d == 0 else _ramp(1 - d / (ease + 1))
+            x = [w * v for v in soft[g]]
+            if d > ease or (abs(x[0]) < 0.05 and max(map(abs, x[1:])) < 1e-4):
+                continue
+            parts = mo.fk_frame(cand, f)
+            arm = move_arm(parts, s, x[0], mx.mv(parts["UpperTorso"][0], [-x[1], x[2], -x[3]]))
+            R = parts["UpperTorso"][0]
+            for name in (f"{s}UpperArm", f"{s}LowerArm", f"{s}Hand"):
+                cand.rotations[name][f] = [round(v, 5) for v in mx.euler_xyz(mx.mul(mx.tr(R), arm[name][0]))]
+                R = arm[name][0]
+        if cyclic:
+            for name in (f"{s}UpperArm", f"{s}LowerArm", f"{s}Hand"):
+                cand.rotations[name][n] = list(cand.rotations[name][0])
+
+
+def _ramp(x: float) -> float:
+    x = max(0.0, min(1.0, x))
+    return x * x * (3 - 2 * x)
+
+
 def _solve(parts: dict[str, Any], side: str, near: V3, allow: dict[str, float] = ALLOW) -> V3:
     """一帧的最小转动。near：上一帧的结果，既是起点也是希望接近的值。"""
     arm = mx.sub(parts[f"{side}Hand"][1], shoulder(parts, side))
@@ -102,9 +234,11 @@ def _solve(parts: dict[str, Any], side: str, near: V3, allow: dict[str, float] =
 
 
 def clear_arms(cand: Candidate, cyclic: bool = False, ease: int = 5,
-               allow: dict[str, float] = ALLOW) -> dict[str, dict[str, Any]]:
-    """原地修改。返回 {手: {frames: 压进去的帧数, max_turn: 最多转多少度, left: 还剩多深}}。"""
+               allow: dict[str, float] = ALLOW, keep: dict[str, dict[int, list[list[float]]]] | None = None) -> dict[str, dict[str, Any]]:
+    """原地修改。keep：{手: {帧: 手能挪的范围}}，这些帧交给 hold_arms，不转上臂。返回 {手: {frames: 压进去的帧数, max_turn: 最多转多少度, left: 还剩多深}}。"""
     n = cand.frames - 1 if cyclic else cand.frames  # 循环的最后一帧就是第 0 帧
+    if keep:
+        hold_arms(cand, keep, cyclic, allow)
     fk = [mo.fk_frame(cand, f) for f in range(n)]
     out: dict[str, dict[str, Any]] = {}
     zero = [0.0, 0.0, 0.0]
@@ -118,7 +252,9 @@ def clear_arms(cand: Candidate, cyclic: bool = False, ease: int = 5,
         return res
 
     for s in SIDES:
-        bad = [f for f in range(n) if excess(fk[f], s, None, allow) > 0]
+        held = set((keep or {}).get(s) or ())
+        free = [f for f in range(n) if f not in held]
+        bad = [f for f in free if excess(fk[f], s, None, allow) > 0]
         if not bad:
             continue
         turn: list[V3] = [list(zero) for _ in range(n)]
@@ -136,16 +272,18 @@ def clear_arms(cand: Candidate, cyclic: bool = False, ease: int = 5,
                     turn[f] = [turn[f0][i] * (1 - t) + turn[f1][i] * t for i in range(3)]
         for _ in range(3):
             soft = smooth(turn, ease)
-            again = [f for f in range(n) if excess(fk[f], s, soft[f], allow) > 0.02]
+            again = [f for f in free if excess(fk[f], s, soft[f], allow) > 0.02]
             turn = soft
             if not again:
                 break
             for f in again:
                 turn[f] = _solve(fk[f], s, soft[f], allow)
         # 逐帧补解会让手一抽一抽的（待机里单帧 5 stud/s）：在不明显压进去的前提下取最宽的平滑
-        worst = max(excess(fk[f], s, turn[f], allow) for f in range(n))
+        worst = max(excess(fk[f], s, turn[f], allow) for f in free)
         turn = next((t for w in (6, 4, 3, 2) for t in [smooth(turn, w)]
-                     if max(excess(fk[f], s, t[f], allow) for f in range(n)) <= max(0.06, worst + 0.02)), None) or smooth(turn, 1)
+                     if max(excess(fk[f], s, t[f], allow) for f in free) <= max(0.06, worst + 0.02)), None) or smooth(turn, 1)
+        if held:  # 越靠近保住的帧转得越少，到边上正好是 0
+            turn = [[_ramp(min(min(abs(f - g), n - abs(f - g)) if cyclic else abs(f - g) for g in held) / 5) * x for x in turn[f]] for f in range(n)]
         for f in range(n):
             if mx.dot(turn[f], turn[f]) < 0.01:
                 continue
@@ -154,5 +292,5 @@ def clear_arms(cand: Candidate, cyclic: bool = False, ease: int = 5,
         if cyclic:
             cand.rotations[f"{s}UpperArm"][n] = list(cand.rotations[f"{s}UpperArm"][0])
         out[s] = {"frames": len(isbad), "max_turn": round(max(math.sqrt(mx.dot(r, r)) for r in turn)),
-                  "left": round(max(excess(fk[f], s, turn[f], allow) for f in range(n)), 2)}
+                  "left": round(max(excess(fk[f], s, turn[f], allow) for f in free), 2)}
     return out

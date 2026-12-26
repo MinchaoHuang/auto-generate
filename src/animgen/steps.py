@@ -95,7 +95,7 @@ def program_check(cfg: Config, path: Path, only: list[int] | None = None, frames
                   render: bool = True) -> list[dict[str, Any]]:
     """作者自查动作程序：写法、硬指标、实测数据，加方块人图和真人体型图。path 是 spec，或返工时的单个程序文件。不需要 Studio。
     frames = [起, 止] 时只画这一段的每一帧（最多 cells 格）。"""
-    from animgen.tools import bodies, box_sheet, program
+    from animgen.tools import bodies, box_sheet, program, stages
     from animgen.tools.beats import curves
     from animgen.tools.generators import ProgramGenerator
 
@@ -118,7 +118,8 @@ def program_check(cfg: Config, path: Path, only: list[int] | None = None, frames
         res.append(row)
         if row["problems"]:
             continue
-        c = conform(program.build(prog, f"v{i}"), spec, poses)
+        trace: list = []
+        c = conform(program.build(prog, f"v{i}", trace), spec, poses)
         chk = hard_check(c, spec, cfg.hard_check, cfg.resolve("library_dir"))
         m = c.meta["program"]
         speed = {h: max(range(len(v)), key=v.__getitem__) for h, v in curves(c)["hand_speed"].items()}
@@ -127,6 +128,7 @@ def program_check(cfg: Config, path: Path, only: list[int] | None = None, frames
                    measured={"单帧最大转角_度": chk.metrics.get("max_joint_step_deg"), "骨盆自动放低_stud": [m["dropped"], f"第 {m['dropped_at']} 帧"],
                              "身体自动抬高_stud": m["lifted"], "手够不到目标_stud和帧": m["arm_short"], "腿够不到_stud": m["leg_short"],
                              "手速最快在第几帧": speed})
+        row["compile"] = stages.report(prog, c, trace)
         ks = box_sheet.sample_frames(c.frames, cells)
         if frames:
             a, b = max(0, frames[0]), min(c.frames - 1, frames[1])

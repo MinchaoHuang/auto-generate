@@ -291,6 +291,24 @@ def seam_jerk(cand: Candidate, src: Candidate | None = None, a: int | None = Non
     return out
 
 
+def self_seam(cand: Candidate) -> dict[str, Any]:
+    """没有原动作可比（动作程序）时的接缝检查：接缝那三帧的角加速度，减去同一关节（左右算同一个）在循环其余部分的最大值。
+    多出来的才算接缝带来的；落脚这类本来就有的急停，循环里别处也有，不会误报。按 30 fps 折算。"""
+    qs, L = _quats(cand), cand.frames - 1
+    if L < 6:
+        return {"seam_extra_deg": 0.0, "seam_worst_joint": "", "seam_ref": "self"}
+    k = (cand.fps / 30) ** 2
+    acc = {j: [k * _acc(q, (f - 1) % L, f, f + 1 if f + 1 < L else 0) for f in range(L)] for j, q in qs.items()}
+    extra, worst = 0.0, ""
+    for j, a in acc.items():
+        twin = j.replace("Left", "Right") if "Left" in j else j.replace("Right", "Left")
+        rest = max(max(acc[x][2:L - 1]) for x in {j, twin} if x in acc)
+        d = max(a[L - 1], a[0], a[1]) - rest
+        if d > extra:
+            extra, worst = d, j
+    return {"seam_extra_deg": round(extra, 2), "seam_worst_joint": worst, "seam_ref": "self"}
+
+
 def _plateau(ys: list[float], band: float = 0.04) -> float:
     """在较低的一半高度里，找落在 [h, h + band] 内的帧最多的 h（脚放平踩地时的高度）。"""
     lo = sorted(ys)[: max(1, len(ys) // 2)]
