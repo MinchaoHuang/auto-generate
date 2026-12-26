@@ -54,6 +54,9 @@ class EvidenceTest(unittest.TestCase):
         rows = E.marker_sync(markers, hits, 30)
         self.assertEqual([r["status"] for r in rows], ["ok", "missing", "duplicate", "early", "late"])
         self.assertIsNone(rows[1]["delta_ms"])
+        # Studio 的时间是单精度，正好晚 1 帧时读出来是 1.000002 帧
+        one = E.marker_sync(markers[:1], [{"marker": "on", "time": 11.000002 / 30}], 30)
+        self.assertEqual((one[0]["status"], one[0]["error_frames"]), ("ok", 1.0))
         self.assertEqual(rows[-2]["delta_ms"], -100)
         self.assertTrue(steps.validate_vfx_plan({"markers": markers*2}, 60, []))
 

@@ -28,6 +28,11 @@ function VfxRuntime.bind(track: AnimationTrack, character: Model, plan, aura, te
 		byMarker[e.marker] = byMarker[e.marker] or {}
 		table.insert(byMarker[e.marker], e)
 	end
+	if onFire then -- 没挂特效的标记（比如给音效或判定用的）也要能查触发时刻
+		for _, m in plan.markers or {} do
+			byMarker[m.name] = byMarker[m.name] or {}
+		end
+	end
 	local function fire(e)
 		local mod = templates[e.template]
 		if not mod then

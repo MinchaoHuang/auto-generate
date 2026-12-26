@@ -127,7 +127,7 @@ def marker_sync(markers: list[dict], fired: list[dict], fps: int) -> list[dict]:
         hits = [x["time"] for x in fired if x["marker"] == m["name"]]
         delta = hits[0] * fps - m["frame"] if hits else None
         state = "missing" if not hits else "duplicate" if len(hits) > 1 else (
-            "ok" if abs(delta) <= 1 + 1e-6 else "late" if delta > 0 else "early")
+            "ok" if abs(delta) <= 1 + 1e-3 else "late" if delta > 0 else "early")
         rows.append({"marker": m["name"], "frame": m["frame"], "fired_at_s": hits[0] if hits else None,
                      "count": len(hits), "status": state, "times_s": hits,
                      "error_frames": round(abs(delta), 2) if hits else None,
