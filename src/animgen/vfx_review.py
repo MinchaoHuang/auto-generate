@@ -131,6 +131,9 @@ def advance(cfg: Config, st: dict[str, Any]) -> tuple[str, dict[str, Any]]:
     if k >= MAX_ROUNDS:
         best = max(st["vfx_scores"], key=lambda x: x["score"])
         restore(out, best["round"])
+        shared = cfg.resolve("library_dir") / "vfx_plans" / f"{st['clip']}.json"
+        if shared.exists():  # 进 git 的那份也换回最高分的一版
+            shutil.copy(out / "vfx.json", shared)
         return "failed", {"score": best["score"], "round": best["round"]}
     lines = [f"# 改特效：{st['clip']}（第 {k} 轮 {score:.2f}，要到 {PASS}）", "",
              f"按 `.agents/skills/animgen-vfx/SKILL.md` 改 `{out / 'vfx.json'}` 的 layers，`candidate` 不变。",
