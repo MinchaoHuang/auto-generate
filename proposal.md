@@ -790,7 +790,7 @@ Dec 16, 2026 · @Max Huang · 最后更新 Dec 25, 2026
 
 **试跑暴露的问题**
 - 踢腿被当成出拳：出手逐帧图取在抬手那几帧，特效草稿挂到左手。这次审特效草稿时改挂右脚；工具已修，动作程序可写 `hit`（命中帧），评审图和特效按它找出招的脚。修完后没有重评正蹬。
-- 手贴身体的动作要多返工：自查图只有方块人，真人体型的手会落到别处。瘸腿走的作者从 Studio 截图反推手臂比例才按到腰上。下一步给自查图加真人比例。
+- 手贴身体的动作要多返工：自查图只有方块人，真人体型的手会落到别处。瘸腿走的作者从 Studio 截图反推手臂比例才按到腰上。已修（2026-12-25）：`animgen program check` 不开 Studio 就能画 Masculine 体型，并给出两种真人体型上手在躯干的位置。5 条试跑动作逐部件和 Studio 对照，最大差 0.001 stud；只套关节角的话，手最多差 0.9 stud。能不能真的少返工，还没有用新动作验证。
 - 哆嗦这类快速小动作，12 格联系表看不出来，两位评审都没法确认。数据里手确实在抖。
 
 ## 目标与范围
@@ -970,7 +970,7 @@ playtest 验证（2026-12-20，本人角色特写，火和水，0.25 倍慢放�
 | Agent 编排 | 运行本仓库的 agent 会话（Claude Code / Codex / Antigravity），按 skill 调用 `animgen` 命令；不调 API | 拆需求、写 spec、选路由、读诊断、决定修复方式、看图评审 | 批量生产时要有会话开着；Codex 和 Antigravity 还没实测 |
 | 生成器：基线 | Roblox `generate_animation`（[Studio MCP](https://create.roblox.com/docs/studio/mcp)） | 直接出 R15 动画，链路最短 | **2026-12-17 实测：Studio 0.751 的 MCP 和 Studio 内的 Assistant 都没有这个工具**，开放前不可用 |
 | 动作来源：MVP 第 1 步临时用 | Mixamo 现成动作库（Max 手动下载 FBX）→ Blender 读骨骼 → 换算成 R15 关节旋转 | 在 Kimodo 接好之前跑通整条流程；也可以长期作为检索来源 | 可以用在商业游戏里、不用署名（[Mixamo FAQ](https://helpx.adobe.com/creative-cloud/faq/mixamo-faq.html)）；不能再分发原始文件（[Adobe 社区，2022](https://community.adobe.com/t5/mixamo-discussions/mixamo-faq-licensing-royalties-ownership-eula-and-tos/td-p/13234775)，官方 FAQ 没写明），所以原始 FBX 和换算缓存只放本地、不进 git |
-| 动作来源：默认（2026-12-25） | agent 写动作程序，`tools/program.py` 编译成 R15 | 所有人形动作 | 自查图只有方块人，手贴身体的动作容易返工；走位长、地面翻滚还没试 |
+| 动作来源：默认（2026-12-25） | agent 写动作程序，`tools/program.py` 编译成 R15 | 所有人形动作 | 走位长、地面翻滚还没试 |
 | 生成器：精确约束（可切换） | [Kimodo](https://research.nvidia.com/labs/sil/projects/kimodo/docs)：文本 + 全身关键帧、末端位置、2D 路径 | 带指定姿势的动作（光环展示、命中帧、起止姿势） | **2026-12-19 已接通**；只用 SOMA 权重（NVIDIA Open Model License，可以商用，[HF](https://huggingface.co/nvidia/Kimodo-SOMA-RP-v1.2)）；文本编码器 Llama-3-8B 有标注义务，见 SETUP.md |
 | 生成器：移动和衔接 | [MotionBricks](https://xbpeng.github.io/projects/MotionBricks/index.html)：目标姿势和根轨迹驱动，实时生成 | idle、走、跑、转身、起停 | 代码和模型已公开，商用条款待核对 |
 | 生成器：文本理解 | [HY-Motion 1.0](https://github.com/Tencent-Hunyuan/HY-Motion-1.0)：十亿参数级，覆盖 200 多种动作 | 表情动作、庆祝、杂项 | 社区许可：月活超过 1 亿的平台不能免费商用（[CGWORLD](https://cgworld.jp/flashnews/01-202601-HY-Motion.html)） |

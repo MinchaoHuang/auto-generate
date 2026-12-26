@@ -51,6 +51,21 @@ class CompileTest(unittest.TestCase):
         for got, want in zip(d, (1.2, 1.2, -.6)):  # Roblox：x 右、-z 前
             self.assertAlmostEqual(got, want, delta=.12)
 
+    def test_real_bodies_match_studio(self):
+        """换到真人体型后的部件位置和 Studio 里按体型修好的动作一致（tests/data/studio_bodies.json 是从 Studio 读的）。"""
+        from animgen.tools import bodies
+        from animgen.tools.generators import ProgramGenerator
+
+        cfg = load_config(REPO_ROOT / "config/animgen.toml")
+        for clip, truth in json.loads((REPO_ROOT / "tests/data/studio_bodies.json").read_text()).items():
+            spec = MotionSpec.from_dict(json.loads((REPO_ROOT / f"library/specs/{clip}.json").read_text()))
+            c = mo.conform(program.build(ProgramGenerator.programs(spec)[0], "v0"), spec, steps.load_spec_poses(cfg, spec))
+            for body, frames in truth.items():
+                for f, parts in frames.items():
+                    got = bodies.fit(c, body, [int(f)])[0]
+                    for name, at in parts.items():
+                        self.assertLess(math.dist(got[name][1], at), 0.01, f"{clip} {body} 第 {f} 帧 {name}")
+
     def test_validate_names_the_problem(self):
         bad = {"frames": 30, "speeed": 1, "tracks": {"hand_r": [[0, [1, 2]], [40, [1, 2, 3], "zoom"]], "tail": [[0, [0]]]}}
         text = "；".join(program.validate(bad))

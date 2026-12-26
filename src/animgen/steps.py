@@ -90,9 +90,9 @@ def load_spec_poses(cfg: Config, spec: MotionSpec) -> dict[str, Any]:
 
 def program_check(cfg: Config, path: Path, only: list[int] | None = None, frames: list[int] | None = None, cells: int = 16,
                   render: bool = True) -> list[dict[str, Any]]:
-    """作者自查动作程序：写法、硬指标、实测数据，加方块人图。path 是 spec，或返工时的单个程序文件。不需要 Studio。
+    """作者自查动作程序：写法、硬指标、实测数据，加方块人图和真人体型图。path 是 spec，或返工时的单个程序文件。不需要 Studio。
     frames = [起, 止] 时只画这一段的每一帧（最多 cells 格）。"""
-    from animgen.tools import box_sheet, program
+    from animgen.tools import bodies, box_sheet, program
     from animgen.tools.beats import curves
     from animgen.tools.generators import ProgramGenerator
 
@@ -131,11 +131,17 @@ def program_check(cfg: Config, path: Path, only: list[int] | None = None, frames
         row["cells"] = ks
         d = dataclasses.replace(c, id=f"v{i}" + (f"_f{ks[0]}-{ks[-1]}" if frames else ""), frames=len(ks), root=[c.root[k] for k in ks],
                                 rotations={j: [t[k] for k in ks] for j, t in c.rotations.items()})
-        draw.append((row, d))
+        fits = {b: bodies.fit(c, b, ks) for b in bodies.NAMES}
+        place = {f"{b} {s}": [bodies.hand_place(p, b, s) for p in ps] for b, ps in fits.items() for s in bodies.SIDES}
+        # 整段都离身体远的手不用看
+        row["measured"]["手和躯干_每格_离表面/比腰高/在中心前方_stud"] = {
+            k: "  ".join("/".join(map(str, x)) for x in v) for k, v in place.items() if min(x[0] for x in v) < 0.4}
+        draw.append((row, d, dataclasses.replace(c, id=d.id), ks))
     if render and draw:
-        files = box_sheet.render([d for _, d in draw], out, cells)
-        for row, d in draw:
-            row["sheet"] = str(files[d.id])
+        files = box_sheet.render([d for _, d, _, _ in draw], out, cells)
+        real = box_sheet.render_bodies([c for *_, c, _ in draw], [k for *_, k in draw], ["Masculine"], out)
+        for (row, d, _, _), png in zip(draw, real):
+            row["sheet"], row["sheet_real_body"] = str(files[d.id]), str(png)
     return res
 
 

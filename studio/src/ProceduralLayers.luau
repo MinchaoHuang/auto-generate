@@ -359,7 +359,7 @@ end
 --   data.knees[side].rows[i] = { 膝盖离地, 权重 }
 --   data.back.rows[i] = { 躯干离地, 权重, 左脚, 右脚, 左手, 右手离地 }：躺着的帧按躯干贴地，手脚落到同样的离地高度
 --   data.strike = { side, start, rows[i] = { 手在正前方伸到多远（stud）, 权重 } }：够不到时骨盆前送、上身前倾、手臂伸直
--- 参考体型（Block）上映射是恒等的，不会改动原动作。
+-- 参考体型（Block）上映射是恒等的，不会改动原动作。rootFit、contactFit 有一份 Python 版在 src/animgen/tools/bodies.py，改这里要一起改。
 local REF_SIZE = { UpperTorso = Vector3.new(1.9432, 1.698, 1.004), Head = Vector3.new(1.159, 1.182, 1.1606) }
 local REF_HAND = Vector3.new(0.9843, 0.3158, 1.0283)
 
