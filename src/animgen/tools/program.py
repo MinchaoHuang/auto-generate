@@ -19,6 +19,8 @@
 其他：follow {"head": [频率Hz, 阻尼]} 让这条轨道带惯性（会轻微过冲再稳住，已补偿延迟）；shake 冲击后的衰减抖动
 [{"track","axis","at","amp","hz","decay"}]；life 呼吸和微小晃动的强度；drag 手腕拖后的强度；loop 首尾相接。
 循环：frames 是一圈加 1（最后一帧等于第 0 帧），关键帧写在 0 到 frames−2；走跑另写 speed（stud/s），脚着地时按这个速度往后退。
+air：腾空段 [[起跳帧, 落地帧, 重力?], ...]。起跳帧是最后踩地的一帧，落地帧是刚踩到的一帧；中间整个人的高度由重力算（默认 35 stud/s²，
+  写小一点更飘、写大一点更重），重心走抛物线。姿势照写，写的骨盆高度和离地高度只当草稿。跳多高由时长定：0.5 秒约 1.1 stud，0.7 秒约 2.1。
 allow：手可以压进躯干多深（stud），捂肚子这类贴身动作写大一点，默认 0.12。
 hit：命中帧（打直、砸到、蹬到头那一帧）。评审的出手逐帧图和特效挂点按它找出招的手或脚；这一帧的姿势后处理不许改。
 keep：必须保住的帧和部位 [{"part": "foot_r", "frames": 35, "tol": 0.1, "why": "蹬到"}, {"part": "hands_cross", "frames": [12, 21]}]。
@@ -33,6 +35,7 @@ from typing import Any
 
 from .. import r15
 from ..datatypes import Candidate
+from . import airborne
 from . import mixamo as mx
 from . import motion_ops as mo
 from . import pose_goal as pg
@@ -315,8 +318,27 @@ def compile_program(prog: dict[str, Any], cid: str = "prog") -> Candidate:
     c.meta["program"] = {"dropped": round(max(need), 2), "dropped_at": need.index(max(need)), "lifted": round(max(lift), 2),
                          "arm_short": {s: [round(max(w["_miss"][s] for w in worlds), 2), max(range(n), key=lambda f: worlds[f]["_miss"][s])] for s in pg.SIDES},
                          "leg_short": {s: round(max(w["_legmiss"][s] for w in worlds), 2) for s in pg.SIDES}}
+    if prog.get("air"):
+        _fly(c, prog["air"])
     c.foot_pos = mo.compute_feet(c)
     return c
+
+
+def _fly(c: Candidate, air: list[list[float]]) -> None:
+    """腾空段的高度改由重力算：姿势不变，整个人上下平移，让重心走抛物线。"""
+    fk = [mo.fk_frame(c, f) for f in range(c.frames)]
+    ys, total, rows = [airborne.com_y(p) for p in fk], [0.0] * c.frames, []
+    for a, b, *g in air:
+        dy = airborne.lift(ys, a, b, c.fps, *g)
+        cut = 0.0
+        for f in range(a + 1, b):
+            room = min(0.0, -airborne.lowest(fk[f]))  # 放低时最多放到贴地
+            cut = max(cut, room - dy[f])
+            total[f] = max(dy[f], room)
+            c.root[f][1] = round(c.root[f][1] + total[f], 5)
+        rows.append({"frames": [a, b], "moved": round(max(dy, key=abs), 2), "blocked": round(cut, 2)})
+    c.meta["air_lift"] = [round(x, 4) for x in total]
+    c.meta["program"]["air"] = rows
 
 
 def _hip(val, f: int, s: str, drop: float = 0.0) -> tuple[mx.M3, V3, V3]:
@@ -430,7 +452,7 @@ def _hands(prog, tr, worlds, fps: int, loop: bool, n: int) -> None:
 
 # ---------------------------------------------------------------- 检查和收尾
 SIZE = {"pelvis": 3, "hips": 3, "chest": 3, "head": 3, "foot": 5, "hand": 3, "elbow": 3, "knee": 3, "palm": 3}
-FIELDS = {"name", "fps", "frames", "loop", "tracks", "line", "follow", "shake", "life", "drag", "smooth", "elbow_smooth", "speed", "allow", "hit", "keep", "note"}
+FIELDS = {"name", "fps", "frames", "loop", "tracks", "line", "follow", "shake", "life", "drag", "smooth", "elbow_smooth", "speed", "allow", "air", "hit", "keep", "note"}
 TRACKS = ("pelvis", *ROT, *(f"{limb}_{k}" for limb in ("foot", "hand", "elbow", "knee", "palm") for k in "lr"))
 KEEP_PARTS = ("hand_l", "hand_r", "foot_l", "foot_r", "hands_cross")
 MAX_FRAMES = 300
@@ -493,7 +515,7 @@ def validate(prog: dict[str, Any]) -> list[str]:
                 out.append(f"{name} 第 {t} 帧要 {size} 个数，现在是 {v!r}")
             if len(k) == 3 and k[2] is not None and k[2] not in EASE:
                 out.append(f"{name} 第 {t} 帧的缓动 {k[2]!r} 只能是 {'、'.join(EASE)}")
-    for name, kind in (("follow", dict), ("shake", list), ("line", list), ("keep", list)):
+    for name, kind in (("follow", dict), ("shake", list), ("line", list), ("air", list), ("keep", list)):
         if prog.get(name) is not None and not isinstance(prog[name], kind):
             return [*out, f"{name} 要写成{'{...}' if kind is dict else '[...]'}，现在是 {prog[name]!r}"]
     for k, v in (prog.get("follow") or {}).items():
@@ -509,6 +531,18 @@ def validate(prog: dict[str, Any]) -> list[str]:
     for x in prog.get("line") or []:
         if not isinstance(x, list) or len(x) != 2 or not all(_num(y) for y in x) or not 0 <= x[0] <= x[1] <= n - 1:
             out.append(f"line 的 {x!r} 要写成 [起, 止]，在 0 到 {n - 1} 里")
+    if prog.get("air") and prog.get("loop"):
+        out.append("循环动作不能写 air")
+    end = -1
+    for x in prog.get("air") or []:
+        if not isinstance(x, list) or len(x) not in (2, 3) or not all(map(_int, x[:2])) or not 0 <= x[0] <= x[1] - 4 or x[1] > n - 1:
+            out.append(f"air 的 {x!r} 要写成 [起跳帧, 落地帧, 重力?]，帧号是 0 到 {n - 1} 的整数，至少隔 4 帧")
+        elif len(x) == 3 and (not _num(x[2]) or not 10 <= x[2] <= 100):
+            out.append(f"air 的重力要在 10 到 100 stud/s² 之间，现在是 {x[2]!r}")
+        elif x[0] < end:
+            out.append(f"air 的 {x!r} 和前一段重叠，或没有按先后写")
+        else:
+            end = x[1]
     life = prog.get("life", 1.0)
     if not _num(life) and not (isinstance(life, list) and life and all(isinstance(x, list) and len(x) == 2 and all(map(_num, x)) for x in life)):
         out.append("life 要是数字，或 [[帧, 强度], ...]")
@@ -556,6 +590,12 @@ def ref_at(prog: dict[str, Any], track: str, f: float) -> str:
     return v[3] if len(v) > 3 else "c"
 
 
+def lifted(c: Candidate, goal: V3, f: int, ref: str) -> V3:
+    """air 把整个人抬高或放低了多少，世界坐标的目标就跟着挪多少，不算没做到。"""
+    dy = c.meta.get("air_lift")
+    return [goal[0], goal[1] + dy[f], goal[2]] if dy and ref == "w" else goal
+
+
 def authored(prog: dict[str, Any], track: str) -> dict[int, list[float]]:
     """整数帧的关键帧 → 作者写的手或脚中心 [左, 上, 前]（各自的参考系）。"""
     return {int(k[0]): _w(foot_part(k[1])[1]) if track.startswith("foot") else [float(x) for x in k[1][:3]]
@@ -580,7 +620,7 @@ def _keep_rows(prog: dict[str, Any], c: Candidate) -> list[dict[str, Any]]:
             tol, goal, short = float(k.get("tol", 0.1)), [], (0.0, a)
             for f in range(a, b + 1):
                 now = protect.where(mo.fk_frame(c, f), k["part"], ref)
-                want = at[f] if same and f in at else now
+                want = lifted(c, at[f], f, ref) if same and f in at else now
                 miss = math.dist(want, now)
                 if tol < miss <= SHORT_OK:  # 手臂伸直了还差一点（拳打直时常见）：保住能到的位置，只提醒；差得多才算没做到
                     short, want = max(short, (round(miss, 2), f)), now

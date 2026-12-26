@@ -113,12 +113,13 @@ local function strips(env, L, anchor, n)
 		table.insert(out, { strip(anchor, n, a, b, g, bright, z), w, o, off })
 	end
 	-- 一层比一层窄、往外沿靠，每层只加一点点，叠起来就是平滑的渐变，看不出色带
-	local layers = if env.quality >= 0.5 then 10 else 4
+	local rich = env.quality > 0.5 -- 触屏设备的画质最高就是 0.5，要落在省的这一档；改条数时同步 fx_program.py 的 BANDS
+	local layers = if rich then 10 else 4
 	for i = 1, layers do
 		local u = (i - 1) / (layers - 1)
 		add(1.8 - 1.5 * u, 1 - (1 - 0.9) ^ ((0.3 + 1.2 * u) / layers), 0.08 + 0.24 * u, 1)
 	end
-	local cores = if env.quality >= 0.5 then 6 else 2
+	local cores = if rich then 6 else 2
 	for i = 1, cores do -- 亮芯也化开，不然像一根灯管
 		local u = i / cores
 		add(0.55 - 0.45 * u, 0.12 + 0.5 * u * u, 0.4, 1 + u, true)

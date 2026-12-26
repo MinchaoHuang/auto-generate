@@ -29,6 +29,11 @@ DEFAULTS: dict[str, dict[str, Any]] = {
 NEEDS = {"bolt": ["to"], "shards": ["count", "size"], "particles": ["size", "life", "speed"]}
 VEC3 = {"dir", "accel", "fly_dir", "area_size"}
 MAX_PARTS, MAX_PARTICLES, MAX_SECONDS = 160, 220, 6.0
+# 光带（Beam）：arc、ribbon、bolt 各由几条带子叠成，每条带子又分好几段，每段一个 Beam。和 fx_layers.luau 的 strips、BUILD 对应
+BANDS = {"pc": 16, "phone": 6}
+SEGMENTS = {"ribbon": 16, "bolt": 12}
+QUALITY = {"pc": 1.0, "phone": 0.5}  # FxKit.quality：触屏最高 0.5
+PHONE_BEAMS = 400  # 手机上同时超过这么多光带就提醒。初定值，要在真机上测过帧率再改
 
 
 def _num(v: Any) -> bool:
@@ -156,6 +161,39 @@ def _cost(L: dict[str, Any]) -> tuple[int, int]:
     if L["kind"] == "particles" and _value(L.get("life"), 2):
         return 1, int((L.get("burst") or 0) + (L.get("rate") or 0) * min(L["dur"], L["life"][1]))
     return 1, 0
+
+
+def _beams(L: dict[str, Any], tier: str) -> int:
+    if L["kind"] == "arc":
+        n = min(24, max(8, math.ceil(L["span_max"] / 15)))
+        return n * (math.ceil(L["strands"] * (0.5 + 0.5 * QUALITY[tier])) if L.get("strands") else BANDS[tier])
+    return SEGMENTS.get(L["kind"], 0) * BANDS[tier]
+
+
+def cost(plan: dict[str, Any]) -> dict[str, Any]:
+    """整套特效最忙那一帧要画多少东西，电脑（画质 1）和手机（0.5）各算一遍。只数个数，不等于帧率。plan 是带 layers 的原计划。"""
+    fps, rows = float(plan.get("fps", 30)), []
+    for i, L in enumerate(plan.get("layers") or []):
+        got, bad = _layer(L, i, fps)
+        if not bad:
+            rows.append((L, got))
+    out: dict[str, Any] = {}
+    for tier, q in QUALITY.items():
+        live = [(L["frames"], L.get("id") or f"layers[{i}]", _beams(g, tier), *_cost(g)) for i, (L, g) in enumerate(rows) if L.get("min_quality", 0) <= q]
+        best: dict[str, Any] = {"beams": 0, "parts": 0, "particles": 0}
+        for f in sorted({x[0][0] for x in live}):
+            on = [x for x in live if x[0][0] <= f < x[0][1]]
+            n = sum(x[2] for x in on)
+            if n > best["beams"]:
+                best.update(beams=n, frame=f, heaviest=[f"{x[1]} {x[2]}" for x in sorted(on, key=lambda x: -x[2])[:3] if x[2]])
+            best["parts"] = max(best["parts"], sum(x[3] for x in on))
+            best["particles"] = max(best["particles"], sum(x[4] for x in on))
+        out[tier] = best
+    p = out["phone"]
+    if p["beams"] > PHONE_BEAMS:
+        out["warning"] = (f"手机上第 {p['frame']} 帧同时有 {p['beams']} 条光带（建议不超过 {PHONE_BEAMS}），最重的是 {'、'.join(p['heaviest'])}："
+                          "合并弧光和拖尾、缩短重叠时间，或给陪衬层写 min_quality 0.6 让手机跳过")
+    return out
 
 
 def compile_layers(plan: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:

@@ -127,6 +127,7 @@ def program_check(cfg: Config, path: Path, only: list[int] | None = None, frames
                    warnings=[f"{x.frames} {x.detail}" for x in chk.issues if x.severity != "error"],
                    measured={"单帧最大转角_度": chk.metrics.get("max_joint_step_deg"), "骨盆自动放低_stud": [m["dropped"], f"第 {m['dropped_at']} 帧"],
                              "身体自动抬高_stud": m["lifted"], "手够不到目标_stud和帧": m["arm_short"], "腿够不到_stud": m["leg_short"],
+                             **({"腾空段_按重力挪了多少_stud": m["air"]} if "air" in m else {}),
                              "手速最快在第几帧": speed})
         row["compile"] = stages.report(prog, c, trace)
         ks = box_sheet.sample_frames(c.frames, cells)
@@ -837,7 +838,7 @@ def _vfx(cfg: Config, clip: str, elements: list[str] | None = None, bodies: list
     res = studio.preview_vfx(tid, plan, bodies, elements, vdir, shot_frames, cand.fps, ("front", "game"))
     sheet = _vfx_sheet(res["shots"], vdir / "sheet.png")
     if draft:
-        return {"clip": clip, "draft": True, "sheet": str(sheet) if sheet else None, "sheet_frames": shot_frames,
+        return {"clip": clip, "draft": True, **({"cost": fx_program.cost(raw)} if raw.get("layers") else {}), "sheet": str(sheet) if sheet else None, "sheet_frames": shot_frames,
                 "sheet_rows": list(res["shots"])}
 
     # 触发时刻：回调里读到的 TimePosition 和 marker 帧号比
@@ -891,12 +892,12 @@ def _vfx(cfg: Config, clip: str, elements: list[str] | None = None, bodies: list
              "sync_mode": "fake" if cfg.studio.get("client") == "fake" else "edit",
              "shot_frames": shot_frames, "plan": raw, "sync": sync, "max_sync_error_frames": worst,
              "sheet": str(sheet) if sheet else None, "shots": res["shots"], "procedural": proc,
-             "export": str(exp), "spec_text": spec.get("text")}
+             "export": str(exp), "spec_text": spec.get("text"), "cost": fx_program.cost(raw) if raw.get("layers") else None}
     state["marker_check"] = delivery.check_markers(state, plan)
     _dump(out / "vfx_preview.json", state)
     if shared.exists() or raw.get("layers"):  # 定稿的计划进 git
         _dump(shared, raw)
-    return {k: state[k] for k in ("clip", "candidate", "marker_check", "max_sync_error_frames", "sheet", "procedural", "export")}
+    return {k: state[k] for k in ("clip", "candidate", "marker_check", "max_sync_error_frames", "sheet", "procedural", "cost", "export")}
 
 
 def _vfx_sheet(shots: dict[str, list[str]], out: Path, per_row: int = 6) -> Path | None:
