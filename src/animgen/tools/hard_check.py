@@ -17,6 +17,9 @@ from animgen.tools.timeline import contact_spans
 from animgen.datatypes import Candidate, CheckResult, Issue, MotionSpec
 
 
+HINGE_JOINTS = ("LeftLowerArm", "RightLowerArm", "LeftLowerLeg", "RightLowerLeg")
+
+
 def _twist_share(m0, m1) -> float:
     """m0 → m1 的相对旋转里，转轴沿骨骼方向（R15 肢体的局部 Y）的分量 |axis_y|，0 = 纯铰链，1 = 纯扭转。"""
     r = [[sum(m0[k][i] * m1[k][j] for k in range(3)) for j in range(3)] for i in range(3)]  # m0^T m1
@@ -141,7 +144,6 @@ def hard_check(cand: Candidate, spec: MotionSpec, th: dict[str, Any], library_di
     #  https://repositorio.comillas.edu/xmlui/handle/11531/16610）。转轴和骨骼（R15 肢体沿局部 Y）基本垂直时
     # 用 joint_flip_hinge_deg（默认 75°）；绕骨骼自身的扭转仍按 joint_flip_deg。
     hinge_tol = math.radians(th.get("joint_flip_hinge_deg", 75))
-    hinge_joints = ("LeftLowerArm", "RightLowerArm", "LeftLowerLeg", "RightLowerLeg")
     worst_flip = (0.0, "", 0)
     over = None  # 超出各自阈值、按超出比例最严重的一帧
     for j, tr in cand.rotations.items():
@@ -153,7 +155,7 @@ def hard_check(cand: Candidate, spec: MotionSpec, th: dict[str, Any], library_di
             if d <= flip_tol:
                 continue
             tol = flip_tol
-            if j in hinge_joints and _twist_share(m0, m1) < 0.3:
+            if j in HINGE_JOINTS and _twist_share(m0, m1) < 0.3:
                 tol = hinge_tol
             if d > tol and (over is None or d / tol > over[0]):
                 over = (d / tol, d, j, f)

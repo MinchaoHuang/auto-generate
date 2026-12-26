@@ -31,6 +31,7 @@ class MotionSpec:
     procedural: list[str] = field(default_factory=list)
     kimodo: dict[str, Any] = field(default_factory=dict)  # Kimodo 生成参数：prompt、duration、keyposes，见 scripts/kimodo_tools.py
     conform: dict[str, Any] = field(default_factory=dict)  # 裁剪 / 变速 / 起止过渡参数，见 tools/motion_ops.conform
+    palm_holds: list[dict[str, Any]] = field(default_factory=list)  # 最终时间轴上的掌向复核区间
 
     @classmethod
     def from_dict(cls, d: dict[str, Any]) -> "MotionSpec":

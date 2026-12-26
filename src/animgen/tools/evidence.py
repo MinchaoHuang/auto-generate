@@ -2,10 +2,11 @@
 from __future__ import annotations
 
 import re
+from dataclasses import replace
 from typing import Any
 
 from animgen.tools.timeline import mapped_frame
-from animgen.datatypes import Candidate
+from animgen.datatypes import Candidate, MotionSpec
 from animgen.tools.motion_ops import fk_frame
 
 
@@ -132,3 +133,31 @@ def marker_sync(markers: list[dict], fired: list[dict], fps: int) -> list[dict]:
                      "error_frames": round(abs(delta), 2) if hits else None,
                      "delta_ms": round(delta * 1000 / fps, 2) if hits else None})
     return rows
+
+
+
+def protected_poses(c: Candidate, spec: MotionSpec) -> set[int]:
+    """返工时同时保护两种历史裁剪区间格式下可能命中的关键姿势。"""
+    protected = set()
+    # 有变体时宁可多保护。将 spec 中的源帧和候选实际生成约束走同样的裁剪与变速映射。
+    constraints = list(c.meta.get("kimodo_constraints") or [])
+    for group in [spec.kimodo, *(spec.kimodo.get("variants") or [])]:
+        for pose in group.get("keyposes") or []:
+            if not isinstance(pose, dict) or type(pose.get("frame")) is not int:
+                raise ValueError("无法确定关键姿势的时间")
+            constraints.append(f"spec@{pose['frame']}")
+    points = planned(replace(c, meta={**c.meta, "kimodo_constraints": constraints}))
+    if len(points) != len(constraints):
+        raise ValueError("存在无法映射的姿势约束")
+    protected.update(p["frame"] for p in points if p["frame"] is not None)
+    # 裁剪元数据曾用 [起点,长度] 和 [起点,终点] 两种格式，文件本身没有版本号。
+    # 返工需兼容历史候选。保护两种解释的并集，不能因分支不同而漏改关键帧。
+    if window := c.meta.get("src_window"):
+        start, second = window
+        if start:
+            for span in (second, second-start):
+                for point in points:
+                    elapsed = point["source_frame"] - start
+                    if 0 <= elapsed <= span:
+                        protected.add(mapped_frame(c, round(elapsed*(c.frames-1)/(span or 1))))
+    return protected

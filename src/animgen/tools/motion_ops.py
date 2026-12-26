@@ -165,6 +165,174 @@ def blend_to_pose(cand: Candidate, pose: dict[str, V3] | None, at_start: bool, n
         cand.root[f] = [round(v * (1 - w) + t * w, 4) for v, t in zip(cand.root[f], tgt)]
 
 
+BODY_PARTS = ("LowerTorso", "UpperTorso", "Head", "LeftUpperLeg", "LeftLowerLeg", "LeftFoot",
+              "RightUpperLeg", "RightLowerLeg", "RightFoot")
+
+
+def _capsule_lowest_y(rot: M3, pos: V3, size: list[float]) -> float:
+    """腿按胶囊算：方块小腿一斜，盒子的角会比脚底还低。和 ProceduralLayers.luau 的 capsuleLowestY 一致。"""
+    r = min(size) / 2
+    return pos[1] - abs(rot[1][1]) * (size[1] / 2 - r) - r
+
+
+def clearance(cand: Candidate) -> list[float]:
+    """每帧身体（不算手臂）最低点离地多高，参考体型。运行时用它把任何体型放到地上（ProceduralLayers.rootFit）。"""
+    g = ground_y()
+    out = []
+    for f in range(cand.frames):
+        parts = fk_frame(cand, f)
+        low = min((_capsule_lowest_y if "Leg" in p else part_lowest_y)(*parts[p], r15.PART_SIZES[p]) for p in BODY_PARTS) - g
+        out.append(round(low, 3) if low > 0.03 else 0.0)
+    return out
+
+
+def _ramp(x: float, lo: float, hi: float) -> float:
+    """x ≤ lo 为 1，≥ hi 为 0，中间平滑。"""
+    t = max(0.0, min(1.0, (hi - x) / (hi - lo)))
+    return t * t * (3 - 2 * t)
+
+
+def contact_track(cand: Candidate) -> dict[str, Any] | None:
+    """参考体型上手和膝盖贴着什么：每帧手在胸 / 头坐标系里的位置和权重、手底和膝盖离地高度和权重。
+    换体型时 ProceduralLayers.contactFit 按它把手和膝盖放回同样的接触关系（同样的关节角在肩窄、腿长的体型上会错位）。
+    手只在胸前 / 背后、头附近、贴地时有权重；垂在身侧、伸向前方的手不管。没有任何接触就返回 None。"""
+    g = ground_y()
+    rows: dict[str, dict[str, list[list[float]]]] = {"hands": {"Left": [], "Right": []}, "knees": {"Left": [], "Right": []}}
+    for f in range(cand.frames):
+        parts = fk_frame(cand, f)
+        for side in ("Left", "Right"):
+            rot, pos = parts[side + "Hand"]
+            size = r15.PART_SIZES[side + "Hand"]
+            row: list[float] = []
+            for anchor in ("UpperTorso", "Head"):
+                ra, pa = parts[anchor]
+                half = [v / 2 for v in r15.PART_SIZES[anchor]]
+                d = [pos[i] - pa[i] for i in range(3)]
+                c = [sum(ra[i][k] * d[i] for i in range(3)) for k in range(3)]
+                # 手的包围盒在这个坐标系里的半宽，和两个盒子之间的空隙
+                h = [sum(abs(sum(ra[i][k] * rot[i][m] for i in range(3))) * size[m] / 2 for m in range(3)) for k in range(3)]
+                gap = math.sqrt(sum(max(0.0, abs(c[k]) - half[k] - h[k]) ** 2 for k in range(3)))
+                if anchor == "UpperTorso":
+                    w = _ramp(gap, 0.2, 0.9) * _ramp(abs(c[0]) / half[0], 1.0, 1.35) * _ramp(abs(c[1]) / half[1], 1.0, 1.5)
+                else:
+                    w = _ramp(gap, 0.4, 1.3) * _ramp(abs(c[1]) / half[1], 1.4, 2.2)
+                row += [*(round(v, 3) for v in c), round(w, 3)]
+            low = part_lowest_y(rot, pos, size) - g
+            hip = parts["LowerTorso"][1]
+            row += [round(low, 3), round(_ramp(low, 0.2, 0.8), 3), round(pos[0] - hip[0], 3), round(pos[2] - hip[2], 3)]
+            rows["hands"][side].append(row)
+            rot, pos = parts[side + "LowerLeg"]
+            size = r15.PART_SIZES[side + "LowerLeg"]
+            rad = min(size) / 2
+            knee = pos[1] + rot[1][1] * (size[1] / 2 - rad) - rad - g
+            rows["knees"][side].append([round(knee, 3), round(_ramp(knee, 0.15, 0.28), 3)])
+    out: dict[str, Any] = {"fps": cand.fps}
+    for kind, idx in (("hands", (3, 7, 9)), ("knees", (1,))):
+        for side, rs in rows[kind].items():
+            on = [f for f, r in enumerate(rs) if any(r[i] > 0 for i in idx)]
+            if on:
+                a, b = max(0, on[0] - 1), min(cand.frames - 1, on[-1] + 1)
+                out.setdefault(kind, {})[side] = {"start": a, "rows": rs[a:b + 1]}
+    for key, tr in (("back", _back_track(cand)), ("strike", _strike_track(cand))):
+        if tr:
+            out[key] = tr
+    return out if len(out) > 1 else None
+
+
+def _back_track(cand: Candidate) -> dict[str, Any] | None:
+    """躺着（仰面、趴着、侧躺）的帧：躯干最低点离地高度、权重、左右脚和左右手的离地高度。贴地默认看全身最低的部件，躺下时脚跟、脚尖比背低，
+    脚大的体型就会整个人架在脚上悬空（击倒动作 2026-12-22 盲评 0.57 的主因之一），所以躺着改按躯干贴地。"""
+    g, rows = ground_y(), []
+    for f in range(cand.frames):
+        parts = fk_frame(cand, f)
+        low = min(part_lowest_y(*parts[p], r15.PART_SIZES[p]) for p in ("UpperTorso", "LowerTorso")) - g
+        flat = _ramp(abs(parts["UpperTorso"][0][1][1]), 0.35, 0.65)  # 躯干竖直轴和世界竖直轴的夹角余弦
+        ends = [part_lowest_y(*parts[p], r15.PART_SIZES[p]) - g for p in ("LeftFoot", "RightFoot", "LeftHand", "RightHand")]
+        rows.append([round(low, 3), round(flat * _ramp(low, 0.35, 0.8), 3), *(round(max(0.0, e), 3) for e in ends)])
+    on = [f for f, r in enumerate(rows) if r[1] > 0]
+    if not on:
+        return None
+    a, b = max(0, on[0] - 1), min(cand.frames - 1, on[-1] + 1)
+    return {"start": a, "rows": rows[a:b + 1]}
+
+
+def _strike_track(cand: Candidate) -> dict[str, Any] | None:
+    """向前出手的那几帧，出手的手在角色正前方伸到多远（stud，参考体型）和权重。手臂短的体型同样角度够不到同样远
+    （Feminine 直拳、上勾拳差 0.4–0.5 stud），运行时把骨盆往前送、上身前倾补上。"""
+    if cand.meta.get("loop"):
+        return None
+    from .strike import find_strike, kick_foot
+
+    s = find_strike(cand)
+    if not s or s["speed"] < 9 or kick_foot(cand):
+        return None
+    c0, hand, n = int(s["contact"]), s["hand"], cand.frames
+    p0, p1 = (fk_frame(cand, f)[hand][1] for f in (max(0, int(s["peak"]) - 3), c0))
+    fwd, up = p0[2] - p1[2], p1[1] - p0[1]
+    if fwd <= 0 or fwd + max(up, 0.0) < abs(p1[0] - p0[0]) + max(-up, 0.0):  # 横扫、下砸不是往前够
+        return None
+    z = [-(fk_frame(cand, f)[hand][1][2]) for f in range(n)]
+    top = max(z[max(0, c0 - 1):min(n, c0 + 5)])
+    if top < 1.0:
+        return None
+    a, b = c0, c0
+    while a > 0 and z[a - 1] > 0.85 * top and c0 - a < 6:
+        a -= 1
+    while b < n - 1 and z[b + 1] > 0.85 * top and b - c0 < 14:
+        b += 1
+    ramp_in, ramp_out = 4, 7
+    rows, start = [], max(0, a - ramp_in)
+    for f in range(start, min(n, b + ramp_out + 1)):
+        w = min(1.0, 1 - (a - f) / (ramp_in + 1) if f < a else 1.0, 1 - (f - b) / (ramp_out + 1) if f > b else 1.0)
+        rows.append([round(z[f], 3), round(w * w * (3 - 2 * w), 3)])
+    return {"side": hand[:-4], "start": start, "rows": rows}
+
+
+def smooth_flips(cand: Candidate, flip_deg: float = 45, hinge_deg: float = 75, step_deg: float = 32,
+                 max_pad: int = 5) -> dict[str, list[list[int]]]:
+    """单帧跳变（hard_check 的 joint_flip）就地抹平：跳变前后各让出几帧，用 slerp 匀速转过去。原地改 cand。
+    只动出问题的那个关节，其他关节和姿势约束都不变；整段重新生成会把约束好的动作一起丢掉。
+    前后各 max_pad 帧还匀不到每帧 step_deg 以内的不动，留给硬指标报。返回 {关节: [[起, 止], ...]}。"""
+    from animgen.tools.hard_check import HINGE_JOINTS, _twist_share
+
+    done: dict[str, list[list[int]]] = {}
+    for j, track in cand.rotations.items():
+        ms = [euler_m(e) for e in track]
+        bad = []
+        for f in range(1, len(ms)):
+            d = math.degrees(angle_between(ms[f - 1], ms[f]))
+            if d > flip_deg and not (j in HINGE_JOINTS and d <= hinge_deg and _twist_share(ms[f - 1], ms[f]) < 0.3):
+                bad.append(f)
+        groups: list[list[int]] = []
+        for f in bad:
+            if groups and f - groups[-1][1] <= 3:
+                groups[-1][1] = f
+            else:
+                groups.append([f, f])
+        for g0, g1 in groups:
+            for pad in range(1, max_pad + 1):
+                a, b = max(0, g0 - 1 - pad), min(len(ms) - 1, g1 + pad)
+                if math.degrees(angle_between(ms[a], ms[b])) / (b - a) <= step_deg:
+                    qa, qb = m_to_q(ms[a]), m_to_q(ms[b])
+                    for f in range(a + 1, b):
+                        ms[f] = q_to_m(slerp(qa, qb, (f - a) / (b - a)))
+                        track[f] = [round(x, 5) for x in euler_xyz(ms[f])]
+                    done.setdefault(j, []).append([a, b])
+                    break
+    return done
+
+
+def true_spans(flags: list[bool]) -> list[list[int]]:
+    """连续为真的帧段 [起, 止]（含两端）。"""
+    out: list[list[int]] = []
+    for f, on in enumerate(flags):
+        if on and out and out[-1][1] == f - 1:
+            out[-1][1] = f
+        elif on:
+            out.append([f, f])
+    return out
+
+
 def conform(cand: Candidate, spec: MotionSpec, poses: dict[str, Any]) -> Candidate:
     """裁剪或变速到 spec.frames；起止和 spec.start_pose / end_pose 的衔接默认交给播放时淡入淡出。
 
@@ -179,6 +347,15 @@ def conform(cand: Candidate, spec: MotionSpec, poses: dict[str, Any]) -> Candida
       blend_max_deg_per_frame: 过渡段每帧允许的最大关节转角，默认 5°（也用来算建议 fadeTime）
       ground_fix: 脚穿地时抬高根节点，默认 true
     """
+    if cand.source == "program":  # 动作程序按写好的帧数直接算出来，不裁剪、不变速，只算建议的淡入淡出时长
+        rate = math.radians(float((spec.conform or {}).get("blend_max_deg_per_frame", 5)))
+        fade = {"in": 0.2, "out": 0.2}
+        for key, name, f in (("in", "start", 0), ("out", "end", cand.frames - 1)):
+            if not spec.loop and poses.get(name):
+                far = max(angle_between(euler_m(cand.rotations[j][f]), euler_m(poses[name].get(j, [0, 0, 0]))) for j in cand.rotations)
+                fade[key] = round(max(3, min(cand.frames // 4, math.ceil(far / rate))) / cand.fps, 2)
+        cand.meta["fade"] = fade
+        return cand
     opt: dict[str, Any] = {"window": "auto", "max_speedup": 1.15, "blend_frames": 8, **(spec.conform or {})}
     n = spec.frames
     src = cand.frames
