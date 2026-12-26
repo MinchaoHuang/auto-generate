@@ -1,0 +1,7 @@
+{"note": "Prompts written by a subagent that saw no code or earlier motions; fixed before the run, not edited afterwards.",
+ "items": [
+  {"clip": "n1_ground_punch", "request": "单膝跪地一拳砸向地面，拳头周围炸开一圈岩浆裂缝，火星往上蹦。"},
+  {"clip": "n2_thunder_chop", "request": "单手举过头顶蓄雷，电弧在手上噼啪乱窜，然后猛地往下一劈，一道闪电落在身前。"},
+  {"clip": "n3_water_sweep", "request": "原地转一圈扫堂腿，脚底带起一圈水花，收腿站起来的时候水珠往外甩。"},
+  {"clip": "n4_poison_collapse", "request": "被毒到了，捂着肚子弯腰晃两下，最后跪倒往前趴下，身上一直冒绿色毒泡。"},
+  {"clip": "n5_shadow_backflip", "request": "往后一个后空翻躲开，落地半蹲单手撑地，身后拖一串暗影残影，落地时黑雾散开。"}]}
