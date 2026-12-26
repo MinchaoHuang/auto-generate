@@ -1,6 +1,10 @@
 # 环境安装清单：PC 推理服务 + Mac 编排
 
-2026-12-17 · 配套立项书：[Infinity Elements 动作量产 Agent 系统立项书](https://claude.ai/code/artifact/bf9c822d-81e0-4630-a29a-6f66e47c3329)
+> **2026-12-26 更新**：默认流程由 agent 自己写动作，只需要第 4 节的 Mac 部分（Studio、Blender、Python）。
+> PC、CUDA 和各模型（第 3 节）只在改用 Kimodo 时才装。Kimodo 已在 PC 的 WSL 里用 pip 装好并跑通；
+> MotionBricks、HY-Motion 和 3.5 的 HTTP 服务没有装。项目依赖用 `pip install -e .`，不用 4.5 的 `uv init`。
+
+2026-12-17 · 配套立项书：[proposal.md](proposal.md)
 
 ## 结论先行
 
@@ -236,6 +240,6 @@ uv init && uv add numpy scipy requests fastapi
 - [ ] CLIP-L 的 license（只在 HY-Motion 用到）
 - [ ] HY-Motion 在 3090 上能否跑通，用哪套省显存组合（第 3.4 节；只在决定做内部对比时才需要）
 - [ ] MotionBricks 能否离线批量导出，TensorRT 在 WSL2 下是否正常
-- [ ] Kimodo 在 WSL2 下直接 pip 装是否顺利，还是必须走 Docker
+- [x] Kimodo 在 WSL2 下直接 pip 装可行，不用 Docker（2026-12-19）
 - [ ] Blender 固定哪个版本
 - [ ] HY-Motion 输出的具体文件格式（论文只写了 SMPL-H 22 关节 + 30 fps，仓库没写导出格式）
