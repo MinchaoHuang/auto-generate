@@ -12,6 +12,9 @@ reviews.json → `animgen auto next` → ……直到每个 clip 是 done 或 fa
   needs_rewrite （只在 [pipeline] rework = true 时）自动修法用完还没过线，等策划子代理按 rewrite_task.md 改 spec，
                 改完再 next 就自动换 seed 重新生成
   needs_edit    （动作程序）没过线，等作者子代理按 edit_task.md 改程序副本，改完再 next 就编译、截帧、和原版同轮复评
+  needs_vfx_review / needs_vfx_edit / vfx_failed
+                （[pipeline] vfx_review = true 时）特效导出后两个独立评审打分，到 0.7 才 done；没过交给作者改特效程序，
+                最多评 3 轮，见 vfx_review.py
   failed        候选全被淘汰或最高分太低，reason 写原因；agent 改写 spec 换 seed 重来（最多 2 次）
 
 评审合并：每次 advance 都把 reviews.json 和 auto.json 里存档的评审按 candidate_id 合并（新的覆盖旧的），
@@ -29,7 +32,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from animgen import rework, steps
+from animgen import rework, steps, vfx_review
 from animgen.config import Config
 from animgen.datatypes import Candidate, MotionSpec
 
@@ -396,6 +399,36 @@ def _advance_pairs(cfg: Config, st: dict[str, Any]) -> None:
     _select(cfg, st, ranked["ranking"], load_tag_table(cfg.resolve("library_dir")))
 
 
+def _advance_vfx(cfg: Config, st: dict[str, Any]) -> None:
+    out = _out(cfg, st["clip"])
+    cid = st["selected"]
+    st.pop("vfx_error", None)
+    if st["state"] == "needs_vfx_review":
+        act, info = vfx_review.advance(cfg, st)
+        if act == "wait":
+            st["vfx_error"] = info["reason"]
+        elif act == "pass":
+            _set_state(st, "done", selected=cid, vfx_score=info["score"])
+        elif act == "edit":
+            _set_state(st, "needs_vfx_edit", vfx_score=info["score"])
+        else:
+            st["reason"] = f"特效评了 {vfx_review.MAX_ROUNDS} 轮没到 {vfx_review.PASS}，留下最高的第 {info['round']} 轮（{info['score']:.2f}）"
+            _set_state(st, "vfx_failed", vfx_score=info["score"])
+    else:
+        state = vfx_review.exported(out, cid)
+        old = vfx_review._load(vfx_review._dir(out, st.get("vfx_round", 0)) / "vfx.json") if st["state"] == "needs_vfx_edit" else None
+        if state is None or not _vfx_done(cfg, st["clip"], cid):
+            st["vfx_error"] = "vfx.json 还没导出，或改过之后没重新跑 animgen vfx"
+        elif old == state["plan"]:
+            st["vfx_error"] = "vfx.json 和上一轮一样，还没改"
+        elif not vfx_review.needed(out):
+            _set_state(st, "done", selected=cid)
+        else:
+            vfx_review.begin(cfg, st, state)
+            _set_state(st, "needs_vfx_review", round=st["vfx_round"])
+    _save_auto(cfg, st)
+
+
 def _report(cfg: Config, st: dict[str, Any]) -> dict[str, Any]:
     clip = st["clip"]
     out = _out(cfg, clip)
@@ -435,6 +468,24 @@ def _report(cfg: Config, st: dict[str, Any]) -> dict[str, Any]:
         files = [str(out / "selected.json"), str(out / "picked.json")]
         nxt = (f"配特效：animgen vfx-auto {clip}，按 animgen-vfx 审草稿（candidate={st['selected']}），"
                f"Mac 上再 animgen vfx {clip} 导出；之后 animgen auto next {clip}")
+        if vfx_review.enabled(cfg):
+            nxt = (f"配特效：animgen vfx-auto {clip} 出 marker 和程序化修饰草稿，派 animgen-vfx-author 子代理写特效程序并导出"
+                   f"（candidate={st['selected']}），之后 animgen auto next {clip}")
+            if st.get("vfx_error"):
+                nxt += f"。现在：{st['vfx_error']}"
+    elif s == "needs_vfx_review":
+        files = st["vfx_tasks"]
+        nxt = f"派两个互相独立的 animgen-vfx-judge 子代理，各做一份 task（{'、'.join(files)}），都写完后 animgen auto next {clip}"
+        if st.get("vfx_error"):
+            nxt += f"。现在：{st['vfx_error']}"
+    elif s == "needs_vfx_edit":
+        files = [st["vfx_edit_task"], str(out / "vfx.json")]
+        nxt = f"派 animgen-vfx-author 子代理按 {st['vfx_edit_task']} 改特效并重新导出，之后 animgen auto next {clip}"
+        if st.get("vfx_error"):
+            nxt += f"。现在：{st['vfx_error']}"
+    elif s == "vfx_failed":
+        files = [str(out / "export" / f"{clip}.vfx.luau"), str(out / "vfx" / "sheet.png")]
+        nxt = f"动作过线、特效没过线（{st.get('reason')}），如实汇报，不算完成"
     elif s == "done":
         files = [str(out / "export" / f"{clip}.vfx.luau"), str(out / "selected.json")]
         from animgen.tools.delivery import inspect_export
@@ -483,7 +534,9 @@ def advance(cfg: Config, clips: list[str]) -> list[dict[str, Any]]:
             _advance_review(cfg, st)
         elif st["state"] == "needs_pairs":
             _advance_pairs(cfg, st)
-        if st["state"] == "needs_vfx" and _vfx_done(cfg, clip, st.get("selected")):
+        if vfx_review.enabled(cfg) and st["state"] in ("needs_vfx", "needs_vfx_review", "needs_vfx_edit"):
+            _advance_vfx(cfg, st)
+        elif st["state"] == "needs_vfx" and _vfx_done(cfg, clip, st.get("selected")):
             _set_state(st, "done", selected=st["selected"])
             _save_auto(cfg, st)
         res.append(_report(cfg, st))

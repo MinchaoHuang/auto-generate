@@ -42,6 +42,7 @@ library_dir = "library"
 out_dir = "out"
 frames_per_body = 12      # 每个体型截几帧
 rework = true             # 自动返工：两位独立评审取平均，0.7 过线；没过就改动作（动作程序直接改程序）再和原版同轮复评
+vfx_review = true         # 特效质量关：两位独立评审平均到 0.7 才算完成，没过由作者改特效程序再评，最多 3 轮
 
 [hard_check]
 # 阈值要用前 50 个 clip 标定，现在是占位值

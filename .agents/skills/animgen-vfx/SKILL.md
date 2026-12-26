@@ -1,14 +1,66 @@
 ---
 name: animgen-vfx
-description: 给选定的 R15 动作配特效和程序化修饰：在关键帧放 KeyframeMarker，选特效模板写 vfx.json，用 animgen vfx 在 Studio 里看特效截帧、查 marker 同步和锁脚/看向效果，导出给游戏用的特效计划。人挑完动作（或排名出来后）需要配特效时使用。
+description: 给选定的 R15 动作写特效和程序化修饰：按描述写“特效程序”（弧刃、冰刺、冰壳、拖尾、电弧、粒子、光的关键帧），用 animgen vfx 在 Studio 里边看边改，导出后由两位独立评审打分，0.7 过线。人挑完动作（或排名出来后）需要配特效时使用。
 ---
 
 # 给动作配特效
 
-动作已经选定（`out/<clip>/picked.json`；没有的话用排名第一）。你是特效师：判断放在哪一帧、用什么效果，
-确定性的活交给 `animgen vfx`。
+动作已经选定（`out/<clip>/picked.json`；没有的话用排名第一）。你是特效师：特效长什么样、什么时候出来、怎么动，都由你写；
+确定性的活交给 `animgen vfx`。**默认写特效程序（下一节）**，后面第 2 节的配方和模板只用来补后期、镜头、落脚尘土这类小东西。
 
-## 0. 先让工具出草稿：`animgen vfx-auto <clip>`
+## 特效程序（`vfx.json` 的 `layers`）
+先从原句里圈出**要看见的东西**（“风刃”“冰冻”“火拳”），每样都要有自己的形状。粒子和光只是陪衬，单靠它们在白天的场景里几乎看不见。
+原句没提特效的动作（跳、踢），用一两层加强力度就够，例如脚的拖尾加落地的尘环。
+
+### 步骤
+1. 看 `out/<clip>/captures/<候选>/sheet.png`，读 `out/<clip>/preview.json` 里 `spec.program` 的 `note` 和 `hit`。用 FK 量关键帧上手脚的位置和朝向（第 1 节），特效要从那里出来。
+2. 跑 `animgen vfx-auto <clip>` 拿 marker 和 `procedural` 草稿。把 `auto` 块和 `effects` 删掉，`candidate`、`procedural` 留着，写 `layers`。
+3. `animgen vfx <clip> --draft`，**打开返回的 `sheet` 看**（上面几行右前方，下面几行是玩家视角）。最快的一段用 `--shots 24 26 28 30` 逐帧看，看不清就打开 `vfx_draft/` 里的单帧。改 3 到 5 轮，每轮先说清哪一帧哪里不对。
+4. 满意后跑 `animgen vfx <clip>`（人物出招、受击等非循环动作加 `--playtest`），它会导出并查 marker 同步。
+
+### 写法
+```json
+{"candidate": "……", "element": "air", "note": "想让人看到什么，分几拍", "view": {"zoom": 1.2},
+ "layers": [
+  {"id": "左风刃", "kind": "arc", "frames": [25, 48], "pos": [[25, [0.6, 3.2, 0.3]], [48, [7, 3.2, 3.5], "out"]], "rot": [50, 0, 75],
+   "radius": [[25, 1.2], [31, 2.2, "out"]], "span": 130, "width": [[25, 0.5], [30, 1.1, "out"], [48, 0.5]], "color2": "deep"},
+  {"id": "手上的风", "kind": "ribbon", "at": "LeftHand", "frames": [20, 32], "life": 0.2, "width": 0.6}],
+ "procedural": [{"layer": "foot_plant"}]}
+```
+坐标 `[左, 上, 前]`、角度 `[转向(向左为正), 前倾, 左倾]`、帧号、缓动都和动作程序一样；不写缓动是匀速。原点在角色脚下，尺寸按 5 stud 高的人写，会随体型放大。
+`element` 写死这个动作的元素（fire、water、earth、air、lightning、ice）；跟着玩家光环变的动作不写，会看火和水两种。
+`frames` 可以超过动作长度，让余韵飘完。`view.zoom` 大于 1 拉远镜头（特效飞得远时用）。
+
+所有层都有：`frames` `[起, 止]`；`at` 挂点（`root` 或 R15 部件名）；`follow` 跟不跟着走（挂部件默认跟，`root` 默认留在原地）；
+`pos` 相对挂点；`rot`；`scale`；`alpha` 0–1（不写就在最后几帧淡出）；`color`、`color2`（`main`、`accent`、`core` 最亮、`deep` 主色压暗，或 `[r, g, b]`）；`seed`。
+下表里**加粗**的字段可以写关键帧，其余写一个值。
+
+| kind | 画什么 | 字段 |
+|---|---|---|
+| `arc` | 弧刃、斩击、冲击环、风环。默认平躺在水平面，圆心在 `pos`，弧的中点朝前；`rot` 左倾 90 就立起来 | **`radius`** **`span`**（度，360 是整圈） **`width`**；**`head`** **`tail`**（0–1，画到哪、从哪开始，用来“划出来”和“擦掉”）；`taper` `both` 两头尖、`tail` 只有尾尖、`none`；`tilt` 90 时带子立着，像一圈墙；`strands` 4–10 时画成很多细丝（风、速度线、水流），和实心的叠着用最像风 |
+| `ribbon` | 跟着部位走过的路线留下的拖尾 | **`width`**；`life` 拖多久（秒） |
+| `shards` | 一堆尖刺或碎块：冰刺、岩石、碎片 | `count`、`size` `[粗, 长]`；`area` `ring` 脚下一圈、`disc`、`ball`、`body` 长在身上（可配 `parts`）；`r`、`lean` 往外倒多少度；`shape` `spike` 或 `chunk`；**`grow`** 0–1 长出来；`stagger` 先后错开；`fly` 从哪一帧炸开，`speed`、`gravity`、`fly_dir` |
+| `shell` | 贴着身体的硬壳，动作时跟着动 | `parts`（不写就是全身）、`pad` 多厚、`chunks`、**`grow`**、`fly` 同上 |
+| `solid` | 光球、光柱、方块 | `shape` `ball`、`cylinder`（竖着）、`box`；**`size`** `[左右, 高, 前后]` |
+| `bolt` | `pos` 到 **`to`** 的电弧（`to_at` 另一头的挂点） | **`width`**、`jag` 多曲折、`rate` 每秒跳几次 |
+| `particles` | 陪衬的火星、烟、雾 | `rate` 或 `burst`；`size` `[起, 止]`、`life` `[短, 长]` 秒、`speed` `[慢, 快]`；`texture` sparkle、spark、fire、smoke、flash、glow、square；`dir`、`spread`、`accel`、`drag`、`stretch`、`area_size`、`opacity` |
+| `light` | 把颜色打到角色和地面上 | **`range`** 6–10、**`power`** 1–2.5，再高角色就被染成一片 |
+
+`shards`、`shell`、`solid` 用 `material`：Neon（发光，默认）、Ice、Glass、ForceField、Slate、Rock、CrackedLava……实体感强的东西别用 Neon。
+`arc`、`ribbon`、`bolt` 用 `glow` 0–1，越高越像光，但在亮天空上会化掉；白天的场景 0.2–0.5 配 `color2: "deep"` 最清楚。
+
+### 什么样算好
+- **动作先到，特效才出**：蓄力时手边只有一点点，出手那一帧才爆出主体，1–3 帧内到最大，之后慢慢散。
+- **一个主角**：最大最亮的只有原句说的那样东西，其他层都比它小、比它淡、比它短。
+- 飞出去的东西要真的离开身体，边飞边变薄变淡，不要在原地消失。
+- 物体的“前后”要合理：冰先长出来、停住、再炸开，碎块落地后留一会儿再淡掉。
+- 人不能被挡住，除非原句就是要盖住（冰封），那也要看得出里面的人。
+- 层数 4–9 层够了。同时存在的部件和粒子有上限，超了命令会报错。
+
+### 按 edit_task.md 改
+打开评审看的那张图，对着每条意见找到是哪一层、哪几帧，改完重新 `--draft` 看图，再完整导出一次。评审说好的层不要动。
+
+## 0. 工具草稿：`animgen vfx-auto <clip>`
 - 读 `out/<clip>/selected.json`（全流程写的；没有就按 picked.json → ranking.json 找选定候选），用 FK 找节拍
   （windup 蓄力、release 出手、impact 受击、peak 高潮、hold_start/hold_end 定格、airborne 离地、land 落地），
   按动作类型（strike / jump / cheer / aura / hit / sad / gesture，从需求原句关键词和 category 判断）选配方，

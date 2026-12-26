@@ -38,6 +38,8 @@
   animgen vfx <clip> [--element fire] [--playtest [--ground step]]
                                              按 out/<clip>/vfx.json 挂特效截帧、查 marker 同步、导出；
                                              --playtest 时在 playtest 里查程序化修饰（脚贴地、看向、手部到位）
+  animgen vfx <clip> --draft [--shots 20 24 28]
+                                             写特效程序（vfx.json 的 layers）时边写边看，几秒出图，不导出
   animgen viewer <clip>                      把候选装进测试 place，在 Studio 里按 Play 后按数字键切换着看
   animgen loco-check <clip> [--repeats 3] [--case matched] [--body Masculine] [--recompute DIR [--frac F]]
                                              走跑循环的锁脚测量：重建动画、一个 playtest 里重复几轮，报各轮的波动；
@@ -184,6 +186,8 @@ def main(argv: list[str] | None = None) -> int:
     v.add_argument("clip")
     v.add_argument("--element", action="append", help="预览哪些元素，可重复；默认 fire 和 water")
     v.add_argument("--body", action="append", help="预览哪些体型，可重复；默认 Masculine 和 Block")
+    v.add_argument("--draft", action="store_true", help="边写边看：只截 Masculine 两个机位，不导出")
+    v.add_argument("--shots", type=int, nargs="+", help="只截这些帧（可以超过动作长度）")
     v.add_argument("--playtest", action="store_true", help="在 playtest 里检查程序化修饰（会启动并停止 playtest）")
     v.add_argument("--ground", choices=["flat", "step"], default="flat",
                    help="playtest 检查用的地面：step 在右脚下垫 0.4 stud 台阶，查地面不平时的贴地")
@@ -355,7 +359,8 @@ def main(argv: list[str] | None = None) -> int:
 
         _print([vfx_auto(cfg.resolve("out_dir"), cfg.resolve("library_dir"), c, force=a.force) for c in a.clip])
     elif a.cmd == "vfx":
-        _print(steps.vfx(cfg, a.clip, a.element, a.body, a.playtest, verbose=not a.quiet, ground=a.ground))
+        _print(steps.vfx(cfg, a.clip, a.element, a.body, a.playtest, verbose=not a.quiet, ground=a.ground,
+                         draft=a.draft, shots=a.shots))
     elif a.cmd == "viewer":
         _print(steps.viewer(cfg, a.clip))
     elif a.cmd == "loco-check":

@@ -17,6 +17,8 @@ import json
 from pathlib import Path
 from typing import Any
 
+from animgen.fx_program import compile_layers
+
 GROUPS = {"$hands": ["LeftHand", "RightHand"], "$feet": ["LeftFoot", "RightFoot"]}
 
 
@@ -37,9 +39,10 @@ def _targets(attach: Any) -> list[str | None]:
 
 
 def expand(plan: dict[str, Any], recipe_dir: Path) -> tuple[dict[str, Any], list[str]]:
-    """返回 (展开后的计划, 错误)。没有 recipe 字段的条目原样保留。"""
+    """返回 (展开后的计划, 错误)。没有 recipe 字段的条目原样保留，特效程序（layers）编译成模板条目。"""
+    plan, layer_errs = compile_layers(plan)
     recipes = list_recipes(recipe_dir)
-    errs: list[str] = []
+    errs: list[str] = [*layer_errs]
     effects: list[dict[str, Any]] = []
     for e in plan.get("effects", []):
         name = e.get("recipe")

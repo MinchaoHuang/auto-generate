@@ -19,8 +19,8 @@ description: 全自动做动作（主入口）：用户给一句或几句自然�
 | `needs_review` | 派**两个互相独立的** `animgen-rework-judge`，分别做 `out/<clip>/rounds/rN/task_a.md`、`task_b.md`。几个 clip 可以合给同一个评审（一次 4–5 份），同一个 clip 的 a、b 不能是同一个代理，也不能是这个动作的作者。候选是匿名的，不要说哪个是修改版 |
 | `needs_edit` | 派 `animgen-program-author` 按 `out/<clip>/edit_task.md` 直接改程序副本（最多 2 轮） |
 | `needs_rewrite` | 派 `animgen-program-author` 按 `rewrite_task.md` 换一种演法重写 spec（最多 1 次） |
-| `needs_vfx` | 已自动选定，配特效（第 5 步） |
-| `done` / `failed` | 汇报 |
+| `needs_vfx`、`needs_vfx_review`、`needs_vfx_edit` | 动作已选定，写特效、评特效、改特效（第 5 步） |
+| `done` / `vfx_failed` / `failed` | 汇报 |
 
 每做完一步跑 `animgen auto next <clip>...`，返回的 `next_action` 写着下一步做什么；条件不满足时原地不动，可以反复运行。几个 clip 并行派。
 开工前跑 `animgen check`。Studio 只能开**未发布的空 place**。开着多个 Studio 时在配置里写 `studio_name`。
@@ -32,12 +32,12 @@ description: 全自动做动作（主入口）：用户给一句或几句自然�
 没有 `needs_edit` 这一步；修法的成效记在 `library/rework/ledger.jsonl`。考试要条件一致时写 `rework_ledger_out`。
 
 ## 5. 配特效（needs_vfx）
-1. `animgen vfx-auto <clip> [--element fire]`：读 `out/<clip>/selected.json` 的节奏点，按配方自动写特效计划草稿到
-   `library/vfx_plans/<clip>.json` 和 `out/<clip>/vfx.json`（`candidate` = 选定的候选，带 `auto` 块）。
-2. 按 `animgen-vfx` skill 审草稿（marker 帧、配方、挂点、程序化修饰），需要就改；`candidate` 必须保持是选定的候选。
-3. **Mac（有 Studio）**：`animgen vfx <clip> --playtest` 截特效帧、查 marker 同步、导出 `out/<clip>/export/`。
-   **PC（没有 Studio）**：停在第 2 步，把 `library/vfx_plans/<clip>.json` 提交推送，由 Mac 跑 `animgen vfx`。
-4. `animgen auto next <clip>` → `done`。
+1. 每个动作派一个 `animgen-vfx-author`（不能是评审），按 `animgen-vfx` skill 写特效程序、看图改、用 `animgen vfx <clip>` 导出。
+   `candidate` 必须是选定的候选。几个作者可以同时跑，Studio 截图会自动排队。没有 Studio 的机器只能写 `library/vfx_plans/<clip>.json`，由 Mac 跑。
+2. `animgen auto next <clip>` → `needs_vfx_review`：派**两个互相独立的** `animgen-vfx-judge`，各做一份 `out/<clip>/vfx_rounds/rN/task_a.md`、`task_b.md`（几个 clip 可以合给同一个）。
+3. 都写完再 `next`：平均到 0.7 → `done`；没到 → `needs_vfx_edit`，派作者按 `edit_task.md` 改，再 `next` 重评，最多评 3 轮。
+   还没过是 `vfx_failed`：留下分数最高的那版导出，**汇报时说明特效没过线，不算完成**。走跑、待机循环不评特效。
+   配置里 `vfx_review = false` 时不评审，导出就算 `done`。
 
 ## 6. 失败（failed）
 `reason` 是“出候选出错”时先查环境（Studio 连接、PC worker），不要改 spec。改过、重写过仍没到 0.7 就停下，把原因、最高分和图交给人，不要手工放行。

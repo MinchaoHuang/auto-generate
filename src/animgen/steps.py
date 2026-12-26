@@ -13,15 +13,18 @@
 
 from __future__ import annotations
 
+import contextlib
 import dataclasses
 import copy
 import json
 import math
+import shutil
 import subprocess
 import time
 from pathlib import Path
 from typing import Any
 
+from animgen import fx_program
 from animgen.config import REPO_ROOT, Config
 from animgen.datatypes import Capture, MotionSpec
 from animgen.tools.timeline import retimed
@@ -31,7 +34,7 @@ from animgen.tools.hard_check import hard_check
 from animgen.vfx_recipes import expand as expand_recipes
 from animgen.vfx_recipes import list_recipes
 from animgen.tools.library import Library
-from animgen.tools.studio import make_studio
+from animgen.tools.studio import make_studio, studio_lock
 
 REVIEW_FORMAT = ('{"reviews": [{"candidate_id": "...", "score": 0.0-1.0, '
                  '"tags": [{"tag": "<library/rubric/error_tags.json 里的标签>", "frames": [起, 止], "note": "一句话"}], '
@@ -742,9 +745,17 @@ def validate_procedural(layers: list[dict[str, Any]], markers: set[str], frames:
     return errs
 
 
-def vfx(cfg: Config, clip: str, elements: list[str] | None = None, bodies: list[str] | None = None,
-        playtest: bool = False, verbose: bool = True, ground: str = "flat") -> dict[str, Any]:
-    """读 agent 写的 out/<clip>/vfx.json：搭带 marker 的 KeyframeSequence，编辑模式挂特效逐帧播放截图，
+def vfx(cfg: Config, *args: Any, **kw: Any) -> dict[str, Any]:
+    """见 _vfx。Studio 的镜头、时间轴、playtest 只有一份，几个作者同时跑时整条命令排队。"""
+    with contextlib.nullcontext() if cfg.studio.get("client") == "fake" else studio_lock():
+        return _vfx(cfg, *args, **kw)
+
+
+def _vfx(cfg: Config, clip: str, elements: list[str] | None = None, bodies: list[str] | None = None,
+        playtest: bool = False, verbose: bool = True, ground: str = "flat", draft: bool = False,
+        shots: list[int] | None = None) -> dict[str, Any]:
+    """draft：作者边写边看，只截 Masculine 的两个机位（shots 指定帧号），不导出、不查同步。
+    读 agent 写的 out/<clip>/vfx.json：搭带 marker 的 KeyframeSequence，编辑模式挂特效逐帧播放截图，
     检查 marker 触发时刻；--playtest 时再在 playtest 里检查程序化修饰。导出 out/<clip>/export/。"""
     from animgen.datatypes import Candidate
 
@@ -763,6 +774,7 @@ def vfx(cfg: Config, clip: str, elements: list[str] | None = None, bodies: list[
     if not plan_path.exists():
         raise SystemExit(f"先写 {plan_path}，格式：\n{VFX_FORMAT}")
     plan = json.loads(plan_path.read_text(encoding="utf-8"))
+    raw = plan
     plan, recipe_errs = expand_recipes(plan, cfg.resolve("library_dir") / "vfx_recipes")
     if recipe_errs:
         raise SystemExit("vfx.json 有问题：\n- " + "\n- ".join(recipe_errs))
@@ -797,8 +809,10 @@ def vfx(cfg: Config, clip: str, elements: list[str] | None = None, bodies: list[
                 x["params"] = {"contacts": {"fps": cand.fps, **planted_spans(cand)}, **x.get("params", {})}
 
     spec = json.loads((out / "preview.json").read_text(encoding="utf-8"))["spec"]
-    elements = elements or ["fire", "water"]
-    bodies = bodies or ["Masculine", "Block"]
+    # 计划写死了元素（冰冻、风刃）就只看那一种；否则跟玩家光环走，看火和水两种
+    elements = elements or ([plan["element"]] if plan.get("element") else ["fire", "water"])
+    bodies = ["Masculine"] if draft else bodies or ["Masculine", "Block"]
+    elements = elements[:1] if draft else elements
     studio = make_studio(cfg.studio)
     tid = studio.build_keyframe_sequence(cand, markers=plan.get("markers", []))
     say("带 marker 的 KeyframeSequence：", tid)
@@ -810,7 +824,17 @@ def vfx(cfg: Config, clip: str, elements: list[str] | None = None, bodies: list[
     # 循环动作的最后一帧等于第 0 帧，播放到那里会绕回开头，逐帧推进永远到不了：最多截到倒数第二帧
     last_shot = cand.frames - (2 if lp and "error" not in lp else 1)
     shot_frames = sorted({min(f, last_shot) for f in shot_frames})
-    res = studio.preview_vfx(tid, plan, bodies, elements, out / "vfx", shot_frames, cand.fps)
+    if raw.get("layers"):  # 特效程序：按层的起止挑帧，特效可以比动作长
+        shot_frames = fx_program.shot_frames(raw, cand.frames)
+    if shots:
+        shot_frames = sorted(set(shots))
+    vdir = out / ("vfx_draft" if draft else "vfx")
+    shutil.rmtree(vdir, ignore_errors=True)
+    res = studio.preview_vfx(tid, plan, bodies, elements, vdir, shot_frames, cand.fps, ("front", "game"))
+    sheet = _vfx_sheet(res["shots"], vdir / "sheet.png")
+    if draft:
+        return {"clip": clip, "draft": True, "sheet": str(sheet) if sheet else None, "sheet_frames": shot_frames,
+                "sheet_rows": list(res["shots"])}
 
     # 触发时刻：回调里读到的 TimePosition 和 marker 帧号比
     sync: dict[str, list[dict[str, Any]]] = {}
@@ -820,7 +844,6 @@ def vfx(cfg: Config, clip: str, elements: list[str] | None = None, bodies: list[
         for row in rows:
             worst = max(worst, row["error_frames"] if row["count"] == 1 else 99.0)
         sync[key] = rows
-    sheet = contact_sheet(list(res["shots"].values()), out / "vfx" / "sheet.png")
     say("特效截帧：", sheet, "| marker 最大偏差", worst, "帧")
 
     proc = None
@@ -842,7 +865,7 @@ def vfx(cfg: Config, clip: str, elements: list[str] | None = None, bodies: list[
     fade = cand.meta.get("fade", {})
     bundle = {"clip": clip, "candidate": cid, "fps": cand.fps, "frames": cand.frames, "fade": fade,
               "markers": plan.get("markers", []), "effects": plan.get("effects", []),
-              "procedural": plan.get("procedural", [])}
+              "procedural": plan.get("procedural", []), **({"element": plan["element"]} if plan.get("element") else {})}
     loop_note = ""
     if lp and "error" not in lp:
         bundle["loop"] = {"period_s": lp["period_s"], "natural_speed": lp["speed"], "in_place": lp.get("in_place", True)}
@@ -862,12 +885,20 @@ def vfx(cfg: Config, clip: str, elements: list[str] | None = None, bodies: list[
     state = {"clip": clip, "candidate": cid, "temp_anim_id": tid, "elements": elements, "bodies": bodies,
              "signature": delivery.signature(clip, out, cand.to_dict(), signed),
              "sync_mode": "fake" if cfg.studio.get("client") == "fake" else "edit",
-             "shot_frames": shot_frames, "sync": sync, "max_sync_error_frames": worst,
+             "shot_frames": shot_frames, "plan": raw, "sync": sync, "max_sync_error_frames": worst,
              "sheet": str(sheet) if sheet else None, "shots": res["shots"], "procedural": proc,
              "export": str(exp), "spec_text": spec.get("text")}
     state["marker_check"] = delivery.check_markers(state, plan)
     _dump(out / "vfx_preview.json", state)
+    if shared.exists() or raw.get("layers"):  # 定稿的计划进 git
+        _dump(shared, raw)
     return {k: state[k] for k in ("clip", "candidate", "marker_check", "max_sync_error_frames", "sheet", "procedural", "export")}
+
+
+def _vfx_sheet(shots: dict[str, list[str]], out: Path, per_row: int = 6) -> Path | None:
+    """特效联系表：一种元素、体型、机位一组，组内每行最多 per_row 格，裁到角色和特效附近。"""
+    rows = [ps[i:i + per_row] for ps in shots.values() for i in range(0, len(ps), per_row)]
+    return contact_sheet(rows, out, 400, [-0.75, -0.5, 0.75, 0.5])
 
 
 # ---------------------------------------------------------------------------

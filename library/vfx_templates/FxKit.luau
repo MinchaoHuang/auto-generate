@@ -109,6 +109,43 @@ function Kit.animate(ctx, attack: number, hold: number, release: number, fn: (nu
 	end
 end
 
+-- 每帧调 fn(t)，t 是开始以来的动画秒数；到 total 或动作被打断时调 done。
+-- 预览时 ctx.stage = {now = 秒, steps = {}}，由截图脚本推进，停住就真的停住。
+function Kit.run(ctx, total: number, fn: (number) -> (), done: () -> ())
+	local stage, state = ctx.stage, ctx.state
+	local t0 = if stage then stage.now else os.clock()
+	local conn: RBXScriptConnection?
+	local alive = true
+	local function step()
+		if not alive then
+			return
+		end
+		local t = if stage then stage.now - t0 else (os.clock() - t0) * (ctx.timeScale or 1)
+		local ok, err = true, nil
+		if t <= total and not (state and state.cancelled) then
+			ok, err = pcall(fn, t)
+			if ok then
+				return
+			end
+			warn("特效层出错：" .. tostring(err))
+			if stage then
+				stage.error = tostring(err)
+			end
+		end
+		alive = false
+		if conn then
+			conn:Disconnect()
+		end
+		done()
+	end
+	if stage then
+		table.insert(stage.steps, step)
+	else
+		conn = RunService.Heartbeat:Connect(step)
+	end
+	step()
+end
+
 -- 只在“看这个角色的本地玩家”的屏幕上生效的效果（后期、镜头）用它判断。
 -- 编辑模式预览（没在运行）也返回 true，这样 animgen vfx 的截图里能看到。
 -- nearby（stud）> 0 时，别人的角色离本地玩家这么近也生效（比如旁观别人开光环）。
@@ -211,12 +248,18 @@ function Kit.ground(ctx): Vector3
 	return hit and hit.Position or (origin - Vector3.new(0, 3, 0))
 end
 
--- 调色板里取颜色：名字是 main / accent / core / 或者直接给 Color3
+-- 调色板里取颜色：名字是 main / accent / core / deep（主色压暗，亮背景上勾边用）/ [r, g, b] / Color3
 function Kit.color(ctx, which: any): Color3
 	if typeof(which) == "Color3" then
 		return which
 	end
+	if type(which) == "table" then
+		return Color3.fromRGB(which[1], which[2], which[3])
+	end
 	local pal = ctx.palette
+	if which == "deep" then
+		return pal.main:Lerp(Color3.new(0, 0, 0), 0.45)
+	end
 	if which == "core" then
 		return pal.core or Color3.new(1, 1, 1)
 	end

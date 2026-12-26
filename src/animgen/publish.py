@@ -83,7 +83,8 @@ def load_bundle(cfg: Config, clip: str) -> tuple[dict[str, Any], dict[str, Any]]
             raise SystemExit(f"{clip}：vfx.json 有问题：" + "；".join(errs))
         bundle = {"clip": clip, "candidate": kf["id"], "fps": kf["fps"], "frames": kf["frames"],
                   "fade": kf.get("meta", {}).get("fade", {}), "markers": kf.get("markers", []),
-                  "effects": plan.get("effects", []), "procedural": plan.get("procedural", [])}
+                  "effects": plan.get("effects", []), "procedural": plan.get("procedural", []),
+                  **({"element": plan["element"]} if plan.get("element") else {})}
     return kf, bundle
 
 
@@ -172,7 +173,8 @@ def animations_module(reg: dict[str, Any], clips: list[str] | None = None) -> st
         table[clip] = {"animationId": f"rbxassetid://{rec['asset_id']}", "version": rec.get("version"),
                        "fps": b.get("fps", 30), "frames": b.get("frames"), "loop": b.get("loop", False),
                        "fade": b.get("fade", {}), "markers": b.get("markers", []),
-                       "effects": b.get("effects", []), "procedural": b.get("procedural", [])}
+                       "effects": b.get("effects", []), "procedural": b.get("procedural", []),
+                       **({"element": b["element"]} if b.get("element") else {})}
     return ("-- 由 animgen game-kit 从 library/published/animations.json 生成，不要手改。\n"
             "-- clip 名 → 资产 ID 和特效计划，给 AnimgenPlayer 用。\n"
             f"return {_to_luau(table)}\n")

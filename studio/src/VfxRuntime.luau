@@ -15,11 +15,13 @@ local VfxRuntime = {}
 function VfxRuntime.bind(track: AnimationTrack, character: Model, plan, aura, templates, elements,
 	onFire: ((string, number) -> ())?, kit: any?)
 	local conns = {}
-	local element = (aura and aura.element) or "neutral"
+	-- 计划写了 element 的动作（冰冻、风刃）颜色固定，不跟玩家光环走
+	local element = plan.element or (aura and aura.element) or "neutral"
 	local palette = elements[element] or elements.neutral
 	local timeScale = aura and aura.timeScale
+	local state = { cancelled = false } -- 动作中途被打断时，特效程序的层一起收掉
 	local ctxBase = { character = character, palette = palette, element = element, timeScale = timeScale,
-		quality = aura and aura.quality, kit = kit }
+		quality = aura and aura.quality, kit = kit, state = state, stage = aura and aura.stage }
 	local quality = kit and kit.quality(ctxBase) or 1
 	local byMarker: { [string]: { any } } = {}
 	for _, e in plan.effects do
@@ -61,6 +63,12 @@ function VfxRuntime.bind(track: AnimationTrack, character: Model, plan, aura, te
 			end
 		end))
 	end
+	table.insert(conns, track.Stopped:Connect(function()
+		local pos, fadeOut = track.TimePosition, (plan.fade and plan.fade.out) or 0.1
+		if not track.Looped and pos > 0.01 and pos < track.Length - fadeOut - 0.15 then
+			state.cancelled = true
+		end
+	end))
 	if kit then
 		table.insert(conns, track.Stopped:Connect(function()
 			-- 留出淡出和最后一个包络的时间，再兜底复原（正常情况下各效果已经自己复原了）

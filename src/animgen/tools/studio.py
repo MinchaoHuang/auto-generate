@@ -16,6 +16,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import math
 import struct
 import subprocess
@@ -144,7 +145,7 @@ class FakeStudio(StudioClient):
             frames[body] = paths
         return frames
 
-    def preview_vfx(self, temp_id, plan, bodies, elements, out_dir, shot_frames, fps):
+    def preview_vfx(self, temp_id, plan, bodies, elements, out_dir, shot_frames, fps, views=("front",)):
         out_dir.mkdir(parents=True, exist_ok=True)
         shots: dict[str, list[str]] = {}
         for el in elements:
@@ -176,6 +177,17 @@ class FakeStudio(StudioClient):
             return f"rbxassetid://{aid}&version={ver}"
         self._n += 1
         return f"rbxassetid://{900000 + self._n}&version=1"
+
+
+@contextlib.contextmanager
+def studio_lock():
+    """几个作者子代理会同时截特效图，镜头和时间轴只有一份，排队用。进程退出时系统自动放锁。"""
+    import fcntl
+    import tempfile
+
+    with open(Path(tempfile.gettempdir()) / "animgen_studio.lock", "w") as f:
+        fcntl.flock(f, fcntl.LOCK_EX)
+        yield
 
 
 class BlankCapture(RuntimeError):
@@ -419,33 +431,43 @@ return string.format('%f %f %f %f', st.track.Length, rig.HumanoidRootPart.Positi
         lines.append(f"local E = {self._inline_file(tdir / 'Elements.luau')}")
         lines.append(f"local K = {self._inline_file(tdir / 'FxKit.luau')}")
         lines.append(f"local R = {self._module('VfxRuntime')}")
-        payload = _json.dumps({"effects": plan.get("effects", [])}, separators=(",", ":"))
+        payload = _json.dumps({"effects": plan.get("effects", []), "element": plan.get("element")}, separators=(",", ":"))
         lines.append(f"local plan = game:GetService('HttpService'):JSONDecode([==[{payload}]==])")
         lines.append("_G.AnimgenVfx = {T = T, E = E, K = K, R = R, plan = plan}")
         return "\n".join(lines)
 
-    def preview_vfx(self, temp_id, plan, bodies, elements, out_dir, shot_frames, fps):
+    def preview_vfx(self, temp_id, plan, bodies, elements, out_dir, shot_frames, fps, views=("front",)):
+        """逐帧推进动画和特效并截图。返回的 shots 按 元素/体型[/机位] 分组。"""
         import json as _json
 
-        # 编辑模式下粒子不到 1 秒就不画了，而截一张图要 0.4 秒实时，所以特效按 ts 慢放（2026-12-17 实测）
+        # 特效程序的层由 stage.now 推进，停住就停住。粒子只能按实时模拟：编辑模式下不到 1 秒的粒子不画、
+        # 截一张图又要 0.4 秒，所以按 ts 慢放，每推进一帧就等够这一帧的实时时间（2026-12-17 实测）
         ts = float(self.settings.get("vfx_preview_time_scale", 0.2))
-
         out_dir.mkdir(parents=True, exist_ok=True)
         shots: dict[str, list[str]] = {}
         fired: dict[str, list[dict[str, Any]]] = {}
         self.mcp.luau(self._vfx_prelude(plan) + "\nreturn 'ok'")
+        clear = ("for _, c in (_G.AnimgenVfxConns or {}) do c:Disconnect() end _G.AnimgenVfxConns = nil "
+                 "local fx = workspace:FindFirstChild('AnimgenFx_Layers') if fx then fx:Destroy() end ")
+        zoom = float((plan.get("view") or {}).get("zoom", 1.0))
+        # 粒子和老模板按实时走，要等；只有形状层时不用等
+        realtime = any(e["template"] != "fx_layers" or any(x["kind"] == "particles" for x in e["params"]["layers"])
+                       for e in plan.get("effects", []))
+        first = min((m["frame"] for m in plan.get("markers", [])), default=0) / fps
         for el in elements:
             for bi, body in enumerate(bodies):
                 length, hrp_y, height, width, x = self._setup_rig(temp_id, body, bi)
-                k = max(1.0, height / 5.0, width / 2.6) * 0.75  # 预览视口偏宽，镜头比截动作时近一点
+                k = max(1.0, height / 5.0) * zoom * 0.85
                 bind = f"""
+{clear}
 local V = _G.AnimgenVfx
 local st = _G.AnimgenPlayState
 local rig = workspace.AnimgenStage:FindFirstChild('Test_{body}') or workspace.AnimgenStage:FindFirstChild('Proxy_{body}')
-for _, c in (_G.AnimgenVfxConns or {{}}) do c:Disconnect() end
 for _, d in rig:GetDescendants() do if d.Name:sub(1, 10) == 'AnimgenFx_' then d:Destroy() end end
 _G.AnimgenFired = {{}}
-_G.AnimgenVfxConns = V.R.bind(st.track, rig, V.plan, {{element = '{el}', timeScale = {ts}}}, V.T, V.E, function(m, t)
+local stage = {{now = 0, steps = {{}}}}
+_G.AnimgenFxStage = stage
+_G.AnimgenVfxConns = V.R.bind(st.track, rig, V.plan, {{element = '{el}', timeScale = {ts}, stage = stage}}, V.T, V.E, function(m, t)
 	table.insert(_G.AnimgenFired, {{marker = m, time = t, clock = os.clock()}})
 end, V.K)
 st.track.TimePosition = 0
@@ -454,26 +476,30 @@ return 'ok'
 """
                 self.mcp.luau(self._capture_guard() + bind)
                 key = f"{el}/{body}"
-                shots[key] = []
+                here = views if bi == 0 else views[:1]
+                rows = {v: shots.setdefault(key if v == "front" else f"{key}/{v}", []) for v in here}
                 for f in sorted(set(min(max(0, s_), 10_000) for s_ in shot_frames)):
-                    t1 = f / fps
-                    # 逐帧推进到 t1，每帧让出两次（约等于 30fps 的实时速度），marker 回调和粒子模拟才对得上
-                    # 特效按 timeScale 慢放：推进到 t1 后，等到“触发后经过的实时 × ts ≥ 动画经过的时间”再截图
-                    self.mcp.luau(
-                        self._capture_guard() + "local st = _G.AnimgenPlayState "
-                        f"while st.track.TimePosition < {t1} - 1e-4 and st.track.IsPlaying do "
-                        f"st.animator:StepAnimations(1/{fps}) _G.AnimgenP.fit() task.wait() end "
-                        "task.wait() task.wait() "
-                        "local last = _G.AnimgenFired[#_G.AnimgenFired] "
-                        f"if last then local due = last.clock + ({t1} - last.time) / {ts} "
-                        "while os.clock() < due do task.wait() end end return 'ok'", timeout=120)
-                    p = out_dir / f"{el}_{body}_{f:03d}.png"
-                    cam = [x + 4.0 * k, hrp_y + 1.2 * k, -7.5 * k]
-                    self.mcp.screenshot(p, f"vfx_{out_dir.parent.name}_{el}_{body}_{f}", cam, [x, hrp_y, 0.0])
-                    shots[key].append(str(p))
+                    err = self.mcp.luau(
+                        self._capture_guard() + "local st, stage = _G.AnimgenPlayState, _G.AnimgenFxStage "
+                        f"while stage.now < {f / fps} - 1e-4 do local t0 = os.clock() "
+                        # 停在末帧前一点：播到头的轨道会淡出，特效比动作长时角色要保持最后的姿势
+                        f"if st.track.TimePosition < st.track.Length - 1.5/{fps} then st.animator:StepAnimations(1/{fps}) _G.AnimgenP.fit() end "
+                        f"stage.now += 1/{fps} for _, s in table.clone(stage.steps) do s() end "
+                        f"if stage.now < {first if realtime else 1e9} then if math.random() < 0.3 then task.wait() end else "
+                        f"repeat task.wait() until os.clock() - t0 >= {1 / fps / ts} end end "
+                        "task.wait() return stage.error or ''", timeout=120).strip()
+                    if err:
+                        raise RuntimeError(f"特效程序在 Studio 里出错：{err}")
+                    for v in here:
+                        p = out_dir / f"{el}_{body}{'' if v == 'front' else '_' + v}_{f:03d}.png"
+                        # front：右前方看动作；game：玩家在游戏里的视角，在角色背后偏上
+                        cam, look = ([4.5, 1.6, -8.5], [0, 0.3, -0.8]) if v == "front" else ([1.5, 4.2, 10.5], [0, 0.6, -2.5])
+                        eye, at = ([x + c[0] * k, hrp_y + c[1] * k, c[2] * k] for c in (cam, look))
+                        self.mcp.screenshot(p, f"vfx_{out_dir.parent.name}_{el}_{body}_{v}_{f}_{self._session[:8]}", eye, at)
+                        rows[v].append(str(p))
                 fired[key] = _json.loads(self.mcp.luau(
                     self._capture_guard() + "return game:GetService('HttpService'):JSONEncode(_G.AnimgenFired)") or "[]")
-        self.mcp.luau("for _, c in (_G.AnimgenVfxConns or {}) do c:Disconnect() end _G.AnimgenVfxConns = nil return 'ok'")
+        self.mcp.luau(clear + "return 'ok'")
         return {"shots": shots, "fired": fired}
 
     def procedural_check(self, temp_id, plan, body, fade_in, fps, frames, fade_out=0.3, ground="flat"):
