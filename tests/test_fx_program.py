@@ -96,14 +96,18 @@ class ReviewGateTest(unittest.TestCase):
         self.assertEqual(self.step()["state"], "done")
 
     def test_failed_keeps_best_export(self):
+        shared = self.cfg.resolve("library_dir") / "vfx_plans" / "c.json"
+        shared.parent.mkdir(parents=True, exist_ok=True)
         for k, s in ((1, 0.5), (2, 0.65), (3, 0.6)):
             self.export(f"v{k}")
+            shared.write_text(json.dumps({"note": f"v{k}"}))
             self.step()
             self.judge(k, s, s)
             r = self.step()
         self.assertEqual(r["state"], "vfx_failed")
         self.assertEqual((self.out / "export" / "c.vfx.luau").read_text(), "v2")
         self.assertEqual(json.loads((self.out / "vfx.json").read_text())["note"], "v2")
+        self.assertEqual(json.loads(shared.read_text())["note"], "v2")
 
 
 if __name__ == "__main__":

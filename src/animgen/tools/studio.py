@@ -634,7 +634,13 @@ local function run(withLayers)
 end
 local res = {{without = run(false), with = run(true)}}
 if block then block:Destroy() end
-return HS:JSONEncode(res)
+-- Studio 的 MCP 把返回文字截在 10 万字符：长动作、标记多时原样的 17 位小数会超，留 5 位够用
+local function short(x)
+	if type(x) == 'number' then return math.round(x * 1e5) / 1e5 end
+	if type(x) == 'table' then for k, v in x do x[k] = short(v) end end
+	return x
+end
+return HS:JSONEncode(short(res))
 """
         self.mcp.call_text("start_stop_play", {"is_start": True})
         try:
