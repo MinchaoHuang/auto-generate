@@ -20,7 +20,7 @@ from ..datatypes import Candidate
 from . import motion_ops as mo
 from .beats import HANDS, _left_rest, _norm, _smooth_v, _vel
 from .box_sheet import sample_frames
-from .mixamo import REPO, find_blender
+from .mixamo import blender_cmd
 
 MIN_OUT_SPEED = 3.0  # stud/s，双手往外送的速度都低于这个就当没有出手
 REST_WEIGHT = 0.5
@@ -171,8 +171,7 @@ def render(cands: list[Candidate], out_dir: Path, at: int | None = None,
             res[c.id][s["kind"]] = png
     job = out_dir / "strike_job.json"
     job.write_text(json.dumps({"sheets": jobs, "sizes": r15.PART_SIZES, "ground": mo.ground_y()}), encoding="utf-8")
-    p = subprocess.run([find_blender(blender), "-b", "--factory-startup", "--python-exit-code", "1", "-P",
-                        str(REPO / "scripts" / "strike_sheet.py"), "--", str(job)], capture_output=True, text=True)
+    p = subprocess.run(blender_cmd("strike_sheet.py", [str(job)], blender), capture_output=True, text=True)
     job.unlink()
     if p.returncode or not all(x.exists() for r in res.values() for x in r.values()):
         raise RuntimeError(f"出手评审图渲染失败：{(p.stderr or p.stdout)[-800:]}")

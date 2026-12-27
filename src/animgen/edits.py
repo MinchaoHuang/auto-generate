@@ -13,7 +13,7 @@ from animgen.datatypes import Candidate, MotionSpec
 from animgen.steps import _dump
 from animgen.tools.local_edit import Edit, apply, change_deg, preserved, score, solve_chain
 from animgen.tools.motion_ops import angle_between, euler_m
-from animgen.tools.studio import LUAU_DIR, MCPStudio
+from animgen.tools.studio import LUAU_DIR, MCPStudio, client_kind
 
 
 def _measure(mcp, c, edit, bodies):
@@ -98,7 +98,7 @@ def _adapt(mcp, parent, child, name, edit, first, shared, limits):
 
 
 def compare(cfg, parent, child, edit, bodies, folder):
-    if cfg.studio.get("client") != "mcp" or not cfg.studio.get("studio_name"):
+    if client_kind(cfg.studio) != "mcp" or not cfg.studio.get("studio_name"):
         raise ValueError("测量需指定 studio.client = mcp 和测试副本 studio_name")
     if not bodies or any(not re.fullmatch(r"[A-Za-z0-9_]+", b) for b in bodies):
         raise ValueError("需要有效的测试体型")

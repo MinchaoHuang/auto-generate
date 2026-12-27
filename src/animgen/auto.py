@@ -32,9 +32,10 @@ import time
 from pathlib import Path
 from typing import Any
 
-from animgen import rework, steps, vfx_review
+from animgen import carry, rework, steps, vfx_review
 from animgen.config import Config
 from animgen.datatypes import Candidate, MotionSpec
+from animgen.tools.studio import client_kind
 
 MAX_REVIEW_ROUNDS = 3  # 评审标签触发的修复最多几轮
 MIN_SCORE = 0.7  # 自动选定线（Max 2026-12-22 定）：低于这个分数不自动选定，带标签的退路也用这条线
@@ -285,6 +286,8 @@ def _handoff(cfg: Config, st: dict[str, Any], cid: str, review: dict[str, Any]) 
     st["selected"] = cid
     st["reason"] = None
     _set_state(st, "needs_vfx", selected=cid, score=review["score"])
+    if client_kind(cfg.studio) == "offline":  # 特效要在装了 Studio 的机器上做，out/ 不进 git，另存一份能带走的
+        st["carry"] = str(carry.pack(cfg, st, state["spec"], _load(cf), review))
 
 
 FALLBACK_NOTE = "带标签选定，需近看"
@@ -464,6 +467,10 @@ def _report(cfg: Config, st: dict[str, Any]) -> dict[str, Any]:
                f"都写完 votes.json 后 animgen auto next {clip}")
         if st["pairs"].get("waiting"):
             nxt += f"。现在还差：{st['pairs']['waiting']}"
+    elif s == "needs_vfx" and client_kind(cfg.studio) == "offline":
+        files = [st.get("carry") or str(out / "selected.json")]
+        nxt = (f"动作已选定（{st['selected']}），这台机器没有 Studio，特效到这里为止。把 {files[0]} 提交进 git，"
+               f"在装了 Studio 的 Mac 上 animgen auto resume {Path(files[0]).name}，再按 needs_vfx 写特效")
     elif s == "needs_vfx":
         files = [str(out / "selected.json"), str(out / "picked.json")]
         nxt = (f"配特效：animgen vfx-auto {clip}，按 animgen-vfx 审草稿（candidate={st['selected']}），"
@@ -508,6 +515,21 @@ def _report(cfg: Config, st: dict[str, Any]) -> dict[str, Any]:
         nxt = f"状态 {s}：重新运行 animgen auto start {st.get('spec_path')}"
     return {"clip": clip, "state": s, "review_round": st.get("review_round", 0), "selected": st.get("selected"),
             "reason": st.get("reason"), "next_action": nxt, "files": files, "checks": checks}
+
+
+def resume(cfg: Config, files: list[Path]) -> list[dict[str, Any]]:
+    """接着做别的机器上选定的动作：用本机的 Studio 重新截帧，放好 out/<clip>/，状态回到 needs_vfx。"""
+    res = []
+    for f in files:
+        st, review = carry.unpack(cfg, f)
+        _handoff(cfg, st, st["selected"], review)
+        _save_auto(cfg, st)
+        rep = _report(cfg, st)
+        sheet = _load(_out(cfg, st["clip"]) / "preview.json")["candidates"][st["selected"]]["sheet"]
+        rep["files"].append(sheet)
+        rep["next_action"] = f"先看本机截的联系表 {sheet}，和评审过的动作一致再往下。" + rep["next_action"]
+        res.append(rep)
+    return res
 
 
 def advance(cfg: Config, clips: list[str]) -> list[dict[str, Any]]:

@@ -6,6 +6,7 @@
 | --- | --- |
 | `specs/` | motion spec（JSON），动作程序写在 `program.variants` 里 |
 | `programs/` | 单独存放的动作程序，开发和回归用的样例 |
+| `selected/` | 在没有 Studio 的机器上选定、等 Mac 接着做特效的动作（`animgen auto resume`） |
 | `poses/`、`bodies.json` | 姿势库（`idle_default` 是全零占位）、测试体型的尺寸 |
 | `rubric/` | 按类别的评审规则，`_default.md` 兜底；`error_tags.json` 是固定错误标签表 |
 | `rework/` | 返工账本：哪种修法对哪种毛病有效 |

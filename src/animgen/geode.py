@@ -9,7 +9,7 @@ from pathlib import Path
 from animgen.config import Config, REPO_ROOT
 from animgen.geode_place import write_place
 from animgen.steps import _to_luau
-from animgen.tools.studio import MCPStudio
+from animgen.tools.studio import MCPStudio, client_kind
 
 ELEMENTS = ("neutral", "fire", "water", "earth", "air", "lightning", "ice")
 EXAMPLE = REPO_ROOT / "library/props/geode.json"
@@ -63,7 +63,7 @@ def _source(layout: dict) -> str:
 
 
 def _capture(cfg: Config, layout: dict, out: Path) -> dict:
-    if cfg.studio.get("client") != "mcp" or not cfg.studio.get("studio_name"):
+    if client_kind(cfg.studio) != "mcp" or not cfg.studio.get("studio_name"):
         raise ValueError("实拍需指定 studio.client = mcp 和测试副本 studio_name")
     mcp = MCPStudio({**cfg.studio, "allowed_place_ids": []}).mcp
     name = "Geode_" + uuid.uuid4().hex

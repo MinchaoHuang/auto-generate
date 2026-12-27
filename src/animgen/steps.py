@@ -47,19 +47,20 @@ def _dump(p: Path, obj: Any) -> None:
 
 
 def contact_sheet(rows: list[list[str]], out: Path, cell_w: int = 240, crop: list[float] | None = None) -> Path | None:
-    """用 Blender 自带的 numpy 把截帧拼成一张图（行 = 体型，列 = 时间）。没有 Blender 时返回 None。
+    """用 Blender 自带的 numpy 把截帧拼成一张图（行 = 体型，列 = 时间）。没有 Blender 时返回 None，拼图失败时报错。
     crop：每帧先裁到这个范围（见 studio.sheet_crop），不裁时角色只有约 50 像素高，评审看不清。"""
-    from animgen.tools.mixamo import find_blender
+    from animgen.tools.mixamo import blender_cmd
 
     try:
-        blender = find_blender()
+        cmd = blender_cmd("contact_sheet.py", [str(out), str(cell_w), *([f"--crop={','.join(map(str, crop))}"] if crop else []),
+                                               *[",".join(r) for r in rows]])
     except RuntimeError:
         return None
-    cmd = [blender, "-b", "--factory-startup", "-P", str(REPO_ROOT / "scripts" / "contact_sheet.py"), "--",
-           str(out), str(cell_w), *([f"--crop={','.join(map(str, crop))}"] if crop else []),
-           *[",".join(r) for r in rows]]
-    subprocess.run(cmd, capture_output=True, text=True)
-    return out if out.exists() else None
+    out.unlink(missing_ok=True)
+    p = subprocess.run(cmd, capture_output=True, text=True)
+    if p.returncode or not out.exists():  # 留着上一次的旧图或者没有图，评审都会看错
+        raise RuntimeError(f"联系表拼图失败 {out}：{(p.stderr or p.stdout)[-800:]}")
+    return out
 
 
 # ---------------------------------------------------------------------------
@@ -316,20 +317,23 @@ def _capture_one(studio, c, spec: MotionSpec, out: Path, n_frames: int, chk,
     ev["captured"] = {}
     ev["dynamic"] = dynamic_review.capture(c, out / "captures" / c.id)
     times = [f / c.fps for f in ev["frames"]] if sampling == "events" else None
+    from animgen.tools.studio import capture_view, sheet_crop
+
+    view = capture_view(c, looped)
     frames = studio.capture(tid, spec.test_bodies, out / "captures" / c.id, n_frames=n_frames, loop=looped,
-                            times=times, trace=ev["captured"])
-    from animgen.tools.studio import sheet_crop
+                            times=times, trace=ev["captured"], view=view)
 
     # 图宽控制在约 2560 像素以内：再宽，看图时会被缩小
     sheet = contact_sheet(list(frames.values()), out / "captures" / c.id / "sheet.png",
-                          cell_w=min(320, 2560 // max(1, n_frames) - 4), crop=sheet_crop(c, looped))
+                          cell_w=min(320, 2560 // max(1, n_frames) - 4), crop=sheet_crop(c, looped, view=view))
     if side:
         extra = ev["side"] = evidence.side_plan(c, ev["observed"])
         folder = out / "captures" / c.id / "side"
-        extra["images"] = studio.capture(tid, spec.test_bodies, folder, side=True,
+        view = capture_view(c, True)
+        extra["images"] = studio.capture(tid, spec.test_bodies, folder, side=True, view=view,
                                          times=[f/c.fps for f in extra["frames"]], trace=extra["captured"])
         image = contact_sheet(list(extra["images"].values()), folder / "sheet.png",
-                              cell_w=320, crop=sheet_crop(c, loop=True))
+                              cell_w=320, crop=sheet_crop(c, loop=True, view=view))
         extra["sheet"] = str(image) if image else None
     strike = {} if looped else _strike_sheets(c, out / "captures" / c.id)
     return {"temp_anim_id": tid, "frames": frames, "evidence": ev, "sheet": str(sheet) if sheet else None, "strike_sheets": strike,
@@ -455,6 +459,9 @@ def _write_critic_task(out: Path, spec: MotionSpec, state: dict[str, Any], lib: 
               f"每行 {n_per_row} 帧，按事件取样，间距不等，请用各候选列出的实际帧号。"
               if state.get("sampling") == "events" or any(c.get("tempo") for c in state["candidates"].values()) else
               f"每行 {n_per_row} 帧均匀取自整段动作（首帧到末帧）。"), ""]
+    if any(t.get("mode") == "offline" for c in state["candidates"].values() for t in ((c.get("evidence") or {}).get("captured") or {}).values()):
+        lines += ["图是离线渲染的，不是游戏画面：体型、姿势和机位同 Studio，没有皮肤和表情。左肢蓝、右肢橙，头上黑块是脸的朝向，"
+                  "地面一格 2 stud，圆影在臀部正下方（离地越高，人和圆影越分开）。只评动作，不为材质扣分。", ""]
     for cid, c in state["candidates"].items():
         img = c["sheet"] or ", ".join(p for ps in c["frames"].values() for p in ps)
         extra = c.get("strike_sheets") or {}
@@ -611,16 +618,21 @@ def pick(cfg: Config, clip: str, candidate_id: str, note: str = "") -> dict[str,
 
 def check(cfg: Config) -> list[tuple[bool, str]]:
     res: list[tuple[bool, str]] = []
-    from animgen.tools.mixamo import find_blender
+    from animgen.tools.mixamo import blender_cmd
+    from animgen.tools.studio import client_kind
 
     try:
-        res.append((True, f"Blender：{find_blender(cfg.generators.get('mixamo', {}).get('blender'))}"))
+        res.append((True, f"Blender：{blender_cmd('box_sheet.py', [], cfg.generators.get('mixamo', {}).get('blender'))[0]}"))
     except RuntimeError as e:
         res.append((False, str(e)))
     if "mixamo" in cfg.generators.get("enabled", []):
         n = len(list((REPO_ROOT / cfg.generators.get("mixamo", {}).get("dir", "library/mixamo_raw")).glob("*.fbx")))
-        res.append((n > 0, f"Mixamo 库：{n} 个 FBX"))
-    if cfg.studio.get("client") == "mcp":
+        need = default_generator(cfg.generators) == "mixamo"
+        res.append((n > 0 or not need, f"Mixamo 库：{n} 个 FBX" + ("" if need else "（默认流程用不到）")))
+    kind = client_kind(cfg.studio)
+    if kind == "offline":
+        res.append((True, "截帧：离线渲染（不用 Studio）。写动作、评审、返工都能跑，特效和导出要换到装了 Studio 的 Mac"))
+    if kind == "mcp":
         try:
             s = make_studio(cfg.studio)
             s.mcp  # noqa: B018  连接并检查 place 白名单
@@ -752,6 +764,11 @@ def validate_procedural(layers: list[dict[str, Any]], markers: set[str], frames:
 
 def vfx(cfg: Config, *args: Any, **kw: Any) -> dict[str, Any]:
     """见 _vfx。Studio 的镜头、时间轴、playtest 只有一份，几个作者同时跑时整条命令排队。"""
+    from animgen.tools.offline_studio import NEED_STUDIO
+    from animgen.tools.studio import client_kind
+
+    if client_kind(cfg.studio) == "offline":
+        raise SystemExit(NEED_STUDIO)
     with contextlib.nullcontext() if cfg.studio.get("client") == "fake" else studio_lock():
         return _vfx(cfg, *args, **kw)
 

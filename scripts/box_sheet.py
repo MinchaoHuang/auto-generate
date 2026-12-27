@@ -3,6 +3,9 @@
   blender -b --factory-startup -P scripts/box_sheet.py -- <job.json>
 job.json 由 animgen.tools.box_sheet 写：{"sheets": [{"out": png, "frames": [{部件: [旋转 3×3, 中心]}, ...]}], "sizes": {...}, "ground": y}
 sheet 里可以另写自己的 sizes、ground，和 shapes：{部件: {"around": 每圈点数, "verts": [...]}}，写了就按外形画（真人体型）；turns：每行的视角。
+人物走开或跳开超过一格时，每格改成跟着人物居中，脚下标出离第 0 帧多远（stud）。
+job 也可以给 shots：[{"eye", "look", "fov_deg", "size", "sizes", "ground", "shapes", "frames": [{"out", "parts"}]}]，
+用透视相机逐帧出单张图（tools/offline_studio.py 的离线截帧），坐标以 HumanoidRootPart 为原点。
 第一行是正面偏右的 3/4 视角，第二行是正侧面。坐标是 Roblox 的（x 右、y 上、-z 前）。
 """
 import json
@@ -41,6 +44,8 @@ scene.camera = cam
 cam.rotation_euler = (math.radians(80), 0, 0)  # 从 -y 往 +y 看，略俯视
 
 pool: list = []
+labels: list = []
+TRAVEL = 1.2  # 画面上横移超过这么多 stud 就跟着人物居中
 
 
 def loft(name, around, verts):
@@ -64,7 +69,32 @@ def box(i, mat, color, mesh=None):
     pool[i].hide_render = False
 
 
-for sheet in job["sheets"]:
+def draw_body(n, parts, sizes, shapes, place, spin):
+    """画一个角色，place 把 Roblox 坐标换成场景坐标，spin 是整体转向。返回用到第几个物体。"""
+    for name, (R, p) in parts.items():
+        if name == "HumanoidRootPart":
+            continue
+        rot, pos, s, shape = spin @ B @ Matrix(R), place(p), sizes[name], shapes.get(name)
+        m = Matrix.Translation(pos) @ (rot if shape else rot @ Matrix.Diagonal((s[0], s[1], s[2]))).to_4x4()
+        box(n, m, COLORS.get(name[:4] if name.startswith("Left") else name[:5], (0.8, 0.8, 0.75, 1)), shape)
+        n += 1
+        if name == "Head":  # 脸朝前的小方块，看得出朝向
+            face = pos + rot @ Vector((0, 0.05, -s[2] / 2))
+            box(n, Matrix.Translation(face) @ (rot @ Matrix.Diagonal((0.6 * s[0], 0.3 * s[1], 0.12))).to_4x4(), (0.05, 0.05, 0.05, 1))
+            n += 1
+    return n
+
+
+def label(text, at):
+    c = bpy.data.curves.new("t", "FONT")
+    c.body, c.size, c.align_x = text, 0.55, "CENTER"
+    o = bpy.data.objects.new("t", c)
+    o.location, o.rotation_euler, o.color = at, cam.rotation_euler, (0.05, 0.05, 0.05, 1)
+    scene.collection.objects.link(o)
+    labels.append(o)
+
+
+for sheet in job.get("sheets", []):
     n, frames = 0, sheet["frames"]
     sizes, ground = sheet.get("sizes", job["sizes"]), sheet.get("ground", job["ground"])
     shapes = {k: loft(k, v["around"], v["verts"]) for k, v in (sheet.get("shapes") or {}).items()}
@@ -74,22 +104,16 @@ for sheet in job["sheets"]:
     for row, turn in enumerate(turns):
         # 角色面朝 Blender +y，转 180° 朝相机，再偏一点
         spin = Matrix.Rotation(math.radians(180 + turn), 3, "Z")
+        # 人物相对第 0 帧在地面上走了多远；横移大了会跑进隔壁格子甚至跑出画面，改成跟着人物
+        hips = [spin @ B @ Vector((q[0], 0, q[2])) for q in (parts["LowerTorso"][1] for parts in frames)]
+        moved = [h - hips[0] for h in hips]
+        follow = max(abs(m.x) for m in moved) > TRAVEL
         for k, parts in enumerate(frames):
             origin = Vector((k * STEP, 0, -row * ROW))
-            for name, (R, p) in parts.items():
-                if name == "HumanoidRootPart":
-                    continue
-                rot = spin @ B @ Matrix(R)
-                pos = origin + spin @ B @ Vector((p[0], p[1] - ground, p[2]))
-                s = sizes[name]
-                shape = shapes.get(name)
-                m = Matrix.Translation(pos) @ (rot if shape else rot @ Matrix.Diagonal((s[0], s[1], s[2]))).to_4x4()
-                box(n, m, COLORS.get(name[:4] if name.startswith("Left") else name[:5], (0.8, 0.8, 0.75, 1)), shape)
-                n += 1
-                if name == "Head":  # 脸朝前的小方块，看得出朝向
-                    face = pos + rot @ Vector((0, 0.05, -s[2] / 2))
-                    box(n, Matrix.Translation(face) @ (rot @ Matrix.Diagonal((0.6 * s[0], 0.3 * s[1], 0.12))).to_4x4(), (0.05, 0.05, 0.05, 1))
-                    n += 1
+            off = moved[k] if follow else Vector((0, 0, 0))
+            n = draw_body(n, parts, sizes, shapes, lambda p: origin - off + spin @ B @ Vector((p[0], p[1] - ground, p[2])), spin)
+            if follow:
+                label(f"{off.length:.1f}", origin + Vector((0, -2.4, -0.75)))
             box(n, Matrix.Translation(origin + Vector((0, 0, -0.03))) @ Matrix.Diagonal((4.6, 4.6, 0.04, 1)), (0.6, 0.62, 0.6, 1))
             n += 1
     for o in pool[n:]:
@@ -104,3 +128,44 @@ for sheet in job["sheets"]:
     scene.render.resolution_percentage = 100
     scene.render.filepath = sheet["out"]
     bpy.ops.render.render(write_still=True)
+    for o in labels:
+        bpy.data.objects.remove(o)
+    labels.clear()
+
+if job.get("shots"):
+    # 和 Studio 截帧一样的透视机位；地面画成 2 stud 的方格，看得出位移和脚离地
+    tiles = []
+    for even in (0, 1):
+        m = bpy.data.meshes.new("floor")
+        cells = [(x, y) for x in range(-40, 40, 2) for y in range(-40, 40, 2) if ((x + y) // 2) % 2 == even]
+        m.from_pydata([(x + dx, y + dy, 0) for x, y in cells for dx, dy in ((0, 0), (2, 0), (2, 2), (0, 2))], [],
+                      [tuple(range(4 * i, 4 * i + 4)) for i in range(len(cells))])
+        o = bpy.data.objects.new("floor", m)
+        o.color = ((0.62, 0.64, 0.62, 1), (0.54, 0.56, 0.54, 1))[even]
+        scene.collection.objects.link(o)
+        tiles.append(o)
+    # 臀部正下方的圆影：看得出腾空多高、重心在哪（Workbench 的阴影会把整块地面压暗，不用）
+    blob = bpy.data.objects.new("blob", bpy.data.meshes.new("blob"))
+    blob.data.from_pydata([(0.9 * math.cos(math.tau * i / 32), 0.9 * math.sin(math.tau * i / 32), 0) for i in range(32)], [], [tuple(range(32))])
+    blob.color = (0.3, 0.31, 0.3, 1)
+    scene.collection.objects.link(blob)
+    scene.render.image_settings.compression = 15
+    cam_data.type, cam_data.sensor_fit, cam_data.clip_end = "PERSP", "VERTICAL", 300
+    I = Matrix.Identity(3)
+    for shot in job["shots"]:
+        shapes = {k: loft(k, v["around"], v["verts"]) for k, v in (shot.get("shapes") or {}).items()}
+        for o in tiles:
+            o.location.z = shot["ground"]
+        eye, look = B @ Vector(shot["eye"]), B @ Vector(shot["look"])
+        cam.location, cam.rotation_euler = eye, (look - eye).to_track_quat("-Z", "Y").to_euler()
+        cam_data.angle_y = math.radians(shot["fov_deg"])
+        scene.render.resolution_x, scene.render.resolution_y = shot["size"]
+        scene.render.resolution_percentage = 100
+        for frame in shot["frames"]:
+            x, _, z = frame["parts"]["LowerTorso"][1]
+            blob.location = B @ Vector((x, shot["ground"] + 0.01, z))
+            n = draw_body(0, frame["parts"], shot["sizes"], shapes, lambda p: B @ Vector(p), I)
+            for o in pool[n:]:
+                o.hide_render = True
+            scene.render.filepath = frame["out"]
+            bpy.ops.render.render(write_still=True)
