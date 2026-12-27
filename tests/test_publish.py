@@ -75,6 +75,32 @@ class PublishTest(unittest.TestCase):
                   "Templates/element_burst.luau"):
             self.assertTrue((kit / f).exists(), f)
 
+    def test_loop_and_travel_reach_the_kit_without_reupload(self):
+        publish.publish(self.cfg, ["t_clip"], upload=True, creator="user:7", verbose=False)
+        # 发布记录里是旧的表（没有位移）；动画没变，只刷新表，不重传
+        reg = publish.load_registry(self.cfg)
+        reg["animations"]["t_clip"]["bundle"].pop("travel", None)
+        publish.save_registry(self.cfg, reg)
+        kf_path = self.tmp / "out" / "t_clip" / "export" / "t_clip.keyframes.json"
+        kf = json.loads(kf_path.read_text())
+        kf["root"] = [[0, 0, -0.1 * i] for i in range(kf["frames"])]
+        kf_path.write_text(json.dumps(kf))
+        publish.publish(self.cfg, ["t_clip"], upload=True, verbose=False)
+        reg["animations"]["t_clip"]["hash"] = publish.content_hash(kf)
+        publish.save_registry(self.cfg, reg)
+        res = publish.publish(self.cfg, ["t_clip"], upload=True, verbose=False)
+        self.assertEqual(res["plan"][0]["action"], "skip")
+        mod = (Path(res["game_kit"]) / "AnimgenAnimations.luau").read_text(encoding="utf-8")
+        self.assertIn("travel = {", mod)
+        self.assertIn("loop = false", mod)
+        kf["meta"]["loop"] = {"period_s": 1.0, "speed": 3.7}
+        kf_path.write_text(json.dumps(kf))
+        res = publish.publish(self.cfg, ["t_clip"], upload=True, verbose=False)
+        self.assertEqual(res["plan"][0]["action"], "skip")
+        mod = (Path(res["game_kit"]) / "AnimgenAnimations.luau").read_text(encoding="utf-8")
+        self.assertIn("natural_speed = 3.7", mod)
+        self.assertNotIn("travel = {", mod)
+
     def test_grant_dry_run(self):
         publish.publish(self.cfg, ["t_clip"], upload=True, creator="user:7", verbose=False)
         res = publish.grant(self.cfg, ["t_clip"], 123)

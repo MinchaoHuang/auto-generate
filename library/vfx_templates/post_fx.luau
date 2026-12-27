@@ -2,7 +2,7 @@
 -- 模板：后期短暂拉起再复原。只在看这个角色的本地玩家屏幕上生效（FxKit.isViewer），所以必须在客户端跑。
 -- 做法：不改游戏原有的 Lighting 效果，而是在 CurrentCamera 下临时新建自己的效果（名字 AnimgenFx_*），
 -- 包络结束后删除；ColorCorrection 和已有效果叠加，删掉就等于复原。Lighting 里已经有 Bloom / SunRays 时，
--- 改用 FxKit.borrow 在原值上加增量，最后一个效果结束时复原原值。动作被打断时 VfxRuntime 会调 FxKit.restoreAll。
+-- 改用 FxKit.borrow 在原值上加增量，最后一个效果结束时复原原值。动作停止后 VfxRuntime 会调 FxKit.restore，只收这一次播放的效果。
 -- params: effects（数组，默认 {"bloom","color"}；可选 "rays"、"blur"、"flash"）, attack（默认 0.06）,
 --         hold（默认 0.12）, release（默认 0.5）, intensity（默认 1）, nearby（旁观者多近也生效，stud，默认 0）,
 --         mood（"power" 默认：按元素偏色、提对比和饱和度；"sad"：褪色、变暗、偏冷，用在失望泄气）
@@ -123,18 +123,19 @@ function Template.play(ctx, params)
 	if table.find(p.effects or {}, "flash") then
 		attack = math.min(attack, 0.03)
 	end
-	K.animate(ctx, attack, hold, release, function(k)
+	K.holdScreen(ctx, key, K.animate(ctx, attack, hold, release, function(k)
 		for _, f in steps do
 			f(k)
 		end
 	end, function()
+		K.freeScreen(ctx, key)
 		for _, e in made do
 			e:Destroy()
 		end
 		for _, bp in borrowedProps do
 			K.giveBack(bp[1] :: Instance, bp[2] :: string, key)
 		end
-	end)
+	end))
 	return made[1]
 end
 

@@ -24,6 +24,7 @@ from pathlib import Path
 from typing import Any
 
 from animgen.config import REPO_ROOT, Config
+from animgen.tools import delivery
 
 LUAU_DIR = REPO_ROOT / "studio" / "src"
 REGISTRY = "published/animations.json"
@@ -85,6 +86,10 @@ def load_bundle(cfg: Config, clip: str) -> tuple[dict[str, Any], dict[str, Any]]
                   "fade": kf.get("meta", {}).get("fade", {}), "markers": kf.get("markers", []),
                   "effects": plan.get("effects", []), "procedural": plan.get("procedural", []),
                   **({"element": plan["element"]} if plan.get("element") else {})}
+    # 循环和位移信息从动作数据里补：2026-12-27 之前的导出没有 travel，更早的连 loop 也没有
+    for key, val in (("loop", delivery.loop_info(kf.get("meta") or {})), ("travel", delivery.travel_path(kf))):
+        if val:
+            bundle[key] = val
     return kf, bundle
 
 
@@ -140,6 +145,10 @@ def publish(cfg: Config, clips: list[str], upload: bool = False, creator: str | 
     for p in plan:
         if p["action"] == "skip":
             say(p["clip"], "没变，跳过", p["asset_id"])
+            # 动画不用重传，但特效、循环、位移这些表里的内容可能变了，game kit 要用新的
+            if reg["animations"][p["clip"]].get("bundle") != p["_bundle"]:
+                reg["animations"][p["clip"]]["bundle"] = p["_bundle"]
+                save_registry(cfg, reg)
             continue
         kf = p["_kf"]
         cand = Candidate(**{k: v for k, v in kf.items() if k != "markers"})
@@ -174,6 +183,7 @@ def animations_module(reg: dict[str, Any], clips: list[str] | None = None) -> st
                        "fps": b.get("fps", 30), "frames": b.get("frames"), "loop": b.get("loop", False),
                        "fade": b.get("fade", {}), "markers": b.get("markers", []),
                        "effects": b.get("effects", []), "procedural": b.get("procedural", []),
+                       **({"travel": b["travel"]} if b.get("travel") else {}),
                        **({"element": b["element"]} if b.get("element") else {})}
     return ("-- 由 animgen game-kit 从 library/published/animations.json 生成，不要手改。\n"
             "-- clip 名 → 资产 ID 和特效计划，给 AnimgenPlayer 用。\n"
