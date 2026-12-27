@@ -6,10 +6,10 @@ import unittest
 from pathlib import Path
 
 from animgen.config import REPO_ROOT
-from animgen.datatypes import MotionSpec
+from animgen.datatypes import Candidate, MotionSpec
 from animgen.tools.generators import KimodoGenerator
 from animgen import steps
-from animgen.vfx_auto import classify, detect_beats, plan_from_beats, vfx_auto
+from animgen.vfx_auto import _ram_part, classify, curves, detect_beats, plan_from_beats, strike_frame, vfx_auto
 from animgen.vfx_recipes import expand, list_recipes
 
 N, FPS = 60, 30
@@ -121,6 +121,34 @@ class BeatTest(unittest.TestCase):
         self.assertEqual(classify("被正面击中", "reaction"), "hit")
         self.assertEqual(classify("友好地挥手打招呼", "emote"), "gesture")
         self.assertEqual(classify("", "npc"), "gesture")
+
+    def test_classify_category_beats_contradicting_words(self):
+        charge = "向前猛冲两步，侧过身用右肩狠狠撞开面前的敌人，撞完踉跄一步才站稳"
+        self.assertEqual(classify(charge, "combat"), "strike")
+        self.assertEqual(classify("push out an ice wave", "combat"), "strike")
+        self.assertEqual(classify("被一拳打倒在地", "reaction"), "hit")
+        self.assertEqual(classify("被正面击中，踉跄一步", ""), "hit")  # 没有类别时仍按关键词
+        self.assertEqual(classify("原地蓄力起跳", "combat"), "jump")
+
+    def test_shoulder_charge_hits_on_the_strike_frame(self):
+        d = json.loads((REPO_ROOT / "library/selected/c1_shoulder_charge.json").read_text(encoding="utf-8"))
+        cand = Candidate(**d["candidate"])
+        c = curves(cand)
+        plan = plan_from_beats("t", cand.id, detect_beats(c), c, d["spec"]["text"], "combat", cand.frames, cand.fps,
+                               strike_frame(cand))
+        at = {m["name"]: m["frame"] for m in plan["markers"]}
+        impact = next(e for e in plan["effects"] if e["recipe"] == "impact")
+        self.assertEqual(at[impact["marker"]], cand.meta["strike_at"])
+        self.assertEqual(impact["attach"], "RightUpperArm")
+        self.assertNotIn("hit_react", [e["recipe"] for e in plan["effects"]])
+        self.assertNotIn("hand_reach", [p["layer"] for p in plan["procedural"]])
+
+    def test_ram_part(self):
+        self.assertEqual(_ram_part("用左肩撞过去"), "LeftUpperArm")
+        self.assertEqual(_ram_part("向前冲两步，用肩膀狠狠撞过去"), "UpperTorso")
+        self.assertEqual(_ram_part("低头用头撞向敌人"), "Head")
+        self.assertIsNone(_ram_part("一拳把敌人撞到墙上"))
+        self.assertIsNone(_ram_part("单手把冰矛举过肩膀，向前投掷"))
 
     def test_all_auto_recipes_exist_and_expand(self):
         recipes = list_recipes(REPO_ROOT / "library" / "vfx_recipes")
