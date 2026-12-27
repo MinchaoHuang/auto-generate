@@ -37,6 +37,8 @@ animgen dynamic motion <候选.json> --out out/replay      # 逐帧回放，标�
 ls tests/test_*.py | xargs -n1 basename | PYTHONPATH=src xargs -P4 -I{} python3 -m unittest discover -s tests -p {}
 ```
 
+每个 PR 和 main 的每次提交，GitHub 都会自动跑一遍（[tests.yml](.github/workflows/tests.yml)）。
+
 ## 目录
 
 | 位置 | 内容 |

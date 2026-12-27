@@ -131,7 +131,7 @@ class FlowTest(unittest.TestCase):
         key = load(d / "key.json")
         for j in "ab":
             (d / f"reviews_{j}.json").write_text(json.dumps({"reviews": [
-                {"candidate_id": k, "score": score(c), "tags": [{"tag": tag, "frames": [0, 9], "note": "手太直"}], "notes": []} for k, c in key.items()]}))
+                {"candidate_id": k, "saw": "右手往前打", "score": score(c), "tags": [{"tag": tag, "frames": [0, 9], "note": "手太直"}], "notes": []} for k, c in key.items()]}))
 
     def next(self):
         return auto.advance(self.cfg, ["t_pg"])[0]

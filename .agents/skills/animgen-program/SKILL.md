@@ -22,6 +22,7 @@ description: 直接写 R15 动作：把一句话写成分轨道的“动作程�
  "fps": 30, "frames": 66, "loop": false, "test_bodies": ["Masculine", "Feminine", "Block"],
  "program": {"variants": [{"name": "侧身甩", "note": "……", "frames": 66, "tracks": {}}, {"name": "跨步甩", "frames": 72, "tracks": {}}]}}
 ```
+- `request` 必须是用户的原句，一个字不改、不删特效部分：动作评审和特效作者都按它评、按它做，`text` 只是你自己写的动作描述。
 - `category` 只用 `combat`（攻击、施法）、`reaction`、`movement`、`locomotion`（只给走跑循环）、`idle`、`emote`。
 - 写 2 个 variant。两个要是不同的演法（重心路线、节奏或姿势不同），不是同一份改几个数。
 - 循环动作写 `"loop": true`，`frames` 是一圈加 1。最后结尾停在倒地之类的姿势时 `"end_pose": null`。

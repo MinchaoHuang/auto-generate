@@ -156,12 +156,32 @@ KEYWORDS = [
 ]
 
 
+RAM_NOT = ("拳", "踢", "蹬", "踹", "掌", "肘", "膝", "punch", "kick")
+
+# 类别已经说明谁打谁时，和它矛盾的关键词不算数：攻击动作写“撞完踉跄一步”不是挨打，“ice wave”不是挥手；
+# 受击动作写“被一拳打倒”不是出拳
+CONFLICTS = {"combat": ("sad", "hit", "gesture"), "reaction": ("strike",)}
+
+
 def classify(text: str, category: str) -> str:
     t = (text or "").lower()
+    skip = CONFLICTS.get(category or "", ())
     for name, words in KEYWORDS:
-        if any(w in t for w in words):
+        if name not in skip and any(w in t for w in words):
             return name
     return {"combat": "strike", "reaction": "hit", "npc": "gesture"}.get(category or "", "cheer")
+
+
+def _ram_part(text: str) -> str | None:
+    """用身体撞人的攻击（肩撞、头撞）打中敌人的部位；出拳、踢腿或没写“撞”的返回 None。"""
+    t = (text or "").lower()
+    if not any(w in t for w in ("撞", "shoulder charge", "body slam", "headbutt")) or any(w in t for w in RAM_NOT):
+        return None
+    if any(w in t for w in ("头撞", "头槌", "headbutt")):
+        return "Head"
+    side = next((s for s, words in (("Right", ("右肩", "right shoulder")), ("Left", ("左肩", "left shoulder")))
+                 if any(w in t for w in words)), None)
+    return f"{side}UpperArm" if side else "UpperTorso"
 
 
 def _pick(beats, kind, best=True):
@@ -283,6 +303,11 @@ def plan_from_beats(clip: str, cand_id: str, beats: list[dict[str, Any]], c: dic
             k = strike_at if strike_at is not None else max(range(frames), key=lambda i: max(v[i] for v in fs.values()))
             solo = max(fs, key=lambda x: max(fs[x][max(0, k - 4):k + 3]))
             rel = {**rel, "frame": k, "t": round(k / fps, 3), "joint": solo}
+        part = _ram_part(text)
+        if rel and part:
+            # 撞人：打中敌人的是身体，不是手；挂在手上特效会偏，hand_reach 还会把手拉向敌人
+            solo = part
+            rel = {**rel, "joint": part}
         if rel:
             att = solo or _hands_attach(rel, beats)
             wu = [b for b in beats if b["kind"] == "windup" and b["frame"] < rel["frame"] - 4]
@@ -304,7 +329,7 @@ def plan_from_beats(clip: str, cand_id: str, beats: list[dict[str, Any]], c: dic
                  "出手前 8 帧挂拖尾")
             strike_rel = rel
             want("release", rel["frame"], {"recipe": "impact", "attach": att},
-                 f"{rel['joint']} 速度峰后伸到最远（第 {rel['frame']} 帧），全片最重")
+                 (f"{part} 撞上敌人" if part else f"{rel['joint']} 速度峰后伸到最远") + f"（第 {rel['frame']} 帧），全片最重")
         else:
             kind = "cheer"
     if kind == "jump":
