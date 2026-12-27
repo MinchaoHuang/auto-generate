@@ -3,7 +3,7 @@ import unittest
 
 from animgen import r15
 from animgen.datatypes import Candidate
-from animgen.tools.strike_sheet import elbow_bend, find_strike, sheets, strike_frames
+from animgen.tools.strike_sheet import limb_bend, find_strike, sheets, strike_frames
 
 
 def arm_clip(angles, joint="RightUpperArm", fps=30):
@@ -50,10 +50,10 @@ class StrikeSheet(unittest.TestCase):
             self.assertEqual({c["yaw"] for c in strike["cells"]}, {35.0 * sign, 90.0 * sign})
         self.assertTrue(strike["cells"][0]["label"].startswith("f"))
 
-    def test_elbow_bend(self):
+    def test_limb_bend(self):
         c = arm_clip(PUNCH)
         c.rotations["RightLowerArm"][12] = [0.0, 0.0, math.radians(80)]
-        self.assertEqual((elbow_bend(c, "RightHand", 11), elbow_bend(c, "RightHand", 12)), (0, 80))
+        self.assertEqual((limb_bend(c, "RightHand", 11), limb_bend(c, "RightHand", 12)), (0, 80))
 
     def test_manual_centre(self):
         labels = [c["label"].split()[0] for c in sheets(arm_clip(PUNCH), at=26)[1]["cells"]]

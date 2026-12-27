@@ -39,6 +39,12 @@ def frames_of(x: Any) -> list[int]:
     return [x, x] if isinstance(x, int) else [int(x[0]), int(x[1])]
 
 
+def hit_frame(cand: Candidate) -> int | None:
+    """候选自己记着的命中帧：套过力度层的看 force_layer.keys，作者写的看 strike_at。"""
+    f = ((cand.meta.get("force_layer") or {}).get("keys") or {}).get("impact", cand.meta.get("strike_at"))
+    return None if f is None else max(0, min(cand.frames - 1, int(round(f))))
+
+
 def spans(cand: Candidate, spec: MotionSpec | None = None) -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
     m, n = cand.meta, cand.frames

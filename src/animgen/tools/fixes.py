@@ -68,10 +68,10 @@ def strike_window(c: Candidate, min_speed: float = 9.0) -> tuple[int, int] | Non
     """出手那几帧，平滑类的修法要绕开，不然力度就没了。"""
     if _looped(c):
         return None
-    from animgen.tools.strike_sheet import find_strike
+    from animgen.tools.strike_sheet import find_strike, hit_part
 
     s = find_strike(c)
-    if not s or s["speed"] < min_speed:
+    if not s or s["speed"] < min_speed and not hit_part(c):  # 作者写明了出手部位，慢也算出手
         return None
     return max(0, s["peak"] - 4), min(c.frames - 1, s["contact"] + 2)
 
@@ -526,7 +526,7 @@ def drive(c: Candidate, span: list[int], spec: MotionSpec) -> str | None:
     if _looped(c) or "force_layer" in c.meta or kick_foot(c):
         return None
     s = find_strike(c)
-    if not s:
+    if not s or not s["hand"].endswith("Hand"):  # 力度层只会改出手的手，肩撞、肘击不套
         return None
     side = s["hand"][:-4]
     fk = [mo.fk_frame(c, f) for f in (max(0, s["peak"] - 3), s["contact"])]
@@ -561,6 +561,8 @@ def mirror(c: Candidate) -> Candidate:
                                                                       [-m[2][0], m[2][1], m[2][2]]])]
                                   for m in (mo.euler_m(e) for e in tr)]
     out.root = [[-r[0], r[1], r[2]] for r in c.root]
+    if out.meta.get("strike_part"):
+        out.meta["strike_part"] = swap(out.meta["strike_part"])
     out.foot_pos = mo.compute_feet(out)
     return out
 
