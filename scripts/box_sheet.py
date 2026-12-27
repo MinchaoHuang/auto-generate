@@ -2,7 +2,7 @@
 
   blender -b --factory-startup -P scripts/box_sheet.py -- <job.json>
 job.json 由 animgen.tools.box_sheet 写：{"sheets": [{"out": png, "frames": [{部件: [旋转 3×3, 中心]}, ...]}], "sizes": {...}, "ground": y}
-sheet 里可以另写自己的 sizes、ground，和 shapes：{部件: {"around": 每圈点数, "verts": [...]}}，写了就按外形画（真人体型）；turns：每行的视角。
+sheet 里可以另写自己的 sizes、ground，和 shapes：{部件: {"around": 每圈点数, "verts": [...]}}，写了就按外形画（真人体型）；turns：每行的视角；width：图宽（像素，默认 2560）；follow：总是跟着人物居中。
 人物走开或跳开超过一格时，每格改成跟着人物居中，脚下标出离第 0 帧多远（stud）。
 job 也可以给 shots：[{"eye", "look", "fov_deg", "size", "sizes", "ground", "shapes", "frames": [{"out", "parts"}]}]，
 用透视相机逐帧出单张图（tools/offline_studio.py 的离线截帧），坐标以 HumanoidRootPart 为原点。
@@ -38,6 +38,7 @@ v = [(x, y, z) for x in (-0.5, 0.5) for y in (-0.5, 0.5) for z in (-0.5, 0.5)]
 cube.from_pydata(v, [], [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)])
 cam_data = bpy.data.cameras.new("c")
 cam_data.type = "ORTHO"
+cam_data.sensor_fit = "HORIZONTAL"  # 格子少时图是竖的，也按宽度取景
 cam = bpy.data.objects.new("c", cam_data)
 scene.collection.objects.link(cam)
 scene.camera = cam
@@ -107,7 +108,7 @@ for sheet in job.get("sheets", []):
         # 人物相对第 0 帧在地面上走了多远；横移大了会跑进隔壁格子甚至跑出画面，改成跟着人物
         hips = [spin @ B @ Vector((q[0], 0, q[2])) for q in (parts["LowerTorso"][1] for parts in frames)]
         moved = [h - hips[0] for h in hips]
-        follow = max(abs(m.x) for m in moved) > TRAVEL
+        follow = sheet.get("follow") or max(abs(m.x) for m in moved) > TRAVEL
         for k, parts in enumerate(frames):
             origin = Vector((k * STEP, 0, -row * ROW))
             off = moved[k] if follow else Vector((0, 0, 0))
@@ -123,8 +124,9 @@ for sheet in job.get("sheets", []):
     cam_data.clip_end = 500
     center = Vector(((len(frames) - 1) * STEP / 2, 0, (max(top, 5.0) - (len(turns) - 1) * ROW) / 2))
     cam.location = center - cam.rotation_euler.to_matrix() @ Vector((0, 0, -1)) * 100
-    scene.render.resolution_x = 2560
-    scene.render.resolution_y = int(2560 * h / w)
+    px = sheet.get("width", 2560)
+    scene.render.resolution_x = px
+    scene.render.resolution_y = int(px * h / w)
     scene.render.resolution_percentage = 100
     scene.render.filepath = sheet["out"]
     bpy.ops.render.render(write_still=True)

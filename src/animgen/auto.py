@@ -125,6 +125,11 @@ def start(cfg: Config, spec_paths: list[Path], seed: int = 0, verbose: bool = Tr
         clip = MotionSpec.from_dict(json.loads(sp.read_text(encoding="utf-8"))).clip
         out = _out(cfg, clip)
         old = _load_auto(cfg, clip)
+        if cfg.pipeline.get("poses_first") and json.loads(sp.read_text(encoding="utf-8")).get("program"):  # 试验开关：先定关键姿势
+            miss = steps.poses_missing(cfg, sp)
+            if miss:
+                res.append({"clip": clip, "state": "needs_poses", "critic_task": None, "reason": "；".join(miss)})
+                continue
         st = {"clip": clip, "spec_path": str(sp), "state": "starting", "review_round": 0, "seed": seed,
               "attempt": (old.get("attempt", 0) + 1) if old else 0, "reviews": {}, "selected": None,
               "reason": None, "history": list(old.get("history", [])) if old else []}

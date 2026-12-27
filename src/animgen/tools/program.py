@@ -26,6 +26,7 @@ hit：命中帧（打直、砸到、蹬到头那一帧）。评审的出手逐�
 keep：必须保住的帧和部位 [{"part": "foot_r", "frames": 35, "tol": 0.1, "why": "蹬到"}, {"part": "hands_cross", "frames": [12, 21]}]。
   part 是 hand_l/hand_r/foot_l/foot_r（离写的位置不超过 tol stud），或 hands_cross（两只手都越过身体中线）。
   避穿和平滑会绕开它们，绕不开就报冲突（硬指标 keep），不会悄悄改掉。只标真正要紧的，不要整段全标。
+poses：先定关键姿势时写的姿势（试验功能，见 tools/blocking.py）。编译不看它，自查时用来量成品有没有经过这些姿势。
 """
 
 from __future__ import annotations
@@ -452,7 +453,7 @@ def _hands(prog, tr, worlds, fps: int, loop: bool, n: int) -> None:
 
 # ---------------------------------------------------------------- 检查和收尾
 SIZE = {"pelvis": 3, "hips": 3, "chest": 3, "head": 3, "foot": 5, "hand": 3, "elbow": 3, "knee": 3, "palm": 3}
-FIELDS = {"name", "fps", "frames", "loop", "tracks", "line", "follow", "shake", "life", "drag", "smooth", "elbow_smooth", "speed", "allow", "air", "hit", "keep", "note"}
+FIELDS = {"name", "fps", "frames", "loop", "tracks", "line", "follow", "shake", "life", "drag", "smooth", "elbow_smooth", "speed", "allow", "air", "hit", "keep", "note", "poses"}
 TRACKS = ("pelvis", *ROT, *(f"{limb}_{k}" for limb in ("foot", "hand", "elbow", "knee", "palm") for k in "lr"))
 KEEP_PARTS = ("hand_l", "hand_r", "foot_l", "foot_r", "hands_cross")
 MAX_FRAMES = 300

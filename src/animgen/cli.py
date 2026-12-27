@@ -8,6 +8,8 @@
   animgen auto status [<clip>...]            各 clip 的状态和下一步
   animgen program check <spec.json|程序.json>... [--variant 0,1] [--frames A B] [--cells N] [--no-render]
                                              写动作程序时自查：写法、硬指标、实测数据、方块人图（不需要 Studio，约几秒）
+  animgen poses check|connect <spec.json>... [--variant 0,1]
+                                             （试验）先定关键姿势：逐个姿势查几何、出大图；看过之后连成轨道草稿
   animgen worker [--once]                    PC 上跑：处理 Mac 经 git 队列发来的 Kimodo 生成和修复任务
   animgen check                              检查 Blender、动作库、Studio 连接
   animgen context "<需求>"                    写 spec 用的参考（相似 spec、rubric、姿势、动作库）
@@ -95,6 +97,10 @@ def main(argv: list[str] | None = None) -> int:
     pg.add_argument("--frames", type=int, nargs=2, metavar=("A", "B"), help="只画这一段的每一帧")
     pg.add_argument("--cells", type=int, default=16)
     pg.add_argument("--no-render", action="store_true")
+    ps = sub.add_parser("poses", help="（试验）先定关键姿势，再连成动作")
+    ps.add_argument("action", choices=["check", "connect"])
+    ps.add_argument("items", nargs="+", help="spec，program.variants 里写 poses")
+    ps.add_argument("--variant", help="check：只看这几个，比如 0,1")
     wk = sub.add_parser("worker", help="PC 端队列 worker")
     wk.add_argument("--once", action="store_true")
     wk.add_argument("--poll", type=float, default=10)
@@ -370,6 +376,15 @@ def main(argv: list[str] | None = None) -> int:
                 res[p] = [{"problems": [str(e)]}]
         _print(res)
         return 1 if any(r["problems"] or r.get("errors") for rows in res.values() for r in rows) else 0
+    elif a.cmd == "poses":
+        if a.action == "connect":
+            done = {p: steps.poses_connect(cfg, Path(p)) for p in a.items}
+            _print(done)
+            return 1 if any(x["problems"] for x in done.values()) else 0
+        only = [int(x) for x in a.variant.split(",")] if a.variant else None
+        shown = {p: steps.poses_check(cfg, Path(p), only) for p in a.items}
+        _print(shown)
+        return 1 if any(r["problems"] or any(x["errors"] for x in r["poses"]) for rows in shown.values() for r in rows) else 0
     elif a.cmd == "exam":
         from animgen import auto, exam
         items = exam.load_items(Path(a.items), a.sha)

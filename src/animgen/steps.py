@@ -96,7 +96,7 @@ def program_check(cfg: Config, path: Path, only: list[int] | None = None, frames
                   render: bool = True) -> list[dict[str, Any]]:
     """作者自查动作程序：写法、硬指标、实测数据，加方块人图和真人体型图。path 是 spec，或返工时的单个程序文件。不需要 Studio。
     frames = [起, 止] 时只画这一段的每一帧（最多 cells 格）。"""
-    from animgen.tools import bodies, box_sheet, program, stages
+    from animgen.tools import blocking, bodies, box_sheet, program, stages
     from animgen.tools.beats import curves
     from animgen.tools.generators import ProgramGenerator
 
@@ -131,6 +131,8 @@ def program_check(cfg: Config, path: Path, only: list[int] | None = None, frames
                              **({"腾空段_按重力挪了多少_stud": m["air"]} if "air" in m else {}),
                              "手速最快在第几帧": speed})
         row["compile"] = stages.report(prog, c, trace)
+        if prog.get("poses"):
+            row["pose_drift"] = blocking.drift_lines(blocking.drift(prog, c)) or ["都经过了"]
         ks = box_sheet.sample_frames(c.frames, cells)
         if frames:
             a, b = max(0, frames[0]), min(c.frames - 1, frames[1])
@@ -150,6 +152,87 @@ def program_check(cfg: Config, path: Path, only: list[int] | None = None, frames
         for (row, d, _, _), png in zip(draw, real):
             row["sheet"], row["sheet_real_body"] = str(files[d.id]), str(png)
     return res
+
+
+def _pose_shown(cfg: Config, clip: str) -> Path:
+    return cfg.resolve("out_dir") / "blocking" / clip / "shown.json"
+
+
+def poses_check(cfg: Config, path: Path, only: list[int] | None = None, render: bool = True) -> list[dict[str, Any]]:
+    """先定关键姿势（试验功能，见 tools/blocking.py）：每个姿势单独编译、量几何、出大图。通过的姿势记下来，poses connect 只认这些。"""
+    from animgen.tools import blocking, bodies, box_sheet
+    from animgen.tools.generators import ProgramGenerator
+
+    spec = MotionSpec.from_dict(json.loads(Path(path).read_text(encoding="utf-8")))
+    out = cfg.resolve("out_dir") / "blocking" / spec.clip
+    res, draw = [], []
+    for i, prog in enumerate(ProgramGenerator.programs(spec)):
+        if only is not None and i not in only:
+            continue
+        row: dict[str, Any] = {"variant": i, "name": prog.get("name", ""), "problems": blocking.validate(prog)}
+        res.append(row)
+        if row["problems"]:
+            continue
+        rep, hold = blocking.check(prog)
+        ks = blocking.hold_frames(prog)
+        for p, parts in zip(rep["poses"], zip(*(bodies.fit(hold, b, ks) for b in bodies.NAMES))):
+            place = {f"{b} {s}": bodies.hand_place(q, b, s) for b, q in zip(bodies.NAMES, parts) for s in bodies.SIDES}
+            near = {k: "/".join(map(str, v)) for k, v in place.items() if v[0] < 0.4}
+            if near:
+                p["手和躯干_离表面/比腰高/在中心前方_stud"] = near
+        row.update(rep)
+        hold.id = f"poses_v{i}"
+        draw.append((row, prog, hold, ks))
+    if draw and render:
+        boxes = [dataclasses.replace(h, frames=len(ks), root=[h.root[k] for k in ks], rotations={j: [t[k] for k in ks] for j, t in h.rotations.items()})
+                 for _, _, h, ks in draw]
+        files = box_sheet.render(boxes, out, blocking.MAX_POSES, cell_px=blocking.CELL)
+        real = box_sheet.render_bodies([h for _, _, h, _ in draw], [ks for *_, ks in draw], ["Masculine"], out, cell_px=blocking.CELL)
+        shown = set(json.loads(_pose_shown(cfg, spec.clip).read_text(encoding="utf-8"))) if _pose_shown(cfg, spec.clip).exists() else set()
+        for (row, prog, hold, _), png in zip(draw, real):
+            row["sheet"], row["sheet_real_body"] = str(files[hold.id]), str(png)
+            shown |= {blocking.sha(prog, p) for p, r in zip(prog["poses"], row["poses"]) if not r["errors"]}
+        _dump(_pose_shown(cfg, spec.clip), sorted(shown))
+    return res
+
+
+def poses_missing(cfg: Config, path: Path) -> list[str]:
+    """每个 variant 的姿势还差什么（没写、没看图、有 errors、成品没经过）。空列表 = 可以往下走。"""
+    from animgen.tools import blocking, program
+    from animgen.tools.generators import ProgramGenerator
+
+    spec = MotionSpec.from_dict(json.loads(Path(path).read_text(encoding="utf-8")))
+    f = _pose_shown(cfg, spec.clip)
+    shown = json.loads(f.read_text(encoding="utf-8")) if f.exists() else []
+    out = []
+    for i, prog in enumerate(ProgramGenerator.programs(spec)):
+        bad = blocking.ready(prog, shown)
+        if not bad and prog.get("tracks"):
+            bad = program.validate(prog) or blocking.drift_lines(blocking.drift(prog, program.build(prog, f"v{i}")))
+        out += [f"variant {i}：{x}" for x in bad]
+    return out
+
+
+def poses_connect(cfg: Config, path: Path) -> dict[str, Any]:
+    """姿势都看过、没有 errors，就给还没有 tracks 的 variant 写轨道草稿。已经写了 tracks 的不动。"""
+    from animgen.tools import blocking
+
+    raw = json.loads(Path(path).read_text(encoding="utf-8"))
+    bad = poses_missing(cfg, path)
+    if bad:
+        return {"problems": bad}
+    done = []
+    vs = raw["program"].get("variants") or [raw["program"]]
+    for i, v in enumerate(vs):
+        if not v.get("tracks"):
+            full = {"frames": raw.get("frames", 60), "loop": raw.get("loop", False), **v}
+            new = blocking.connect(full, raw.get("end_pose", "idle_default") is not None)
+            v.update({k: new[k] for k in ("tracks", "keep") if k in new})
+            done.append(i)
+    if done:
+        _dump(Path(path), raw)
+    return {"problems": [], "connected": done,
+            "next": "草稿里所有轨道同一帧到位，直接用一定机械。按 animgen-poses 第 3 步写节奏、错开、弧线，再 animgen program check"}
 
 
 def preview(cfg: Config, spec_path: Path, seed: int = 0, verbose: bool = True, autofix: bool = False,

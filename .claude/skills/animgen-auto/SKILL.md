@@ -26,6 +26,10 @@ description: 全自动做动作（主入口）：用户给一句或几句自然�
 开工前跑 `animgen check`，看截帧用的是 Studio 还是离线渲染：本机没装 Studio（比如云端）时自动用离线渲染，动作的编写、评审、返工照常跑完，
 特效也能先用离线预览写好，打分要换到 Mac（下面“换到 Mac”）。没有 Studio 的 Linux 机器先跑 `bash scripts/setup_offline.sh`。Studio 只能开**未发布的空 place**。开着多个 Studio 时在配置里写 `studio_name`。
 
+### 试验开关：先定关键姿势
+配置 `[pipeline] poses_first = true`（默认 false）时，作者先按 `animgen-poses` 摆关键姿势、看图定稿，再写轨道。`animgen auto start` 发现有 variant 没定过姿势，
+会返回 `needs_poses` 并说差什么，让同一位作者补完再 start。派作者时在任务里写明“先定关键姿势，照 animgen-poses 做”。
+
 ### 返工经验
 动作程序和特效每返工一次，作者都要在 task 指定的 `*.how.json` 里用一句话写改法，没写 `next` 不往下走。同一轮复评后，改法、分数变化、毛病还在不在、
 有没有带出新毛病，自动记进 `library/rework/ledger.jsonl`；以后别的动作出现同样的毛病，会写进它的返工任务。做完一批把这个文件一起提交。
