@@ -2,12 +2,13 @@
 
 import json
 import math
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
 
-from animgen import auto, rework, steps
+from animgen import auto, lessons, rework, steps
 from animgen.config import REPO_ROOT, load_config
 from animgen.datatypes import MotionSpec
 from animgen.tools import hard_check as hc, motion_ops as mo, program
@@ -138,8 +139,9 @@ class FlowTest(unittest.TestCase):
     def edits(self):
         return [Path(e["file"]) for e in load(self.out / "auto.json")["edits"].values()]
 
-    def edit(self, p, **k):
+    def edit(self, p, tag="stiff", **k):
         p.write_text(json.dumps({**load(p), **k}))
+        p.with_name(p.stem + ".how.json").write_text(json.dumps([{"tag": tag, "how": "手腕多拖后两帧"}]))
 
     def test_edit_then_blind_rejudge(self):
         self.judge(lambda c: 0.6)
@@ -160,6 +162,39 @@ class FlowTest(unittest.TestCase):
         self.assertEqual(r["state"], "needs_vfx")
         self.assertIn("_e1", r["selected"])
         self.assertEqual(rework.report(self.cfg, ["t_pg"], .7)["rows"][0]["how"], "改程序")
+        row, = rework.read_ledger(self.tmp / "ledger.jsonl")
+        self.assertEqual((row["stage"], row["tag"], row["how"], row["delta"], row["deltas"]), ("program", "stiff", "手腕多拖后两帧", 0.2, [0.2, 0.2]))
+        self.assertIs(row["resolved"], False)  # 这里的评审给每个候选都写了 stiff
+        self.assertTrue([c for c in row["changed"] if c.startswith("drag ")])
+
+    def test_edit_needs_how(self):
+        self.judge(lambda c: 0.6)
+        self.next()
+        a, b = self.edits()
+        b.unlink()
+        how = a.with_name(a.stem + ".how.json")
+        self.assertIn(str(how), (self.out / "edit_task.md").read_text())
+        self.edit(a, tag="too_slow", drag=.9)
+        self.assertIn("too_slow", self.next()["next_action"])  # 评审没提过的毛病
+        how.unlink()
+        r = self.next()
+        self.assertEqual(r["state"], "needs_edit")
+        self.assertIn("还没写改法", r["next_action"])
+        st = load(self.out / "auto.json")
+        for e in st["edits"].values():  # 加这一步之前开的任务没有 how，照旧能走
+            del e["how"], e["tags"]
+        (self.out / "auto.json").write_text(json.dumps(st))
+        self.assertEqual(self.next()["state"], "needs_review")
+
+    def test_past_lessons_reach_the_edit_task(self):
+        lib = self.tmp / "lib"
+        shutil.copytree(REPO_ROOT / "library/rubric", lib / "rubric")
+        self.cfg.pipeline["library_dir"] = str(lib)
+        lessons.append(lib / "rework/ledger.jsonl", lessons.rows(
+            "program", "old", "combat", [{"tag": "stiff", "how": "胸比胯晚三帧"}], [], [.5, .5], [.6, .6], {"stiff": True}, []))
+        self.judge(lambda c: 0.6)
+        self.next()
+        self.assertIn("管用（old，+0.10）：胸比胯晚三帧", (self.out / "edit_task.md").read_text())
 
     def test_broken_edit_waits_with_reason(self):
         self.judge(lambda c: 0.6)

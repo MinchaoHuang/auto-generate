@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from animgen import auto, fx_program, vfx_review
+from animgen import auto, lessons, fx_program, vfx_review
 from animgen.config import REPO_ROOT, load_config
 from animgen.vfx_recipes import expand
 
@@ -103,7 +103,10 @@ class ReviewGateTest(unittest.TestCase):
         key = json.loads((self.out / f"vfx_rounds/r{k}/key.json").read_text())
         for n, j in enumerate("ab"):
             self.dump(f"vfx_rounds/r{k}/reviews_{j}.json", {"reviews": [
-                {"id": x, "saw": "光", "score": scores[f"v{v}"][n], "problems": [{"frames": [1, 2], "note": f"v{v}太淡"}]} for x, v in key.items()]})
+                {"id": x, "saw": "光", "score": scores[f"v{v}"][n], "problems": [{"tag": "hard_to_see", "frames": [1, 2], "note": f"v{v}太淡"}]} for x, v in key.items()]})
+
+    def how(self, k, tag="hard_to_see"):
+        self.dump(f"vfx_rounds/r{k}/how.json", [{"tag": tag, "how": "刃加宽一倍"}])
 
     def step(self):
         return auto.advance(self.cfg, ["c"])[0]
@@ -124,12 +127,18 @@ class ReviewGateTest(unittest.TestCase):
         self.assertIn("太淡", Path(r["files"][0]).read_text(encoding="utf-8"))
         self.assertIn("还没改", self.step()["next_action"])
         self.export("v2")
+        self.assertIn("还没写改法", self.step()["next_action"])
+        self.how(1, "covers_body")
+        self.assertIn("covers_body", self.step()["next_action"])  # 评审没提过的毛病
+        self.how(1)
         self.assertEqual(self.step()["state"], "needs_vfx_review")
         self.judge(2, v1=(0.6, 0.6), v2=(0.7, 0.75))
         self.assertEqual(self.step()["state"], "done")
 
     def round(self, tag, **scores):
         self.export(tag)
+        if tag != "v1":
+            self.how(int(tag[1:]) - 1)
         self.assertEqual(self.step()["state"], "needs_vfx_review")
         self.judge(int(tag[1:]), **scores)
         return self.step()
@@ -137,6 +146,7 @@ class ReviewGateTest(unittest.TestCase):
     def test_old_and_new_are_judged_blind_in_one_round(self):
         self.round("v1", v1=(0.6, 0.6))
         self.export("v2")
+        self.how(1)
         tasks = [Path(p).read_text(encoding="utf-8") for p in self.step()["files"]]
         d = self.out / "vfx_rounds/r2"
         key = json.loads((d / "key.json").read_text())
@@ -183,6 +193,15 @@ class ReviewGateTest(unittest.TestCase):
         self.assertEqual(r["state"], "vfx_failed")
         self.assertEqual((self.out / "export" / "c.vfx.luau").read_text(), "v1")
         self.assertIn("第 1 版（0.62）", r["reason"])  # 几轮的平均
+
+    def test_edits_are_recorded_and_shown_next_time(self):
+        self.round("v1", v1=(0.6, 0.6))
+        r = self.round("v2", v1=(0.6, 0.6), v2=(0.66, 0.62))
+        row, = lessons.read_ledger(self.cfg.resolve("library_dir") / "rework/ledger.jsonl")
+        self.assertEqual((row["stage"], row["tag"], row["delta"], row["resolved"], row["changed"]), ("vfx", "hard_to_see", 0.04, False, []))
+        self.assertIn("涨了分但毛病还在（c，+0.04）：刃加宽一倍", Path(r["files"][0]).read_text(encoding="utf-8"))
+        self.round("v3", v2=(0.6, 0.6), v3=(0.5, 0.5))
+        self.assertEqual([x["delta"] for x in lessons.read_ledger(self.cfg.resolve("library_dir") / "rework/ledger.jsonl")], [0.04, -0.1])
 
     def test_new_round_decides_even_when_scores_drift(self):
         self.round("v1", v1=(0.68, 0.68))

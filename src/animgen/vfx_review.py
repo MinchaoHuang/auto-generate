@@ -7,7 +7,8 @@
   vfx_failed        几轮都没过：恢复最好的那版导出，明说没过线，不算完成
 从第 2 轮起，新改的一版和目前最好的一版放进同一轮匿名评：换一轮评审分数会漂约 0.1，不同轮的分数不能比谁好。
 这一轮里分高的留下，下一次从它接着改；改差了就把原来那版换回 out/<clip>/。旧版参加过几轮就取几轮的平均来对 0.7 的线，免得多评几次碰巧过关。
-第 k 轮新改的那版叫第 k 版，计划、导出和联系表存在 rk/，恢复时不用重跑 Studio。只做确定性的推进，不调用任何大模型。"""
+第 k 轮新改的那版叫第 k 版，计划、导出和联系表存在 rk/，恢复时不用重跑 Studio。
+作者每次改完在 vfx_rounds/rN/how.json 写改法，同一轮的分数差记进返工账本，下次同样的毛病写进 edit_task.md（lessons.py）。只做确定性的推进，不调用任何大模型。"""
 from __future__ import annotations
 
 import json
@@ -16,6 +17,7 @@ import shutil
 from pathlib import Path
 from typing import Any
 
+from animgen import lessons
 from animgen.config import Config
 from animgen.fx_program import sheet_rows
 
@@ -64,6 +66,8 @@ def begin(cfg: Config, st: dict[str, Any], state: dict[str, Any]) -> None:
             shutil.copytree(src, d / n)
         elif src.exists():
             shutil.copy(src, d / n)
+    if st.get("vfx_how"):  # 现在就读进来，评审期间文件再动也不影响记账
+        st["vfx_how"]["rows"] = lessons.read_how(Path(st["vfx_how"]["file"]), st["vfx_how"]["tags"])
     spec = (_load(out / "preview.json") or {}).get("spec", {})
     old = best(st)
     versions = [k] if old is None else [old, k]
@@ -102,8 +106,11 @@ def begin(cfg: Config, st: dict[str, Any], state: dict[str, Any]) -> None:
 
 ## 输出
 只看这份任务列出的文件，独立打分，不看 `key.json`、别的评审和 `out` 里的其他文件，不运行 animgen 命令，不动 Studio。
-没到 0.7 必须写 `problems`，最妨碍过线的放最前，说清哪几帧、哪里、差在什么。写进 `{d}/reviews_{{j}}.json`，上面每个字母一条：
-{{"reviews": [{{"id": "A", "saw": "打开需求前写的", "score": 0.0, "problems": [{{"frames": [20, 28], "note": "……"}}], "good": ["要保留的地方"]}}]}}
+没到 0.7 必须写 `problems`，最妨碍过线的放最前，说清哪几帧、哪里、差在什么，`tag` 从下面选最接近的一个：
+{chr(10).join(f"- `{t}`：{x}" for t, x in lessons.VFX_TAGS.items())}
+
+写进 `{d}/reviews_{{j}}.json`，上面每个字母一条：
+{{"reviews": [{{"id": "A", "saw": "打开需求前写的", "score": 0.0, "problems": [{{"tag": "hard_to_see", "frames": [20, 28], "note": "……"}}], "good": ["要保留的地方"]}}]}}
 """
     (d / "request.md").write_text((st.get("request") or spec.get("request") or spec.get("text") or "") + "\n", encoding="utf-8")
     tasks = []
@@ -135,6 +142,9 @@ def _read(d: Path, k: int) -> tuple[dict[int, list[dict[str, Any]]] | None, str]
                     raise ValueError(f"{x} 的分数不在 0–1")
                 if score < PASS and not r.get("problems"):
                     raise ValueError(f"{x} 没过线要写 problems")
+                bad = {p["tag"] for p in r.get("problems") or [] if p.get("tag")} - set(lessons.VFX_TAGS)
+                if bad:
+                    raise ValueError(f"tag 只能用 {'、'.join(lessons.VFX_TAGS)}，不能用 {'、'.join(sorted(bad))}")
                 res[v].append({**r, "score": score})
         except (ValueError, KeyError, TypeError) as e:
             return None, f"{p} 格式不对：{e}"
@@ -166,7 +176,7 @@ def _notes(rs: list[dict[str, Any]]) -> list[str]:
     lines = []
     for j, r in zip(JUDGES, rs):
         lines += [f"### 评审 {j}：{r['score']:.2f}", f"没看需求时看到的：{r.get('saw', '')}"]
-        lines += [f"- 第 {'–'.join(map(str, p.get('frames', [])))} 帧：{p.get('note', '')}" for p in r.get("problems", [])]
+        lines += [f"- 第 {'–'.join(map(str, p.get('frames', [])))} 帧：{'[' + p['tag'] + '] ' if p.get('tag') else ''}{p.get('note', '')}" for p in r.get("problems", [])]
         lines += [f"- 保留：{g}" for g in r.get("good", [])] + [""]
     return lines
 
@@ -181,6 +191,7 @@ def advance(cfg: Config, st: dict[str, Any]) -> tuple[str, dict[str, Any]]:
     now = {v: _mean([r["score"] for r in x]) for v, x in rs.items()}
     st.setdefault("vfx_scores", []).extend(
         {"round": k, "version": v, "score": now[v], "scores": [r["score"] for r in rs[v]]} for v in sorted(rs))
+    _record(cfg, st, rs)
     top = best(st)
     passed = [v for v in rs if score_of(st, v) >= PASS]
     if passed:
@@ -203,10 +214,48 @@ def advance(cfg: Config, st: dict[str, Any]) -> tuple[str, dict[str, Any]]:
     for v in rs:
         if v != top:
             lines += [f"## 第 {v} 版的意见（没留下，只供参考）", *_notes(rs[v])]
+    tags = [t for t in lessons.VFX_TAGS if t in _tags(rs[top])]
+    how = _dir(out, k) / "how.json"
+    lines += ["## 写下改法", *lessons.how_lines(how, [*(tags or lessons.VFX_TAGS), lessons.UNTAGGED]), ""]
+    lines += lessons.section(lessons.read_ledger(lessons.ledger_paths(cfg)[0]), "vfx", {t: lessons.VFX_TAGS[t] for t in tags}, st.get("category"))
+    st["vfx_how"] = {"file": str(how), "tags": [*(tags or lessons.VFX_TAGS), lessons.UNTAGGED]}
     t = _dir(out, k) / "edit_task.md"
     t.write_text("\n".join(lines), encoding="utf-8")
     st["vfx_edit_task"] = str(t)
     return "edit", info
+
+
+def _tags(rs: list[dict[str, Any]]) -> set[str | None]:
+    """两位评审提到的毛病；没写 tag 的问题是 None。"""
+    return {p.get("tag") for r in rs for p in r.get("problems") or []}
+
+
+def how_missing(st: dict[str, Any]) -> str:
+    """改法还没写好时返回原因。没有 vfx_how 的是加这一步之前开的任务，不拦。"""
+    h = st.get("vfx_how")
+    try:
+        if h:
+            lessons.read_how(Path(h["file"]), h["tags"])
+    except ValueError as e:
+        return str(e)
+    return ""
+
+
+def _record(cfg: Config, st: dict[str, Any], rs: dict[int, list[dict[str, Any]]]) -> None:
+    """这一轮的新版比它的原版高了还是低了，记进返工账本。"""
+    h, k = st.pop("vfx_how", None), st["vfx_round"]
+    old = next((v for v in rs if v != k), None)
+    if not h or "rows" not in h or old is None:
+        return
+    out = cfg.resolve("out_dir") / st["clip"]
+    how = h["rows"]
+    now = _tags(rs[k])
+    # 新版还有没写 tag 的问题时，说不准毛病消没消
+    resolved = {x["tag"]: False if x["tag"] in now else None if None in now or x["tag"] == lessons.UNTAGGED else True for x in how}
+    lessons.append(lessons.ledger_paths(cfg)[1], lessons.rows(
+        "vfx", st["clip"], st.get("category"), how, lessons.changed(_load(_dir(out, old) / "vfx.json"), _load(_dir(out, k) / "vfx.json")),
+        [r["score"] for r in rs[old]], [r["score"] for r in rs[k]], resolved,
+        sorted(now - _tags(rs[old]) - {None}) if None not in _tags(rs[old]) else []))
 
 
 def _put_back(cfg: Config, st: dict[str, Any], version: int) -> None:
