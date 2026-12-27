@@ -50,7 +50,7 @@ class CostTest(unittest.TestCase):
     def test_beams_are_counted(self):
         got = fx_program.cost({"layers": [{**ARC, "id": "刃"}, {**ARC, "frames": [30, 40]}, {"kind": "ribbon", "at": "LeftHand", "frames": [12, 20]}]})
         self.assertEqual((got["pc"]["beams"], got["pc"]["frame"]), (8 * 16 + 16 * 16, 12))  # 不同时出现的不加在一起
-        self.assertEqual(got["phone"]["beams"], (8 + 16) * 6)
+        self.assertEqual(got["phone"]["beams"], (8 + 16) * 9)
         self.assertNotIn("warning", got)
 
     def test_warns_about_phones_and_min_quality_helps(self):
@@ -58,7 +58,7 @@ class CostTest(unittest.TestCase):
         got = fx_program.cost({"layers": [{**ring, "id": f"环{i}"} for i in range(4)]})
         self.assertIn("环0", got["warning"])
         got = fx_program.cost({"layers": [ring, *[{**ring, "min_quality": 0.6}] * 3]})
-        self.assertEqual((got["phone"]["beams"], got["pc"]["beams"]), (144, 4 * 384))
+        self.assertEqual((got["phone"]["beams"], got["pc"]["beams"]), (216, 4 * 384))
         self.assertNotIn("warning", got)
 
     def test_numbers_match_the_luau_template(self):

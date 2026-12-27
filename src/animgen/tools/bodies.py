@@ -15,6 +15,7 @@ from typing import Any
 
 from .. import r15
 from ..datatypes import Candidate
+from . import airborne
 from . import mixamo as mx
 from . import motion_ops as mo
 
@@ -180,12 +181,13 @@ class _Rig:
         return (mo._capsule_lowest_y if "Leg" in name else lambda R, p, s: _lowest((R, p), s))(*self.cf(name), self.sizes[name])
 
 
-def _fit_root(rig: _Rig, clear: float) -> None:
+def _fit_root(rig: _Rig, clear: float, ground: float = 1.0) -> None:
+    """ground 是贴地的权重：腾空中段是 0，只按腿长缩放高度（airborne.on_ground）。"""
     m = rig.move["LowerTorso"]
     x, z = m[0] * rig.leg, m[2] * rig.leg
     rest = rig.ground
     now = min(rig.low(p) for p in mo.BODY_PARTS)
-    rig.move["LowerTorso"] = [x, m[1] + rest + rig.leg * clear - now, z]
+    rig.move["LowerTorso"] = [x, (m[1] + rest + rig.leg * clear - now) * ground + m[1] * rig.leg * (1 - ground), z]
 
 
 def _fit_contact(rig: _Rig, data: dict[str, Any], f: float) -> None:
@@ -265,10 +267,10 @@ def _fit_contact(rig: _Rig, data: dict[str, Any], f: float) -> None:
 def fit(cand: Candidate, body: str, frames: list[int] | None = None) -> list[dict[str, CF]]:
     """这几帧在这个体型上各部件的 (旋转, 中心)，HumanoidRootPart 坐标系，和 Studio 截帧时看到的姿势一致。"""
     rig, clear, contact = _Rig(body), mo.clearance(cand), mo.contact_track(cand)
-    out = []
+    air, out = airborne.air_spans(cand), []
     for f in range(cand.frames) if frames is None else frames:
         rig.pose(cand, f)
-        _fit_root(rig, clear[f])
+        _fit_root(rig, clear[f], airborne.on_ground(air, f))
         if contact:
             _fit_contact(rig, contact, f)
         out.append({"HumanoidRootPart": (mo.I3, [0.0, 0.0, 0.0]), **{n: rig.cf(n) for n in ORDER}})
