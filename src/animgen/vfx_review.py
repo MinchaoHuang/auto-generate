@@ -115,16 +115,17 @@ def begin(cfg: Config, st: dict[str, Any], state: dict[str, Any]) -> None:
     st["vfx_tasks"] = tasks
 
 
-def _read(d: Path) -> tuple[dict[int, list[dict[str, Any]]] | None, str]:
+def _read(d: Path, k: int) -> tuple[dict[int, list[dict[str, Any]]] | None, str]:
     """这一轮每版的评审：{第几版: [评审 a, 评审 b]}。"""
-    key = _load(d / "key.json")
+    key = _load(d / "key.json") or {"A": k}  # 没有 key.json 的是改成同轮比较之前开的任务，只有一版，评审没写字母
     res: dict[int, list[dict[str, Any]]] = {v: [] for v in key.values()}
     for j in JUDGES:
         p = d / f"reviews_{j}.json"
         if not p.exists():
             return None, f"还差特效评审 {j}：{d / f'task_{j}.md'}"
         try:
-            got = {r["id"]: r for r in json.loads(p.read_text(encoding="utf-8"))["reviews"]}
+            data = json.loads(p.read_text(encoding="utf-8"))
+            got = {r["id"]: r for r in (data["reviews"] if "reviews" in data else [{**data, "id": "A"}])}
             if set(got) != set(key):
                 raise ValueError(f"要正好写这几版：{'、'.join(key)}")
             for x, v in key.items():
@@ -146,14 +147,14 @@ def _mean(xs: list[float]) -> float:
 
 def score_of(st: dict[str, Any], version: int) -> float:
     """一版的分数：参加过的各轮、所有评审的平均。"""
-    return _mean([s for x in st["vfx_scores"] if x["version"] == version for s in x["scores"]])
+    return _mean([s for x in st["vfx_scores"] if x.get("version", x["round"]) == version for s in x["scores"]])
 
 
 def best(st: dict[str, Any]) -> int | None:
     """目前最好的一版：上一轮里分高的那个（上一轮也有更早的最好版，所以一路比过来）。一样高时取新的。"""
     rows = st.get("vfx_scores") or []
     last = [x for x in rows if x["round"] == rows[-1]["round"]]
-    return max(last, key=lambda x: (x["score"], x["version"]))["version"] if last else None
+    return max((x["score"], x.get("version", x["round"])) for x in last)[1] if last else None
 
 
 def seen(out: Path, st: dict[str, Any], plan: dict[str, Any]) -> bool:
@@ -174,7 +175,7 @@ def advance(cfg: Config, st: dict[str, Any]) -> tuple[str, dict[str, Any]]:
     """评审写好后推进。返回 (wait / pass / edit / failed, 信息)。留下的那版已经放回 out/<clip>/。"""
     out = cfg.resolve("out_dir") / st["clip"]
     k = st["vfx_round"]
-    rs, why = _read(_dir(out, k))
+    rs, why = _read(_dir(out, k), k)
     if rs is None:
         return "wait", {"reason": why}
     now = {v: _mean([r["score"] for r in x]) for v, x in rs.items()}

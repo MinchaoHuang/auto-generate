@@ -151,6 +151,19 @@ class ReviewGateTest(unittest.TestCase):
         (d / "reviews_b.json").write_text(json.dumps({"reviews": [{"id": "A", "score": 0.8}]}))
         self.assertIn("要正好写这几版", self.step()["next_action"])
 
+    def test_rounds_opened_before_this_format_still_advance(self):
+        self.export("v1")
+        self.step()
+        (self.out / "vfx_rounds/r1/key.json").unlink()
+        for j in "ab":
+            self.dump(f"vfx_rounds/r1/reviews_{j}.json", {"saw": "光", "score": 0.6, "problems": [{"frames": [1, 2], "note": "x"}]})
+        self.assertEqual(self.step()["state"], "needs_vfx_edit")
+        st = auto._load_auto(self.cfg, "c")
+        st["vfx_scores"] = [{"round": 1, "score": 0.6, "scores": [0.6, 0.6]}]
+        auto._save_auto(self.cfg, st)
+        self.assertEqual(self.round("v2", v1=(0.6, 0.6), v2=(0.5, 0.5))["state"], "needs_vfx_edit")
+        self.assertEqual(json.loads((self.out / "vfx.json").read_text())["note"], "v1")
+
     def test_worse_edit_is_dropped_and_best_goes_on(self):
         shared = self.cfg.resolve("library_dir") / "vfx_plans" / "c.json"
         shared.parent.mkdir(parents=True, exist_ok=True)
