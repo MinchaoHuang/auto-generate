@@ -890,9 +890,11 @@ def _vfx(cfg: Config, clip: str, elements: list[str] | None = None, bodies: list
     bundle = {"clip": clip, "candidate": cid, "fps": cand.fps, "frames": cand.frames, "fade": fade,
               "markers": plan.get("markers", []), "effects": plan.get("effects", []),
               "procedural": plan.get("procedural", []), **({"element": plan["element"]} if plan.get("element") else {})}
+    if travel := delivery.travel_path(cand.to_dict()):
+        bundle["travel"] = travel
     loop_note = ""
     if lp and "error" not in lp:
-        bundle["loop"] = {"period_s": lp["period_s"], "natural_speed": lp["speed"], "in_place": lp.get("in_place", True)}
+        bundle["loop"] = delivery.loop_info(cand.meta)
         loop_note = (f"-- 循环动作：track.Looped = true；"
                      + (f"原地走跑，自然速度 {lp['speed']} stud/s：WalkSpeed 设成接近它（Max 2026-12-21 选定），"
                         "移动时 track:AdjustSpeed(实际速度 / bundle.loop.natural_speed)，实际速度用 Humanoid.Running 的 speed 或根的水平速度，"

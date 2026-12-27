@@ -3,9 +3,30 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 from pathlib import Path
 
 from animgen.vfx_recipes import expand
+
+
+TRAVEL_MIN = 0.3  # stud：骨盆水平偏移一直小于它就当原地动作，不导出位移
+
+
+def loop_info(meta: dict) -> dict | None:
+    """给播放器的循环信息；不是循环动作（或没找到接缝）时返回 None。"""
+    lp = meta.get("loop") or {}
+    if not lp or "error" in lp:
+        return None
+    return {"period_s": lp["period_s"], "natural_speed": lp["speed"], "in_place": lp.get("in_place", True)}
+
+
+def travel_path(cand: dict) -> list[list[float]] | None:
+    """每帧骨盆的水平位移 [x, z]（HumanoidRootPart 坐标系，stud），AnimgenPlayer 用它在动作停下后把角色的根挪过去。
+    原地动作和循环动作返回 None。"""
+    root = cand.get("root") or []
+    if loop_info(cand.get("meta") or {}) or not any(math.hypot(p[0], p[2]) >= TRAVEL_MIN for p in root):
+        return None
+    return [[round(p[0], 3), round(p[2], 3)] for p in root]
 
 
 def signature(clip: str, out: Path, candidate: dict, plan: dict) -> dict:

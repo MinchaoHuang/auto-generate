@@ -93,7 +93,6 @@ local function cheer(a)
 	track.Looped, track.Priority = false, Enum.AnimationPriority.Action
 	-- 演示只启用角色身上的两类效果，取消时只回收这一轮的实例。
 	local kit = table.clone(fxKit)
-	kit.restoreAll = function() end
 	kit.animate = function(...)
 		local cancel = fxKit.animate(...)
 		table.insert(a.tweens, cancel)

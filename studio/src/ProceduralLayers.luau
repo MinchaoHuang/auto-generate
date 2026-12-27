@@ -304,10 +304,24 @@ local function onGround(air: { { number } }?, x: number): number
 	return 1
 end
 
+-- 这个体型的腿长是参考体型的几倍。root_fit 按它放大骨盆位移
+function ProceduralLayers.legScale(character: Model): number
+	local leg = 0
+	for _, name in { "LeftUpperLeg", "LeftLowerLeg", "LeftFoot" } do
+		local part = character:FindFirstChild(name) :: BasePart
+		local j = part and jointToPart(character, part)
+		if j then
+			local c0, c1 = jointPair(j)
+			leg += (name ~= "LeftFoot" and c1.Y or 0) - (name ~= "LeftUpperLeg" and c0.Y or 0)
+		end
+	end
+	return leg > 0.1 and leg / REF_LEG or 1
+end
+
 function ProceduralLayers.rootFit(character: Model, clearance: { number }?, fps: number?, air: { { number } }?): ((number, number) -> Vector3, any)
 	local root = character:FindFirstChild("HumanoidRootPart") :: BasePart
 	local list = {}
-	local leg, rootJoint = 0, nil :: any
+	local rootJoint = nil :: any
 	for _, name in BODY do
 		local part = character:FindFirstChild(name) :: BasePart
 		local j, parent = nil, nil
@@ -319,12 +333,6 @@ function ProceduralLayers.rootFit(character: Model, clearance: { number }?, fps:
 			table.insert(list, { j = j, name = name, parent = parent.Name, c0 = c0, c1i = c1:Inverse(), size = part.Size })
 			if name == "LowerTorso" then
 				rootJoint = j
-			elseif name == "LeftUpperLeg" then
-				leg += c1.Y
-			elseif name == "LeftLowerLeg" then
-				leg += c1.Y - c0.Y
-			elseif name == "LeftFoot" then
-				leg -= c0.Y
 			end
 		end
 	end
@@ -333,7 +341,7 @@ function ProceduralLayers.rootFit(character: Model, clearance: { number }?, fps:
 			return Vector3.zero
 		end, nil
 	end
-	local k = leg > 0.1 and leg / REF_LEG or 1
+	local k = ProceduralLayers.legScale(character)
 	local function lowest(useTransform: boolean): number
 		local cfs: { [string]: CFrame } = { HumanoidRootPart = CFrame.identity }
 		local lo = math.huge

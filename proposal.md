@@ -337,6 +337,11 @@ Dec 16, 2026 · @Max Huang · 最后更新 Dec 26, 2026
   - `animgen publish <clip>... [--creator user:ID|group:ID] [--upload]`：读 `animgen vfx` 的导出，在 Studio 里搭带 marker 的 KeyframeSequence 后发布。默认只列计划（新发、发新版本、没变跳过），加 `--upload` 才真的上传。内容指纹没变就跳过；已发布的动作不能换所有者。发布记录写在 `library/published/animations.json`（资产 ID、版本、所有者、候选、指纹、特效计划），每发一个写一次。
   - `animgen game-kit`：生成 `out/game_kit/Animgen/`，游戏里整个放到 ReplicatedStorage：`AnimgenAnimations`（clip 名 → 资产 ID、淡入淡出、marker、特效、程序化修饰）、`AnimgenPlayer`、`VfxRuntime`、`ProceduralLayers`、`FxKit`、`Elements` 和特效模板。
   - `studio/src/AnimgenPlayer.luau`：游戏里一行 `player:play(character, clip, {targets = {enemy = ...}, aura = {element = "fire"}})`，内部依次加载动画、`VfxRuntime.bind`、`ProceduralLayers.bind`（先 bind 再 Play）、按建议淡入时间播放，停止时断开特效连接。
+    2026-12-27 修了三处，都还没在 Studio 里播过，只在假的 Roblox 环境里用官方 luau 跑过（`tests/test_player_runtime.py`，旧代码 11 项里挂 10 项，新代码全过）：
+    - 同一招停下后 2 秒内重播，特效和锁脚会叠成两份：现在重播前先收掉上一次的绑定。停下 1.5 秒后的兜底复原只收自己那一次播放的镜头和后期，不再清掉下一招的。被打断的动作不再补放延后的特效。
+    - 走、跑、待机不循环：导出的 `loop` 是表，播放器却只认 `true`。改好后循环动作的优先级是 Movement 或 Idle，不会和招式抢。
+    - 会位移的动作播完被拉回原地：导出多了 `travel`（每帧骨盆的水平位移），动作停下后随淡出把 `HumanoidRootPart` 挪到身体所在处，中途打断也一样，前面有墙或人就停在前面。播放过程中根不动，所以判定盒和镜头要到收招时才跟上；NPC 的位移动作要在服务器上播放。
+    - 已发布的动作重跑 `animgen publish --upload`，动画没变就不重传，只刷新发布记录里的循环、位移和特效表。
   - `animgen grant <clip>... --universe ID [--upload]`：动画和游戏不同所有者时，走 Asset Permissions API 给游戏授权 Use。API key 由 Max 自己设在环境变量 `ROBLOX_OPEN_CLOUD_KEY`，不经过聊天。这条没实测。
   - `animgen vfx` 导出时多写一份 `<clip>.bundle.json`；老的导出没有它时，publish 按 `vfx.json` 重建。
 - **验证（不上传）**：在测试 place 的 playtest 服务器上装好 game kit，把 `animationId` 换成临时 ID，用 `AnimgenPlayer` 在 Masculine 体型上播放火焰上勾拳：三个 marker 在第 11 / 21.5 / 29.5 帧触发（计划 11 / 21 / 29），播放中 2 个锁脚 IKControl 生效，播完 IK 和特效实例都清理干净。假数据测试覆盖了只列计划、内容不变跳过、改 marker 发新版本、不能换所有者、game kit 内容和授权请求。
