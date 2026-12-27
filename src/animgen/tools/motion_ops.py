@@ -155,6 +155,34 @@ def _ramp(x: float, lo: float, hi: float) -> float:
     return t * t * (3 - 2 * t)
 
 
+BALL = 0.4  # 前脚掌离脚块中心多远，占脚长的比例。和 ProceduralLayers.luau、program.foot_part 一致
+PIVOT_RAMP = 8  # 拧脚前后各用这么多帧过渡：换体型后脚的落点和参考体型差一点
+
+
+def ball(rot: M3, pos: V3, size: list[float]) -> V3:
+    """前脚掌（脚底靠前那一点）的位置。"""
+    return [pos[i] - rot[i][1] * size[1] / 2 - rot[i][2] * size[2] * BALL for i in range(3)]
+
+
+def _pivot_tracks(cand: Candidate) -> dict[str, Any]:
+    """以前脚掌为轴拧脚的那几帧，前脚掌在哪 [x, z, 权重]（参考体型）。同样的关节角换到别的体型上前脚掌会绕圈，运行时按它钉回去。"""
+    out = {}
+    for foot, spans in (cand.meta.get("pivot") or {}).items():
+        want = {f: 1.0 for a, b in spans for f in range(a, b + 1)}
+        for a, b in spans:
+            for k in range(1, PIVOT_RAMP):
+                for f in (a - k, b + k):
+                    if 0 <= f < cand.frames:
+                        want[f] = max(want.get(f, 0.0), _ramp(k / PIVOT_RAMP, 0.0, 1.0))
+        if want:
+            lo, rows = min(want), []
+            for f in range(lo, max(want) + 1):
+                p = ball(*fk_frame(cand, f)[foot], r15.PART_SIZES[foot])
+                rows.append([round(p[0], 3), round(p[2], 3), round(want.get(f, 0.0), 3)])
+            out[foot[:-4]] = {"start": lo, "rows": rows}
+    return out
+
+
 def contact_track(cand: Candidate) -> dict[str, Any] | None:
     """参考体型上手和膝盖贴着什么：每帧手在胸 / 头坐标系里的位置和权重、手底和膝盖离地高度和权重。
     换体型时 ProceduralLayers.contactFit 按它把手和膝盖放回同样的接触关系（同样的关节角在肩窄、腿长的体型上会错位）。
@@ -196,7 +224,7 @@ def contact_track(cand: Candidate) -> dict[str, Any] | None:
             if on:
                 a, b = max(0, on[0] - 1), min(cand.frames - 1, on[-1] + 1)
                 out.setdefault(kind, {})[side] = {"start": a, "rows": rs[a:b + 1]}
-    for key, tr in (("back", _back_track(cand)), ("strike", _strike_track(cand))):
+    for key, tr in (("back", _back_track(cand)), ("strike", _strike_track(cand)), ("pivots", _pivot_tracks(cand))):
         if tr:
             out[key] = tr
     return out if len(out) > 1 else None
@@ -364,17 +392,18 @@ def true_spans(flags: list[bool]) -> list[list[int]]:
 
 
 def remap_planted(meta: dict[str, Any], to_new: Any, n: int) -> None:
-    """裁剪、变速后把 meta 里按帧号记的东西换算到新帧号：脚踩住的帧段（两端往里取整）、命中帧、keep。原地修改。"""
+    """裁剪、变速后把 meta 里按帧号记的东西换算到新帧号：脚踩住和拧脚的帧段（两端往里取整）、命中帧、keep。原地修改。"""
     from animgen.tools.protect import remap
 
     remap(meta, to_new, n)
-    if "planted" not in meta:
-        return
-    res = {}
-    for foot, spans in meta["planted"].items():
-        new = [[max(0, math.ceil(to_new(a) - 1e-6)), min(n - 1, math.floor(to_new(b) + 1e-6))] for a, b in spans]
-        res[foot] = [x for x in new if x[1] > x[0]]
-    meta["planted"] = res
+    for key in ("planted", "pivot"):
+        if key not in meta:
+            continue
+        res = {}
+        for foot, spans in meta[key].items():
+            new = [[max(0, math.ceil(to_new(a) - 1e-6)), min(n - 1, math.floor(to_new(b) + 1e-6))] for a, b in spans]
+            res[foot] = [x for x in new if x[1] > x[0]]
+        meta[key] = res
 
 
 def conform(cand: Candidate, spec: MotionSpec, poses: dict[str, Any]) -> Candidate:

@@ -424,6 +424,8 @@ local function alignRotation(a: Vector3, b: Vector3): CFrame
 	return CFrame.fromAxisAngle(axis.Unit, math.atan2(axis.Magnitude, u:Dot(v)))
 end
 
+local BALL = 0.4 -- 前脚掌离脚块中心多远，占脚长的比例
+
 function ProceduralLayers.contactFit(character: Model, data: any): (number, number) -> ()
 	local root = character:FindFirstChild("HumanoidRootPart") :: BasePart
 	local info: { [string]: any } = {}
@@ -540,7 +542,7 @@ function ProceduralLayers.contactFit(character: Model, data: any): (number, numb
 		end
 		return out
 	end
-	local hands, knees = data.hands or {}, data.knees or {}
+	local hands, knees, pivots = data.hands or {}, data.knees or {}, data.pivots or {}
 	return function(t: number, w: number)
 		if w <= 0 then
 			return
@@ -650,6 +652,17 @@ function ProceduralLayers.contactFit(character: Model, data: any): (number, numb
 				reach({ side .. "UpperArm", side .. "LowerArm", name }, goal)
 			end
 		end
+		-- 以前脚掌为轴拧脚：前脚掌钉在一个点上（位置按腿长缩放），脚的朝向不变，只动腿。BALL 和 motion_ops.py 一致
+		for _, side in { "Left", "Right" } do
+			local r = sample(pivots[side], t)
+			if r and r[3] > 0 then
+				local name = side .. "Foot"
+				local F, size = cf(name), info[name].size
+				local ball = F * Vector3.new(0, -size.Y / 2, -size.Z * BALL)
+				local off = Vector3.new(r[1] * legRatio - ball.X, 0, r[2] * legRatio - ball.Z)
+				reach({ side .. "UpperLeg", side .. "LowerLeg", name }, F.Position + off * (r[3] * w))
+			end
+		end
 	end
 end
 
@@ -665,6 +678,7 @@ end
 --   blend 0.08     权重渐变秒数
 --   contacts       { fps, Left = {{起, 止}, ...}, Right = ... }：参考体型上脚踩着地的帧段（导出时自动加）。
 --                  在这些帧里脚离地 0.35 以内都拉回地面，拖开不到 0.8 不补步；腿够不着就让骨盆下沉（和 hip 共用上限）
+--   pivots         { fps, Left = {{起, 止}, ...}, Right = ... }：以前脚掌为轴拧脚的帧段（导出时自动加），这几帧不锁脚
 --   hip true       地面低于动画的落脚高度时骨盆下沉（最多 hip_max 0.6 stud），让脚够得着地
 local function footPlant(character: Model, humanoid: Humanoid, p: any, made: { any }, stats: any)
 	local snap, release = p.snap or 0.1, p.release or 0.15
@@ -678,11 +692,10 @@ local function footPlant(character: Model, humanoid: Humanoid, p: any, made: { a
 	rayParams.FilterDescendantsInstances = { character }
 	rayParams.FilterType = Enum.RaycastFilterType.Exclude
 	rayParams.RespectCanCollide = true
-	local contacts = p.contacts
-	local function scheduled(side: string, t: number): boolean
-		local spans = contacts and contacts[side]
+	local function scheduled(plan: any, side: string, t: number): boolean
+		local spans = plan and plan[side]
 		if spans then
-			local f = t * (contacts.fps or 30)
+			local f = t * (plan.fps or 30)
 			for _, s in spans do
 				if f >= s[1] - 0.5 and f <= s[2] + 0.5 then
 					return true
@@ -741,7 +754,7 @@ local function footPlant(character: Model, humanoid: Humanoid, p: any, made: { a
 			local hit = groundCast(pos + Vector3.new(0, 1.5, 0), Vector3.new(0, -4, 0), rayParams)
 			local h = hit and (pos.Y - pivotAboveSole - hit.Position.Y) or math.huge
 			-- 参考体型上这一刻脚是踩着的：放宽落地和抬脚的判断
-			local held = ctx.alive and scheduled(leg.side, ctx.t)
+			local held = ctx.alive and scheduled(p.contacts, leg.side, ctx.t)
 			local snapNow, releaseNow = snap, release
 			if held then
 				snapNow, releaseNow = math.max(snap, 0.35), math.max(release, 0.4)
@@ -755,7 +768,9 @@ local function footPlant(character: Model, humanoid: Humanoid, p: any, made: { a
 					leg.lock = Vector3.new(now.X, leg.groundY + pivotAboveSole, now.Z)
 				end
 			end
-			if not ctx.alive and leg.mode ~= "stepping" then
+			if ctx.alive and scheduled(p.pivots, leg.side, ctx.t) then
+				leg.mode = "free" -- 拧脚：前脚掌由 contactFit 钉住，锁脚中心反而会让它绕圈
+			elseif not ctx.alive and leg.mode ~= "stepping" then
 				leg.mode = "free" -- 正在补的那一步走完再松开
 			elseif leg.mode == "free" then
 				if hit and h < snapNow and v < fast * 0.5 then

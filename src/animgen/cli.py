@@ -105,13 +105,14 @@ def main(argv: list[str] | None = None) -> int:
     ro.add_argument("request", help="用户的原句，一个字不改")
     ro.add_argument("--variant", type=int, help="spec 里有几个版本时，改哪一个")
     ro.add_argument("--hit", type=int, help="原版没写命中帧时补上")
-    ro.add_argument("--strike", choices=["hand_l", "hand_r", "foot_l", "foot_r"], help="用哪个部位出招，默认自动找")
+    ro.add_argument("--hit-part", help="原版没写出手部位时补上，比如 foot_r、shoulder_r")
     ro.add_argument("--out", type=Path)
     how.add_parser("retime", help="按 scope.json 的 time 重排副本的帧号").add_argument("dir", type=Path)
     rc = how.add_parser("check", help="合并、编译、核对、出对照图")
     rc.add_argument("dir", type=Path)
     rc.add_argument("--frames", type=int, nargs=2, metavar=("A", "B"), help="对照图只画新版的这一段")
     rc.add_argument("--cells", type=int, default=10)
+    rc.add_argument("--left", action="store_true", help="侧面改从角色左边看")
     rc.add_argument("--no-render", action="store_true")
     wk = sub.add_parser("worker", help="PC 端队列 worker")
     wk.add_argument("--once", action="store_true")
@@ -393,11 +394,11 @@ def main(argv: list[str] | None = None) -> int:
 
         try:
             if a.action == "open":
-                _print(revise.open_task(cfg, a.source, a.request, a.variant, a.hit, a.strike, a.out))
+                _print(revise.open_task(cfg, a.source, a.request, a.variant, a.hit, a.hit_part, a.out))
             elif a.action == "retime":
                 _print(revise.retime(a.dir))
             else:
-                res = revise.check(cfg, a.dir, a.frames, a.cells, not a.no_render)
+                res = revise.check(cfg, a.dir, a.frames, a.cells, not a.no_render, a.left)
                 _print(res)
                 return 0 if res["ok"] else 1
         except (ValueError, OSError) as exc:

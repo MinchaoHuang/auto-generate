@@ -96,13 +96,15 @@ def program_check(cfg: Config, path: Path, only: list[int] | None = None, frames
                   render: bool = True) -> list[dict[str, Any]]:
     """作者自查动作程序：写法、硬指标、实测数据，加方块人图和真人体型图。path 是 spec，或返工时的单个程序文件。不需要 Studio。
     frames = [起, 止] 时只画这一段的每一帧（最多 cells 格）。"""
-    from animgen.tools import bodies, box_sheet, program, stages
+    from animgen.tools import bodies, box_sheet, force_card, program, stages
     from animgen.tools.beats import curves
     from animgen.tools.generators import ProgramGenerator
 
     raw = json.loads(Path(path).read_text(encoding="utf-8"))
     if "tracks" in raw:
-        spec = MotionSpec(clip=Path(path).stem, category="", text="", frames=int(raw.get("frames", 0)), loop=bool(raw.get("loop")))
+        p = Path(path).resolve()  # 改稿目录里都叫 old.json、new.json，图要分开放
+        name = f"{p.parent.parent.name}_{p.parent.name}_{p.stem}" if p.stem in ("old", "new", "result") else p.stem
+        spec = MotionSpec(clip=name, category="", text="", frames=int(raw.get("frames", 0)), loop=bool(raw.get("loop")))
         progs = [raw]
     else:
         spec = MotionSpec.from_dict(raw)
@@ -131,6 +133,13 @@ def program_check(cfg: Config, path: Path, only: list[int] | None = None, frames
                              **({"腾空段_按重力挪了多少_stud": m["air"]} if "air" in m else {}),
                              "手速最快在第几帧": speed})
         row["compile"] = stages.report(prog, c, trace)
+        if prog.get("hit") is not None:
+            card = force_card.card(c)
+            row["strike"] = force_card.line(card)[2:] if card else "命中帧前后没找到出手"
+            if not prog.get("hit_part"):
+                row["warnings"].append("写了 hit 没写 hit_part：力度卡和出手逐帧图会按手去找，踢腿、扫腿、肩撞会量错部位")
+        if "pivot" in m:
+            row["measured"]["拧脚后脚留在离写的位置多远_stud"] = m["pivot"]
         ks = box_sheet.sample_frames(c.frames, cells)
         if frames:
             a, b = max(0, frames[0]), min(c.frames - 1, frames[1])
@@ -316,7 +325,9 @@ def _capture_one(studio, c, spec: MotionSpec, out: Path, n_frames: int, chk,
             e["requested_gap"] = min(abs(e["frame"] - i) for i in ev["frames"])
     ev["captured"] = {}
     ev["dynamic"] = dynamic_review.capture(c, out / "captures" / c.id)
-    times = [f / c.fps for f in ev["frames"]] if sampling == "events" else None
+    from animgen.tools.protect import hit_frame
+
+    times = [f / c.fps for f in ev["frames"]] if not looped and (sampling == "events" or hit_frame(c) is not None) else None
     from animgen.tools.studio import capture_view, sheet_crop
 
     view = capture_view(c, looped)
@@ -442,7 +453,7 @@ def _power_line(c: dict[str, Any]) -> list[str]:
                 f"自然速度 {lp['speed']} stud/s，方向偏 {lp['heading_deg']}°；落脚 {steps}。"
                 "联系表从侧面拍，6 帧均匀取在一圈里，最后一帧之后接回第一帧"]
     pw = c.get("power")
-    if not pw:
+    if not pw or not (c.get("force") or {}).get("hand", "Hand").endswith("Hand"):  # 打中的不是手，手速只会误导
         return []
     return [f"- 全片手速峰 {pw['peak_hand_speed']} stud/s（{pw['hand']}，第 {pw['frame']} 帧），"
             f"峰后{'有' if pw['hard_stop'] else '没有'}急停，{'有' if pw['windup'] else '没测到'}蓄力。"
@@ -461,7 +472,7 @@ def _write_critic_task(out: Path, spec: MotionSpec, state: dict[str, Any], lib: 
              (f"每行 {n_per_row} 帧均匀取在一圈循环里（侧面拍），最后一帧之后接回第一帧。" if spec.loop else
               f"每行 {n_per_row} 帧，按事件取样，间距不等，请用各候选列出的实际帧号。"
               if state.get("sampling") == "events" or any(c.get("tempo") for c in state["candidates"].values()) else
-              f"每行 {n_per_row} 帧均匀取自整段动作（首帧到末帧）。"), ""]
+              f"每行 {n_per_row} 帧取自整段动作（首帧到末帧），间距大致均匀，实际帧号见各候选。"), ""]
     if any(t.get("mode") == "offline" for c in state["candidates"].values() for t in ((c.get("evidence") or {}).get("captured") or {}).values()):
         lines += ["图是离线渲染的，不是游戏画面：体型、姿势和机位同 Studio，没有皮肤和表情。左肢蓝、右肢橙，头上黑块是脸的朝向，"
                   "地面一格 2 stud，圆影在臀部正下方（离地越高，人和圆影越分开）。只评动作，不为材质扣分。", ""]
@@ -573,11 +584,11 @@ def rank_pairs(cfg: Config, clip: str) -> dict[str, Any]:
     from animgen.datatypes import Candidate
     from animgen.tools.strike_sheet import kick_foot
 
-    def force(c: str) -> float:  # 力度卡算的是手，踢腿打平时只看评审分
+    def force(c: str) -> float:  # 力度分只有出手的是手才有，踢腿、肩撞打平时只看评审分
         f = out / "candidates" / f"{c}.json"
         if f.exists() and kick_foot(Candidate(**json.loads(f.read_text(encoding="utf-8")))):
             return 0.0
-        return float((state["candidates"][c].get("force") or {}).get("score", 0.0))
+        return float((state["candidates"][c].get("force") or {}).get("score") or 0.0)
 
     tie = {c: (force(c), r["score"]) for c, r in by.items()}
     res = pairwise.tally(out / "pairs", tie)
@@ -845,6 +856,10 @@ def _vfx(cfg: Config, clip: str, elements: list[str] | None = None, bodies: list
         for x in plan["procedural"]:
             if x.get("layer") == "foot_plant":
                 x["params"] = {"contacts": {"fps": cand.fps, **planted_spans(cand)}, **x.get("params", {})}
+    if any((cand.meta.get("pivot") or {}).values()):  # 拧脚时锁脚要让开，不然脚中心被锁住，前脚掌反而绕圈
+        for x in plan["procedural"]:
+            if x.get("layer") == "foot_plant":
+                x["params"] = {"pivots": {"fps": cand.fps, **{k[:-4]: v for k, v in cand.meta["pivot"].items()}}, **x.get("params", {})}
 
     spec = json.loads((out / "preview.json").read_text(encoding="utf-8"))["spec"]
     # 计划写死了元素（冰冻、风刃）就只看那一种；否则跟玩家光环走，看火和水两种

@@ -247,8 +247,9 @@ def loop_plan(cand_id: str, loop: dict[str, Any], frames: int) -> dict[str, Any]
 
 
 def plan_from_beats(clip: str, cand_id: str, beats: list[dict[str, Any]], c: dict[str, Any] | None,
-                    text: str, category: str, frames: int, fps: int, strike_at: int | None = None) -> dict[str, Any]:
-    """strike_at：生成或力度层已经知道的命中帧（strike_frame），离测到的节拍不远时以它为准。"""
+                    text: str, category: str, frames: int, fps: int, strike_at: int | None = None,
+                    strike_part: str | None = None) -> dict[str, Any]:
+    """strike_at：生成或力度层已经知道的命中帧（strike_frame），离测到的节拍不远时以它为准。strike_part：作者写的出手部位（hit_part）。"""
     kind = classify(text, category)
     picks: list[tuple[str, int, dict[str, Any], str]] = []  # (marker 名, 帧, 条目, 理由)
     strike_rel: dict[str, Any] | None = None
@@ -303,7 +304,7 @@ def plan_from_beats(clip: str, cand_id: str, beats: list[dict[str, Any]], c: dic
             k = strike_at if strike_at is not None else max(range(frames), key=lambda i: max(v[i] for v in fs.values()))
             solo = max(fs, key=lambda x: max(fs[x][max(0, k - 4):k + 3]))
             rel = {**rel, "frame": k, "t": round(k / fps, 3), "joint": solo}
-        part = _ram_part(text)
+        part = strike_part or _ram_part(text)
         if rel and part:
             # 撞人：打中敌人的是身体，不是手；挂在手上特效会偏，hand_reach 还会把手拉向敌人
             solo = part
@@ -329,7 +330,7 @@ def plan_from_beats(clip: str, cand_id: str, beats: list[dict[str, Any]], c: dic
                  "出手前 8 帧挂拖尾")
             strike_rel = rel
             want("release", rel["frame"], {"recipe": "impact", "attach": att},
-                 (f"{part} 撞上敌人" if part else f"{rel['joint']} 速度峰后伸到最远") + f"（第 {rel['frame']} 帧），全片最重")
+                 (f"{part} 打中" if part else f"{rel['joint']} 速度峰后伸到最远") + f"（第 {rel['frame']} 帧），全片最重")
         else:
             kind = "cheer"
     if kind == "jump":
@@ -487,10 +488,10 @@ def _fk_beats(cand: Candidate, c: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def strike_frame(cand: Any) -> int | None:
-    """候选自己记着的命中帧：套过力度层的看 force_layer.keys，目标点写法的看 strike_at。"""
-    keys = (cand.meta.get("force_layer") or {}).get("keys") or {}
-    f = keys.get("impact", cand.meta.get("strike_at"))
-    return None if f is None else int(round(f))
+    """候选自己记着的命中帧，见 protect.hit_frame。"""
+    from animgen.tools.protect import hit_frame
+
+    return hit_frame(cand)
 
 
 def vfx_auto(out_dir: Path, library_dir: Path, clip: str, verbose: bool = True, force: bool = False) -> dict[str, Any]:
@@ -514,7 +515,8 @@ def vfx_auto(out_dir: Path, library_dir: Path, clip: str, verbose: bool = True, 
     else:
         c = curves(cand)
         beats = sel.get("beats") or _fk_beats(cand, c)
-        plan = plan_from_beats(clip, cid, beats, c, text, category, cand.frames, cand.fps, strike_frame(cand))
+        plan = plan_from_beats(clip, cid, beats, c, text, category, cand.frames, cand.fps, strike_frame(cand),
+                               cand.meta.get("strike_part"))
         plan["auto"]["source"] = "selected.json" if sel.get("beats") else "fk"
     shared = library_dir / "vfx_plans" / f"{clip}.json"
     targets = [shared, out / "vfx.json"]

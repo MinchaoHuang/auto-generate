@@ -30,8 +30,32 @@ EXTEND_WINDOW_S = 0.35
 BEFORE, AFTER = 3, 4  # 出手窗口：送得最快那帧之前 3 帧、之后 4 帧（30 fps 下刚好盖住拉满、送出、到头）
 
 
+# 作者写的出手部位（动作程序的 hit_part）→ 部件。肩、肘、膝取关节点，其余取部件中心
+HIT_PARTS = {**{f"{n}_{k}": s + p for k, s in (("l", "Left"), ("r", "Right"))
+                for n, p in (("hand", "Hand"), ("elbow", "LowerArm"), ("shoulder", "UpperArm"), ("foot", "Foot"), ("knee", "LowerLeg"))},
+             "head": "Head", "chest": "UpperTorso", "hips": "LowerTorso"}
+
+
+def hit_part(cand: Candidate) -> str | None:
+    """作者写明的出手部位（部件名）；没写返回 None。"""
+    return cand.meta.get("strike_part") if cand.meta.get("strike_at") is not None else None
+
+
+def part_track(parts: list[dict[str, Any]], j: str) -> list[list[float]]:
+    """出手部位每帧的位置。手、肘相对上身，脚、膝相对骨盆；肩、头、胸、胯靠整个人送出去，所以看世界位置。"""
+    base = {"Hand": "UpperTorso", "LowerArm": "UpperTorso", "Foot": "LowerTorso", "LowerLeg": "LowerTorso"}.get(j.replace("Left", "").replace("Right", ""))
+    joint = r15.JOINT_OFFSETS[j][1] if j.endswith(("Arm", "Leg")) else [0.0, 0.0, 0.0]
+    out = []
+    for p in parts:
+        R, c = p[j]
+        o = p[base][1] if base else [0.0, 0.0, 0.0]
+        out.append([c[i] + sum(R[i][k] * joint[k] for k in range(3)) - o[i] for i in range(3)])
+    return out
+
+
 def find_strike(cand: Candidate) -> dict[str, Any] | None:
     """出手瞬间：{"hand", "peak"（往外送最快的帧）, "contact"（送到头的帧）, "speed"}。
+    作者写了 hit_part 时 "hand" 是那个部件（可能是 RightFoot、RightUpperArm），以下只说没写的时候。
 
     只算手相对上身往前、往上的速度。不能直接用手速峰：收拳常常比出拳还快，会把窗口带到收招上。
     抬手护架和收回护架也有往前、往上的分量，下面几种打对折（REST_WEIGHT）：
@@ -81,13 +105,16 @@ def _strike_near(cand: Candidate, at: int) -> dict[str, Any] | None:
     """spec 标了命中帧（keypose 的 "hit": true）：在它前后找手相对上身最快的一帧，方向不限（往下劈、往下砸也算）。"""
     fps = float(cand.fps or 30)
     a, b = max(1, at - round(0.27 * fps)), min(cand.frames - 1, at + round(0.1 * fps))
-    best = None
-    for h in HANDS:
-        rel = _smooth_v([[p[h][1][i] - p["UpperTorso"][1][i] for i in range(3)] for p in (mo.fk_frame(cand, f) for f in range(cand.frames))])
+    best, part = None, hit_part(cand)
+    parts = [mo.fk_frame(cand, f) for f in range(cand.frames)]
+    for h in [part] if part else HANDS:
+        rel = _smooth_v(part_track(parts, h))
         v = _vel(rel, fps)
         f = max(range(a, b + 1), key=lambda x: _norm(v[x]))
         speed = _norm(v[f])
-        if speed >= MIN_OUT_SPEED and (best is None or speed > best["speed"]):
+        if part and part not in HANDS:  # 扫腿、肩撞常常穿过目标，不会停在最远处：以作者写的命中帧为准
+            best = {"hand": h, "peak": f, "contact": max(at, f), "speed": round(speed, 1), "dir": [x / max(speed, 1e-6) for x in v[f]]}
+        elif speed >= (0.01 if part else MIN_OUT_SPEED) and (best is None or speed > best["speed"]):
             d = [x / speed for x in v[f]]
             along = [sum(r[i] * d[i] for i in range(3)) for r in rel]
             end = min(len(along) - 1, f + round(EXTEND_WINDOW_S * fps))
@@ -97,18 +124,23 @@ def _strike_near(cand: Candidate, at: int) -> dict[str, Any] | None:
     return best
 
 
-def elbow_bend(cand: Candidate, hand: str, f: int) -> int:
-    """第 f 帧肘弯了多少度，0 是伸直。前臂横着折向身体内侧时，斜前方和侧面两个视角都看不出来，要靠这个数。"""
-    p, side = mo.fk_frame(cand, f), hand[:-4]
-    a, b = ([-row[1] for row in p[side + part][0]] for part in ("UpperArm", "LowerArm"))
+def limb_bend(cand: Candidate, hand: str, f: int) -> int:
+    """第 f 帧肘（给的是脚就是膝）弯了多少度，0 是伸直。前臂横着折向身体内侧时，斜前方和侧面两个视角都看不出来，要靠这个数。"""
+    p, side, limb = mo.fk_frame(cand, f), hand[:-4], "Leg" if hand.endswith("Foot") else "Arm"
+    a, b = ([-row[1] for row in p[side + part][0]] for part in ("Upper" + limb, "Lower" + limb))
     return round(math.degrees(math.acos(max(-1.0, min(1.0, sum(x * y for x, y in zip(a, b)))))))
 
 
-def strike_frames(cand: Candidate, peak: int) -> list[int]:
-    """出手窗口的 8 个连续帧（60 fps 的素材隔帧取），碰到片头片尾就整体平移。"""
+def strike_frames(cand: Candidate, peak: int, hit: int | None = None) -> list[int]:
+    """出手窗口的 8 个连续帧（60 fps 的素材隔帧取），碰到片头片尾就整体平移。hit：已知的命中帧，一定要在窗口里。"""
     step = max(1, round((cand.fps or 30) / 30))
     count = BEFORE + AFTER + 1
-    first = max(0, min(peak - BEFORE * step, cand.frames - 1 - (count - 1) * step))
+    first = peak - BEFORE * step
+    if hit is not None and not first <= hit <= first + (count - 1) * step:
+        first = hit - (count - 1) * step if hit > first else hit
+    first = max(0, min(first, cand.frames - 1 - (count - 1) * step))
+    if hit is not None:  # 隔帧取时让命中帧正好落在格子上
+        first += (hit - first) % step
     return [f for f in (first + i * step for i in range(count)) if f < cand.frames]
 
 
@@ -122,10 +154,10 @@ def _cell(cand: Candidate, f: int, yaw: float, trail: list[int] = (), foot: str 
 
 
 def kick_foot(cand: Candidate) -> str | None:
-    """命中帧附近出招的是哪只脚：脚抬到膝盖以上、比手快才算踢。不是踢腿就返回 None。"""
-    at = cand.meta.get("strike_at")
-    if at is None:
-        return None
+    """命中帧附近出招的是哪只脚：作者写了 hit_part 就听他的，没写时脚抬到膝盖以上、比手快才算踢。不是踢腿就返回 None。"""
+    at, part = cand.meta.get("strike_at"), hit_part(cand)
+    if at is None or part:
+        return part if at is not None and part in r15.FEET else None
     parts = [mo.fk_frame(cand, f) for f in range(max(0, int(at) - 4), min(cand.frames, int(at) + 4))]
 
     def top(j: str) -> float:
@@ -139,16 +171,17 @@ def kick_foot(cand: Candidate) -> str | None:
 def sheets(cand: Candidate, at: int | None = None) -> list[dict[str, Any]]:
     """这个候选要画的图（没有出手就只有总览）。at：人工指定窗口中心帧（连击要看另一拳、或自动找错时用）。"""
     strike = find_strike(cand)
-    foot = kick_foot(cand)
-    if at is None and foot:  # 踢腿：窗口对着踢出去的脚，不对着手
+    part, hit = hit_part(cand), cand.meta.get("strike_at") if at is None else None
+    foot = part if part and part not in HANDS else kick_foot(cand)
+    if at is None and foot:  # 踢腿、肩撞：窗口对着出手的部位，不对着手
         at = int(cand.meta["strike_at"])
     if at is not None:
         strike = {"hand": "RightHand", **(strike or {}), "peak": at}
-    side = -1.0 if strike and strike["hand"] == "LeftHand" else 1.0
+    side = -1.0 if strike and (foot or strike["hand"]).startswith("Left") else 1.0
     out = [{"kind": "overview", "cols": 4, "cell": [560, 448],
             "cells": [_cell(cand, f, 28.0 * side) for f in sample_frames(cand.frames, 12)]}]
     if strike:
-        fr = strike_frames(cand, strike["peak"])
+        fr = strike_frames(cand, strike["peak"], hit)
         cells = []
         for a in range(0, len(fr), 4):
             for yaw in (35.0 * side, 90.0 * side):

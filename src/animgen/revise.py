@@ -1,6 +1,6 @@
 """局部改稿：用户对一个已有的动作说一句要改什么，只动该动的部位和帧，再自动核对别处有没有被改坏。
 
-  animgen revise open <spec.json|程序.json|候选.json> "<原句>" [--variant N] [--hit 帧] [--strike 部位] [--out 目录]
+  animgen revise open <spec.json|程序.json|候选.json> "<原句>" [--variant N] [--hit 帧] [--hit-part 部位] [--out 目录]
                                    开一份改稿：old.json 原版、new.json 要改的副本、scope.json 改动范围、task.md 说明
   animgen revise retime <目录>      scope.json 里写了 time 之后，把 new.json 的帧号整体换过去（只在还没动手改 new.json 时能用）
   animgen revise check <目录>       合并、编译、逐帧核对、出前后对照图；过了就写 result.json（可直接当动作程序用）
@@ -51,7 +51,7 @@ def source(path: Path, variant: int | None = None) -> dict[str, Any]:
     return progs[variant or 0]
 
 
-def open_task(cfg: Config, path: Path, request: str, variant: int | None = None, hit: int | None = None, strike: str | None = None,
+def open_task(cfg: Config, path: Path, request: str, variant: int | None = None, hit: int | None = None, hit_part: str | None = None,
               out: Path | None = None) -> dict[str, Any]:
     from animgen.tools import program
 
@@ -60,6 +60,8 @@ def open_task(cfg: Config, path: Path, request: str, variant: int | None = None,
     old = dict(source(path, variant))
     if hit is not None:
         old["hit"] = hit
+    if hit_part is not None:
+        old["hit_part"] = hit_part
     bad = program.validate(old)
     if bad:
         raise ValueError("原版程序有问题：" + "；".join(bad))
@@ -73,7 +75,7 @@ def open_task(cfg: Config, path: Path, request: str, variant: int | None = None,
     _write_program(out / "old.json", old)
     old = {k: v for k, v in old.items() if k != "base"}  # 在上一次改稿上接着改时，old.json 里留着上一次的 base，副本不带
     _write_program(out / "new.json", old)
-    _dump(out / "scope.json", {"request": request, "change": [], "lock": [], "expect": {}, **({"strike": strike} if strike else {})})
+    _dump(out / "scope.json", {"request": request, "change": [], "lock": [], "expect": {}})
     n = old["frames"]
     (out / "task.md").write_text("\n".join([
         f"# 局部改稿：{old.get('name') or Path(path).stem}", "", f"用户的原句：{request}", "",
@@ -101,7 +103,7 @@ def retime(folder: Path) -> dict[str, Any]:
     return {"program": str(folder / "new.json"), "frames": moved["frames"], "hit": moved.get("hit")}
 
 
-def _pictures(old: Any, new: Any, scope: dict[str, Any], out: Path, frames: list[int] | None, cells: int) -> tuple[Path, list[int]]:
+def _pictures(old: Any, new: Any, scope: dict[str, Any], out: Path, frames: list[int] | None, cells: int, left: bool) -> tuple[Path, list[int]]:
     from animgen.tools import box_sheet
 
     back = rv.to_old(scope.get("time"))
@@ -115,10 +117,10 @@ def _pictures(old: Any, new: Any, scope: dict[str, Any], out: Path, frames: list
     if hit is not None and a <= hit <= b and hit not in ks:  # 命中帧一定画出来
         ks[min(range(len(ks)), key=lambda i: abs(ks[i] - hit))] = hit
     was = [round(max(0, min(old.frames - 1, back(k)))) for k in ks]
-    return box_sheet.render_pair(old, new, was, ks, out), ks
+    return box_sheet.render_pair(old, new, was, ks, out, turns=[-28.0, -90.0 if left else 90.0]), ks
 
 
-def check(cfg: Config, folder: Path, frames: list[int] | None = None, cells: int = 10, render: bool = True) -> dict[str, Any]:
+def check(cfg: Config, folder: Path, frames: list[int] | None = None, cells: int = 10, render: bool = True, left: bool = False) -> dict[str, Any]:
     """ok 为真要同时满足：写法没问题、没点名的都没变、用户要的变化量得到、没有新的硬指标错误。"""
     from animgen.tools import program, stages
     from animgen.tools.hard_check import hard_check
@@ -126,7 +128,12 @@ def check(cfg: Config, folder: Path, frames: list[int] | None = None, cells: int
 
     folder = Path(folder)
     old, new, scope = (_load(folder / f) for f in ("old.json", "new.json", "scope.json"))
-    (folder / "result.json").unlink(missing_ok=True)
+    for f in ("result.json", "candidate.json"):  # 没过就不能留着上一次的
+        (folder / f).unlink(missing_ok=True)
+    edited = max((folder / f).stat().st_mtime for f in ("new.json", "scope.json"))
+    for f in folder.glob("compare*.png"):
+        if f.stat().st_mtime < edited:
+            f.unlink()
     bad = program.validate({k: v for k, v in new.items() if k != "base"})
     bad = bad or rv.check_scope(scope, old, new["frames"])
     if not bad and not scope["change"] and not scope.get("time"):
@@ -142,15 +149,24 @@ def check(cfg: Config, folder: Path, frames: list[int] | None = None, cells: int
         b = conform(program.build(merged, "new", trace), spec, poses)
     except ValueError as e:
         return {"ok": False, "problems": [str(e)]}
-    rep = rv.compare(a, b, scope)
+    rep = rv.compare(a, b, scope, trace)
     ca, cb = (hard_check(c, spec, cfg.hard_check, cfg.resolve("library_dir")) for c in (a, b))
-    had = {(i.check, i.severity) for i in ca.issues}
+    back_f = rv.to_old(scope.get("time"))
+
+    def known(i: Any) -> bool:
+        """原版同一处就有同一种提醒。"""
+        same = [h for h in ca.issues if h.check == i.check and h.detail.split(" ")[0] == i.detail.split(" ")[0]]
+        if not i.frames:
+            return bool(same)
+        a, b = back_f(i.frames[0]), back_f(i.frames[-1])
+        return any(h.frames and h.frames[0] - 2 <= a and b <= h.frames[-1] + 2 for h in same)
+
     errors = [f"{i.frames} {i.detail}" for i in cb.issues if i.severity == "error"]
-    fresh = [f"{i.frames} {i.detail}" for i in cb.issues if i.severity != "error" and (i.check, i.severity) not in had]
+    fresh = [f"{i.frames} {i.detail}" for i in cb.issues if i.severity != "error" and not known(i)]
     fails = [e["text"] for e in rep["expect"] if not e["ok"]]
     res: dict[str, Any] = {
         "ok": not (rep["broken"] or errors or fails), "problems": [], "broken": [x["text"] for x in rep["broken"]], "errors": errors,
-        "expect_missed": fails, "reverted": back, "new_warnings": fresh,
+        "expect_missed": fails, "reverted": back, "same_frames": rep["same"], "also_changed": rep["also"], "new_warnings": fresh,
         "changed": {rv.NAMES[p]: f"最多 {v['most']} {v['unit']}（第 {v['at']} 帧）" for p, v in rep["changed"].items()},
         "measured": {k: [rep["before"][k], v] for k, v in rep["after"].items() if k in rep["before"] and v != rep["before"][k]},
         "compile": stages.report(merged, b, trace)}
@@ -159,8 +175,8 @@ def check(cfg: Config, folder: Path, frames: list[int] | None = None, cells: int
     elif scope.get("time"):
         res["vfx"] = f"时间动过，特效计划里的帧号要按 time 换算：{scope['time']}"
     if render:
-        name = "compare" + (f"_{frames[0]}-{frames[1]}" if frames else "")
-        png, ks = _pictures(a, b, scope, folder / f"{name}.png", frames, cells)
+        name = "compare" + (f"_{frames[0]}-{frames[1]}" if frames else "") + ("_left" if left else "")
+        png, ks = _pictures(a, b, scope, folder / f"{name}.png", frames, cells, left)
         res.update(sheet=str(png), cells=ks)
     if res["ok"]:
         _dump(folder / "result.json", merged)

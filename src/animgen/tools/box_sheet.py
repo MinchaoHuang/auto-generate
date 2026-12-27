@@ -47,14 +47,14 @@ def render(cands: list[Candidate], out_dir: Path, count: int = 12, blender: str 
 
 
 def render_pair(old: Candidate, new: Candidate, at_old: list[int], at_new: list[int], out: Path, body: str = "Masculine",
-                blender: str | None = None) -> Path:
+                blender: str | None = None, turns: list[float] = (-28.0, 90.0)) -> Path:
     """改稿前后对着看：同一视角上面一行是原版、下面一行是新版，每格标帧号。真人体型。"""
     from . import bodies
 
     d = bodies.load(body)
     _run([{"out": str(Path(out).resolve()), "frames": bodies.fit(old, body, at_old), "versions": [bodies.fit(new, body, at_new)],
            "captions": [[f"old {f}" for f in at_old], [f"NEW {f}" for f in at_new]], "sizes": {"HumanoidRootPart": [1, 1, 1], **d["sizes"]},
-           "ground": bodies.ground(body), "turns": [-28.0, 90.0], "shapes": {p: {"around": 12, "verts": bodies.surface(body, p)} for p in d["outline"]}}],
+           "ground": bodies.ground(body), "turns": list(turns), "shapes": {p: {"around": 12, "verts": bodies.surface(body, p)} for p in d["outline"]}}],
          Path(out).parent, blender)
     return Path(out)
 

@@ -22,7 +22,11 @@
 air：腾空段 [[起跳帧, 落地帧, 重力?], ...]。起跳帧是最后踩地的一帧，落地帧是刚踩到的一帧；中间整个人的高度由重力算（默认 35 stud/s²，
   写小一点更飘、写大一点更重），重心走抛物线。姿势照写，写的骨盆高度和离地高度只当草稿。跳多高由时长定：0.5 秒约 1.1 stud，0.7 秒约 2.1。
 allow：手可以压进躯干多深（stud），捂肚子这类贴身动作写大一点，默认 0.12。
-hit：命中帧（打直、砸到、蹬到头那一帧）。评审的出手逐帧图和特效挂点按它找出招的手或脚；这一帧的姿势后处理不许改。
+hit：命中帧（打直、砸到、蹬到头那一帧）。评审截图一定拍到它；这一帧的姿势后处理不许改。
+hit_part：用哪个部位打中的，和 hit 一起写：hand_l/r、elbow_l/r、shoulder_l/r、foot_l/r、knee_l/r、head、chest、hips。力度卡、出手逐帧图和特效挂点按它找；
+  不写就按手的速度猜，踢腿、扫堂腿、肩撞会量错。
+pivot：以前脚掌为轴转身 [{"part": "foot_l", "frames": [18, 46]}]。这段里前脚掌钉在第一帧的位置，脚轨道照写转向和脚跟抬起，[左, 前] 不管用。
+  转完脚就留在转到的地方，后面写的 [左, 前] 整体跟着挪，直到下一次抬脚落地才回到写的位置。
 keep：必须保住的帧和部位 [{"part": "foot_r", "frames": 35, "tol": 0.1, "why": "蹬到"}, {"part": "hands_cross", "frames": [12, 21]}]。
   part 是 hand_l/hand_r/foot_l/foot_r（离写的位置不超过 tol stud），或 hands_cross（两只手都越过身体中线）。
   避穿和平滑会绕开它们，绕不开就报冲突（硬指标 keep），不会悄悄改掉。只标真正要紧的，不要整段全标。
@@ -40,11 +44,13 @@ from . import airborne
 from . import mixamo as mx
 from . import motion_ops as mo
 from . import pose_goal as pg
+from .strike_sheet import HIT_PARTS
 
 V3 = list[float]
 OFF = r15.JOINT_OFFSETS
 THIGH, SHIN = pg.UPPER, pg.LOWER
 ANKLE = 0.262          # 脚踝离脚底
+TOE = [0.0, -0.156, -mo.BALL]  # 前脚掌在脚块里的位置
 E_OUT, E_DOWN = 0.5, 0.7738   # 肩到肘：R15 的上臂方块偏在肩关节外侧半 stud
 FORE = 0.2748 + 0.5322 + 0.1316  # 肘到手中心
 ARM_MAX = math.sqrt(E_OUT ** 2 + (E_DOWN + FORE) ** 2)
@@ -154,10 +160,38 @@ def foot_part(v: list[float]) -> tuple[mx.M3, V3]:
     """[左, 前, 离地, 转向, 俯仰] → 脚块旋转和中心（Roblox 坐标，地面 y = 0）。绕脚尖或脚跟转，最低点正好在“离地”高度。"""
     left, fwd, h, yaw, pitch = v
     Y, R = rot([yaw, 0, 0]), rot([yaw, pitch, 0])
-    piv = [0.0, -0.156, -0.4 if pitch >= 0 else 0.45]
+    piv = TOE if pitch >= 0 else [0.0, -0.156, 0.45]
     c = _add(_add([-left, 0.156, -fwd], mx.mv(Y, piv)), mx.mv(R, piv), -1.0)
     c[1] += h - mo.part_lowest_y(R, c, r15.PART_SIZES["LeftFoot"])
     return R, c
+
+
+def _pin_pivots(val: dict[str, list[list[float]]], pivots: list[dict[str, Any]]) -> dict[str, float]:
+    """pivot 段：把脚中心改到绕前脚掌转的位置上。val 是逐帧的轨道值，原地改；返回 {脚: 转完离写的位置多远}。"""
+    left: dict[str, float] = {}
+    for x in sorted(pivots, key=lambda x: x["frames"][0]):
+        v, (a, b) = val[x["part"]], x["frames"]
+        n = len(v)
+
+        def toe(r: list[float]) -> list[float]:  # 脚中心 → 前脚掌，[左, 前]
+            t = math.radians(r[3])
+            return [r[0] - TOE[2] * math.sin(t), r[1] - TOE[2] * math.cos(t)]
+
+        pin = toe(v[a])
+        for f in range(a, b + 1):
+            now = toe(v[f])
+            off = [pin[i] - now[i] for i in (0, 1)]
+            v[f][:2] = [v[f][i] + off[i] for i in (0, 1)]
+        up = next((f for f in range(b + 1, n) if v[f][2] > 0.05), n)  # 下一次抬脚
+        down = next((f for f in range(up, n) if v[f][2] <= 0.05), n - 1)
+        for f in range(b + 1, n):
+            if f >= down and up < n:
+                break
+            u = 0.0 if f < up else (f - up + 1) / max(1, down - up + 1)
+            k = 1.0 - u * u * (3 - 2 * u)
+            v[f][:2] = [v[f][i] + k * off[i] for i in (0, 1)]
+        left[x["part"]] = round(math.hypot(*off), 2)
+    return left
 
 
 def leg(hip: V3, ankle: V3, pole: V3) -> tuple[mx.M3, mx.M3, float]:
@@ -238,6 +272,7 @@ def _own_values(prog: dict[str, Any], tr: dict[str, Any], n: int) -> dict[str, l
     fps, loop = int(prog.get("fps", 30)), bool(prog.get("loop"))
     per = n - 1 if loop else 0
     val = {k: [curve(tr[k], f) for f in range(n)] for k in ("pelvis", *ROT, "foot_l", "foot_r")}
+    _pin_pivots(val, prog.get("pivot") or [])
     for k, (hz, z) in (prog.get("follow") or {}).items():
         val[k] = _spring(val[k], hz, z, fps, loop)
     for s in prog.get("shake") or []:
@@ -281,7 +316,7 @@ class _Motion:
     """轨道在任意一帧的值。程序带 base（局部改稿，见 tools/revise.py）时，只有 change 里写的部位和帧用新写的轨道，
     其余直接取原版算出来的值，边上几帧平滑过渡。所以没点名的地方不会因为插值、惯性或呼吸微动跟着变。"""
 
-    def __init__(self, prog: dict[str, Any]):
+    def __init__(self, prog: dict[str, Any], old: Candidate | None = None):
         self.prog, self.n = prog, int(prog["frames"])
         self.tr = _tracks(prog, self.n)
         self.val = _own_values(prog, self.tr, self.n)
@@ -293,6 +328,7 @@ class _Motion:
             self.under = _Motion(b["program"])
             self.warp = revise.to_old(b.get("time"))
             self.w = revise.weights(b["change"], self.n, bool(prog.get("loop")))
+            self.stay = revise.holds(old or build(b["program"], "old"), b) if b.get("hold") else {}
             for k in self.val:
                 self.val[k] = [_mix(self.under.value(k, self.warp(f)), v, self.w[k][f], k in ROT) for f, v in enumerate(self.val[k])]
 
@@ -313,6 +349,10 @@ class _Motion:
     def hand(self, side: str, f: float, w: dict[str, Any], sh: V3) -> tuple[V3, V3]:
         """手的目标和肘尖方向，世界坐标。每个关键点按这一帧的身体位置 w 换到世界坐标，再插值。"""
         k = side[0].lower()
+        if self.under and f"hand_{k}" in self.stay:  # 改身体时这只手留在原版的实际位置（相对骨盆、头或地面）
+            ref, at = self.stay[f"hand_{k}"]
+            q, b = _w(at(self.warp(f))), {"p": "LowerTorso", "h": "Head", "c": "UpperTorso"}.get(ref)
+            return _add(w[b][1], mx.mv(w[b][0], q)) if b else q, self.under.hand(side, self.warp(f), w, sh)[1]
         both = self._over(f"hand_{k}", f, lambda: sum(self._own_hand(side, f, w, sh), []),
                           lambda g: sum(self.under.hand(side, g, w, sh), []))
         return both[:3], both[3:]
@@ -359,11 +399,11 @@ def _mix(a: list[float], b: list[float], u: float, angles: bool = False) -> list
     return [x + (y - x) * u for x, y in zip(a, b)]
 
 
-def compile_program(prog: dict[str, Any], cid: str = "prog") -> Candidate:
+def compile_program(prog: dict[str, Any], cid: str = "prog", old: Candidate | None = None) -> Candidate:
     fps, n = int(prog.get("fps", 30)), int(prog["frames"])
     loop = bool(prog.get("loop"))
     per = n - 1 if loop else 0
-    mot = _Motion(prog)
+    mot = _Motion(prog, old)
     val = {k: [list(v) for v in vs] for k, vs in mot.val.items()}
 
     # 腿够不到就把骨盆放低；身体穿地就抬高
@@ -413,6 +453,10 @@ def compile_program(prog: dict[str, Any], cid: str = "prog") -> Candidate:
     c.meta["program"] = {"dropped": round(max(need), 2), "dropped_at": need.index(max(need)), "lifted": round(max(lift), 2),
                          "arm_short": {s: [round(max(w["_miss"][s] for w in worlds), 2), max(range(n), key=lambda f: worlds[f]["_miss"][s])] for s in pg.SIDES},
                          "leg_short": {s: round(max(w["_legmiss"][s] for w in worlds), 2) for s in pg.SIDES}}
+    if prog.get("pivot"):
+        rows = {k: [curve(mot.tr[k], f) for f in range(n)] for k in ("foot_l", "foot_r")}
+        c.meta["program"]["pivot"] = _pin_pivots(rows, prog["pivot"])
+        c.meta["pivot"] = {p: [list(x["frames"]) for x in prog["pivot"] if x["part"] == k] for k, p in (("foot_l", "LeftFoot"), ("foot_r", "RightFoot"))}
     if prog.get("air"):
         _fly(c, prog["air"])
     c.foot_pos = mo.compute_feet(c)
@@ -523,7 +567,7 @@ def _hands(mot: _Motion, worlds, loop: bool, n: int) -> None:
 
 # ---------------------------------------------------------------- 检查和收尾
 SIZE = {"pelvis": 3, "hips": 3, "chest": 3, "head": 3, "foot": 5, "hand": 3, "elbow": 3, "knee": 3, "palm": 3}
-FIELDS = {"name", "fps", "frames", "loop", "tracks", "line", "follow", "shake", "life", "drag", "smooth", "elbow_smooth", "speed", "allow", "air", "hit", "keep", "note", "base"}
+FIELDS = {"name", "fps", "frames", "loop", "tracks", "line", "follow", "shake", "life", "drag", "smooth", "elbow_smooth", "speed", "allow", "air", "hit", "hit_part", "pivot", "keep", "note", "base"}
 TRACKS = ("pelvis", *ROT, *(f"{limb}_{k}" for limb in ("foot", "hand", "elbow", "knee", "palm") for k in "lr"))
 KEEP_PARTS = ("hand_l", "hand_r", "foot_l", "foot_r", "hands_cross")
 MAX_FRAMES = 300
@@ -545,6 +589,30 @@ def _near(name: Any, options: Any) -> str:
 
 def _num(x: Any) -> bool:
     return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
+
+
+def _pivot_problems(prog: dict[str, Any], last: int) -> list[str]:
+    out, ends = [], {}
+    if prog.get("pivot") and prog.get("loop"):
+        return ["循环动作不能写 pivot"]
+    for x in prog.get("pivot") or []:
+        fr = x.get("frames") if isinstance(x, dict) else None
+        if (not isinstance(x, dict) or set(x) != {"part", "frames"} or x["part"] not in ("foot_l", "foot_r")
+                or not isinstance(fr, list) or len(fr) != 2 or not all(map(_int, fr)) or not 0 <= fr[0] < fr[1] <= last):
+            out.append(f"pivot 的 {x!r} 要写成 {{\"part\": \"foot_l\" 或 \"foot_r\", \"frames\": [起, 止]}}，在 0 到 {last} 里")
+            continue
+        if fr[0] <= ends.get(x["part"], -1):
+            out.append(f"pivot 的 {x!r} 和前一段重叠，或没有按先后写")
+        ends[x["part"]] = fr[1]
+        keys = prog["tracks"].get(x["part"]) if isinstance(prog.get("tracks"), dict) else None
+        try:
+            tr = _keys(keys)
+            bad = [f for f in range(fr[0], fr[1] + 1) if curve(tr, f)[2] > 0.05 or curve(tr, f)[4] < -0.5]
+        except (TypeError, IndexError, ValueError, KeyError):  # 轨道本身写错，上面已经报了
+            bad = [] if keys else [fr[0]]
+        if bad:
+            out.append(f"pivot {x['part']} 第 {bad[0]} 帧：这只脚要踩着地（离地 0）、脚跟不低于脚尖（脚跟抬起不能是负数），而且 {x['part']} 轨道要写转向")
+    return out
 
 
 def validate(prog: dict[str, Any]) -> list[str]:
@@ -590,7 +658,7 @@ def validate(prog: dict[str, Any]) -> list[str]:
                 out.append(f"{name} 第 {t} 帧要 {size} 个数，现在是 {v!r}")
             if len(k) == 3 and k[2] is not None and k[2] not in EASE:
                 out.append(f"{name} 第 {t} 帧的缓动 {k[2]!r} 只能是 {'、'.join(EASE)}")
-    for name, kind in (("follow", dict), ("shake", list), ("line", list), ("air", list), ("keep", list)):
+    for name, kind in (("follow", dict), ("shake", list), ("line", list), ("air", list), ("keep", list), ("pivot", list)):
         if prog.get(name) is not None and not isinstance(prog[name], kind):
             return [*out, f"{name} 要写成{'{...}' if kind is dict else '[...]'}，现在是 {prog[name]!r}"]
     for k, v in (prog.get("follow") or {}).items():
@@ -624,6 +692,12 @@ def validate(prog: dict[str, Any]) -> list[str]:
     hit = prog.get("hit")
     if hit is not None and (not _int(hit) or not 0 < hit < n):
         out.append(f"hit 要是命中那一帧（1 到 {n - 1} 的整数），现在是 {hit!r}")
+    if prog.get("hit_part") is not None:
+        if prog["hit_part"] not in HIT_PARTS:
+            out.append(f"hit_part 只能是 {'、'.join(HIT_PARTS)}，现在是 {prog['hit_part']!r}")
+        elif hit is None:
+            out.append("hit_part 要和 hit 一起写")
+    out += _pivot_problems(prog, last)
     for x in prog.get("keep") or []:
         if not isinstance(x, dict) or x.get("part") not in KEEP_PARTS or set(x) - {"part", "frames", "tol", "why"}:
             out.append(f"keep 的 {x!r} 要写成 {{\"part\", \"frames\", \"tol\"?, \"why\"?}}，part 是 {'、'.join(KEEP_PARTS)}")
@@ -672,7 +746,13 @@ def lifted(c: Candidate, goal: V3, f: int, ref: str) -> V3:
 
 
 def authored(prog: dict[str, Any], track: str) -> dict[int, list[float]]:
-    """整数帧的关键帧 → 作者写的手或脚中心 [左, 上, 前]（各自的参考系）。"""
+    """整数帧的关键帧 → 作者写的手或脚中心 [左, 上, 前]（各自的参考系）。写了 pivot 的脚按转过之后的位置算。"""
+    turns = [x for x in prog.get("pivot") or [] if x["part"] == track]
+    if turns:
+        tr = _keys(prog["tracks"][track])
+        rows = [curve(tr, f) for f in range(int(prog["frames"]))]
+        _pin_pivots({track: rows}, turns)
+        return {int(k[0]): _w(foot_part(rows[int(k[0])])[1]) for k in prog["tracks"][track] if int(k[0]) == k[0]}
     return {int(k[0]): _w(foot_part(k[1])[1]) if track.startswith("foot") else [float(x) for x in k[1][:3]]
             for k in prog["tracks"].get(track) or [] if int(k[0]) == k[0]}
 
@@ -754,12 +834,19 @@ def build(prog: dict[str, Any], cid: str, trace: list[tuple[str, Candidate]] | N
     bad = validate(prog)
     if bad:
         raise ValueError(f"{cid} 的动作程序写法有问题：" + "；".join(bad))
-    c = compile_program(prog, cid)
+    old = build(prog["base"]["program"], cid) if prog.get("base") else None  # 局部改稿的原版
+    c = compile_program(prog, cid, old)
     loop = bool(prog.get("loop"))
     if prog.get("hit") is not None:
         c.meta["strike_at"] = prog["hit"]  # 评审的出手逐帧图、力度卡和特效都按它找命中的手或脚
+        if prog.get("hit_part"):
+            c.meta["strike_part"] = HIT_PARTS[prog["hit_part"]]
     if prog.get("keep"):
         c.meta["keep"] = _keep_rows(prog, c)
+    if old and prog["base"].get("hold"):
+        from . import revise
+
+        c.meta["keep"] = (c.meta.get("keep") or []) + revise.hold_rows(old, prog["base"], c.frames)
     mark("编译")
     allow = arm_allow(prog)
     boxes = _hand_boxes(c)
@@ -774,8 +861,7 @@ def build(prog: dict[str, Any], cid: str, trace: list[tuple[str, Candidate]] | N
     if prog.get("base"):  # 局部改稿：范围外整帧用原版
         from . import revise
 
-        b = prog["base"]
-        revise.restore(c, build(b["program"], cid), b)
+        revise.restore(c, old, prog["base"])
     left = {s: max(((round(arm_clear.excess(mo.fk_frame(c, f), s, None, allow), 2), f) for f in fs), default=(0, 0)) for s, fs in boxes.items()}
     left = {s: list(x) for s, x in left.items() if x[0] > 0.06}
     if left:

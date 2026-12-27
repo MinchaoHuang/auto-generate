@@ -17,7 +17,7 @@ CFG = load_config(REPO_ROOT / "config" / "animgen.toml")
 def punch():
     """短一点的直拳：蓄力 8–12，第 16 帧命中。"""
     stand = {"hand_l": [1.5, -1.02, 0.15], "hand_r": [-1.5, -1.02, 0.15]}
-    return {"name": "拳", "fps": 30, "frames": 40, "loop": False, "hit": 16, "life": 0.6, "follow": {"head": [2.5, 0.6]},
+    return {"name": "拳", "fps": 30, "frames": 40, "loop": False, "hit": 16, "hit_part": "hand_r", "life": 0.6, "follow": {"head": [2.5, 0.6]},
             "tracks": {"pelvis": [[0, [0, -0.08, 0]], [10, [-0.1, -0.3, -0.15]], [16, [0, -0.35, 0.4], "in"], [38, [0, -0.08, 0]]],
                        "hips": [[0, [0, 0, 0]], [10, [-15, 4, 0]], [15, [20, 6, 0], "in"], [38, [0, 0, 0]]],
                        "chest": [[0, [0, 2, 0]], [11, [-25, 4, 0]], [16, [35, 10, 0], "in"], [38, [0, 2, 0]]],

@@ -107,9 +107,9 @@ for sheet in job["sheets"]:
         for j, ps in trails.items():
             ps = [p + off + BACK * 30 for p in ps]
             for a, z in zip(ps, ps[1:]):
-                rod(a, z, 0.07, TRAIL[j])
+                rod(a, z, 0.07, TRAIL.get(j, TRAIL["LeftFoot"]))
             for p in ps:
-                add(cube, Matrix.Translation(p) @ (CR @ Matrix.Diagonal((0.17, 0.17, 0.17))).to_4x4(), TRAIL[j])
+                add(cube, Matrix.Translation(p) @ (CR @ Matrix.Diagonal((0.17, 0.17, 0.17))).to_4x4(), TRAIL.get(j, TRAIL["LeftFoot"]))
         ground_y = UP * bottom + UP * (PAD - 0.05)
         rod(RIGHT * (x0 + 6 * unit) + ground_y - BACK * 30, RIGHT * (x0 + (cw - 6) * unit) + ground_y - BACK * 30,
             2 * unit, (0.45, 0.47, 0.45, 1))

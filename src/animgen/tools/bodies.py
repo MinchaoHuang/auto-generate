@@ -264,6 +264,16 @@ def _fit_contact(rig: _Rig, data: dict[str, Any], f: float) -> None:
             rig.reach(s, "arm", goal)
 
 
+def _fit_pivots(rig: _Rig, data: dict[str, Any], f: float) -> None:
+    """拧脚时前脚掌钉在一个点上：位置按腿长缩放，脚的朝向不变，只动腿。"""
+    for s in SIDES:
+        r = _sample((data.get("pivots") or {}).get(s), f)
+        if r and r[2] > 0:
+            R, p = rig.cf(s + "Foot")
+            b = mo.ball(R, p, rig.sizes[s + "Foot"])
+            rig.reach(s, "leg", _add(p, [r[0] * rig.leg - b[0], 0.0, r[1] * rig.leg - b[2]], r[2]))
+
+
 def fit(cand: Candidate, body: str, frames: list[int] | None = None) -> list[dict[str, CF]]:
     """这几帧在这个体型上各部件的 (旋转, 中心)，HumanoidRootPart 坐标系，和 Studio 截帧时看到的姿势一致。"""
     rig, clear, contact = _Rig(body), mo.clearance(cand), mo.contact_track(cand)
@@ -273,6 +283,7 @@ def fit(cand: Candidate, body: str, frames: list[int] | None = None) -> list[dic
         _fit_root(rig, clear[f], airborne.on_ground(air, f))
         if contact:
             _fit_contact(rig, contact, f)
+            _fit_pivots(rig, contact, f)
         out.append({"HumanoidRootPart": (mo.I3, [0.0, 0.0, 0.0]), **{n: rig.cf(n) for n in ORDER}})
     return out
 
