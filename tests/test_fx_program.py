@@ -94,12 +94,16 @@ class ReviewGateTest(unittest.TestCase):
         plan = {"candidate": "c1", "layers": [ARC], "note": tag}
         self.dump("vfx.json", plan)
         self.dump("vfx_preview.json", {"candidate": "c1", "plan": plan, "shot_frames": [11], "shots": {"air/Masculine": ["x/air_Masculine_011.png"]}})
+        self.dump("vfx/sheet.png", tag)
         (self.out / "export").mkdir(exist_ok=True)
         (self.out / "export" / "c.vfx.luau").write_text(tag)
 
-    def judge(self, k, a, b):
-        for j, s in (("a", a), ("b", b)):
-            self.dump(f"vfx_rounds/r{k}/reviews_{j}.json", {"saw": "光", "score": s, "problems": [{"frames": [1, 2], "note": "太淡"}]})
+    def judge(self, k, **scores):
+        """scores：v1=(a 的分, b 的分)，按版本给，由 key.json 换成字母。"""
+        key = json.loads((self.out / f"vfx_rounds/r{k}/key.json").read_text())
+        for n, j in enumerate("ab"):
+            self.dump(f"vfx_rounds/r{k}/reviews_{j}.json", {"reviews": [
+                {"id": x, "saw": "光", "score": scores[f"v{v}"][n], "problems": [{"frames": [1, 2], "note": f"v{v}太淡"}]} for x, v in key.items()]})
 
     def step(self):
         return auto.advance(self.cfg, ["c"])[0]
@@ -111,31 +115,74 @@ class ReviewGateTest(unittest.TestCase):
         self.assertEqual(r["state"], "needs_vfx_review")
         task = Path(r["files"][0]).read_text(encoding="utf-8")
         self.assertIn("reviews_a.json", task)
-        self.assertIn('{"saw"', task)
+        self.assertIn('"saw"', task)
+        self.assertNotIn("两版", task)
         self.assertEqual(self.step()["state"], "needs_vfx_review")  # 评审没写完
-        self.judge(1, 0.6, 0.7)
+        self.judge(1, v1=(0.6, 0.7))
         r = self.step()
         self.assertEqual(r["state"], "needs_vfx_edit")
         self.assertIn("太淡", Path(r["files"][0]).read_text(encoding="utf-8"))
         self.assertIn("还没改", self.step()["next_action"])
         self.export("v2")
         self.assertEqual(self.step()["state"], "needs_vfx_review")
-        self.judge(2, 0.7, 0.75)
+        self.judge(2, v1=(0.6, 0.6), v2=(0.7, 0.75))
         self.assertEqual(self.step()["state"], "done")
 
-    def test_failed_keeps_best_export(self):
+    def round(self, tag, **scores):
+        self.export(tag)
+        self.assertEqual(self.step()["state"], "needs_vfx_review")
+        self.judge(int(tag[1:]), **scores)
+        return self.step()
+
+    def test_old_and_new_are_judged_blind_in_one_round(self):
+        self.round("v1", v1=(0.6, 0.6))
+        self.export("v2")
+        tasks = [Path(p).read_text(encoding="utf-8") for p in self.step()["files"]]
+        d = self.out / "vfx_rounds/r2"
+        key = json.loads((d / "key.json").read_text())
+        self.assertEqual(sorted(key.values()), [1, 2])
+        for x, v in key.items():
+            self.assertEqual(json.loads((d / x / "sheet.png").read_text()), f"v{v}")
+        for t in tasks:
+            self.assertNotIn("r1", t)  # 路径里看不出哪版是旧的
+        a, b = ([line for line in t.splitlines() if line.startswith("### ")] for t in tasks)
+        self.assertEqual(a, b[::-1])  # 两位评审看的先后相反
+        self.judge(2, v1=(0.6, 0.6), v2=(0.6, 0.6))
+        (d / "reviews_b.json").write_text(json.dumps({"reviews": [{"id": "A", "score": 0.8}]}))
+        self.assertIn("要正好写这几版", self.step()["next_action"])
+
+    def test_worse_edit_is_dropped_and_best_goes_on(self):
         shared = self.cfg.resolve("library_dir") / "vfx_plans" / "c.json"
         shared.parent.mkdir(parents=True, exist_ok=True)
-        for k, s in ((1, 0.5), (2, 0.65), (3, 0.6)):
-            self.export(f"v{k}")
-            shared.write_text(json.dumps({"note": f"v{k}"}))
-            self.step()
-            self.judge(k, s, s)
-            r = self.step()
+        shared.write_text("{}")
+        self.round("v1", v1=(0.6, 0.6))
+        r = self.round("v2", v1=(0.6, 0.62), v2=(0.5, 0.5))
+        self.assertEqual(r["state"], "needs_vfx_edit")
+        self.assertEqual(json.loads((self.out / "vfx.json").read_text())["note"], "v1")
+        self.assertEqual(json.loads(shared.read_text())["note"], "v1")
+        task = Path(r["files"][0]).read_text(encoding="utf-8")
+        self.assertIn("第 2 版改差了", task)
+        self.assertLess(task.index("v1太淡"), task.index("v2太淡"))
+        for old in ("v1", "v2"):  # 原样交回、或者交回评过的差版，都不算改过
+            self.export(old)
+            self.assertIn("还没改", self.step()["next_action"])
+        r = self.round("v3", v1=(0.66, 0.66), v3=(0.6, 0.6))  # 分数高低只看同一轮
         self.assertEqual(r["state"], "vfx_failed")
-        self.assertEqual((self.out / "export" / "c.vfx.luau").read_text(), "v2")
+        self.assertEqual((self.out / "export" / "c.vfx.luau").read_text(), "v1")
+        self.assertIn("第 1 版（0.62）", r["reason"])  # 几轮的平均
+
+    def test_new_round_decides_even_when_scores_drift(self):
+        self.round("v1", v1=(0.68, 0.68))
+        self.round("v2", v1=(0.5, 0.5), v2=(0.6, 0.6))  # 这一轮打得严，新版仍然更好
         self.assertEqual(json.loads((self.out / "vfx.json").read_text())["note"], "v2")
-        self.assertEqual(json.loads(shared.read_text())["note"], "v2")
+
+    def test_old_version_cannot_pass_on_one_lucky_round(self):
+        self.round("v1", v1=(0.6, 0.6))
+        r = self.round("v2", v1=(0.74, 0.74), v2=(0.6, 0.6))
+        self.assertEqual(r["state"], "needs_vfx_edit")  # 两轮平均 0.67
+        r = self.round("v3", v1=(0.76, 0.76), v3=(0.72, 0.72))
+        self.assertEqual(r["state"], "done")  # 平均到 0.70，这一轮也最高
+        self.assertEqual((self.out / "export" / "c.vfx.luau").read_text(), "v1")
 
 
 if __name__ == "__main__":

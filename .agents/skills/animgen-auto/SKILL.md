@@ -37,6 +37,7 @@ description: 全自动做动作（主入口）：用户给一句或几句自然�
    `candidate` 必须是选定的候选。几个作者可以同时跑，Studio 截图会自动排队。
 2. `animgen auto next <clip>` → `needs_vfx_review`：派**两个互相独立的** `animgen-vfx-judge`，各做一份 `out/<clip>/vfx_rounds/rN/task_a.md`、`task_b.md`（几个 clip 可以合给同一个）。
 3. 都写完再 `next`：平均到 0.7 → `done`；没到 → `needs_vfx_edit`，派作者按 `edit_task.md` 改，再 `next` 重评，最多评 3 轮。
+   从第 2 轮起，task 里是匿名的两版：目前最好的一版和新改的一版，同一轮比高低。新版更差时 `next` 会把旧版换回 `vfx.json`，下一次从旧版接着改。
    还没过是 `vfx_failed`：留下分数最高的那版导出，**汇报时说明特效没过线，不算完成**。走跑、待机循环不评特效。
    配置里 `vfx_review = false` 时不评审，导出就算 `done`。
 
