@@ -1,10 +1,9 @@
 """游戏运行时（AnimgenPlayer、VfxRuntime、FxKit）在假 Roblox 环境里实跑：重播不叠特效、循环、位移。
-需要官方 luau 命令行（https://github.com/luau-lang/luau/releases，MIT），在 PATH 里或用环境变量 LUAU 指定；没有就跳过。
+需要官方 luau 命令行（https://github.com/luau-lang/luau/releases，MIT），在 PATH、.tools/ 里或用环境变量 LUAU 指定；没有就跳过。
 假环境验证不了引擎自己的行为（Stopped 的时机、网络同步），那些要在 Studio 的 playtest 里看。"""
 
 import json
 import os
-import shutil
 import subprocess
 import tempfile
 import unittest
@@ -12,8 +11,12 @@ from pathlib import Path
 
 from animgen.config import REPO_ROOT
 from animgen.tools import delivery
+from animgen.tools.offline_fx import find_luau
 
-LUAU = os.environ.get("LUAU") or shutil.which("luau")
+try:
+    LUAU = find_luau(os.environ.get("LUAU"))
+except RuntimeError:
+    LUAU = None
 MODULES = {"FxKit": "library/vfx_templates/FxKit.luau", "CameraImpulse": "library/vfx_templates/camera_impulse.luau",
            "PostFx": "library/vfx_templates/post_fx.luau",
            "VfxRuntime": "studio/src/VfxRuntime.luau", "AnimgenPlayer": "studio/src/AnimgenPlayer.luau"}
