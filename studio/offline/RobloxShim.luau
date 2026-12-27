@@ -568,7 +568,7 @@ local function push(out, ...)
 	for _, v in { ... } do
 		if type(v) == "number" then
 			table.insert(out, v)
-		elseif v.R then
+		elseif getmetatable(v) == Col then
 			table.insert(out, v.R) table.insert(out, v.G) table.insert(out, v.B)
 		else
 			table.insert(out, v.X) table.insert(out, v.Y) table.insert(out, v.Z)

@@ -4,7 +4,7 @@
 job：{"scene": 快照文件（每行一段 JSON）, "size": [宽, 高], "fov_deg", "ground", "body": {"sizes", "shapes", "block"},
       "poses": {帧: {部件: 12 个数}}, "views": {机位: {"eye", "look"}}, "shots": [{"line": 第几行, "out": png}]}
 准的：位置、大小、朝向、先后遮挡、颜色叠加。近似的：粒子贴图（程序画的替身，不含 Roblox 素材）、材质、光照、泛光；人物没有脸和衣服细节。
-地面、天空、影子、灯和亮度的数值按 Studio 截图量出来的（2026-12-27，见 tests/data/offline_fx.json 的说明）。
+地面、天空、影子、灯和亮度的数值按 Studio 截图量出来的（2026-12-27，9 个动作的旧截图）。
 """
 import json
 import math
@@ -15,12 +15,14 @@ import zlib
 import numpy as np
 
 F = np.float32
-SUN = np.array([-0.62, 0.70, -0.36], F)  # 指向太阳
+SUN = np.array([-0.73, 1.0, -0.52], F)  # 指向太阳
 SUN /= np.linalg.norm(SUN)
 SKY = np.array([[-90, 174, 206, 217], [0, 184, 210, 219], [3, 166, 204, 218], [6, 147, 198, 219], [9, 131, 192, 219], [12, 115, 185, 218], [15, 101, 176, 218],
                 [18, 86, 167, 217], [21, 71, 155, 216], [24, 59, 143, 215], [27, 48, 133, 214], [90, 30, 100, 200]], F)
 AMBIENT, SUNLIGHT = np.array([0.40, 0.46, 0.62], F), np.array([0.62, 0.60, 0.55], F)
 EMISSIVE = {"Neon"}
+# Neon 在 Studio 里的显示颜色：写的值 → 看到的值（0–255，逐通道，从截图里量的）。暗的更暗，亮的更亮
+NEON = np.array([[0, 0], [20, 1], [37, 5], [50, 15], [66, 45], [75, 62], [95, 105], [140, 190], [185, 248], [255, 255]], F)
 SEE_THROUGH = {"Glass": 0.75, "ForceField": 0.5}
 
 
@@ -166,13 +168,14 @@ def textures():
     for _ in range(9):
         cx, cy = rng.uniform(-0.65, 0.65, 2)
         sparks = np.maximum(sparks, np.clip(1.15 - np.hypot(X - cx, Y - cy) / rng.uniform(0.07, 0.17), 0, 1))
-    flame = np.clip((n1 * 1.5 - 0.25) * np.clip(1.25 - R * 1.25, 0, 1) * 2.2, 0, 1)
-    puff = np.clip((0.35 + 0.65 * n2) * np.clip(1.15 - R * 1.2, 0, 1) ** 1.2 * 1.25, 0, 1)
+    vein = np.clip(1 - np.abs(n1 - 0.5) * 7, 0, 1)  # 截图里的火是一片细碎的亮纹，不是一团实心的火苗
+    flame = np.clip((0.22 + 0.78 * vein) * np.clip((1.1 - R) * 2 + (n2 - 0.5) * 1.5, 0, 1), 0, 1)
+    puff = np.clip(1 - R ** 2, 0, 1) ** 1.3 * (0.65 + 0.35 * n2)
     rays = np.clip(fall(R, 1.5) * (0.6 + 0.6 * np.abs(np.sin(A * 5 + np.sin(A * 3) * 2))) * 1.5, 0, 1)
-    ring = np.exp(-((R - 0.8) / 0.09) ** 2) + 0.25 * np.exp(-((R - 0.62) / 0.16) ** 2)
+    ring = 0.45 * np.exp(-((R - 0.8) / 0.07) ** 2) + 0.12 * np.exp(-((R - 0.62) / 0.16) ** 2)
     swirl = np.clip(np.sin(A * 3 + R * 9) * 0.5 + 0.5, 0, 1) * np.exp(-((R - 0.6) / 0.25) ** 2)
-    t = {"sparkles_main": (one, star), "fire_sparks_main": (one, sparks), "fire_main": (0.55 + 0.45 * n1, flame), "smoke_main": (0.75 + 0.25 * n2, puff),
-         "explosion01_core_main": (one, rays), "explosion01_shockwave_main": (one, np.clip(ring, 0, 1)), "forcefield_glow_main": (one, fall(R, 1.6)),
+    t = {"sparkles_main": (one, star), "fire_sparks_main": (one, sparks), "fire_main": (0.45 + 0.4 * vein, flame), "smoke_main": (0.85 + 0.15 * n2, puff),
+         "explosion01_core_main": (one, rays), "explosion01_shockwave_main": (one, np.clip(ring, 0, 1)), "forcefield_glow_main": (one, 0.5 * fall(R, 1.6)),
          "forcefield_vortex_main": (one, swirl), "SquareParticle": (one, one)}
     return {k: np.stack([a, np.where(R > 1, 0, b) if k != "SquareParticle" else b], -1).astype(F) for k, (a, b) in t.items()}
 
@@ -202,15 +205,19 @@ def body_tris(job, pose):
             t = t[np.linalg.norm(np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]), axis=1) > 1e-7]
         else:
             t = transform(BOX, c, size)
+        if name == "Head" and shape:  # 头顶和后脑勺是头发
+            q = (t.mean(1) - np.array(c[:3], F)) @ np.array(c[3:12], F).reshape(3, 3) / np.array(size, F)
+            top = (q[:, 1] > 0.24) | ((q[:, 2] > 0.1) & (q[:, 1] > -0.15))
+            hair = t[top]
+            out.append((hair, corner_normals(hair, outward(hair, np.array(c[:3], F)), True), lin(np.array([112, 92, 80], F) / 255)))
+            t = t[~top]
         color = (150, 155, 165) if not shape else next(v for k, v in BODY_COLORS.items() if name.endswith(k))
         n = outward(t, np.array(c[:3], F))
         out.append((t, corner_normals(t, n, bool(shape)), lin(np.array(color, F) / 255)))
-        if name == "Head":  # 脸：眼睛一道深色，头发在上半边，看得出朝向
-            s = np.array(size, F)
-            R = np.array(c[3:12], F).reshape(3, 3)
-            for off, sz, col in (((0, 0.08, -0.5), (0.5, 0.09, 0.08), (25, 25, 30)), ((0, 0.42, 0.08), (0.9, 0.3, 1.0), (110, 88, 76))):
-                b = transform(BOX, [*(np.array(c[:3]) + R @ (np.array(off, F) * s)), *c[3:12]], s * np.array(sz, F))
-                out.append((b, corner_normals(b, outward(b, b.mean((0, 1))), False), lin(np.array(col, F) / 255)))
+        if name == "Head":  # 眼睛：一道深色，看得出脸朝哪
+            s, R = np.array(size, F), np.array(c[3:12], F).reshape(3, 3)
+            b = transform(BOX, [*(np.array(c[:3]) + R @ (np.array([0, 0.06, -0.44 if shape else -0.5], F) * s)), *c[3:12]], s * np.array([0.45, 0.08, 0.08], F))
+            out.append((b, corner_normals(b, outward(b, b.mean((0, 1))), False), lin(np.array([25, 25, 30], F) / 255)))
     return out
 
 
@@ -220,8 +227,8 @@ def light_at(pos, n, lights):
     for L in lights:
         d = np.array(L[:3], F) - pos
         r = np.linalg.norm(d, axis=-1, keepdims=True)
-        fall = np.clip(1 - (r / L[6]) ** 2, 0, 1) ** 2
-        out += lin(L[3:6]) * L[7] * fall * np.clip((d * n).sum(-1, keepdims=True) / np.maximum(r, 1e-3), 0, 1)
+        fall = np.clip(1 - (r / L[6]) ** 2, 0, 1) * 0.55  # 截图里地面上的光又宽又平
+        out += lin(L[3:6]) * L[7] * fall * np.clip(0.35 + 0.65 * (d * n).sum(-1, keepdims=True) / np.maximum(r, 1e-3), 0, 1)
     return out
 
 
@@ -266,7 +273,7 @@ def background(cam, ground, shadow_tris, lights):
         _, pix, _, _ = raster(cam, flat)
         m = np.zeros(cam.h * cam.w, F)
         m[pix] = 1
-        m = blur(m.reshape(cam.h, cam.w), 3.0 * cam.h / 800)[hit][:, None]
+        m = blur(m.reshape(cam.h, cam.w), 6.0 * cam.h / 800)[hit][:, None]
         floor = floor * (1 - m * (1 - np.array([0.10, 0.17, 0.40], F)))
     if lights:
         q = np.zeros_like(p)
@@ -321,6 +328,8 @@ def render(job, s, tex):
         neon = np.isin(mats, list(EMISSIVE))
         glow[pix[neon]] = lit[neon]
 
+    # Studio 是在显示颜色（sRGB）里叠半透明的，不是线性光：深色剪影才会这么实（2026-12-27 对照截图）
+    col, glow = srgb(col).astype(F), srgb(glow).astype(F)
     # 半透明的都摊成碎片：(像素, 次序, 颜色×不透明度, 挡住后面多少)
     frags = []
 
@@ -337,9 +346,9 @@ def render(job, s, tex):
         mats = np.array([p["material"] for _, _, p in clear])[own]
         a = np.array([p["alpha"] for _, _, p in clear], F)[own]
         rim = 1 - np.abs((unit(cam.eye - pos) * n).sum(1))
-        a = np.where(mats == "ForceField", a * (0.15 + 0.85 * rim ** 2), np.where(mats == "Glass", a * (0.6 + 0.4 * rim), a))
+        a = np.where(mats == "ForceField", a * (0.35 + 0.65 * rim ** 2), np.where(mats == "Glass", a * (0.6 + 0.4 * rim), a))
         dist = np.array([np.linalg.norm(t.reshape(-1, 3).mean(0) - cam.eye) for t, _, _ in clear], F)[own]
-        add(pix, dist, z, material(c, mats, n, pos, cam, s["lights"]), a, 0.0)
+        add(pix, dist, z, srgb(material(c, mats, n, pos, cam, s["lights"])), a, 0.0)
 
     if s["beams"]:
         q = np.array(s["beams"], F)
@@ -350,7 +359,7 @@ def render(job, s, tex):
             p0, p1, p2, p3 = (b[:, None, i:i + 3] for i in (0, 3, 6, 9))
             mid = p0 * (1 - u) ** 3 + 3 * p1 * u * (1 - u) ** 2 + 3 * p2 * u * u * (1 - u) + p3 * u ** 3
             side = unit(b[:, None, 12:15] * (1 - u) + b[:, None, 15:18] * u) * (b[:, None, 18:19] * (1 - u) + b[:, None, 19:20] * u) / 2
-            rgba = np.concatenate([lin(b[:, None, 20:23]) * (1 - u) + lin(b[:, None, 23:26]) * u, b[:, None, 26:27] * (1 - u) + b[:, None, 27:28] * u], -1)
+            rgba = np.concatenate([b[:, None, 20:23] * (1 - u) + b[:, None, 23:26] * u, b[:, None, 26:27] * (1 - u) + b[:, None, 27:28] * u], -1)
             t, attr = band(mid + side, mid - side, rgba)
             own = np.repeat(np.arange(len(b)), int(max(1, seg)) * 2)
             k, pix, w, z = raster(cam, t)
@@ -361,7 +370,7 @@ def render(job, s, tex):
             add(pix, dist - zo, z, rgb, at[:, 3], b[own, 28][k], zo)
     for st in s["strips"]:
         p = np.array(st["points"], F)[None]
-        t, attr = band(p[..., :3], p[..., 3:6], np.concatenate([lin(p[..., 6:9]), p[..., 9:10]], -1))
+        t, attr = band(p[..., :3], p[..., 3:6], p[..., 6:10])
         k, pix, w, z = raster(cam, t)
         at = (attr[k] * w[..., None]).sum(1)
         add(pix, z, z, at[:, :3] * st["bright"], at[:, 3], st["emission"])
@@ -387,7 +396,7 @@ def render(job, s, tex):
         img = tex.get(e["texture"], tex["sparkles_main"])
         g = img[np.clip((uv[:, 1] * 128).astype(int), 0, 127), np.clip((uv[:, 0] * 128).astype(int), 0, 127)]
         dist = np.linalg.norm(pos - cam.eye, axis=1)[own]
-        add(pix, dist - e["z"] + pid[own] * 1e-6, z, lin(rgb)[own] * g[:, :1] * e["bright"], a[own] * g[:, 1], e["emission"], e["z"])
+        add(pix, dist - e["z"] + pid[own] * 1e-6, z, rgb[own] * g[:, :1] * e["bright"], a[own] * g[:, 1], e["emission"], e["z"])
 
     if frags:
         pix, key, src, cover = (np.concatenate(x) for x in zip(*frags))
@@ -415,10 +424,11 @@ def outward_mean(n):
 
 def material(c, mats, n, pos, cam, lights):
     lit = shade(c, n, pos, lights)
-    out = np.where((mats == "Neon")[:, None], c * 1.25, lit)
+    out = np.where((mats == "Neon")[:, None], lin(np.interp(srgb(c) * 255, NEON[:, 0], NEON[:, 1]) / 255), lit)
     ice = np.isin(mats, ["Ice", "Glass", "ForceField"])[:, None]
     grain = 0.88 + 0.24 * _GRAIN[(np.abs(pos[:, 0] + pos[:, 2]) * 40).astype(int) % 128, (np.abs(pos[:, 1]) * 40).astype(int) % 128][:, None]
-    out = np.where(ice, lit * grain * 1.15 + 0.04, out)
+    ice_light = AMBIENT + SUNLIGHT * 0.8 * (0.5 + 0.5 * n @ SUN)[:, None] + 0.8 * light_at(pos, n, lights)  # 冰透光：背光面也不发灰
+    out = np.where(ice, c * np.array([0.8, 1.0, 1.05], F) * ice_light * (2.2 * grain - 1.2), out)
     rough = np.isin(mats, ["Slate", "Rock", "Basalt", "CrackedLava", "Sand", "Wood"])[:, None]
     return np.where(rough, lit * (grain - 0.1) * 0.85, out).astype(F)
 
@@ -436,11 +446,11 @@ def band(a, b, attr):
 def finish(col, glow):
     """泛光（Studio 默认的 Bloom）：亮的特效往外晕一圈。"""
     h, w = col.shape[0] // 4, col.shape[1] // 4
-    small = np.clip(glow[:h * 4, :w * 4], 0, 3).reshape(h, 4, w, 4, 3).mean((1, 3))
-    soft = blur(small, 2.0) * 0.16 + blur(small, 6.0) * 0.08
+    small = np.clip(glow[:h * 4, :w * 4] - 0.75, 0, 1).reshape(h, 4, w, 4, 3).mean((1, 3))
+    soft = blur(small, 2.0) * 0.25 + blur(small, 6.0) * 0.12
     up = np.repeat(np.repeat(soft, 4, 0), 4, 1)
     col[:h * 4, :w * 4] += blur(up, 2.0)
-    return (srgb(col) * 255 + 0.5).astype(np.uint8)
+    return (np.clip(col, 0, 1) * 255 + 0.5).astype(np.uint8)
 
 
 def png(path, img):
