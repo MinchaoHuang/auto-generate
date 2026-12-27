@@ -77,6 +77,7 @@ def merge_judges(reviews: list[dict[str, dict[str, Any]]], ids: list[str]) -> di
                     tags[name] = {"tag": name, "frames": [a, b], "votes": 1, "note": note}
         scores = [float(r["score"]) for r in rs]
         out[cid] = {"candidate_id": cid, "score": round(sum(scores) / len(scores), 4), "scores": scores,
+                    "saw": [r["saw"] for r in rs if r.get("saw")],
                     "tags": sorted(tags.values(), key=lambda t: -t["votes"]), "notes": [n for r in rs for n in r.get("notes", [])]}
     return out
 
@@ -148,13 +149,21 @@ def write_round(cfg: Config, st: dict[str, Any], ids: list[str], caps: dict[str,
         blind[letter] = c
     steps._dump(d / "key.json", key)
     spec = MotionSpec.from_dict(state["spec"])
-    p = steps._write_critic_task(d, spec, {**state, "candidates": blind}, Library(cfg.resolve("library_dir")))
+    (d / "request.md").write_text((st.get("request") or spec.request or spec.text) + "\n", encoding="utf-8")
+    p = steps._write_critic_task(d, spec, {**state, "candidates": blind}, Library(cfg.resolve("library_dir")), blind=True)
     text = p.read_text(encoding="utf-8").split("## 输出")[0]
     p.unlink()
     tasks = []
     for j in JUDGES:
         t = d / f"task_{j}.md"
-        t.write_text(text + f"""## 输出
+        t.write_text(text + f"""## 顺序
+
+1. 先只看图，按上面的顺序，每个字母用一句话写下这个人在做什么、力气使在哪里，填进输出的 `saw`。这时不要打开需求。
+2. `saw` 写完再打开 `{d / 'request.md'}`，里面是用户的原句。
+3. 对着原句打分：`saw` 和原句对不上、要看了原句才明白的，说明动作没演清楚，要扣分；原句点名的动作、部位、力度、先后少了哪样也要扣分。
+   原句里的特效（火、冰、光、水花）是后面才加的，没有不扣分。
+
+## 输出
 
 只看上面列出的图，独立打分；联系表看不清时可以打开 `{d / 'frames'}` 里的单帧原图（<字母>_<体型>_<第几格>.png）。
 不要看别的评审、`key.json` 和 `out` 里的其他文件，不要猜哪个是修改版。
@@ -163,7 +172,7 @@ def write_round(cfg: Config, st: dict[str, Any], ids: list[str], caps: dict[str,
 有好几个毛病都写上，说不进标签的写在 notes。
 把下面格式的 JSON 写进 `{d / f'reviews_{j}.json'}`（candidate_id 写字母），不用跑任何命令：
 
-{steps.REVIEW_FORMAT}
+{steps.REVIEW_FORMAT.replace('"score"', '"saw": "看原句之前写的", "score"')}
 """, encoding="utf-8")
         tasks.append(t)
     if not name:
@@ -189,6 +198,8 @@ def _read_round(cfg: Config, st: dict[str, Any], name: str = "") -> tuple[dict[s
             rs = {r["candidate_id"]: r for r in (data["reviews"] if isinstance(data, dict) else data)}
             miss = [x for x in key if x not in rs]
             bad = [e for x in key if x in rs for e in validate_tags(rs[x].get("tags", []), table)]
+            if (d / "request.md").exists():  # 没有的是加这一步之前开的轮次
+                bad += [f"{x} 没写 saw" for x in key if x in rs and not str(rs[x].get("saw") or "").strip()]
             bad += [f"{x} 的分数不在 0–1" for x in key if x in rs and not 0 <= float(rs[x]["score"]) <= 1]
         except (ValueError, KeyError, TypeError) as e:
             return None, f"{p} 格式不对：{e!r}"
@@ -317,6 +328,7 @@ def _notes(st: dict[str, Any], cid: str, out: Path) -> list[str]:
     ch = st["children"].get(cid)
     how = "、".join(ch["worked"]) or "改程序" if ch else ""
     return [f"## {cid}：{score_of(st, cid):.2f}" + (f"（由 {ch['parent']} 改来：{how}）" if ch else ""),
+            *([f"- 没看原句时看到的：{'｜'.join(r['saw'])}"] if r.get("saw") else []),
             *[f"- [{t['tag']}] 第 {t['frames'][0]}–{t['frames'][1]} 帧（{t['votes']} 人提到）{t['note']}" for t in r["tags"]],
             *[f"- {n}" for n in r["notes"]], f"- 图：{out / 'captures' / cid / 'sheet.png'}", ""]
 

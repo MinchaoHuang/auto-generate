@@ -16,7 +16,7 @@ description: 全自动做动作（主入口）：用户给一句或几句自然�
 | 状态（`out/<clip>/auto.json`） | 你要做的 |
 |---|---|
 | （开始） | 每句话派一个 `animgen-program-author` 写 `library/specs/<clip>.json`，然后 `animgen auto start <spec>...` |
-| `needs_review` | 派**两个互相独立的** `animgen-rework-judge`，分别做 `out/<clip>/rounds/rN/task_a.md`、`task_b.md`。几个 clip 可以合给同一个评审（一次 4–5 份），同一个 clip 的 a、b 不能是同一个代理，也不能是这个动作的作者。候选是匿名的，不要说哪个是修改版 |
+| `needs_review` | 派**两个互相独立的** `animgen-rework-judge`，分别做 `out/<clip>/rounds/rN/task_a.md`、`task_b.md`。几个 clip 可以合给同一个评审（一次 4–5 份），同一个 clip 的 a、b 不能是同一个代理，也不能是这个动作的作者。候选是匿名的，不要说哪个是修改版，也不要把原句告诉评审：他们要先写看到了什么（`saw`），再自己打开 `request.md`。没写 `saw` 时 `next` 不往下走 |
 | `needs_edit` | 派 `animgen-program-author` 按 `out/<clip>/edit_task.md` 直接改程序副本（最多 2 轮） |
 | `needs_rewrite` | 派 `animgen-program-author` 按 `rewrite_task.md` 换一种演法重写 spec（最多 1 次） |
 | `needs_vfx`、`needs_vfx_review`、`needs_vfx_edit` | 动作已选定，写特效、评特效、改特效（第 5 步） |
