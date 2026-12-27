@@ -13,8 +13,8 @@ reviews.json → `animgen auto next` → ……直到每个 clip 是 done 或 fa
                 改完再 next 就自动换 seed 重新生成
   needs_edit    （动作程序）没过线，等作者子代理按 edit_task.md 改程序副本，改完再 next 就编译、截帧、和原版同轮复评
   needs_vfx_review / needs_vfx_edit / vfx_failed
-                （[pipeline] vfx_review = true 时）特效导出后两个独立评审打分，到 0.7 才 done；没过交给作者改特效程序，
-                最多评 3 轮，见 vfx_review.py
+                （[pipeline] vfx_review = true 时）特效导出后两个独立评审打分，到 0.7 才 done；没过交给作者从最好的一版接着改，
+                新旧两版同轮匿名评，最多评 3 轮，见 vfx_review.py
   failed        候选全被淘汰或最高分太低，reason 写原因；agent 改写 spec 换 seed 重来（最多 2 次）
 
 评审合并：每次 advance 都把 reviews.json 和 auto.json 里存档的评审按 candidate_id 合并（新的覆盖旧的），
@@ -415,15 +415,14 @@ def _advance_vfx(cfg: Config, st: dict[str, Any]) -> None:
         elif act == "edit":
             _set_state(st, "needs_vfx_edit", vfx_score=info["score"])
         else:
-            st["reason"] = f"特效评了 {vfx_review.MAX_ROUNDS} 轮没到 {vfx_review.PASS}，留下最高的第 {info['round']} 轮（{info['score']:.2f}）"
+            st["reason"] = f"特效评了 {vfx_review.MAX_ROUNDS} 轮没到 {vfx_review.PASS}，留下最好的第 {info['version']} 版（{info['score']:.2f}）"
             _set_state(st, "vfx_failed", vfx_score=info["score"])
     else:
         state = vfx_review.exported(out, cid)
-        old = vfx_review._load(vfx_review._dir(out, st.get("vfx_round", 0)) / "vfx.json") if st["state"] == "needs_vfx_edit" else None
         if state is None or not _vfx_done(cfg, st["clip"], cid):
             st["vfx_error"] = "vfx.json 还没导出，或改过之后没重新跑 animgen vfx"
-        elif old == state["plan"]:
-            st["vfx_error"] = "vfx.json 和上一轮一样，还没改"
+        elif st["state"] == "needs_vfx_edit" and vfx_review.seen(out, st, state["plan"]):
+            st["vfx_error"] = "vfx.json 和评过的某一版一样，还没改"
         elif not vfx_review.needed(out):
             _set_state(st, "done", selected=cid)
         else:
