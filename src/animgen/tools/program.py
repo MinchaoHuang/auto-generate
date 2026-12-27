@@ -846,7 +846,8 @@ def build(prog: dict[str, Any], cid: str, trace: list[tuple[str, Candidate]] | N
     if old and prog["base"].get("hold"):
         from . import revise
 
-        c.meta["keep"] = (c.meta.get("keep") or []) + revise.hold_rows(old, prog["base"], c.frames)
+        held = prog["base"]["hold"]  # 留在原处的手，目标以原版实际位置为准
+        c.meta["keep"] = [k for k in c.meta.get("keep") or [] if k["part"] not in held] + revise.hold_rows(old, prog["base"], c.frames)
     mark("编译")
     allow = arm_allow(prog)
     boxes = _hand_boxes(c)

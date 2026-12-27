@@ -10,7 +10,7 @@
   没装成命令时用 `PYTHONPATH=src python3 -m animgen ...`。
 
 ## 工作流程
-按 skill 做：主入口 `animgen-auto`（一句话进、成品出，用 `animgen auto start/next/status` 状态机推进），动作默认由你自己写（`animgen-program`，不需要 Kimodo；用 Kimodo 时改配置），各步细节 `animgen-produce-clip`，评审 `animgen-critic`，特效 `animgen-vfx`，
+按 skill 做：主入口 `animgen-auto`（一句话进、成品出，用 `animgen auto start/next/status` 状态机推进），动作默认由你自己写（`animgen-program`，不需要 Kimodo；用 Kimodo 时改配置），各步细节 `animgen-produce-clip`，评审 `animgen-critic`，用户要改已有动作的一处用 `animgen-revise`，特效 `animgen-vfx`，
 rubric 整理 `animgen-curator`（草稿）。源文件在 `.agents/skills/`。
 同时评审多个 clip 时，可以给每个 clip 派一个 `animgen-critic` 子代理（定义在 `agents/`）。
 

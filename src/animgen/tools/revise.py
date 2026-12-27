@@ -461,11 +461,14 @@ def compare(old: Candidate, new: Candidate, scope: dict[str, Any], trace: list[t
             text = "，是" + ("身体的改动直接带出来的" if by == 0 else f"【{trace[by][0]}】带出来的")
         if p.startswith("hand"):
             text += "。原版这一帧手实际在 " + "，".join(f"{r} {[round(x, 2) for x in protect.where(fa[twin[f][0]], p, r)]}" for r in ("c", "p", "w"))
-            text += f"；要让它留在原处，写 hold {{\"{p}\": \"p\"}}（贴身）或 \"w\"（撑地、扶东西）" if p not in hold else ""
+            text += ("；身体改成这样以后手够不到原处，或者前臂会穿地：身体少改一点，或把这只手写进 change 重新摆" if p in hold else
+                     f"；要让它留在原处，写 hold {{\"{p}\": \"p\"}}（贴身）或 \"w\"（撑地、扶东西）")
         return text
 
     for p in PARTS:
         tol_d, tol_a = TOL[p]
+        if p in hold:
+            tol_d = HOLD_TOL
         far, turned, most = [], [], (0.0, 0.0, 0)
         for f in range(n):
             free = ins[p][f] and p not in held
@@ -530,13 +533,18 @@ def compare(old: Candidate, new: Candidate, scope: dict[str, Any], trace: list[t
         exp.append({"name": k, "ok": ok, "text": line + ("" if ok else f"，{need}")})
     also = [f"{k} {before[k]} → {v}" for k, v in after.items() if k in before and k not in (scope.get("expect") or {})
             and abs(v - before[k]) > max(0.1, BIG * abs(before[k]))]
-    same = [f for f in range(n) if not twin[f][1] and max(math.dist(fa[twin[f][0]][j][1], fb[f][j][1]) for j in fb[f]) < 0.002]
+    same = [f for f in range(n) if not twin[f][1] and _still(fa[twin[f][0]], fb[f])]
     for x in lock:
         if _pair(x):
             moved = [f for f in range(x[0], min(x[1], n - 1) + 1) if f not in same]
             if moved:
                 bad.append({"what": "锁住的帧", "frames": moved, "off": 0, "at": moved[0], "unit": "", "text": f"锁住的第 {x[0]}–{x[1]} 帧里，第 {_runs(moved)} 帧变了"})
     return {"broken": bad, "changed": changed, "before": before, "after": after, "expect": exp, "also": also, "same": _runs(same)}
+
+
+def _still(a: Any, b: Any) -> bool:
+    """两帧完全一样：每个部位的位置和朝向都没变。"""
+    return all(math.dist([*sum(a[j][0], []), *a[j][1]], [*sum(b[j][0], []), *b[j][1]]) < 0.003 for j in b)
 
 
 def _next_key(prog: dict[str, Any], part: str, f: float) -> float:

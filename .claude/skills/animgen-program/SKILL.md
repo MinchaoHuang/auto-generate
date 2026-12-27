@@ -1,6 +1,6 @@
 ---
 name: animgen-program
-description: 直接写 R15 动作：把一句话写成分轨道的“动作程序”（重心、躯干、头、手脚的关键帧），animgen 编译成动作，不需要 PC 和生成模型。写新动作的 spec、按 edit_task.md 或 rewrite_task.md 改动作时使用。
+description: 直接写 R15 动作：把一句话写成分轨道的“动作程序”（重心、躯干、头、手脚的关键帧），animgen 编译成动作，不需要 PC 和生成模型。写新动作的 spec、按 edit_task.md 或 rewrite_task.md 改动作时使用。用户只要改已有动作的一处时用 animgen-revise。
 ---
 
 # 写动作程序（默认生成方式）

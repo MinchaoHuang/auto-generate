@@ -19,6 +19,7 @@ animgen auto start library/specs/<clip>.json             # 开始；之后按 ne
 animgen auto next <clip>                  # 评审或改稿写好后推进
 animgen auto status                       # 各动作的状态和下一步
 animgen auto resume <clip>.json           # 在 Mac 上接着做云端选定的动作
+animgen revise open <来源> "<要改什么>"    # 局部改稿：只动该动的部位和帧，再用 revise check 核对别处没变
 animgen dynamic motion <候选.json> --out out/replay      # 逐帧回放，标出单帧跳变，不需要 Studio
 ```
 

@@ -1,0 +1,1 @@
+{"request":"落地以后蹲得再低一点，低头缓一下再抬头起身，空翻的过程不要变。","change":[{"parts":["pelvis","hips","chest","head"],"frames":[38,96],"why":"落地后蹲得更低，低头缓一下，再抬头、再起身"},{"parts":["hand_r"],"frames":[38,84],"why":"身子压低后撑地的右手会被避穿推开；打开它只是为了把手按回原版的位置"}],"lock":["hit"],"expect":{"pelvis_low":"-","length_s":"+"},"strike":"foot_l","time":[[0,0],[54,54],[58,70],[87,99]]}

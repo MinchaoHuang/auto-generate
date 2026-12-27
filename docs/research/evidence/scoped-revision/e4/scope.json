@@ -1,0 +1,1 @@
+{"request":"蓄雷的时候左手别空着，扶住举起来的右手腕，往下劈的那一下保持不变。","change":[{"parts":["hand_l"],"frames":[9,48],"why":"左手抬上去扶住右手腕，出手前松开"},{"parts":["hand_r"],"frames":[9,48],"why":"原来右手举得太靠外，左手够不到；举着的位置往中间、往前收，出手前回到原路"}],"lock":["hit","length","feet","torso","head"],"expect":{},"strike":"hand_r"}

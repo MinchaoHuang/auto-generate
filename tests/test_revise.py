@@ -9,7 +9,7 @@ from pathlib import Path
 
 from animgen import revise
 from animgen.config import REPO_ROOT, load_config
-from animgen.tools import motion_ops as mo, program, revise as rv
+from animgen.tools import motion_ops as mo, program, protect, revise as rv
 
 CFG = load_config(REPO_ROOT / "config" / "animgen.toml")
 
@@ -75,7 +75,31 @@ class CompileTest(unittest.TestCase):
         self.assertNotEqual(c.rotations["Head"][30], self.c.rotations["Head"][30])
 
 
+class HoldTest(unittest.TestCase):
+    def test_hand_stays_on_the_hip_while_the_chest_bends(self):
+        def bend(p):
+            p["tracks"]["chest"][1] = [11, [-25, 30, 0]]
+            return p
+        scope = {"change": [{"parts": ["chest"], "frames": [3, 15]}]}
+        off = []
+        for s in (scope, {**scope, "hold": {"hand_l": "p"}}):
+            c = program.build(rv.merge(OLD, bend(punch()), s)[0], "n")
+            off.append(max(math.dist(*(protect.where(mo.fk_frame(x, f), "hand_l", "p") for x in (OLD_C, c))) for f in range(40)))
+            self.assertEqual(rv.compare(OLD_C, c, s)["broken"], [])
+        self.assertGreater(off[0], 0.4)
+        self.assertLess(off[1], rv.HOLD_TOL)
+
+
 class MergeTest(unittest.TestCase):
+    def test_pivot_goes_with_its_foot(self):
+        old, new = punch(), deeper(punch())
+        old["pivot"] = [{"part": "foot_r", "frames": [12, 16]}]
+        new["pivot"] = [{"part": "foot_l", "frames": [14, 16]}]
+        self.assertEqual(rv.merge(old, new, DEEP)[0]["pivot"], old["pivot"])
+        t = rv.retime(old, TimeTest.TIME)
+        self.assertEqual(t["pivot"][0]["frames"], [12, 16])
+        self.assertEqual(rv.retime({**old, "pivot": [{"part": "foot_r", "frames": [22, 24]}]}, TimeTest.TIME)["pivot"][0]["frames"], [32, 34])
+
     def test_edits_outside_the_scope_are_put_back(self):
         new = deeper(punch())
         new["tracks"]["hand_l"][1] = [10, [2.0, 1.0, 0.0]]  # 没点名的轨道
@@ -136,7 +160,16 @@ class ScopeTest(unittest.TestCase):
         self.assertIn("'arm'", self.bad({"change": [{"parts": ["arm"], "frames": [0, 9]}]}))
         self.assertIn("frames", self.bad({"change": [{"parts": ["head"], "frames": [30, 60]}]}))
         self.assertIn("locks", self.bad({"change": [], "locks": []}))
+        self.assertIn("hold", self.bad({"change": [], "hold": {"foot_l": "w"}}))
+        self.assertIn("拿掉", self.bad({"change": [{"parts": ["hand_l"], "frames": [0, 9]}], "hold": {"hand_l": "p"}}))
+        self.assertIn("expect", self.bad({"change": [], "expect": {"lean": [5, 2]}}))
         self.assertEqual(self.bad(DEEP), "")
+
+    def test_a_locked_stretch_of_frames(self):
+        deep = {**DEEP, "lock": [[16, 30]]}
+        self.assertEqual(self.bad(deep), "")
+        self.assertIn("第 8–30 帧", self.bad({**DEEP, "lock": [[8, 30]]}))
+        self.assertIn("time", self.bad({"change": [], "time": [[0, 0], [20, 25], [39, 39]], "lock": [[16, 30]]}))
 
     def test_locking_a_hit_that_was_never_marked(self):
         self.assertIn("--hit", "".join(rv.check_scope({"change": [], "lock": ["hit"]}, {k: v for k, v in OLD.items() if k != "hit"}, 40)))
@@ -171,6 +204,24 @@ class CompareTest(unittest.TestCase):
         ok = {e["name"]: e["ok"] for e in rv.compare(OLD_C, c, {**DEEP, "expect": {"twist": "+", "speed": "-", "nope": "+"}})["expect"]}
         self.assertEqual(ok, {"twist": True, "speed": False, "nope": False})
 
+    def test_expectation_range_and_frames(self):
+        def ok(want):
+            return rv.compare(OLD_C, OLD_C, {"change": [], "expect": {"pelvis_low": want}})["expect"][0]["ok"]
+        now = rv.compare(OLD_C, OLD_C, {"change": []})["after"]["pelvis_low"]
+        self.assertTrue(ok([now - 0.1, now + 0.1]))
+        self.assertFalse(ok([now + 0.1, now + 0.2]))
+        self.assertTrue(ok({"want": [now - 0.1, now + 0.1], "frames": [10, 20]}))
+        self.assertFalse(ok({"want": [now - 0.1, now + 0.02], "frames": [0, 2]}))  # 片头还没蹲下去
+
+    def test_one_frame_twitch(self):
+        r = rv.compare(OLD_C, self.shifted("LeftUpperArm", [27], math.radians(25)), {"change": [{"parts": ["all"], "frames": [0, 39]}]})
+        self.assertEqual([(x["what"], x["at"]) for x in r["broken"]], [("单帧抽动", 27)])
+
+    def test_untouched_frames_are_listed(self):
+        r = rv.compare(OLD_C, self.shifted("Head", [20, 21], 0.3), {"change": [{"parts": ["head"], "frames": [15, 25]}], "lock": [[19, 20]]})
+        self.assertEqual(r["same"], "0–19、22–39")
+        self.assertIn("锁住的帧", [x["what"] for x in r["broken"]])
+
 
 class TaskTest(unittest.TestCase):
     def test_open_check_and_reopen(self):
@@ -179,6 +230,9 @@ class TaskTest(unittest.TestCase):
             src.write_text(json.dumps(OLD), encoding="utf-8")
             revise.open_task(CFG, src, "蓄力深一点，命中和脚步别动", out=d)
             self.assertFalse(revise.check(CFG, d, render=False)["ok"])  # 范围还没写
+            (d / "candidate.json").write_text("{}", encoding="utf-8")
+            revise.check(CFG, d, render=False)
+            self.assertFalse((d / "candidate.json").exists())  # 没过就不留上一次的
             (d / "scope.json").write_text(json.dumps(DEEP), encoding="utf-8")
             (d / "new.json").write_text(json.dumps(deeper(punch())), encoding="utf-8")
             r = revise.check(CFG, d, render=False)
