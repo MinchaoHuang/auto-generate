@@ -127,9 +127,10 @@ class SimulateTest(unittest.TestCase):
         _, info = run({"markers": [{"name": "m", "frame": 1}], "effects": [{"marker": "m", "template": "highlight", "params": {}}]}, [5])
         self.assertTrue(info["not_drawn"])
 
-    def test_broken_effect_is_an_error(self):
-        with self.assertRaisesRegex(RuntimeError, "离线运行出错"):
-            run({"markers": [{"name": "m", "frame": 1}], "effects": [{"marker": "m", "template": "fx_layers", "params": {"layers": [{"kind": "light", "frames": [1, 5], "pos": "nope"}]}}]}, [3])
+    def test_broken_effect_is_reported(self):
+        """运行时用 pcall 包着模板，出错不会停，只能从 warnings 看出来。"""
+        _, info = run({"markers": [{"name": "m", "frame": 1}], "effects": [{"marker": "m", "template": "fx_layers", "params": {"layers": [{"kind": "light"}]}}]}, [3])
+        self.assertRegex(info["warnings"][0], "fx_layers 出错")
 
 
 class ViewTest(unittest.TestCase):

@@ -227,7 +227,7 @@ uv init && uv add numpy scipy requests fastapi
 bash scripts/setup_offline.sh
 ```
 
-它装系统的 EGL 库，并在 `.venv-bpy/` 里装 pip 上的 [`bpy`](https://pypi.org/project/bpy/)（Blender 官方的 Python 包，GPL，和 Blender 本体一样只当工具用，不随游戏分发）。
+它装系统的 EGL 库，并在 `.venv-bpy/` 里装 pip 上的 [`bpy`](https://pypi.org/project/bpy/)（Blender 官方的 Python 包，GPL，和 Blender 本体一样只当工具用，不随游戏分发），再把 [`luau`](https://github.com/luau-lang/luau/releases) 命令行（0.751，MIT）放进 `.tools/`，离线看特效用。
 `[studio] client = "auto"` 时没装 Studio 就用离线渲染截帧，不用改配置。`bpy` 每个版本只支持一个 Python 小版本（5.3 是 3.13），报找不到包时用 `PYTHON=python3.13 bash scripts/setup_offline.sh`。
 
 ## 5. 装完的验收

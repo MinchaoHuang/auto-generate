@@ -569,8 +569,9 @@ def advance(cfg: Config, clips: list[str]) -> list[dict[str, Any]]:
             _advance_review(cfg, st)
         elif st["state"] == "needs_pairs":
             _advance_pairs(cfg, st)
-        if st["state"] == "needs_vfx" and client_kind(cfg.studio) == "offline":
-            pass  # 离线图只给作者看，不拿来过关
+        if st["state"] in ("needs_vfx", "needs_vfx_edit") and _vfx_drafted(cfg, st):  # 离线图只给作者看，不拿来过关
+            st["vfx_error"] = f"这份导出来自离线预览，打分前要在装了 Studio 的机器上重新 animgen vfx {clip}"
+            _save_auto(cfg, st)
         elif vfx_review.enabled(cfg) and st["state"] in ("needs_vfx", "needs_vfx_review", "needs_vfx_edit"):
             _advance_vfx(cfg, st)
         elif st["state"] == "needs_vfx" and _vfx_done(cfg, clip, st.get("selected")):
