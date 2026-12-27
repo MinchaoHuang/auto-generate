@@ -6,17 +6,19 @@
 """
 from __future__ import annotations
 
+import importlib.util
 import json
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 from typing import Any
 
 from ..config import REPO_ROOT
 from ..datatypes import Candidate
-from .mixamo import blender_cmd
+from .mixamo import REPO, blender_cmd
 from .studio import CAPTURE_FOV_DEG, vfx_view
 
 SIZE = (1200, 800)  # 和特效联系表的裁剪范围（高的 1.5 倍宽）一样，不浪费
@@ -121,6 +123,13 @@ def preview(cand: Candidate, plan: dict[str, Any], names: list[str], elements: l
     return {"shots": shots, "fired": fired, "warnings": notes, "mode": "offline"}
 
 
+def draw_cmd(job: str, blender: str | None = None) -> list[str]:
+    """画图只用 numpy：当前 Python 有就用它，没有才借 Blender 自带的。"""
+    if importlib.util.find_spec("numpy"):
+        return [sys.executable, str(REPO / "scripts" / "fx_render.py"), "--", job]
+    return blender_cmd("fx_render.py", [job], blender)
+
+
 def _render(jobs: list[tuple[dict[str, Any], list[dict[str, Any]]]], tmp: Path, blender: str | None) -> None:
     """几个进程分着画。"""
     n = max(1, min(os.cpu_count() or 1, 8, sum(len(t) for _, t in jobs)))
@@ -135,7 +144,7 @@ def _render(jobs: list[tuple[dict[str, Any], list[dict[str, Any]]]], tmp: Path, 
     env = {**os.environ, "OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1"}
     lanes = [[f for k, f in procs if k == i] for i in range(n)]
     while any(lanes):
-        now = [subprocess.Popen(blender_cmd("fx_render.py", [str(lane.pop(0))], blender), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=env)
+        now = [subprocess.Popen(draw_cmd(str(lane.pop(0)), blender), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=env)
                for lane in lanes if lane]
         logs = [p.communicate()[0] for p in now]
         bad = next((log for p, log in zip(now, logs) if p.returncode), None)

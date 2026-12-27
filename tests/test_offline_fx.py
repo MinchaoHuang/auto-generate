@@ -13,7 +13,7 @@ from PIL import Image
 from animgen import auto, fx_program, r15, steps
 from animgen.config import REPO_ROOT, load_config
 from animgen.datatypes import Candidate
-from animgen.tools import mixamo, offline_fx
+from animgen.tools import offline_fx
 from animgen.tools.offline_studio import OfflineStudio
 from animgen.tools.studio import vfx_view
 from animgen.vfx_recipes import expand
@@ -34,7 +34,6 @@ def works(fn, *a):
 
 
 LUAU = works(offline_fx.find_luau)
-DRAW = LUAU and works(mixamo.blender_cmd, "fx_render.py", [])
 
 
 def cand(n=31):
@@ -147,7 +146,7 @@ class ViewTest(unittest.TestCase):
                 offline_fx.find_luau()
 
 
-@unittest.skipUnless(DRAW, "没有 luau，或没有 Blender 也没有 bpy")
+@unittest.skipUnless(LUAU, "没有 luau 命令行：bash scripts/setup_offline.sh")
 class DrawTest(unittest.TestCase):
     def test_colour_shows_up_where_the_layer_is(self):
         s = OfflineStudio()
@@ -166,7 +165,7 @@ class DrawTest(unittest.TestCase):
         self.assertLess(red[1][:, 1].mean(), 600)  # 角色右边 = 右前方机位看过去的画面左边
 
 
-@unittest.skipUnless(DRAW, "没有 luau，或没有 Blender 也没有 bpy")
+@unittest.skipUnless(LUAU, "没有 luau 命令行：bash scripts/setup_offline.sh")
 class FlowTest(unittest.TestCase):
     def test_offline_effect_is_kept_but_never_passes_the_gate(self):
         with tempfile.TemporaryDirectory() as t:

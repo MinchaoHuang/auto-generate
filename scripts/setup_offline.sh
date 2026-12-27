@@ -12,13 +12,5 @@ fi
 py=${PYTHON:-python3}
 [ -x .venv-bpy/bin/python ] || "$py" -m venv .venv-bpy
 .venv-bpy/bin/python -c "import bpy" 2>/dev/null || .venv-bpy/bin/pip install -q bpy
-if ! command -v luau >/dev/null && [ ! -x .tools/luau ]; then
-  mkdir -p .tools
-  "$py" - https://github.com/luau-lang/luau/releases/download/0.751/luau-ubuntu.zip <<'PY'
-import io, sys, urllib.request, zipfile
-data = urllib.request.urlopen(sys.argv[1], timeout=120).read()
-open(".tools/luau", "wb").write(zipfile.ZipFile(io.BytesIO(data)).read("luau"))
-PY
-  chmod +x .tools/luau
-fi
+PYTHON="$py" bash scripts/install_luau.sh
 PYTHONPATH=src "$py" -m animgen check
