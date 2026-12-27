@@ -363,7 +363,8 @@ function ProceduralLayers.rootFit(character: Model, clearance: { number }?, fps:
 			return Vector3.zero
 		end
 		local p = rootJoint.Transform.Position
-		local d = p * (k - 1) * w
+		-- p 已经是按 w 混合过的，水平方向再乘 w 会让淡入淡出时身体偏离直线
+		local d = Vector3.new(p.X, p.Y * w, p.Z) * (k - 1)
 		if clearance and #clearance > 0 then
 			local x = math.clamp(t * rate, 0, #clearance - 1)
 			local i = math.floor(x)
