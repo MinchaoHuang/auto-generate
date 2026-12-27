@@ -1,0 +1,61 @@
+motion  A1    A2    B     C
+m01 0.728 0.713 0.775 0.710
+m02 0.693 0.708 0.662 0.720
+m03 0.730 0.728 0.723 0.688
+m04 0.595 0.738 0.657 0.503
+m05 0.700 0.785 0.752 0.652
+m06 0.778 0.752 0.723 0.740
+m07 0.745 0.770 0.682 0.720
+m08 0.735 0.688 0.713 0.738
+m09 0.742 0.748 0.688 0.655
+m10 0.710 0.700 0.748 0.573
+m11 0.720 0.715 0.700 0.675
+m12 0.735 0.665 0.787 0.750
+mean 0.718 0.726 0.718 0.677
+all all 
+ B-A  -0.004 [-0.029, +0.023] win 5/12 
+ C-B  -0.041 [-0.081, -0.002] win 4/12 
+ C-A  -0.045 [-0.080, -0.011] win 3/12 
+ A1-A2 -0.008 [-0.041, +0.020] win 7/12
+all targeted 
+ B-A  -0.005 [-0.029, +0.022] win 2/6 
+ C-B  -0.047 [-0.102, +0.009] win 2/6 
+ C-A  -0.052 [-0.103, -0.008] win 1/6 
+ A1-A2 -0.033 [-0.085, +0.011] win 3/6
+all general 
+ B-A  -0.003 [-0.047, +0.043] win 3/6 
+ C-B  -0.035 [-0.094, +0.012] win 2/6 
+ C-A  -0.038 [-0.087, +0.012] win 2/6 
+ A1-A2 +0.017 [-0.008, +0.044] win 4/6
+best-of-2 (exploratory) all 
+ B-A  -0.013 [-0.038, +0.014] win 5/12 
+ C-B  -0.027 [-0.069, +0.015] win 5/12 
+ C-A  -0.040 [-0.071, -0.008] win 3/12 
+ A1-A2 -0.004 [-0.041, +0.028] win 6/12
+best-of-2 (exploratory) targeted 
+ B-A  -0.021 [-0.045, +0.002] win 2/6 
+ C-B  -0.024 [-0.078, +0.028] win 3/6 
+ C-A  -0.045 [-0.086, -0.008] win 1/6 
+ A1-A2 -0.035 [-0.098, +0.024] win 1/6
+best-of-2 (exploratory) general 
+ B-A  -0.005 [-0.048, +0.042] win 3/6 
+ C-B  -0.029 [-0.095, +0.031] win 2/6 
+ C-A  -0.034 [-0.084, +0.015] win 2/6 
+ A1-A2 +0.027 [+0.012, +0.042] win 5/6
+elm versions>=.7 16 /24; motions with one>=.7 11
+oak versions>=.7 18 /24; motions with one>=.7 12
+ash versions>=.7 15 /24; motions with one>=.7 10
+fir versions>=.7 13 /24; motions with one>=.7 9
+judge r 0.6873793325753209 mean abs diff 0.045625000000000006
+within-motion r 0.6949895675888311 sd of within-motion 0.061214913419852184
+sensitivity without m04,m10: C-B -0.016 [-0.044, +0.013] win 4/10
+judge a B-A -0.004 [-0.036, +0.029] win 6/12 C-B -0.053 [-0.106, -0.004] win 4/12
+judge b B-A -0.004 [-0.026, +0.019] win 4/12 C-B -0.028 [-0.058, +0.002] win 4/12
+elm 0 frames 29 55 forefoot spread 0.31 stud
+elm 1 frames 33 68 forefoot spread 0.30 stud
+oak 0 frames 22 41 forefoot spread 0.15 stud
+oak 1 frames 31 61 forefoot spread 0.15 stud
+ash 0 frames 23 46 forefoot spread 0.15 stud
+ash 1 frames 21 50 forefoot spread 0.15 stud
+fir 0 frames 23 52 forefoot spread 0.15 stud
+fir 1 frames 23 63 forefoot spread 0.15 stud
