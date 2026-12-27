@@ -1,4 +1,4 @@
-"""动作证据。选帧只读最终 R15 运动，事后才关联制作约束、截图和 marker。"""
+"""动作证据。选帧读最终 R15 运动，外加作者写的命中帧（一定拍到）；事后才关联制作约束、截图和 marker。"""
 from __future__ import annotations
 
 import re
@@ -14,6 +14,18 @@ def uniform(frames: int, count: int) -> list[int]:
     if frames < 1 or count < 1:
         raise ValueError("动作帧数和截帧数必须为正")
     return [round((frames - 1) * i / max(1, count - 1)) for i in range(count)]
+
+
+def through(frames: int, count: int, hit: int) -> list[int]:
+    """首尾和命中帧都取到，张数不变。命中帧前后两段各自等分，段数按两边间距最接近来分，
+    看帧号猜不出哪一帧是命中（评审不能知道，知道了会带偏判断）。"""
+    grid = uniform(frames, count)
+    if hit in grid or count < 3 or frames <= count or not 0 < hit < frames - 1:
+        return grid
+    n, rest = count - 1, frames - 1 - hit
+    k = min((k for k in range(1, n) if k <= hit and n - k <= rest),
+            key=lambda k: max(hit / k, rest / (n - k)) / min(hit / k, rest / (n - k)))
+    return [round(hit * i / k) for i in range(k)] + [hit + round(rest * i / (n - k)) for i in range(n - k + 1)]
 
 
 def observe(c: Candidate) -> list[dict[str, Any]]:
@@ -105,10 +117,14 @@ def plan(c: Candidate, count: int, policy: str) -> dict:
     if policy not in ("uniform", "events"):
         raise ValueError("sampling 只支持 uniform 或 events")
     events = observe(c)
+    from animgen.tools.protect import hit_frame
+
+    hit = hit_frame(c)
     grid = uniform(c.frames, count)
-    indices = sample(c.frames, count, events) if policy == "events" else grid
+    focus = [] if hit is None else [{"frame": hit}]
+    indices = sample(c.frames, count, focus + events) if policy == "events" else grid if hit is None else through(c.frames, count, hit)
     if policy == "events" and (tempo := c.meta.get("tempo")):
-        focus = [{"frame": tempo["to"]}]
+        focus.append({"frame": tempo["to"]})
         if tempo["tool"] == "strike":
             focus.append({"frame": tempo["selected"]["after"]["frame"]})
         indices = sample(c.frames, count, focus + events)

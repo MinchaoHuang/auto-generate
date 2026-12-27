@@ -58,6 +58,13 @@ class GeometryTest(unittest.TestCase):
         self.assertIn("几乎一样", "".join(blocking.check(edit(**BACK))[0]["between"][0]["notes"]))
 
 
+    def test_pivoting_foot_is_not_called_a_slide(self):
+        turn = {**edit(foot_l=[0.6, 0.9, 0, 60, 10]), "pivot": [{"part": "foot_l", "frames": [14, 40]}]}
+        self.assertNotIn("左脚两头", str(blocking.check(turn)[0]["between"]))
+        done = blocking.connect(turn)
+        self.assertNotIn("左脚", "".join(blocking.drift_lines(blocking.drift(done, program.build(done, "x")))))
+
+
 class GateTest(unittest.TestCase):
     def test_connect_needs_shown_and_seen_and_result_passes_through(self):
         p = edit()

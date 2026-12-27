@@ -134,7 +134,7 @@ def write_round(cfg: Config, st: dict[str, Any], ids: list[str], caps: dict[str,
     order = list(ids)
     random.Random(f"{clip}-{st['attempt']}-{k}").shuffle(order)
     key = {chr(65 + i): cid for i, cid in enumerate(order)}
-    blind = {}
+    blind, cards = {}, []
     for letter, cid in key.items():
         c = dict((caps or state["candidates"])[cid])
         if c.get("sheet"):
@@ -146,10 +146,18 @@ def write_round(cfg: Config, st: dict[str, Any], ids: list[str], caps: dict[str,
         c.update(source="generated", source_file=None)
         if state["spec"].get("category") != "combat":  # 出手力度的数字对非攻击动作是噪音，会带偏打分
             c.update(power=None, force=None, reach=None)
+        if c.get("force"):  # 力度卡写明了量的是哪个部位，放在原句那边，写完 saw 才看得到
+            from animgen.tools import force_card
+
+            cards.append(f"{letter}：{force_card.line(c['force'])[2:]}")
+            if not c["force"]["hand"].endswith("Hand"):
+                c["power"] = None
+            c["force"] = None
         blind[letter] = c
     steps._dump(d / "key.json", key)
     spec = MotionSpec.from_dict(state["spec"])
-    (d / "request.md").write_text((st.get("request") or spec.request or spec.text) + "\n", encoding="utf-8")
+    (d / "request.md").write_text((st.get("request") or spec.request or spec.text) + "\n"
+                                  + ("\n力度参考（评的时候用，不是原句）：\n" + "\n".join(cards) + "\n" if cards else ""), encoding="utf-8")
     p = steps._write_critic_task(d, spec, {**state, "candidates": blind}, Library(cfg.resolve("library_dir")), blind=True)
     text = p.read_text(encoding="utf-8").split("## 输出")[0]
     p.unlink()
@@ -159,7 +167,7 @@ def write_round(cfg: Config, st: dict[str, Any], ids: list[str], caps: dict[str,
         t.write_text(text + f"""## 顺序
 
 1. 先只看图，按上面的顺序，每个字母用一句话写下这个人在做什么、力气使在哪里，填进输出的 `saw`。这时不要打开需求。
-2. `saw` 写完再打开 `{d / 'request.md'}`，里面是用户的原句。
+2. `saw` 写完再打开 `{d / 'request.md'}`，里面是用户的原句；攻击动作后面还有每个字母的力度卡。
 3. 对着原句打分：`saw` 和原句对不上、要看了原句才明白的，说明动作没演清楚，要扣分；原句点名的动作、部位、力度、先后少了哪样也要扣分。
    原句里的特效（火、冰、光、水花）是后面才加的，没有不扣分。
 

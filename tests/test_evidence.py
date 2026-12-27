@@ -25,9 +25,12 @@ class EvidenceTest(unittest.TestCase):
         c = make(90, punch)
         a = E.plan(c, 6, "events")
         self.assertIn(54, a["frames"])
-        c.meta = {"kimodo_constraints": ["fullbody:custom@14+yaw"], "strike_at": 15}
+        c.meta = {"kimodo_constraints": ["fullbody:custom@14+yaw"]}
         b = E.plan(c, 6, "events")
         self.assertEqual(a["frames"], b["frames"])
+        c.meta["strike_at"] = 15  # 作者写的命中帧例外：一定拍到，张数不变
+        self.assertIn(15, E.plan(c, 6, "events")["frames"])
+        self.assertEqual(len(E.plan(c, 6, "events")["frames"]), 6)
         self.assertEqual(b["planned"][0]["frame"], 14)
         for n in range(1, 20):
             for k in range(1, 12):

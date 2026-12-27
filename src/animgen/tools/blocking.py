@@ -176,7 +176,8 @@ def _between(prog: dict[str, Any], a: dict[str, Any], b: dict[str, Any], ca: Can
     for k in ("foot_l", "foot_r"):
         u, v = a["pose"][k], b["pose"][k]
         move = math.dist(u[:2], v[:2])
-        if not air and not prog.get("speed") and move > 0.12 and u[2] < 0.1 and v[2] < 0.1:
+        turned = any(x["part"] == k and x["frames"][0] <= a["frame"] and b["frame"] <= x["frames"][1] for x in prog.get("pivot") or [])
+        if not air and not turned and not prog.get("speed") and move > 0.12 and u[2] < 0.1 and v[2] < 0.1:
             out.append(f"{LABEL[k]}两头都踩地但挪了 {move:.2f} stud：连的时候中间要写一帧离地，不然是滑过去的")
     return out
 
@@ -272,7 +273,8 @@ def drift(prog: dict[str, Any], c: Candidate) -> list[dict[str, Any]]:
         want, got = mo.fk_frame(still, 0), mo.fk_frame(c, f)
         a, b = want["LowerTorso"][1], got["LowerTorso"][1]
         air = any(x[0] < f < x[1] for x in prog.get("air") or [])
-        off = {k: math.dist(mx.sub(want[q][1], a), mx.sub(got[q][1], b)) for k, q in PART.items()}
+        turned = {x["part"] for x in prog.get("pivot") or [] if x["frames"][0] < f <= x["frames"][1]}  # 绕前脚掌转的脚，落点由工具算
+        off = {k: math.dist(mx.sub(want[q][1], a), mx.sub(got[q][1], b)) for k, q in PART.items() if k not in turned}
         off["pelvis"] = math.dist([a[0], 0 if air else a[1], a[2]], [b[0], 0 if air else b[1], b[2]])
         k = max(off, key=off.__getitem__)
         out.append({"pose": i, "name": p["name"], "frame": f, "off": round(off[k], 2), "part": k, "ok": off[k] <= DRIFT})

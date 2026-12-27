@@ -112,6 +112,23 @@ def _loop_checks(cand: Candidate, spec: MotionSpec, th: dict[str, Any], metrics:
     return out
 
 
+def _pivot_pos(cand: Candidate, foot: str, pos: list[list[float]]) -> list[list[float]]:
+    """以前脚掌为轴拧脚的帧段里，脚中心本来就要绕圈，滑没滑看前脚掌：把这几帧的位移换成前脚掌的位移。"""
+    spans = (cand.meta.get("pivot") or {}).get(foot)
+    if not spans:
+        return pos
+    from animgen import r15
+    from animgen.tools.motion_ops import ball, fk_frame
+
+    out = [list(pos[0])]
+    for f in range(1, len(pos)):
+        a, b = pos[f - 1], pos[f]
+        if any(s < f <= e for s, e in spans):
+            a, b = (ball(*fk_frame(cand, k)[foot], r15.PART_SIZES[foot]) for k in (f - 1, f))
+        out.append([out[-1][0] + b[0] - a[0], pos[f][1], out[-1][2] + b[2] - a[2]])
+    return out
+
+
 def hard_check(cand: Candidate, spec: MotionSpec, th: dict[str, Any], library_dir: Path) -> CheckResult:
     issues: list[Issue] = []
     metrics: dict[str, float] = {}
@@ -206,6 +223,7 @@ def hard_check(cand: Candidate, spec: MotionSpec, th: dict[str, Any], library_di
     # 只有两者重叠的部分按错误查，其余按自动识别的接触段提醒（考试的扫堂腿、落雷曾因此 12 个候选全被拦下）
     planted = cand.meta.get("planted") or {}
     for foot, pos in feet_xyz.items():
+        pos = _pivot_pos(cand, foot, pos)
         spans = contact_spans(cand, spec, foot) or (loop_contacts or {}).get(foot)
         rows = [(a, b, spans is None) for a, b in (auto_contacts(pos, contact_h) if spans is None else spans)]
         if spans is not None and loop_contacts is None and foot in planted:
