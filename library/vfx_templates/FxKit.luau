@@ -93,11 +93,16 @@ function Kit.animate(ctx, attack: number, hold: number, release: number, fn: (nu
 			if t >= total then
 				break
 			end
-			fn(Kit.envelope(t, attack, hold, release), t)
+			-- 出错也要走到 done，不然借来的镜头和后期属性没人还
+			local ok, err = pcall(fn, Kit.envelope(t, attack, hold, release), t)
+			if not ok then
+				warn("特效包络出错：" .. tostring(err))
+				break
+			end
 			task.wait()
 		end
 		if alive then
-			fn(0, total)
+			pcall(fn, 0, total)
 		end
 		alive = false
 		if done then
@@ -217,7 +222,34 @@ function Kit.giveBack(inst: Instance, prop: string, key: any)
 	end
 end
 
--- 安全网：动作被打断或停止时把所有借用的属性复原，并删掉挂在镜头上的临时后期
+-- 改镜头或后期的效果登记到这一次播放（ctx.state）名下，结束时注销。动作停止后只收这一次播放登记过的，
+-- 不会碰到紧接着的下一招，或旁边别人正在放的效果。cancel 是 Kit.animate 返回的取消函数。
+function Kit.holdScreen(ctx, key: any, cancel: () -> ())
+	local state = ctx.state
+	if state then
+		state.screen = state.screen or {}
+		state.screen[key] = cancel
+	end
+end
+
+function Kit.freeScreen(ctx, key: any)
+	local screen = ctx.state and ctx.state.screen
+	if screen then
+		screen[key] = nil
+	end
+end
+
+-- 收掉一次播放还没结束的镜头和后期效果，各效果自己归还借用的属性
+function Kit.restore(state)
+	local screen = state.screen
+	state.screen = nil
+	for _, cancel in screen or {} do
+		cancel()
+	end
+end
+
+-- 全部清场：把所有借用的属性复原，并删掉挂在镜头上的临时后期。会连别的动作的效果一起收掉，
+-- 只给查看器切换候选这类场合用；单个动作停止用 Kit.restore。
 function Kit.restoreAll()
 	for inst, byProp in borrowed do
 		for prop, rec in byProp do

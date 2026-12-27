@@ -25,11 +25,12 @@ function Template.play(ctx, params)
 	local key = {}
 	local kick = (p.fov_kick == nil and 6 or p.fov_kick) * i
 	if kick ~= 0 then
-		K.animate(ctx, p.fov_attack or 0.06, 0, p.fov_release or 0.45, function(k)
+		K.holdScreen(ctx, key, K.animate(ctx, p.fov_attack or 0.06, 0, p.fov_release or 0.45, function(k)
 			K.borrow(cam, "FieldOfView", key, kick * k)
 		end, function()
+			K.freeScreen(ctx, key)
 			K.giveBack(cam, "FieldOfView", key)
-		end)
+		end))
 	end
 	local amp = (p.amplitude or 0.25) * i
 	if amp <= 0 then

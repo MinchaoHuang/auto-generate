@@ -8,7 +8,9 @@
 --   quality 不给时由 FxKit 按设备和图形设置判断（触屏最高 0.5）。
 -- templates：模板名 → 模块（游戏里是 ReplicatedStorage 下的 ModuleScript；预览时由 animgen 内联传入）。
 -- kit：library/vfx_templates/FxKit.luau（模板通过 ctx.kit 用它）。老模板不需要它，可以不传。
--- 返回的连接里包括 track.Stopped：动作停止（包括被打断）时调 FxKit.restoreAll，保证后期和 FOV 复原。
+-- 返回两个值：连接数组，和 release()。
+--   动作停止（包括被打断）后 1.5 秒，FxKit.restore 收掉这一次播放还没结束的后期和 FOV，不碰别的播放。
+--   release()：立即断开这次绑定。同一条 track 要重播时先调它，否则两份绑定会让特效叠成两份。
 -- 2026-12-17 实测：编辑模式逐帧 StepAnimations 和 playtest 正常 Play 都能触发 marker，偏差在 1 帧以内。
 local VfxRuntime = {}
 
@@ -44,6 +46,9 @@ function VfxRuntime.bind(track: AnimationTrack, character: Model, plan, aura, te
 			warn("找不到挂点：" .. tostring(e.attach))
 			return
 		end
+		if state.cancelled then -- 延后的层还没放，动作就被打断了
+			return
+		end
 		local ctx = table.clone(ctxBase)
 		ctx.part = part
 		local ok, err = pcall(mod.play, ctx, e.params)
@@ -68,19 +73,30 @@ function VfxRuntime.bind(track: AnimationTrack, character: Model, plan, aura, te
 			end
 		end))
 	end
-	table.insert(conns, track.Stopped:Connect(function()
+	local finished = false
+	local function finish()
+		if finished then
+			return
+		end
+		finished = true
 		local pos, fadeOut = track.TimePosition, (plan.fade and plan.fade.out) or 0.1
 		if not track.Looped and pos > 0.01 and pos < track.Length - fadeOut - 0.15 then
 			state.cancelled = true
 		end
-	end))
-	if kit then
-		table.insert(conns, track.Stopped:Connect(function()
+		if kit then
 			-- 留出淡出和最后一个包络的时间，再兜底复原（正常情况下各效果已经自己复原了）
-			task.delay(1.5 / (timeScale or 1), kit.restoreAll)
-		end))
+			task.delay(1.5 / (timeScale or 1), kit.restore, state)
+		end
 	end
-	return conns
+	table.insert(conns, track.Stopped:Connect(finish))
+	local function release()
+		finish()
+		for _, c in conns do
+			c:Disconnect()
+		end
+		table.clear(conns)
+	end
+	return conns, release
 end
 
 return VfxRuntime
