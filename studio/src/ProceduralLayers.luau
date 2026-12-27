@@ -426,7 +426,7 @@ end
 
 local BALL = 0.4 -- 前脚掌离脚块中心多远，占脚长的比例
 
-function ProceduralLayers.contactFit(character: Model, data: any): (number, number) -> ()
+function ProceduralLayers.contactFit(character: Model, data: any): (number, number, { [string]: Vector3 }?) -> ()
 	local root = character:FindFirstChild("HumanoidRootPart") :: BasePart
 	local info: { [string]: any } = {}
 	for _, name in { "LowerTorso", "UpperTorso", "Head", "LeftUpperArm", "LeftLowerArm", "LeftHand", "RightUpperArm", "RightLowerArm",
@@ -543,7 +543,7 @@ function ProceduralLayers.contactFit(character: Model, data: any): (number, numb
 		return out
 	end
 	local hands, knees, pivots = data.hands or {}, data.knees or {}, data.pivots or {}
-	return function(t: number, w: number)
+	return function(t: number, w: number, shift: { [string]: Vector3 }?)
 		if w <= 0 then
 			return
 		end
@@ -662,6 +662,11 @@ function ProceduralLayers.contactFit(character: Model, data: any): (number, numb
 				local off = Vector3.new(r[1] * legRatio - ball.X, 0, r[2] * legRatio - ball.Z)
 				reach({ side .. "UpperLeg", side .. "LowerLeg", name }, F.Position + off * (r[3] * w))
 			end
+			local s = shift and shift[side] -- 锁脚层给的：拧脚前脚锁在哪，就绕哪里转
+			if s and s.Magnitude > 1e-3 then
+				local name = side .. "Foot"
+				reach({ side .. "UpperLeg", side .. "LowerLeg", name }, cf(name).Position + s * w)
+			end
 		end
 	end
 end
@@ -678,9 +683,10 @@ end
 --   blend 0.08     权重渐变秒数
 --   contacts       { fps, Left = {{起, 止}, ...}, Right = ... }：参考体型上脚踩着地的帧段（导出时自动加）。
 --                  在这些帧里脚离地 0.35 以内都拉回地面，拖开不到 0.8 不补步；腿够不着就让骨盆下沉（和 hip 共用上限）
---   pivots         { fps, Left = {{起, 止}, ...}, Right = ... }：以前脚掌为轴拧脚的帧段（导出时自动加），这几帧不锁脚
+--   pivots         { fps, Left = {{起, 止}, ...}, Right = ... }：以前脚掌为轴拧脚的帧段（导出时自动加），这几帧绕前脚掌转，不锁脚中心
 --   hip true       地面低于动画的落脚高度时骨盆下沉（最多 hip_max 0.6 stud），让脚够得着地
-local function footPlant(character: Model, humanoid: Humanoid, p: any, made: { any }, stats: any)
+local PIVOT_LEAD = 8 / 30 -- 秒，和 motion_ops.PIVOT_RAMP 一致
+local function footPlant(character: Model, humanoid: Humanoid, p: any, made: { any }, stats: any, shift: { [string]: Vector3 })
 	local snap, release = p.snap or 0.1, p.release or 0.15
 	local stepDist, stepTime, stepHeight = p.step or 0.35, p.step_time or 0.14, p.step_height or 0.18
 	local fast, blend = p.fast or 8, p.blend or 0.08
@@ -758,6 +764,8 @@ local function footPlant(character: Model, humanoid: Humanoid, p: any, made: { a
 			local snapNow, releaseNow = snap, release
 			if held then
 				snapNow, releaseNow = math.max(snap, 0.35), math.max(release, 0.4)
+			elseif ctx.alive and scheduled(p.pivots, leg.side, ctx.t + PIVOT_LEAD) then
+				releaseNow = math.max(release, 0.4) -- 马上要拧脚：换体型后脚会浮起来一点，不当成抬脚
 			end
 			local v = leg.prev and Vector3.new(pos.X - leg.prev.X, 0, pos.Z - leg.prev.Z).Magnitude / math.max(dt, 1e-3) or 0
 			leg.prev = pos
@@ -768,8 +776,36 @@ local function footPlant(character: Model, humanoid: Humanoid, p: any, made: { a
 					leg.lock = Vector3.new(now.X, leg.groundY + pivotAboveSole, now.Z)
 				end
 			end
-			if ctx.alive and scheduled(p.pivots, leg.side, ctx.t) then
-				leg.mode = "free" -- 拧脚：前脚掌由 contactFit 钉住，锁脚中心反而会让它绕圈
+			local grounded = Vector3.new(pos.X, leg.groundY + pivotAboveSole, pos.Z)
+			local turning = ctx.alive and scheduled(p.pivots, leg.side, ctx.t)
+			local entering = false
+			if turning then
+				if hit then
+					leg.groundY = hit.Position.Y
+					grounded = Vector3.new(pos.X, leg.groundY + pivotAboveSole, pos.Z)
+				end
+				-- 拧脚：前脚掌由 contactFit 钉住，锁脚中心反而会让它绕圈。进来时脚多半锁在离动画位置 0.2–0.3 stud 的地方，
+				-- 直接松开会跳过去（2026-12-27 实测），所以把这段差交给 contactFit，整段绕锁住的位置转。
+				-- 不用 IKControl 带着转：蹲低时它会晃 0.06–0.09 stud
+				if leg.mode == "locked" or leg.mode == "stepping" then
+					leg.mode, entering = "pivot", true
+					local now = leg.foot.Position -- 用脚实际所在处：IK 锁脚有几厘米误差，按锁点算还会跳 0.1
+					leg.lock = Vector3.new(now.X, leg.lock.Y, now.Z)
+					shift[leg.side] += leg.lock - pos
+				elseif leg.mode == "pivot" then
+					shift[leg.side] += Vector3.new(0, grounded.Y - pos.Y, 0) -- 脚底一直贴着地
+				else
+					leg.mode = "free"
+				end
+			elseif shift[leg.side] ~= Vector3.zero and (leg.w >= 1 or leg.mode ~= "locked") and leg.mode ~= "pivot" then
+				-- 转完：等锁脚接稳了再把这段差收回去
+				local s = shift[leg.side]
+				shift[leg.side] = s * math.max(0, 1 - dt * 2 / s.Magnitude)
+			end
+			if turning then
+				-- 上面处理过了
+			elseif leg.mode == "pivot" and ctx.alive then
+				leg.mode, leg.lock = "locked", grounded
 			elseif not ctx.alive and leg.mode ~= "stepping" then
 				leg.mode = "free" -- 正在补的那一步走完再松开
 			elseif leg.mode == "free" then
@@ -806,7 +842,7 @@ local function footPlant(character: Model, humanoid: Humanoid, p: any, made: { a
 			end
 			local goal = 0
 			local tgt = pos
-			if leg.mode ~= "free" then
+			if entering or (leg.mode ~= "free" and leg.mode ~= "pivot") then
 				goal, tgt = 1, leg.lock
 				-- 脚下的地比角色站的地低（台阶、坡）时下沉骨盆
 				wantDrop = math.max(wantDrop, refY - leg.groundY - 0.02)
@@ -930,6 +966,8 @@ function ProceduralLayers.create(character: Model, layers: { any }, opts: Opts?)
 	local stats = {}
 	local fit, fitJoint = nil, nil
 	local contact = nil
+	local root = character:FindFirstChild("HumanoidRootPart") :: BasePart
+	local shift = { Left = Vector3.zero, Right = Vector3.zero } -- 拧脚时脚离动画位置多远，锁脚层写、contactFit 用
 	for _, L in layers do
 		local p = L.params or {}
 		local u
@@ -938,7 +976,7 @@ function ProceduralLayers.create(character: Model, layers: { any }, opts: Opts?)
 		elseif L.layer == "contact_fit" then
 			contact = ProceduralLayers.contactFit(character, p)
 		elseif L.layer == "foot_plant" then
-			u = footPlant(character, humanoid, p, made, stats)
+			u = footPlant(character, humanoid, p, made, stats, shift)
 		elseif L.layer == "look_at" then
 			u = lookAt(character, humanoid, p, o, made)
 		elseif L.layer == "hand_reach" then
@@ -957,7 +995,8 @@ function ProceduralLayers.create(character: Model, layers: { any }, opts: Opts?)
 			fitJoint.Transform = CFrame.new(fit(ctx.t or 0, ctx.w or 1)) * fitJoint.Transform
 		end
 		if contact then
-			contact(ctx.t or 0, ctx.w or 1)
+			local cf = root.CFrame -- shift 是世界方向，contactFit 在 HumanoidRootPart 坐标系里算
+			contact(ctx.t or 0, ctx.w or 1, { Left = cf:VectorToObjectSpace(shift.Left), Right = cf:VectorToObjectSpace(shift.Right) })
 		end
 		for _, u in updates do
 			u(dt, ctx)
