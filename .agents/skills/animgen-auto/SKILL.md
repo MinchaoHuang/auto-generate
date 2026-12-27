@@ -26,11 +26,15 @@ description: 全自动做动作（主入口）：用户给一句或几句自然�
 开工前跑 `animgen check`，看截帧用的是 Studio 还是离线渲染：本机没装 Studio（比如云端）时自动用离线渲染，动作的编写、评审、返工照常跑完，
 特效要换到 Mac（下面“换到 Mac”）。没有 Blender 的 Linux 机器先跑 `bash scripts/setup_offline.sh`。Studio 只能开**未发布的空 place**。开着多个 Studio 时在配置里写 `studio_name`。
 
+### 返工经验
+动作程序和特效每返工一次，作者都要在 task 指定的 `*.how.json` 里用一句话写改法，没写 `next` 不往下走。同一轮复评后，改法、分数变化、毛病还在不在、
+有没有带出新毛病，自动记进 `library/rework/ledger.jsonl`；以后别的动作出现同样的毛病，会写进它的返工任务。做完一批把这个文件一起提交。
+
 ## 改用 Kimodo
 整个项目换：`[generators] default = "kimodo"`。单个动作换：spec 里写 `"router_hint": "kimodo"`。spec 由 `animgen-rework-planner` 写，
 写法照 `animgen-produce-clip` 第 1 步，先跑 `animgen pose check <spec>`。Mac 上要设 `[generators.kimodo] mode = "queue"`，PC 上开着
 `animgen --config config/animgen.pc.toml worker`（SETUP.md 3.6）。没过线时系统按标签自动挑修法（`src/animgen/tools/fixes.py`），
-没有 `needs_edit` 这一步；修法的成效记在 `library/rework/ledger.jsonl`。考试要条件一致时写 `rework_ledger_out`。
+没有 `needs_edit` 这一步；修法的成效也记在 `library/rework/ledger.jsonl`。考试要条件一致时写 `rework_ledger_out`。
 
 ## 5. 配特效（needs_vfx）
 1. 每个动作派一个 `animgen-vfx-author`（不能是评审），按 `animgen-vfx` skill 写特效程序、看图改、用 `animgen vfx <clip>` 导出。

@@ -423,6 +423,8 @@ def _advance_vfx(cfg: Config, st: dict[str, Any]) -> None:
             st["vfx_error"] = "vfx.json 还没导出，或改过之后没重新跑 animgen vfx"
         elif st["state"] == "needs_vfx_edit" and vfx_review.seen(out, st, state["plan"]):
             st["vfx_error"] = "vfx.json 和评过的某一版一样，还没改"
+        elif st["state"] == "needs_vfx_edit" and vfx_review.how_missing(st):
+            st["vfx_error"] = vfx_review.how_missing(st)
         elif not vfx_review.needed(out):
             _set_state(st, "done", selected=cid)
         else:

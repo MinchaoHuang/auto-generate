@@ -12,6 +12,7 @@
      动作程序（spec 写 program）不走第 3 步的修法：状态 needs_edit，把最高的两个候选的程序各复制一份到 out/<clip>/edits/rN/，
      写 edit_task.md，作者子代理按评审意见直接改程序；改完编译、过硬指标、截帧，再和原版同一轮匿名复评。
   5. 每个修改版相对原版的分数变化、标签消没消，记进账本 library/rework/ledger.jsonl，以后同样的毛病先试成效好的。
+     改动作程序时，改法由作者用一句话写下，成效一起记账；以后遇到同样的毛病写进 edit_task.md（lessons.py）。
 """
 
 from __future__ import annotations
@@ -23,15 +24,15 @@ import time
 from pathlib import Path
 from typing import Any
 
-from animgen import steps
+from animgen import lessons, steps
 from animgen.config import Config
 from animgen.datatypes import Candidate, MotionSpec
+from animgen.lessons import UNTAGGED, read_ledger
 
 MAX_FIX_ROUNDS = 2
 MAX_REWRITES = 1
 PARENTS = 2  # 每轮修几个候选
 JUDGES = ("a", "b")
-UNTAGGED = "no_tag"  # 没过线但评审没给标签
 
 
 def enabled(cfg: Config) -> bool:
@@ -39,17 +40,6 @@ def enabled(cfg: Config) -> bool:
 
 
 # ------------------------------------------------------------------ 账本
-def _ledger_paths(cfg: Config) -> tuple[Path, Path]:
-    """(读, 写)。考试时读固定的账本、写到别处，考题之间不互相影响，下次重考条件也一样。"""
-    read = cfg.resolve("library_dir") / "rework" / "ledger.jsonl"
-    w = cfg.pipeline.get("rework_ledger_out")
-    return read, Path(w) if w else read
-
-
-def read_ledger(p: Path) -> list[dict[str, Any]]:
-    return [json.loads(x) for x in p.read_text(encoding="utf-8").splitlines() if x.strip()] if p.exists() else []
-
-
 def order_fixes(tag: str, fixes: list[str], ledger: list[dict[str, Any]]) -> list[str]:
     """同一个毛病的几种修法按成效排：平均分数变化向 0 收缩（当成另有两次没变化），表里靠前的略占先。
     试过 3 次以上、收缩后平均还是变差 0.02 以上的不再用。"""
@@ -227,7 +217,7 @@ def advance(cfg: Config, st: dict[str, Any], min_score: float) -> tuple[str, dic
     merged, why = _read_round(cfg, st)
     if merged is None:
         return "wait", {"reason": why}
-    ledger_read, ledger_write = _ledger_paths(cfg)
+    ledger_read, ledger_write = lessons.ledger_paths(cfg)
     _record(st, merged, ledger_write)
     for cid, r in merged.items():
         st["seen"].setdefault(cid, []).append({"round": st["round"], **r})
@@ -262,15 +252,16 @@ def _record(st: dict[str, Any], merged: dict[str, dict[str, Any]], path: Path) -
         ch["recorded"] = True
         par = merged[ch["parent"]]
         now = {t["tag"] for t in r["tags"]}
+        if ch.get("how"):
+            rows += lessons.rows("program", st["clip"], st.get("category"), ch["how"], ch["changed"], par["scores"], r["scores"],
+                                 {h["tag"]: h["tag"] not in now if h["tag"] != UNTAGGED else None for h in ch["how"]},
+                                 sorted(now - {t["tag"] for t in par["tags"]}))
         done = [p for p in ch["plan"] if p[1] in ch["worked"]]
         for tag, op, span in done:
             rows.append({"t": time.strftime("%Y-%m-%d"), "clip": st["clip"], "category": st.get("category"), "tag": tag, "op": op,
                          "frames": span, "delta": round(r["score"] - par["score"], 4), "resolved": tag not in now,
                          "with": [o for _, o, _ in done if o != op], "parent_score": par["score"], "child_score": r["score"]})
-    if rows:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with path.open("a", encoding="utf-8") as f:
-            f.writelines(json.dumps(x, ensure_ascii=False) + "\n" for x in rows)
+    lessons.append(path, rows)
 
 
 def _make_children(cfg: Config, st: dict[str, Any], ranked: list[str], table: dict[str, Any], ledger: list[dict[str, Any]]) -> list[str]:
@@ -336,6 +327,13 @@ def _sha(p: Path) -> str:
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
 
+def _lessons(cfg: Config, st: dict[str, Any], tags: list[str]) -> list[str]:
+    from animgen.tools.autofix import load_tag_table
+
+    table = load_tag_table(cfg.resolve("library_dir"))["tags"]
+    return lessons.section(read_ledger(lessons.ledger_paths(cfg)[0]), "program", {t: table[t]["label"] for t in tags}, st.get("category"))
+
+
 def write_edit_task(cfg: Config, st: dict[str, Any], ranked: list[str]) -> Path | None:
     """最高的几个候选各复制一份程序给作者改。两位评审都说动作不对的不改，留给重写。"""
     out = cfg.resolve("out_dir") / st["clip"]
@@ -345,6 +343,7 @@ def write_edit_task(cfg: Config, st: dict[str, Any], ranked: list[str]) -> Path 
         shutil.rmtree(d)
     d.mkdir(parents=True)
     st["edits"] = {}
+    found: list[str] = []
     lines = [f"# 改动作程序：{st['clip']}（第 {st['fix_rounds'] + 1} 轮，最多 {MAX_FIX_ROUNDS} 轮）", "",
              f"需求：{st.get('request') or spec['text']}", "",
              "这几个候选没到 0.7。下面每个候选有两位评审的意见和一份程序副本，**直接改副本**，写法见 `.agents/skills/animgen-program/SKILL.md`。",
@@ -362,10 +361,15 @@ def write_edit_task(cfg: Config, st: dict[str, Any], ranked: list[str]) -> Path 
         nid = f"{cid}_e{st['round']}"
         p = d / f"{nid}.json"
         steps._dump(p, prog)
-        st["edits"][nid] = {"parent": cid, "file": str(p), "sha": _sha(p)}
-        lines += [*_notes(st, cid, out), f"改这份：`{p}`", f"自查：`animgen program check {p}`（出图和实测数据，反复看到满意为止）", ""]
+        how = d / f"{nid}.how.json"
+        tags = [t["tag"] for t in st["seen"][cid][-1]["tags"]]
+        found += tags
+        st["edits"][nid] = {"parent": cid, "file": str(p), "sha": _sha(p), "how": str(how), "tags": [*tags, UNTAGGED]}
+        lines += [*_notes(st, cid, out), f"改这份：`{p}`", f"自查：`animgen program check {p}`（出图和实测数据，反复看到满意为止）",
+                  *lessons.how_lines(how, st["edits"][nid]["tags"]), ""]
     if not st["edits"]:
         return None
+    lines += _lessons(cfg, st, found)
     t = out / "edit_task.md"
     t.write_text("\n".join(lines), encoding="utf-8")
     st["edit_task"] = str(t)
@@ -389,7 +393,7 @@ def apply_edits(cfg: Config, st: dict[str, Any]) -> tuple[str, dict[str, Any]]:
     state = json.loads((out / "preview.json").read_text(encoding="utf-8"))
     spec = MotionSpec.from_dict(state["spec"])
     poses = steps.load_spec_poses(cfg, spec)
-    ready, bad = {}, []
+    ready, how, bad = {}, {}, []
     for nid, e in left.items():
         try:
             c = conform(build(json.loads(Path(e["file"]).read_text(encoding="utf-8")), nid), spec, poses)
@@ -399,6 +403,10 @@ def apply_edits(cfg: Config, st: dict[str, Any]) -> tuple[str, dict[str, Any]]:
         chk = hard_check(c, spec, cfg.hard_check, cfg.resolve("library_dir"))
         if not chk.ok:
             bad.append(f"{e['file']} 硬指标没过：" + "；".join(i.detail for i in chk.issues if i.severity == "error"))
+        try:
+            how[nid] = lessons.read_how(Path(e["how"]), e["tags"]) if e.get("how") else []  # 没有 how 的是加这一步之前开的任务
+        except ValueError as x:
+            bad.append(str(x))
         ready[nid] = (c, chk)
     if bad:
         return "wait", {"reason": " | ".join(bad)}
@@ -406,8 +414,10 @@ def apply_edits(cfg: Config, st: dict[str, Any]) -> tuple[str, dict[str, Any]]:
     for nid, (c, chk) in ready.items():
         steps._dump(out / "candidates" / f"{nid}.json", c.to_dict())
         state["candidates"][nid] = steps._capture_one(studio, c, spec, out, int(cfg.pipeline.get("frames_per_body", 6)), chk)
-        st["children"][nid] = {"parent": left[nid]["parent"], "plan": [], "worked": []}
-        st["history"].append({"event": "edit", "parent": left[nid]["parent"], "child": nid})
+        st["children"][nid] = {"parent": left[nid]["parent"], "plan": [], "worked": [], "how": how[nid], "changed": lessons.changed(
+            json.loads((out / "candidates" / f"{left[nid]['parent']}.json").read_text(encoding="utf-8"))["meta"]["program_src"],
+            c.meta["program_src"])}
+        st["history"].append({"event": "edit", "parent": left[nid]["parent"], "child": nid, "how": how[nid]})
     steps._dump(out / "preview.json", state)
     st["fix_rounds"] += 1
     st["round"] += 1
@@ -432,6 +442,8 @@ def write_rewrite_task(cfg: Config, st: dict[str, Any]) -> Path:
                     "改完跑 `animgen program check <spec>`，看图满意为止。不要改代码，不要看别的动作的 spec。")
     for cid in sorted(st["seen"], key=lambda c: -score_of(st, c)):
         lines += _notes(st, cid, out)
+    if st.get("generator") == "program":
+        lines += _lessons(cfg, st, [t["tag"] for rs in st["seen"].values() for t in rs[-1]["tags"]])
     old = [h for h in st["history"] if h.get("event") == "rewrite"]
     if old:
         lines += ["## 之前几版的最好成绩", *[f"- 第 {h['attempt'] + 1} 版：{h['score']:.2f}；毛病：{'、'.join(h['tags']) or '无标签'}" for h in old], ""]
