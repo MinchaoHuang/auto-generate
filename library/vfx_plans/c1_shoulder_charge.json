@@ -1,0 +1,778 @@
+{
+  "candidate": "c1_shoulder_charge_r0_c1_e1",
+  "note": "三拍：两步猛冲时右肩拖出贴着肩的尾迹、每步踢起尘；第 28 帧右肩顶实，肩前亮闪、短线朝四周炸开，一个细亮的冲击环极快撑开，后面接着往前推两个越来越小的同轴环，像锥形冲击波；火舌/水线和碎石向前飞散；踉跄那一步只有一点尘。",
+  "view": {
+    "zoom": 1.75
+  },
+  "markers": [
+    {
+      "name": "impact",
+      "frame": 28
+    }
+  ],
+  "effects": [
+    {
+      "marker": "impact",
+      "template": "camera_impulse",
+      "params": {
+        "amplitude": 0.25
+      }
+    }
+  ],
+  "layers": [
+    {
+      "id": "肩尾迹",
+      "kind": "ribbon",
+      "at": "RightUpperArm",
+      "frames": [
+        13,
+        30
+      ],
+      "life": 0.5,
+      "width": [
+        [
+          13,
+          0.4
+        ],
+        [
+          18,
+          0.9
+        ],
+        [
+          23,
+          1.35
+        ],
+        [
+          27,
+          1.5
+        ],
+        [
+          28,
+          1.0
+        ],
+        [
+          30,
+          0.2
+        ]
+      ],
+      "glow": 0.3,
+      "color2": "deep",
+      "pos": [
+        [
+          13,
+          [
+            0,
+            -0.1,
+            0
+          ]
+        ],
+        [
+          20,
+          [
+            0,
+            0.1,
+            0.15
+          ]
+        ],
+        [
+          27,
+          [
+            -0.05,
+            0.3,
+            0.25
+          ]
+        ]
+      ],
+      "alpha": [
+        [
+          13,
+          1
+        ],
+        [
+          26,
+          1
+        ],
+        [
+          28,
+          0.7
+        ],
+        [
+          30,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "第一步尘",
+      "kind": "particles",
+      "frames": [
+        16,
+        34
+      ],
+      "pos": [
+        0,
+        0.4,
+        -0.2
+      ],
+      "burst": 9,
+      "texture": "smoke",
+      "color": [
+        190,
+        180,
+        165
+      ],
+      "size": [
+        0.5,
+        1.5
+      ],
+      "life": [
+        0.3,
+        0.5
+      ],
+      "speed": [
+        2,
+        5
+      ],
+      "dir": [
+        0,
+        0.4,
+        -1
+      ],
+      "spread": 40,
+      "drag": 4,
+      "opacity": 0.5,
+      "at": "RightFoot",
+      "follow": false
+    },
+    {
+      "id": "第二步尘",
+      "kind": "particles",
+      "frames": [
+        22,
+        40
+      ],
+      "pos": [
+        0,
+        0.4,
+        -0.2
+      ],
+      "burst": 12,
+      "texture": "smoke",
+      "color": [
+        190,
+        180,
+        165
+      ],
+      "size": [
+        0.6,
+        1.8
+      ],
+      "life": [
+        0.3,
+        0.55
+      ],
+      "speed": [
+        3,
+        6
+      ],
+      "dir": [
+        0,
+        0.4,
+        -1
+      ],
+      "spread": 40,
+      "drag": 4,
+      "opacity": 0.55,
+      "at": "LeftFoot",
+      "follow": false
+    },
+    {
+      "id": "冲击环",
+      "kind": "arc",
+      "at": "RightUpperArm",
+      "follow": false,
+      "frames": [
+        28,
+        34
+      ],
+      "pos": [
+        [
+          28,
+          [
+            0,
+            0.4,
+            0.8
+          ]
+        ],
+        [
+          34,
+          [
+            0,
+            0.55,
+            1.5
+          ],
+          "out"
+        ]
+      ],
+      "rot": [
+        0,
+        90,
+        0
+      ],
+      "span": 360,
+      "taper": "none",
+      "tilt": 45,
+      "radius": [
+        [
+          28,
+          0.6
+        ],
+        [
+          31,
+          1.9,
+          "out"
+        ],
+        [
+          34,
+          2.1
+        ]
+      ],
+      "width": [
+        [
+          28,
+          0.42
+        ],
+        [
+          31,
+          0.357
+        ],
+        [
+          34,
+          0.05
+        ]
+      ],
+      "alpha": [
+        [
+          28,
+          1
+        ],
+        [
+          31,
+          1
+        ],
+        [
+          34,
+          0
+        ]
+      ],
+      "glow": 0.35,
+      "color2": "main"
+    },
+    {
+      "id": "冲击环二",
+      "kind": "arc",
+      "at": "RightUpperArm",
+      "follow": false,
+      "frames": [
+        30,
+        35
+      ],
+      "pos": [
+        [
+          30,
+          [
+            0,
+            0.4,
+            1.6
+          ]
+        ],
+        [
+          35,
+          [
+            0,
+            0.55,
+            3.0
+          ],
+          "out"
+        ]
+      ],
+      "rot": [
+        0,
+        90,
+        0
+      ],
+      "span": 360,
+      "taper": "none",
+      "tilt": 45,
+      "radius": [
+        [
+          30,
+          0.5
+        ],
+        [
+          32,
+          1.35,
+          "out"
+        ],
+        [
+          35,
+          1.5
+        ]
+      ],
+      "width": [
+        [
+          30,
+          0.28
+        ],
+        [
+          32,
+          0.23800000000000002
+        ],
+        [
+          35,
+          0.05
+        ]
+      ],
+      "alpha": [
+        [
+          30,
+          1
+        ],
+        [
+          32,
+          1
+        ],
+        [
+          35,
+          0
+        ]
+      ],
+      "glow": 0.35,
+      "color2": "main"
+    },
+    {
+      "id": "冲击环三",
+      "kind": "arc",
+      "at": "RightUpperArm",
+      "follow": false,
+      "frames": [
+        32,
+        37
+      ],
+      "pos": [
+        [
+          32,
+          [
+            0,
+            0.4,
+            2.6
+          ]
+        ],
+        [
+          37,
+          [
+            0,
+            0.55,
+            4.4
+          ],
+          "out"
+        ]
+      ],
+      "rot": [
+        0,
+        90,
+        0
+      ],
+      "span": 360,
+      "taper": "none",
+      "tilt": 45,
+      "radius": [
+        [
+          32,
+          0.3
+        ],
+        [
+          34,
+          0.8,
+          "out"
+        ],
+        [
+          37,
+          0.9
+        ]
+      ],
+      "width": [
+        [
+          32,
+          0.14
+        ],
+        [
+          34,
+          0.11900000000000001
+        ],
+        [
+          37,
+          0.05
+        ]
+      ],
+      "alpha": [
+        [
+          32,
+          1
+        ],
+        [
+          34,
+          1
+        ],
+        [
+          37,
+          0
+        ]
+      ],
+      "glow": 0.35,
+      "color2": "main",
+      "min_quality": 0.6
+    },
+    {
+      "id": "爆闪",
+      "kind": "particles",
+      "at": "RightUpperArm",
+      "follow": false,
+      "frames": [
+        28,
+        30
+      ],
+      "pos": [
+        0,
+        0.35,
+        0.9
+      ],
+      "burst": 3,
+      "rate": 40,
+      "texture": "sparkle",
+      "color": "core",
+      "color2": "accent",
+      "size": [
+        1.6,
+        2.6
+      ],
+      "life": [
+        0.07,
+        0.12
+      ],
+      "speed": [
+        0,
+        0.5
+      ],
+      "opacity": 1,
+      "glow": 0.9,
+      "bright": 3,
+      "alpha": 1
+    },
+    {
+      "id": "放射短线",
+      "kind": "particles",
+      "at": "RightUpperArm",
+      "follow": false,
+      "frames": [
+        28,
+        30
+      ],
+      "pos": [
+        0,
+        0.35,
+        0.7
+      ],
+      "burst": 64,
+      "rate": 60,
+      "texture": "sparkle",
+      "color": "core",
+      "color2": "accent",
+      "size": [
+        0.68,
+        0.35
+      ],
+      "life": [
+        0.1,
+        0.2
+      ],
+      "speed": [
+        14,
+        40
+      ],
+      "dir": [
+        0,
+        1,
+        0.35
+      ],
+      "spread": 180,
+      "drag": 4,
+      "stretch": 2.2,
+      "opacity": 1,
+      "glow": 0.7,
+      "bright": 3,
+      "alpha": 1
+    },
+    {
+      "id": "撞击碎火",
+      "kind": "particles",
+      "frames": [
+        28,
+        34
+      ],
+      "pos": [
+        0,
+        0.2,
+        0.8
+      ],
+      "burst": 26,
+      "texture": "element",
+      "size": [
+        0.95,
+        0.3
+      ],
+      "life": [
+        0.2,
+        0.36
+      ],
+      "speed": [
+        5,
+        16
+      ],
+      "dir": [
+        0,
+        0.25,
+        1
+      ],
+      "spread": 60,
+      "drag": 5,
+      "at": "RightUpperArm",
+      "follow": false,
+      "rate": 60,
+      "alpha": [
+        [
+          28,
+          1
+        ],
+        [
+          42,
+          1
+        ]
+      ],
+      "color": "accent",
+      "color2": "main",
+      "glow": 0.7,
+      "stretch": 0.9,
+      "bright": 3
+    },
+    {
+      "id": "飞溅滴",
+      "kind": "particles",
+      "at": "RightUpperArm",
+      "follow": false,
+      "frames": [
+        28,
+        32
+      ],
+      "pos": [
+        0,
+        0.3,
+        0.9
+      ],
+      "burst": 34,
+      "rate": 40,
+      "texture": "element_spark",
+      "color": "accent",
+      "color2": "main",
+      "size": [
+        0.34,
+        0.14
+      ],
+      "life": [
+        0.2,
+        0.45
+      ],
+      "speed": [
+        9,
+        21
+      ],
+      "dir": [
+        0,
+        0.55,
+        1
+      ],
+      "spread": 70,
+      "accel": [
+        0,
+        -34,
+        0
+      ],
+      "drag": 1,
+      "stretch": 1.6,
+      "opacity": 1,
+      "glow": 0.6,
+      "bright": 2.5,
+      "alpha": 1
+    },
+    {
+      "id": "脚下尘浪",
+      "kind": "particles",
+      "frames": [
+        28,
+        43
+      ],
+      "pos": [
+        0,
+        0.9,
+        0.2
+      ],
+      "burst": 20,
+      "texture": "smoke",
+      "color": [
+        190,
+        180,
+        165
+      ],
+      "size": [
+        0.7,
+        1.6
+      ],
+      "life": [
+        0.4,
+        0.75
+      ],
+      "speed": [
+        4,
+        9
+      ],
+      "area_size": [
+        1.5,
+        0.2,
+        1.5
+      ],
+      "outward": 1,
+      "drag": 4,
+      "opacity": 0.4,
+      "at": "RightFoot",
+      "follow": false,
+      "rate": 30
+    },
+    {
+      "id": "踉跄尘",
+      "kind": "particles",
+      "frames": [
+        51,
+        70
+      ],
+      "pos": [
+        0,
+        0.35,
+        -0.2
+      ],
+      "burst": 7,
+      "texture": "smoke",
+      "color": [
+        190,
+        180,
+        165
+      ],
+      "size": [
+        0.4,
+        1.1
+      ],
+      "life": [
+        0.3,
+        0.5
+      ],
+      "speed": [
+        2,
+        4
+      ],
+      "dir": [
+        0,
+        0.4,
+        -1
+      ],
+      "spread": 50,
+      "drag": 4,
+      "opacity": 0.4,
+      "at": "RightFoot",
+      "follow": false
+    },
+    {
+      "id": "撞飞碎屑",
+      "kind": "shards",
+      "at": "RightFoot",
+      "follow": false,
+      "frames": [
+        28,
+        56
+      ],
+      "pos": [
+        0,
+        0.3,
+        1.0
+      ],
+      "count": 16,
+      "area": "disc",
+      "r": 0.9,
+      "size": [
+        0.1,
+        0.12
+      ],
+      "shape": "chunk",
+      "material": "Slate",
+      "color": [
+        125,
+        115,
+        105
+      ],
+      "color2": [
+        85,
+        80,
+        78
+      ],
+      "fly": 28,
+      "speed": 13,
+      "gravity": 34,
+      "fly_dir": [
+        0,
+        0.5,
+        1
+      ],
+      "stagger": 0,
+      "vary": 0.6
+    }
+  ],
+  "procedural": [
+    {
+      "layer": "foot_plant"
+    },
+    {
+      "layer": "look_at",
+      "params": {
+        "target": "enemy",
+        "offset": [
+          0,
+          2.0,
+          -9
+        ],
+        "weight": 0.4
+      }
+    }
+  ],
+  "shots": [
+    18,
+    22,
+    25,
+    28,
+    29,
+    30,
+    32,
+    34,
+    38,
+    42,
+    47,
+    52
+  ]
+}
