@@ -135,7 +135,7 @@ class FlowTest(unittest.TestCase):
         key = json.loads((d / "key.json").read_text())
         for j in "ab":
             (d / f"reviews_{j}.json").write_text(json.dumps({"reviews": [
-                {"candidate_id": k, "score": score(c), "tags": tags(c) if tags else [], "notes": []} for k, c in key.items()]}))
+                {"candidate_id": k, "saw": "右手往前打", "score": score(c), "tags": tags(c) if tags else [], "notes": []} for k, c in key.items()]}))
         return key
 
     def next(self):
@@ -149,6 +149,29 @@ class FlowTest(unittest.TestCase):
         self.assertEqual(r["state"], "needs_vfx")
         self.assertTrue(r["selected"].endswith("1"))
         self.assertTrue((self.out / "selected.json").exists())
+
+    def test_judges_say_what_they_saw_before_the_request(self):
+        line = "右手一拳打出去，拳头带着火"
+        self.spec.write_text(json.dumps({**SPEC, "text": "作者改写的描述", "request": line}))
+        auto.start(self.cfg, [self.spec], verbose=False)
+        d = self.out / "rounds/r1"
+        self.assertEqual((d / "request.md").read_text().strip(), line)
+        self.assertEqual(json.loads((self.out / "preview.json").read_text())["spec"]["request"], line)  # 特效作者读这里
+        for j in "ab":
+            task = (d / f"task_{j}.md").read_text()
+            self.assertNotIn(line, task)
+            self.assertNotIn("作者改写的描述", task)
+            self.assertIn("request.md", task)
+        self.judge(lambda c: 0.6, lambda c: [{"tag": "stiff", "frames": [0, 29], "note": ""}])
+        p = d / "reviews_b.json"
+        good = json.loads(p.read_text())
+        p.write_text(json.dumps({"reviews": [{**r, "saw": " "} for r in good["reviews"]]}))
+        r = self.next()
+        self.assertEqual(r["state"], "needs_review")
+        self.assertIn("没写 saw", json.dumps(r, ensure_ascii=False))
+        p.write_text(json.dumps(good))
+        self.next()
+        self.assertTrue((self.out / "rounds/r2").exists())
 
     def test_fix_round_is_blind_and_recorded(self):
         auto.start(self.cfg, [self.spec], verbose=False)
@@ -182,7 +205,7 @@ class FlowTest(unittest.TestCase):
         self.assertEqual(len(key), 2)
         for j in "ab":
             (d / f"reviews_{j}.json").write_text(json.dumps({"reviews": [
-                {"candidate_id": k, "score": 0.72 if "_w" in c else 0.5, "tags": []} for k, c in key.items()]}))
+                {"candidate_id": k, "saw": "右手往前打", "score": 0.72 if "_w" in c else 0.5, "tags": []} for k, c in key.items()]}))
         rep = rework.report(self.cfg, ["t_rw"], 0.7)
         self.assertEqual([rep[k] for k in ("first_round_pass", "final_pass", "confirm_first_pass", "confirm_final_pass")], [0, 1, 0, 1])
         self.assertEqual(rep["rows"][0]["how"], "自动修")

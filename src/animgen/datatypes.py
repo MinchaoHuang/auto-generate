@@ -15,6 +15,7 @@ class MotionSpec:
     clip: str
     category: str
     text: str
+    request: str = ""  # 用户的原句，一个字不改；评审和特效作者以它为准，text 是作者自己写的动作描述
     router_hint: str = "roblox_generate"
     rig: str = "R15"
     fps: int = 30

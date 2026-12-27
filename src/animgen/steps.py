@@ -449,11 +449,14 @@ def _power_line(c: dict[str, Any]) -> list[str]:
             "请对照画面判断峰值发生在准备、出手还是收回阶段。"]
 
 
-def _write_critic_task(out: Path, spec: MotionSpec, state: dict[str, Any], lib: Library) -> Path:
+def _write_critic_task(out: Path, spec: MotionSpec, state: dict[str, Any], lib: Library, blind: bool = False) -> Path:
+    """blind：任务里不写需求，由调用方另放一个文件，让评审先说看到了什么再打开。"""
     first = next(iter(state["candidates"].values()), {}).get("frames", {})
     n_per_row = len(next(iter(first.values()))) if first else 0
-    lines = [f"# 评审任务：{spec.clip}", "",
-             f"动作：{spec.text}（类别 {spec.category}，spec 要求 {spec.frames} 帧 @ {spec.fps}fps）", "",
+    lines = ["# 评审任务" if blind else f"# 评审任务：{spec.clip}", "",
+             f"类别 {spec.category}，{spec.fps}fps" if blind else
+             f"需求（用户原句）：{spec.request or spec.text}（类别 {spec.category}，spec 要求 {spec.frames} 帧 @ {spec.fps}fps）。"
+             "原句里的特效后面才加，这里只评身体动作", "",
              "每个候选一张联系表：每行是一种体型（" + "、".join(spec.test_bodies) + "），从左到右是时间，" +
              (f"每行 {n_per_row} 帧均匀取在一圈循环里（侧面拍），最后一帧之后接回第一帧。" if spec.loop else
               f"每行 {n_per_row} 帧，按事件取样，间距不等，请用各候选列出的实际帧号。"
