@@ -41,3 +41,4 @@ library/kimodo_runs/**/gen*.log
 
 # 离线渲染用的 bpy 虚拟环境（scripts/setup_offline.sh）
 .venv-bpy
+.tools/

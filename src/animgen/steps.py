@@ -634,7 +634,13 @@ def check(cfg: Config) -> list[tuple[bool, str]]:
         res.append((n > 0 or not need, f"Mixamo 库：{n} 个 FBX" + ("" if need else "（默认流程用不到）")))
     kind = client_kind(cfg.studio)
     if kind == "offline":
-        res.append((True, "截帧：离线渲染（不用 Studio）。写动作、评审、返工都能跑，特效和导出要换到装了 Studio 的 Mac"))
+        res.append((True, "截帧：离线渲染（不用 Studio）。写动作、评审、返工都能跑"))
+        from animgen.tools.offline_fx import find_luau
+
+        try:
+            res.append((True, f"特效：离线预览（{find_luau(cfg.studio.get('luau'))}），评审、实测和发布要换到装了 Studio 的 Mac"))
+        except RuntimeError as e:
+            res.append((False, str(e)))
     if kind == "mcp":
         try:
             s = make_studio(cfg.studio)
@@ -766,12 +772,17 @@ def validate_procedural(layers: list[dict[str, Any]], markers: set[str], frames:
 
 
 def vfx(cfg: Config, *args: Any, **kw: Any) -> dict[str, Any]:
-    """见 _vfx。Studio 的镜头、时间轴、playtest 只有一份，几个作者同时跑时整条命令排队。"""
+    """见 _vfx。Studio 的镜头、时间轴、playtest 只有一份，几个作者同时跑时整条命令排队；离线预览各跑各的。"""
     from animgen.tools.offline_studio import NEED_STUDIO
     from animgen.tools.studio import client_kind
 
     if client_kind(cfg.studio) == "offline":
-        raise SystemExit(NEED_STUDIO)
+        if kw.get("playtest") or len(args) > 3 and args[3]:
+            raise SystemExit(NEED_STUDIO)
+        try:
+            return _vfx(cfg, *args, **kw)
+        except RuntimeError as e:
+            raise SystemExit(str(e)) from None
     with contextlib.nullcontext() if cfg.studio.get("client") == "fake" else studio_lock():
         return _vfx(cfg, *args, **kw)
 
@@ -859,9 +870,10 @@ def _vfx(cfg: Config, clip: str, elements: list[str] | None = None, bodies: list
     shutil.rmtree(vdir, ignore_errors=True)
     res = studio.preview_vfx(tid, plan, bodies, elements, vdir, shot_frames, cand.fps, ("front", "game"))
     sheet = _vfx_sheet(res["shots"], vdir / "sheet.png")
+    offline = {k: res[k] for k in ("mode", "warnings") if k in res}  # 离线预览才有
     if draft:
         return {"clip": clip, "draft": True, **({"cost": fx_program.cost(raw)} if raw.get("layers") else {}), "sheet": str(sheet) if sheet else None, "sheet_frames": shot_frames,
-                "sheet_rows": list(res["shots"])}
+                "sheet_rows": list(res["shots"]), **offline}
 
     # 触发时刻：回调里读到的 TimePosition 和 marker 帧号比
     sync: dict[str, list[dict[str, Any]]] = {}
@@ -871,7 +883,9 @@ def _vfx(cfg: Config, clip: str, elements: list[str] | None = None, bodies: list
         for row in rows:
             worst = max(worst, row["error_frames"] if row["count"] == 1 else 99.0)
         sync[key] = rows
-    say("特效截帧：", sheet, "| marker 最大偏差", worst, "帧")
+    if offline:  # 模拟里的触发时刻是我们自己定的，不算实测
+        worst = None
+    say("特效截帧：", sheet, "| 离线预览，marker 同步没有实测" if offline else f"| marker 最大偏差 {worst} 帧")
 
     proc = None
     moving_loop = bool(lp) and "error" not in lp and lp.get("speed", 0) > 0.5
@@ -911,7 +925,7 @@ def _vfx(cfg: Config, clip: str, elements: list[str] | None = None, bodies: list
 
     state = {"clip": clip, "candidate": cid, "temp_anim_id": tid, "elements": elements, "bodies": bodies,
              "signature": delivery.signature(clip, out, cand.to_dict(), signed),
-             "sync_mode": "fake" if cfg.studio.get("client") == "fake" else "edit",
+             "sync_mode": offline.get("mode") or ("fake" if cfg.studio.get("client") == "fake" else "edit"),
              "shot_frames": shot_frames, "plan": raw, "sync": sync, "max_sync_error_frames": worst,
              "sheet": str(sheet) if sheet else None, "shots": res["shots"], "procedural": proc,
              "export": str(exp), "spec_text": spec.get("text"), "cost": fx_program.cost(raw) if raw.get("layers") else None}
@@ -919,7 +933,7 @@ def _vfx(cfg: Config, clip: str, elements: list[str] | None = None, bodies: list
     _dump(out / "vfx_preview.json", state)
     if shared.exists() or raw.get("layers"):  # 定稿的计划进 git
         _dump(shared, raw)
-    return {k: state[k] for k in ("clip", "candidate", "marker_check", "max_sync_error_frames", "sheet", "procedural", "cost", "export")}
+    return {**{k: state[k] for k in ("clip", "candidate", "marker_check", "max_sync_error_frames", "sheet", "procedural", "cost", "export")}, **offline}
 
 
 def _vfx_sheet(shots: dict[str, list[str]], out: Path, per_row: int = 6) -> Path | None:

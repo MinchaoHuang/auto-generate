@@ -42,7 +42,8 @@
                                              按 out/<clip>/vfx.json 挂特效截帧、查 marker 同步、导出；
                                              --playtest 时在 playtest 里查程序化修饰（脚贴地、看向、手部到位）
   animgen vfx <clip> --draft [--shots 20 24 28]
-                                             写特效程序（vfx.json 的 layers）时边写边看，几秒出图，不导出
+                                             写特效程序（vfx.json 的 layers）时边写边看，几秒出图，不导出；
+                                             没有 Studio 时自动用离线预览（形状和时机准，粒子、材质近似）
   animgen viewer <clip>                      把候选装进测试 place，在 Studio 里按 Play 后按数字键切换着看
   animgen loco-check <clip> [--repeats 3] [--case matched] [--body Masculine] [--recompute DIR [--frac F]]
                                              走跑循环的锁脚测量：重建动画、一个 playtest 里重复几轮，报各轮的波动；

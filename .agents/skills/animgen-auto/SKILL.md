@@ -24,7 +24,7 @@ description: 全自动做动作（主入口）：用户给一句或几句自然�
 
 每做完一步跑 `animgen auto next <clip>...`，返回的 `next_action` 写着下一步做什么；条件不满足时原地不动，可以反复运行。几个 clip 并行派。
 开工前跑 `animgen check`，看截帧用的是 Studio 还是离线渲染：本机没装 Studio（比如云端）时自动用离线渲染，动作的编写、评审、返工照常跑完，
-特效要换到 Mac（下面“换到 Mac”）。没有 Blender 的 Linux 机器先跑 `bash scripts/setup_offline.sh`。Studio 只能开**未发布的空 place**。开着多个 Studio 时在配置里写 `studio_name`。
+特效也能先用离线预览写好，打分要换到 Mac（下面“换到 Mac”）。没有 Studio 的 Linux 机器先跑 `bash scripts/setup_offline.sh`。Studio 只能开**未发布的空 place**。开着多个 Studio 时在配置里写 `studio_name`。
 
 ### 返工经验
 动作程序和特效每返工一次，作者都要在 task 指定的 `*.how.json` 里用一句话写改法，没写 `next` 不往下走。同一轮复评后，改法、分数变化、毛病还在不在、
@@ -46,9 +46,10 @@ description: 全自动做动作（主入口）：用户给一句或几句自然�
    配置里 `vfx_review = false` 时不评审，导出就算 `done`。
 
 ### 换到 Mac
-没有 Studio 的机器到 `needs_vfx` 就停，不要硬写看不到效果的特效，也不要说整个动作已完成。选定的动作自动存成 `library/selected/<clip>.json`，
-把它和 spec 一起提交、推送。在装了 Studio 的 Mac 上拉下来跑 `animgen auto resume <clip>.json`：用 Studio 重新截一次帧，状态接在 `needs_vfx`。
-先看新截的联系表，和评审过的动作一致再写特效；动作不用重评。
+没有 Studio 的机器到 `needs_vfx` 时照第 5 步第 1 条派作者，用离线预览写特效并完整跑一次 `animgen vfx <clip>`，然后停下：离线图里的粒子和材质是近似的，
+不拿来打分，状态留在 `needs_vfx`，不要说整个动作已完成。选定的动作自动存成 `library/selected/<clip>.json`，特效计划存成 `library/vfx_plans/<clip>.json`，
+把它们和 spec 一起提交、推送。在装了 Studio 的 Mac 上拉下来跑 `animgen auto resume <clip>.json`：用 Studio 重新截一次帧，状态接在 `needs_vfx`。
+先看新截的联系表，和评审过的动作一致再往下；动作不用重评。有离线写好的特效就直接 `animgen vfx <clip>`，看一眼 Studio 里的样子，再 `next` 进评审。
 
 ## 6. 失败（failed）
 `reason` 是“出候选出错”时先查环境（Studio 连接、PC worker），不要改 spec。改过、重写过仍没到 0.7 就停下，把原因、最高分和图交给人，不要手工放行。

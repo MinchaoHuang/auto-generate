@@ -206,6 +206,9 @@ def compile_layers(plan: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
     layers = plan.pop("layers")
     fps = float(plan.get("fps", 30))
     errs: list[str] = []
+    shift = (plan.get("view") or {}).get("shift", [0, 0, 0])
+    if not (isinstance(shift, list) and len(shift) == 3 and all(isinstance(x, (int, float)) for x in shift)):
+        errs.append("view.shift 要写成 [左, 上, 前] 三个数")
     groups: dict[int, list[dict[str, Any]]] = {}
     live: list[tuple[int, int, int, int]] = []
     for i, L in enumerate(layers):

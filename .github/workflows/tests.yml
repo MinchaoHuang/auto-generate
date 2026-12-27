@@ -28,6 +28,9 @@ jobs:
         run: |
           python -m pip install numpy pillow pytest pytest-xdist
           sudo apt-get update && sudo apt-get install -y ffmpeg
+      # Runs the real effect templates in the offline preview tests.
+      - name: Install luau
+        run: bash scripts/install_luau.sh
       # Spreads single tests over all cores: a few files take minutes on their own.
       - name: Run tests
         run: python -m pytest tests -n auto -q --durations=10

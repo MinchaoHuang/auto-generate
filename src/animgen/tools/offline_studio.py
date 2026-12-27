@@ -2,7 +2,7 @@
 
 姿势来自 tools/bodies.py，和 Studio 播放时的贴地、接触对齐一致（误差见 tests/data/studio_bodies.json 的对照）。
 和 Studio 截图的差别：没有皮肤、脸和衣服，左肢蓝、右肢橙，脸只是一个黑块。
-特效、marker 回调、脚滑实测和发布都要真的 Studio，这里一律报错，不出假结果。
+特效也能离线看（offline_fx.py）。marker 回调、脚滑实测和发布都要真的 Studio，这里一律报错，不出假结果。
 """
 
 from __future__ import annotations
@@ -21,7 +21,7 @@ from .mixamo import blender_cmd
 from .studio import CAPTURE_CAM, CAPTURE_FOV_DEG, StudioClient, View, camera_scale
 
 SIZE = (1280, 720)
-NEED_STUDIO = "这一步要真的 Roblox Studio，这台机器用的是离线渲染（[studio] client）。动作已经选定，到装了 Studio 的 Mac 上接着做：见 animgen-auto skill 的“换到 Mac”"
+NEED_STUDIO = "这一步要真的 Roblox Studio，这台机器用的是离线渲染（[studio] client）。到装了 Studio 的 Mac 上接着做：见 animgen-auto skill 的“换到 Mac”"
 
 
 class OfflineStudio(StudioClient):
@@ -72,7 +72,13 @@ class OfflineStudio(StudioClient):
     def _need_studio(self, *_: Any, **__: Any) -> Any:
         raise RuntimeError(NEED_STUDIO)
 
-    preview_vfx = procedural_check = locomotion_check = publish_animation = install_viewer = _need_studio
+    def preview_vfx(self, temp_id: str, plan: dict[str, Any], bodies: list[str], elements: list[str], out_dir: Path,
+                    shot_frames: list[int], fps: int, views: tuple[str, ...] = ("front",)) -> dict[str, Any]:
+        from . import offline_fx
+
+        return offline_fx.preview(self._cands[temp_id], plan, bodies, elements, out_dir, shot_frames, views, self.settings)
+
+    procedural_check = locomotion_check = publish_animation = install_viewer = _need_studio
 
 
 def _body(cand: Candidate, body: str, frames: list[int]) -> tuple[dict, float, dict, list[dict]]:

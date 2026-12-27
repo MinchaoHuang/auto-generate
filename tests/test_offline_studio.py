@@ -42,13 +42,13 @@ class ClientTest(unittest.TestCase):
 
     def test_what_needs_studio_says_so(self):
         s = OfflineStudio()
-        for name in ("preview_vfx", "procedural_check", "locomotion_check", "publish_animation", "install_viewer"):
+        for name in ("procedural_check", "locomotion_check", "publish_animation", "install_viewer"):
             with self.assertRaisesRegex(RuntimeError, "Studio"):
                 getattr(s, name)("x")
         cfg = load_config(REPO_ROOT / "config/animgen.fake.toml")
         cfg.studio["client"] = "offline"
         with self.assertRaisesRegex(SystemExit, "Studio"):
-            steps.vfx(cfg, "none")
+            steps.vfx(cfg, "none", playtest=True)
 
 
 class CaptureTest(unittest.TestCase):
@@ -132,7 +132,7 @@ class CarryTest(unittest.TestCase):
             st = {"clip": "t_carry", "state": "needs_review", "history": [], "attempt": 0, "review_tasks": ["/gone/task_a.md"]}
             auto._handoff(cfg, st, "c0", {"score": 0.74, "notes": ["ok"], "tags": []})
             rep = auto._report(cfg, st)
-            self.assertIn("auto resume t_carry.json", rep["next_action"])
+            self.assertIn("离线预览写特效", rep["next_action"])
             self.assertTrue(Path(rep["files"][0]).exists())
 
             cfg.studio["client"] = "fake"
