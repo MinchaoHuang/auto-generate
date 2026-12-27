@@ -316,6 +316,12 @@ def _has_goals(state: dict[str, Any]) -> bool:
     return has_goals((state.get("spec") or {}).get("kimodo") or {})
 
 
+def _vfx_drafted(cfg: Config, st: dict[str, Any]) -> bool:
+    """离线写好并完整导出过一次的特效。打分和 marker 实测要 Studio 截图，所以状态留在 needs_vfx，带到 Mac 上接着走。"""
+    state = vfx_review.exported(_out(cfg, st["clip"]), st.get("selected"))
+    return state is not None and state.get("sync_mode") == "offline"
+
+
 def _vfx_done(cfg: Config, clip: str, cid: str | None) -> bool:
     out = _out(cfg, clip)
     if not cid or not (out / "export" / f"{clip}.vfx.luau").exists():
@@ -470,8 +476,14 @@ def _report(cfg: Config, st: dict[str, Any]) -> dict[str, Any]:
             nxt += f"。现在还差：{st['pairs']['waiting']}"
     elif s == "needs_vfx" and client_kind(cfg.studio) == "offline":
         files = [st.get("carry") or str(out / "selected.json")]
-        nxt = (f"动作已选定（{st['selected']}），这台机器没有 Studio，特效到这里为止。把 {files[0]} 提交进 git，"
-               f"在装了 Studio 的 Mac 上 animgen auto resume {Path(files[0]).name}，再按 needs_vfx 写特效")
+        plan = cfg.resolve("library_dir") / "vfx_plans" / f"{clip}.json"
+        if _vfx_drafted(cfg, st):
+            files.append(str(plan))
+            nxt = (f"特效已离线写好，打分和 marker 实测要 Studio。把 {files[0]} 和 {plan} 提交进 git，在装了 Studio 的 Mac 上 "
+                   f"animgen auto resume {Path(files[0]).name}，再 animgen vfx {clip}（自动用这份计划）、animgen auto next {clip}")
+        else:
+            nxt = (f"动作已选定（{st['selected']}）。animgen vfx-auto {clip} 出 marker 草稿，派 animgen-vfx-author 子代理用离线预览写特效"
+                   f"（animgen vfx {clip} --draft，满意后不带 --draft 跑一次），之后 animgen auto status {clip}")
     elif s == "needs_vfx":
         files = [str(out / "selected.json"), str(out / "picked.json")]
         nxt = (f"配特效：animgen vfx-auto {clip}，按 animgen-vfx 审草稿（candidate={st['selected']}），"
@@ -557,7 +569,9 @@ def advance(cfg: Config, clips: list[str]) -> list[dict[str, Any]]:
             _advance_review(cfg, st)
         elif st["state"] == "needs_pairs":
             _advance_pairs(cfg, st)
-        if vfx_review.enabled(cfg) and st["state"] in ("needs_vfx", "needs_vfx_review", "needs_vfx_edit"):
+        if st["state"] == "needs_vfx" and client_kind(cfg.studio) == "offline":
+            pass  # 离线图只给作者看，不拿来过关
+        elif vfx_review.enabled(cfg) and st["state"] in ("needs_vfx", "needs_vfx_review", "needs_vfx_edit"):
             _advance_vfx(cfg, st)
         elif st["state"] == "needs_vfx" and _vfx_done(cfg, clip, st.get("selected")):
             _set_state(st, "done", selected=st["selected"])

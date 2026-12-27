@@ -24,9 +24,9 @@ animgen dynamic motion <候选.json> --out out/replay      # 逐帧回放，标�
 
 全部命令见 [`src/animgen/cli.py`](src/animgen/cli.py) 开头。成品在 `out/<clip>/export/`。
 
-**没有 Studio 也能做动作**（云端、Linux）：先跑 `bash scripts/setup_offline.sh`，之后写动作、评审、返工都离线完成。特效、脚滑实测和发布仍要 Studio。
+**没有 Studio 也能做动作**（云端、Linux）：先跑 `bash scripts/setup_offline.sh`，之后写动作、评审、返工都离线完成，特效也能离线边看边写（形状和时机与 Studio 一致，粒子和材质近似）。特效打分、脚滑实测和发布仍要 Studio。
 
-**做特效的前提**：Roblox Studio 开着一个**未发布的空 place**，并在 Assistant 设置里打开 “Enable Studio as MCP server”；
+**特效打分和发布的前提**：Roblox Studio 开着一个**未发布的空 place**，并在 Assistant 设置里打开 “Enable Studio as MCP server”；
 装了 Blender（`brew install --cask blender`）。改用 Kimodo 生成时才需要带 NVIDIA 显卡的 PC，见 [SETUP.md](SETUP.md)。
 
 ## 测试

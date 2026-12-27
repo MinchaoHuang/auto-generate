@@ -1,6 +1,6 @@
 ---
 name: animgen-vfx
-description: 给选定的 R15 动作写特效和程序化修饰：按描述写“特效程序”（弧刃、冰刺、冰壳、拖尾、电弧、粒子、光的关键帧），用 animgen vfx 在 Studio 里边看边改，导出后由两位独立评审打分，0.7 过线。人挑完动作（或排名出来后）需要配特效时使用。
+description: 给选定的 R15 动作写特效和程序化修饰：按描述写“特效程序”（弧刃、冰刺、冰壳、拖尾、电弧、粒子、光的关键帧），用 animgen vfx 边看边改（有 Studio 用 Studio，没有就用离线预览），导出后由两位独立评审打分，0.7 过线。人挑完动作（或排名出来后）需要配特效时使用。
 ---
 
 # 给动作配特效
@@ -29,10 +29,10 @@ description: 给选定的 R15 动作写特效和程序化修饰：按描述写�
 ```
 坐标 `[左, 上, 前]`、角度 `[转向(向左为正), 前倾, 左倾]`、帧号、缓动都和动作程序一样；不写缓动是匀速。原点在角色脚下，尺寸按 5 stud 高的人写，会随体型放大。
 `element` 写死这个动作的元素（fire、water、earth、air、lightning、ice）；跟着玩家光环变的动作不写，会看火和水两种。
-`frames` 可以超过动作长度，让余韵飘完。`view.zoom` 大于 1 拉远镜头（特效飞得远时用）。
+`frames` 可以超过动作长度，让余韵飘完。`view.zoom` 大于 1 拉远镜头（特效飞得远时用）；人往前冲、跳得远时用 `view.shift` `[左, 上, 前]` 把镜头平移过去（单位 stud，大约写路程的一半），不用拉得很远。
 
 所有层都有：`frames` `[起, 止]`；`at` 挂点（`root` 或 R15 部件名）；`follow` 跟不跟着走（挂部件默认跟，`root` 默认留在原地）；
-`pos` 相对挂点；`rot`；`scale`；`alpha` 0–1（不写就在最后几帧淡出）；`color`、`color2`（`main`、`accent`、`core` 最亮、`deep` 主色压暗，或 `[r, g, b]`）；`seed`。
+`pos` 相对挂点；`rot`；`scale`；`alpha` 0–1（不写就在最后几帧淡出）；`color`、`color2`（`main`、`accent`、`core` 最亮、`deep` 主色压暗，或 `[r, g, b]`，0–255）；`seed`。
 下表里**加粗**的字段可以写关键帧，其余写一个值。
 
 | kind | 画什么 | 字段 |
@@ -43,7 +43,7 @@ description: 给选定的 R15 动作写特效和程序化修饰：按描述写�
 | `shell` | 贴着身体的硬壳，动作时跟着动 | `parts`（不写就是全身）、`pad` 多厚、`chunks`、**`grow`**、`fly` 同上 |
 | `solid` | 光球、光柱、方块 | `shape` `ball`、`cylinder`（竖着）、`box`；**`size`** `[左右, 高, 前后]` |
 | `bolt` | `pos` 到 **`to`** 的电弧（`to_at` 另一头的挂点） | **`width`**、`jag` 多曲折、`rate` 每秒跳几次 |
-| `particles` | 陪衬的火星、烟、雾 | `rate` 或 `burst`；`size` `[起, 止]`、`life` `[短, 长]` 秒、`speed` `[慢, 快]`；`texture` sparkle、spark、fire、smoke、flash、glow、square，或 `element`（跟元素换：火是火苗，水、冰是闪点，土是碎块）、`element_spark`（跟元素换的火星）；`dir`、`spread`、`accel`、`drag`、`stretch`、`area_size`、`opacity`；`outward: 1` 从 `area_size` 那么大的一圈边上贴地往外喷（尘浪） |
+| `particles` | 陪衬的火星、烟、雾 | `rate` 或 `burst`；`size` `[起, 止]`、`life` `[短, 长]` 秒、`speed` `[慢, 快]`；`texture` sparkle、spark、fire、smoke、flash、glow、square，或 `element`（跟元素换：火是火苗，水、冰是闪点，土是碎块）、`element_spark`（跟元素换的火星）；`dir`、`spread`、`accel`、`drag`、`stretch`、`area_size` `[宽, 高, 深]`、`opacity`；`outward: 1` 从 `area_size` 那么大的一圈边上贴地往外喷（尘浪） |
 | `light` | 把颜色打到角色和地面上 | **`range`** 6–10、**`power`** 1–2.5，再高角色就被染成一片 |
 
 `shards`、`shell`、`solid` 用 `material`：Neon（发光，默认）、Ice、Glass、ForceField、Slate、Rock、CrackedLava……实体感强的东西别用 Neon。
@@ -62,6 +62,14 @@ description: 给选定的 R15 动作写特效和程序化修饰：按描述写�
 - 看返回的 `cost`：`phone.beams` 是手机上最忙那一帧同时有多少条光带。一道弧光、一条拖尾在手机上就是 48–144 条，电脑上 128–384 条。
   有 `warning` 就照着减：合并弧光，缩短重叠，陪衬层写 `min_quality` 0.6 让手机跳过。只数个数，不代表实测帧率。
 
+### 没有 Studio 时（云端）
+同一条 `animgen vfx <clip> --draft` 自动改用离线预览：跑的是同一份特效模板，机位、体型、时刻和 Studio 一样，返回里写 `mode: offline`。
+- **可以照着改**：每一层的位置、大小、朝向、先后、起止帧、谁挡住谁、玩家视角看不看得见、颜色搭配。
+- **只看个大概**：粒子的贴图是替身，火和烟的浓淡、形状别照离线图细调；冰、玻璃、玻璃泡的质感和发光强弱也是近似的。
+- **看不到**：轮廓光、后期、镜头冲击、声音。用了会写在返回的 `warnings` 里。
+- 离线图不拿去打分。改满意后不带 `--draft` 跑一次，计划存进 `library/vfx_plans/<clip>.json`，提交后到 Mac 上用 Studio 截图评审（`animgen-auto` 的“换到 Mac”）。
+  回报里说清只在离线预览里看过。
+
 ### 按 edit_task.md 改
 打开评审看的那张图，对着每条意见找到是哪一层、哪几帧，改完重新 `--draft` 看图，再完整导出一次。评审说好的层不要动。
 
@@ -78,7 +86,8 @@ description: 给选定的 R15 动作写特效和程序化修饰：按描述写�
 ## 1. 找关键帧
 - 看 `out/<clip>/captures/<候选>/sheet.png` 和 `out/<clip>/candidates/<候选>.json`。
 - 用 FK 量手、脚的轨迹最准（正面截图看不出前后）：
-  `PYTHONPATH=src python3 -c "from animgen.tools.motion_ops import fk_frame; ..."`，`fk_frame(cand, f)["RightHand"][1]` 是手在根坐标系里的位置（y 向上，-z 向前）。
+  `PYTHONPATH=src python3 -c "from animgen.tools.motion_ops import fk_frame; ..."`，`fk_frame(cand, f)["RightHand"][1]` 是手在根坐标系里的位置（y 向上，-z 向前，x 向右；换成特效程序的 `[左, 上, 前]` 是 `[-x, y - 地面高度, -z]`，地面高度用 `motion_ops.ground_y()`）。
+  `cand = Candidate(**json.load(open(候选文件)))`，`from animgen.datatypes import Candidate`。
 - 常见放法：蓄力 = 手举到最高或收到最近；释放 / 命中 = 手推到最远的那一帧；庆祝高潮 = 双手到顶。
 
 ## 2. 写 `out/<clip>/vfx.json`

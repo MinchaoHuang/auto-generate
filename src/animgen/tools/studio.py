@@ -1,7 +1,7 @@
 """Studio 端客户端：生成、搭 KeyframeSequence、播放截帧。
 
 - FakeStudio：不连 Studio，写 1×1 占位 PNG。
-- OfflineStudio（offline_studio.py）：不连 Studio，用 Blender 按同样的体型和机位渲染，只能截动作。
+- OfflineStudio（offline_studio.py）：不连 Studio，用 Blender 按同样的体型和机位渲染；特效见 offline_fx.py。
 - MCPStudio：通过 Roblox Studio 内置 MCP server 调用（execute_luau、screen_capture、start_stop_play）。
   Studio 必须开着。具体 Luau 在仓库根目录 studio/src/。
   实测（2026-12-17，Studio 0.751 / StudioMCP 1.0.0）：
@@ -120,6 +120,19 @@ def capture_view(cand: Candidate, loop: bool = False) -> View:
         if fits(view):
             break
     return view
+
+
+VFX_CAM: dict[str, View] = {"front": ((4.5, 1.6, -8.5), (0.0, 0.3, -0.8)),  # 右前方看动作
+                            "game": ((1.5, 4.2, 10.5), (0.0, 0.6, -2.5))}  # 玩家在游戏里的视角，在角色背后偏上
+
+
+def vfx_view(plan: dict[str, Any], height: float, name: str) -> View:
+    """特效预览的机位 (位置, 看向)，相对 HumanoidRootPart。计划里 view.zoom 拉远，view.shift [左, 上, 前] 平移（冲出去的动作用）。"""
+    v = plan.get("view") or {}
+    k = max(1.0, height / 5.0) * float(v.get("zoom", 1.0)) * 0.85
+    left, up, ahead = v.get("shift", (0, 0, 0))
+    eye, at = (tuple(k * a + b for a, b in zip(p, (-left, up, -ahead))) for p in VFX_CAM[name])
+    return eye, at
 
 
 def sheet_crop(cand: Candidate, loop: bool = False, margin: float = 0.75, view: View | None = None) -> list[float]:
@@ -487,7 +500,6 @@ return string.format('%f %f %f %f', st.track.Length, rig.HumanoidRootPart.Positi
         self.mcp.luau(self._vfx_prelude(plan) + "\nreturn 'ok'")
         clear = ("for _, c in (_G.AnimgenVfxConns or {}) do c:Disconnect() end _G.AnimgenVfxConns = nil "
                  "local fx = workspace:FindFirstChild('AnimgenFx_Layers') if fx then fx:Destroy() end ")
-        zoom = float((plan.get("view") or {}).get("zoom", 1.0))
         # 粒子和老模板按实时走，要等；只有形状层时不用等
         realtime = any(e["template"] != "fx_layers" or any(x["kind"] == "particles" for x in e["params"]["layers"])
                        for e in plan.get("effects", []))
@@ -495,7 +507,6 @@ return string.format('%f %f %f %f', st.track.Length, rig.HumanoidRootPart.Positi
         for el in elements:
             for bi, body in enumerate(bodies):
                 length, hrp_y, height, width, x = self._setup_rig(temp_id, body, bi)
-                k = max(1.0, height / 5.0) * zoom * 0.85
                 bind = f"""
 {clear}
 local V = _G.AnimgenVfx
@@ -532,9 +543,7 @@ return 'ok'
                         raise RuntimeError(f"特效程序在 Studio 里出错：{err}")
                     for v in here:
                         p = out_dir / f"{el}_{body}{'' if v == 'front' else '_' + v}_{f:03d}.png"
-                        # front：右前方看动作；game：玩家在游戏里的视角，在角色背后偏上
-                        cam, look = ([4.5, 1.6, -8.5], [0, 0.3, -0.8]) if v == "front" else ([1.5, 4.2, 10.5], [0, 0.6, -2.5])
-                        eye, at = ([x + c[0] * k, hrp_y + c[1] * k, c[2] * k] for c in (cam, look))
+                        eye, at = ([x + c[0], hrp_y + c[1], c[2]] for c in vfx_view(plan, height, v))
                         # 拖尾、电弧要朝着镜头：先摆好这个机位再重画一次，不然截到的是按上一个机位画的
                         err = self.mcp.luau(
                             self._capture_guard() + "local cam = workspace.CurrentCamera cam.CameraType = Enum.CameraType.Scriptable "

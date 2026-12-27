@@ -170,11 +170,11 @@ def textures():
         sparks = np.maximum(sparks, np.clip(1.15 - np.hypot(X - cx, Y - cy) / rng.uniform(0.07, 0.17), 0, 1))
     vein = np.clip(1 - np.abs(n1 - 0.5) * 7, 0, 1)  # 截图里的火是一片细碎的亮纹，不是一团实心的火苗
     flame = np.clip((0.22 + 0.78 * vein) * np.clip((1.1 - R) * 2 + (n2 - 0.5) * 1.5, 0, 1), 0, 1)
-    puff = np.clip(1 - R ** 2, 0, 1) ** 1.3 * (0.65 + 0.35 * n2)
+    puff = 0.55 * np.clip(1 - R ** 2, 0, 1) * (0.6 + 0.4 * n2)  # 比满格淡：截图里的烟薄而宽
     rays = np.clip(fall(R, 1.5) * (0.6 + 0.6 * np.abs(np.sin(A * 5 + np.sin(A * 3) * 2))) * 1.5, 0, 1)
     ring = 0.45 * np.exp(-((R - 0.8) / 0.07) ** 2) + 0.12 * np.exp(-((R - 0.62) / 0.16) ** 2)
     swirl = np.clip(np.sin(A * 3 + R * 9) * 0.5 + 0.5, 0, 1) * np.exp(-((R - 0.6) / 0.25) ** 2)
-    t = {"sparkles_main": (one, star), "fire_sparks_main": (one, sparks), "fire_main": (0.45 + 0.4 * vein, flame), "smoke_main": (0.85 + 0.15 * n2, puff),
+    t = {"sparkles_main": (one, star), "fire_sparks_main": (one, sparks), "fire_main": (0.3 + 0.3 * vein, 0.7 * flame), "smoke_main": (0.75 + 0.15 * n2, puff),
          "explosion01_core_main": (one, rays), "explosion01_shockwave_main": (one, np.clip(ring, 0, 1)), "forcefield_glow_main": (one, 0.5 * fall(R, 1.6)),
          "forcefield_vortex_main": (one, swirl), "SquareParticle": (one, one)}
     return {k: np.stack([a, np.where(R > 1, 0, b) if k != "SquareParticle" else b], -1).astype(F) for k, (a, b) in t.items()}
