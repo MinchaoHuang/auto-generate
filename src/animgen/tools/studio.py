@@ -30,6 +30,7 @@ from typing import Any
 
 from animgen.config import REPO_ROOT
 from animgen.datatypes import Candidate, Capture, VfxPlan
+from animgen.tools import airborne
 from animgen.tools.motion_ops import clearance, contact_track
 
 LUAU_DIR = REPO_ROOT / "studio" / "src"
@@ -290,6 +291,7 @@ class MCPStudio(StudioClient):
                 "priority": cand.meta.get("priority") or ("Movement" if looped and lp.get("speed", 0) > 0.5 else
                                                           "Idle" if looped else "Action"),
                 "rotations": cand.rotations, "root": cand.root, "markers": markers or [], "clearance": clearance(cand),
+                "air": airborne.air_spans(cand),
                 "contact": contact_track(cand) if self.settings.get("contact_fit", True) else None}
         payload = _json.dumps(data, separators=(",", ":"))
         code = (
@@ -302,7 +304,7 @@ class MCPStudio(StudioClient):
             "local old = folder:FindFirstChild(data.id); if old then old:Destroy() end\n"
             "local kfs, tempId = build(data)\n"
             "_G.AnimgenClear = _G.AnimgenClear or {}\n"
-            "_G.AnimgenClear[tempId] = {clear = data.clearance, fps = data.fps, contact = data.contact, name = data.id}\n"
+            "_G.AnimgenClear[tempId] = {clear = data.clearance, air = data.air, fps = data.fps, contact = data.contact, name = data.id}\n"
             "kfs.Parent = folder\n"
             "return tempId"
         )
@@ -355,7 +357,7 @@ for _, t in animator:GetPlayingAnimationTracks() do t:Stop(0) end
 animator:StepAnimations(0.5) -- 播到头的轨道会自己淡出约 0.1 秒，不推进过去，第 0 帧截到的就是新旧两条的混合（2026-12-22 击倒动作踩过）
 local clr = (sharedG.AnimgenClear or {{}})['{temp_id}'] or {{}}
 local PL = {self._module("ProceduralLayers")}
-local fit = PL.rootFit(rig, clr.clear, clr.fps)
+local fit = PL.rootFit(rig, clr.clear, clr.fps, clr.air)
 P.setup("{temp_id}", rig, fit)
 P.captureId = '{self._session}'
 _G.AnimgenP = P

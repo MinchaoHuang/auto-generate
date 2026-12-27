@@ -59,6 +59,25 @@ class ProgramTest(unittest.TestCase):
         feet = [r for r in stages.key_errors(prog, trace) if r["track"].startswith("foot")]
         self.assertLess(max(r["err"][0] for r in feet), 0.1)
 
+    def test_long_legged_bodies_are_not_lifted_mid_air(self):
+        """空翻时最低点从头换成脚，按最低点贴地会把腿长的体型抬一下；腾空中段只按腿长缩放就没有。"""
+        from unittest.mock import patch
+
+        from animgen.tools import bodies
+
+        d = program.build({**copy.deepcopy(FLIP), "air": [[17, 38]]}, "x")
+        low = [airborne.lowest(mo.fk_frame(d, f)) for f in range(d.frames)]
+        stall = lambda b: airborne.check(bodies.fit(d, b), d.fps, low, bodies.load(b)["sizes"])[0]["stall"]
+        for b in bodies.NAMES:
+            self.assertLess(stall(b), airborne.STALL)
+        self.assertFalse([i for i in self.check(d).issues if i.check == "air_arc"])
+        with patch.object(airborne, "on_ground", lambda air, x: 1.0):  # 旧做法
+            self.assertGreater(stall("Masculine"), 10)
+            self.assertTrue([i for i in self.check(d).issues if i.check == "air_arc" and "Masculine" in i.detail])
+        self.assertEqual([airborne.on_ground([[18, 37]], x) for x in (10, 17, 38, 27)], [1, 1, 1, 0])
+        src = (REPO_ROOT / "studio/src/ProceduralLayers.luau").read_text(encoding="utf-8")
+        self.assertIn(f"local AIR_BLEND = {airborne.AIR_BLEND}\n", src)
+
     def test_bad_air_is_explained(self):
         for air in ([[5, 7]], [[10, 200]], [[1.5, 20]], [[5, 20, 3]], [[5, 20], [15, 30]], [5, 20]):
             self.assertTrue(any("air" in e for e in program.validate({**FLIP, "air": air})), air)

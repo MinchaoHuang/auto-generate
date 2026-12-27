@@ -271,7 +271,10 @@ end
 -- （2026-12-22 实测：Masculine HipHeight 3.11、Feminine 2.86，Root 关节的 Transform 和 Block 一样），腿长的体型下蹲、跪地时会悬空。
 -- clearance 是每帧身体最低点的离地高度（参考体型，Python 侧算好导出）：0 就把这个角色的最低点放到地上，腾空按腿长放大。
 -- 水平位移也按腿长放大，步幅才对得上。没给 clearance 就只按腿长缩放。要在锁脚读关节之前调。
+-- air 是腾空的帧段 { {起, 止}, ... }：人在空中时只按腿长缩放高度，不看最低点。空翻时最低点会从头换成脚，按最低点贴地的话
+-- 腿长的体型会在下落途中被往上抬一下（2026-12-26 实测）。起跳、落地各用 AIR_BLEND 帧过渡。
 local REF_LEG = 1.9305
+local AIR_BLEND = 4
 local BODY = { "LowerTorso", "UpperTorso", "Head", "LeftUpperLeg", "LeftLowerLeg", "LeftFoot",
 	"RightUpperLeg", "RightLowerLeg", "RightFoot" }
 
@@ -288,7 +291,20 @@ local function jointPair(j: any): (CFrame, CFrame)
 	return j.C0, j.C1
 end
 
-function ProceduralLayers.rootFit(character: Model, clearance: { number }?, fps: number?): ((number, number) -> Vector3, any)
+-- 贴地的权重：地上是 1，腾空中段是 0
+local function onGround(air: { { number } }?, x: number): number
+	for _, s in air or {} do
+		local a, b = s[1], s[2]
+		local e = math.min(x - a + 1, b + 1 - x) / math.min(AIR_BLEND, (b - a + 2) / 2)
+		if e > 0 then
+			e = math.min(e, 1)
+			return 1 - e * e * (3 - 2 * e)
+		end
+	end
+	return 1
+end
+
+function ProceduralLayers.rootFit(character: Model, clearance: { number }?, fps: number?, air: { { number } }?): ((number, number) -> Vector3, any)
 	local root = character:FindFirstChild("HumanoidRootPart") :: BasePart
 	local list = {}
 	local leg, rootJoint = 0, nil :: any
@@ -345,7 +361,10 @@ function ProceduralLayers.rootFit(character: Model, clearance: { number }?, fps:
 			local i = math.floor(x)
 			local a, b = clearance[i + 1], clearance[math.min(i + 2, #clearance)]
 			local want = rest + k * w * (a + (b - a) * (x - i))
-			d = Vector3.new(d.X, (want - lowest(true)) * w, d.Z)
+			local g = onGround(air, x)
+			if g > 0 then
+				d = Vector3.new(d.X, d.Y * (1 - g) + (want - lowest(true)) * w * g, d.Z)
+			end
 		end
 		return d
 	end, rootJoint
@@ -891,7 +910,7 @@ function ProceduralLayers.create(character: Model, layers: { any }, opts: Opts?)
 		local p = L.params or {}
 		local u
 		if L.layer == "root_fit" then
-			fit, fitJoint = ProceduralLayers.rootFit(character, p.clearance, p.fps)
+			fit, fitJoint = ProceduralLayers.rootFit(character, p.clearance, p.fps, p.air)
 		elseif L.layer == "contact_fit" then
 			contact = ProceduralLayers.contactFit(character, p)
 		elseif L.layer == "foot_plant" then

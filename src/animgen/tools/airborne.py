@@ -4,6 +4,7 @@
   coms(frames_fk)            每帧重心（按部件体积加权，参考体型）
   spans(low)                 离地的帧段
   check(frames_fk, fps)      每个腾空段：时长、升高、等效重力、离最贴合的抛物线多远、下落途中慢了多少
+  air_spans(cand)            导出给 rootFit 的腾空段；on_ground 是贴地权重，和 ProceduralLayers.luau 的 onGround 一致
   lift(com_y, a, b, fps, g)  把 [a, b] 的重心改成抛物线，每帧整个人要抬高（负数是放低）多少
 """
 
@@ -12,6 +13,7 @@ from __future__ import annotations
 from typing import Any
 
 from .. import r15
+from ..datatypes import Candidate
 from . import motion_ops as mo
 
 GRAVITY = 35.0      # stud/s²：1 stud ≈ 0.28 m，真实重力
@@ -19,12 +21,14 @@ OFF_GROUND = 0.05   # 全身最低点高过这么多算离地
 MIN_FRAMES = 8      # 更短的腾空（跑步的飞行段、小垫步）量不准，也看不出来
 OFF_ARC = 0.2       # 离抛物线超过这么多 stud 提醒。初定值，没有拿真人评分标定
 STALL = 2.0         # 或者下落途中减速超过这么多 stud/s
+AIR_BLEND = 4       # 和 ProceduralLayers.luau 的 AIR_BLEND 一致
 BODY = [p for p in r15.PART_SIZES if p != "HumanoidRootPart"]
 MASS = {p: r15.PART_SIZES[p][0] * r15.PART_SIZES[p][1] * r15.PART_SIZES[p][2] for p in BODY}
 
 
-def com_y(parts: dict[str, Any]) -> float:
-    return sum(MASS[p] * parts[p][1][1] for p in BODY) / sum(MASS.values())
+def com_y(parts: dict[str, Any], sizes: dict[str, Any] | None = None) -> float:
+    mass = MASS if sizes is None else {p: sizes[p][0] * sizes[p][1] * sizes[p][2] for p in BODY}
+    return sum(mass[p] * parts[p][1][1] for p in BODY) / sum(mass.values())
 
 
 def lowest(parts: dict[str, Any]) -> float:
@@ -34,6 +38,20 @@ def lowest(parts: dict[str, Any]) -> float:
 
 def spans(low: list[float], min_frames: int = MIN_FRAMES) -> list[list[int]]:
     return [s for s in mo.true_spans([y > OFF_GROUND for y in low]) if s[1] - s[0] + 1 >= min_frames]
+
+
+def air_spans(cand: Candidate) -> list[list[int]]:
+    return spans([lowest(mo.fk_frame(cand, f)) for f in range(cand.frames)])
+
+
+def on_ground(air: list[list[int]], x: float) -> float:
+    """贴地的权重：地上是 1，腾空中段是 0，起跳和落地各过渡 AIR_BLEND 帧。"""
+    for a, b in air:
+        e = min(x - a + 1, b + 1 - x) / min(AIR_BLEND, (b - a + 2) / 2)
+        if e > 0:
+            e = min(e, 1.0)
+            return 1 - e * e * (3 - 2 * e)
+    return 1.0
 
 
 def _fit(ys: list[float], dt: float) -> tuple[float, list[float]]:
@@ -47,8 +65,9 @@ def _fit(ys: list[float], dt: float) -> tuple[float, list[float]]:
     return -2 * a, [y - (a * x * x + b * x + c) for x, y in zip(t, ys)]
 
 
-def check(frames_fk: list[dict[str, Any]], fps: float, low: list[float] | None = None) -> list[dict[str, Any]]:
-    ys = [com_y(p) for p in frames_fk]
+def check(frames_fk: list[dict[str, Any]], fps: float, low: list[float] | None = None, sizes: dict[str, Any] | None = None) -> list[dict[str, Any]]:
+    """换体型时 low 传参考体型的离地高度（腾空段按它定），sizes 传这个体型的部件尺寸。"""
+    ys = [com_y(p, sizes) for p in frames_fk]
     out = []
     for a, b in spans([lowest(p) for p in frames_fk] if low is None else low):
         g, res = _fit(ys[a:b + 1], 1 / fps)

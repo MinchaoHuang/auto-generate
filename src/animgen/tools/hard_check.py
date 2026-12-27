@@ -172,9 +172,11 @@ def hard_check(cand: Candidate, spec: MotionSpec, th: dict[str, Any], library_di
             issues.append(Issue("limb_penetration", [bad_f[0], bad_f[-1]],
                                 f"{part} 有 {len(bad_f)} 帧穿地，最深 {-min(low):.2f} stud（定格段把同一 keypose 每 5 帧重复一次）", "warn"))
 
-    from animgen.tools import airborne
+    from animgen.tools import airborne, bodies
 
-    for i, r in enumerate(airborne.check(frames_fk, cand.fps)):
+    air_low = [airborne.lowest(p) for p in frames_fk]
+    air_rows = airborne.check(frames_fk, cand.fps, air_low)
+    for i, r in enumerate(air_rows):
         metrics.update({f"air{i}_{k}": r[k] for k in ("gravity", "off_arc", "stall")})
         if airborne.floaty(r):
             a, b = r["frames"]
@@ -182,6 +184,12 @@ def hard_check(cand: Candidate, spec: MotionSpec, th: dict[str, Any], library_di
             fix = f"：动作程序加 \"air\": [[{max(0, a - 1)}, {min(cand.frames - 1, b + 1)}]] 让高度按重力算" if cand.source == "program" else ""
             issues.append(Issue("air_arc", [a, b], f"腾空 {r['seconds']} 秒，重心没走抛物线（最多偏 {r['off_arc']} stud，在第 {r['off_at']} 帧{slow}），"
                                                    f"播放时会像被吊着{fix}。有意悬浮的不用管", "warn"))
+    if air_rows and not any(airborne.floaty(r) for r in air_rows):  # 参考体型没事，换到真人体型上再看下落有没有被托一下
+        for body in bodies.NAMES:
+            for r in airborne.check(bodies.fit(cand, body), cand.fps, air_low, bodies.load(body)["sizes"]):
+                if r["stall"] > airborne.STALL:
+                    issues.append(Issue("air_arc", r["frames"], f"{body} 体型在第 {r['stall_at']} 帧附近下落中途慢了 {r['stall']} stud/s，"
+                                                                "参考体型没有：按体型贴地或接触对齐把人抬了一下", "warn"))
 
     slide_tol = th.get("foot_slide_tol", 0.05)
     contact_h = th.get("contact_height", 0.08)

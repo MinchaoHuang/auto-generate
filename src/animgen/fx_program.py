@@ -30,7 +30,7 @@ NEEDS = {"bolt": ["to"], "shards": ["count", "size"], "particles": ["size", "lif
 VEC3 = {"dir", "accel", "fly_dir", "area_size"}
 MAX_PARTS, MAX_PARTICLES, MAX_SECONDS = 160, 220, 6.0
 # 光带（Beam）：arc、ribbon、bolt 各由几条带子叠成，每条带子又分好几段，每段一个 Beam。和 fx_layers.luau 的 strips、BUILD 对应
-BANDS = {"pc": 16, "phone": 6}
+BANDS = {"pc": 16, "phone": 9}
 SEGMENTS = {"ribbon": 16, "bolt": 12}
 QUALITY = {"pc": 1.0, "phone": 0.5}  # FxKit.quality：触屏最高 0.5
 PHONE_BEAMS = 400  # 手机上同时超过这么多光带就提醒。初定值，要在真机上测过帧率再改

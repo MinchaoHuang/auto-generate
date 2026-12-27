@@ -660,7 +660,7 @@ VFX_FORMAT = """{
 }"""
 
 PROCEDURAL_LAYERS = {
-    "root_fit": {"clearance", "fps"},  # 导出时自动加，不用手写
+    "root_fit": {"clearance", "fps", "air"},  # 导出时自动加，不用手写
     "contact_fit": {"fps", "hands", "knees", "back", "strike"},  # 同上
     # contacts 由导出时自动加（只给加过力度层的动作），不用手写
     "foot_plant": {"contacts", "snap", "release", "step", "step_time", "step_height", "fast", "blend", "hip", "hip_max"},
@@ -819,8 +819,10 @@ def _vfx(cfg: Config, clip: str, elements: list[str] | None = None, bodies: list
 
     signed = copy.deepcopy(plan)  # 导出收据按展开后的 vfx.json 算，不含下面自动加的层
     # 按体型贴地：每个动作都要，自动加在最前面
+    from animgen.tools.airborne import air_spans
     from animgen.tools.motion_ops import clearance, contact_track, planted_spans
-    plan["procedural"] = [{"layer": "root_fit", "params": {"fps": cand.fps, "clearance": clearance(cand)}},
+    plan["procedural"] = [{"layer": "root_fit", "params": {"fps": cand.fps, "clearance": clearance(cand),
+                                                            "air": air_spans(cand)}},
                           *(x for x in plan.get("procedural", []) if x.get("layer") not in ("root_fit", "contact_fit"))]
     contact = contact_track(cand)
     if contact:  # 手按胸口、抱臂、跪地、拳头砸地：换体型后按参考体型的接触关系对齐
