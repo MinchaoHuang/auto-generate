@@ -1,0 +1,242 @@
+{
+ "a_m01": {
+  "A": "ash_v1",
+  "B": "fir_v1",
+  "C": "oak_v1",
+  "D": "fir_v0",
+  "E": "oak_v0",
+  "F": "ash_v0",
+  "G": "elm_v0",
+  "H": "elm_v1"
+ },
+ "b_m01": {
+  "A": "oak_v1",
+  "B": "ash_v1",
+  "C": "ash_v0",
+  "D": "fir_v1",
+  "E": "elm_v1",
+  "F": "elm_v0",
+  "G": "oak_v0",
+  "H": "fir_v0"
+ },
+ "a_m02": {
+  "A": "ash_v1",
+  "B": "ash_v0",
+  "C": "oak_v1",
+  "D": "elm_v1",
+  "E": "oak_v0",
+  "F": "elm_v0",
+  "G": "fir_v1",
+  "H": "fir_v0"
+ },
+ "b_m02": {
+  "A": "ash_v1",
+  "B": "ash_v0",
+  "C": "oak_v0",
+  "D": "fir_v0",
+  "E": "elm_v0",
+  "F": "elm_v1",
+  "G": "oak_v1",
+  "H": "fir_v1"
+ },
+ "a_m03": {
+  "A": "elm_v1",
+  "B": "oak_v1",
+  "C": "ash_v1",
+  "D": "elm_v0",
+  "E": "ash_v0",
+  "F": "oak_v0",
+  "G": "fir_v0",
+  "H": "fir_v1"
+ },
+ "b_m03": {
+  "A": "oak_v0",
+  "B": "ash_v1",
+  "C": "elm_v0",
+  "D": "elm_v1",
+  "E": "fir_v0",
+  "F": "oak_v1",
+  "G": "fir_v1",
+  "H": "ash_v0"
+ },
+ "a_m04": {
+  "A": "oak_v0",
+  "B": "elm_v0",
+  "C": "fir_v0",
+  "D": "oak_v1",
+  "E": "ash_v0",
+  "F": "fir_v1",
+  "G": "elm_v1",
+  "H": "ash_v1"
+ },
+ "b_m04": {
+  "A": "oak_v0",
+  "B": "ash_v1",
+  "C": "fir_v0",
+  "D": "elm_v1",
+  "E": "ash_v0",
+  "F": "fir_v1",
+  "G": "elm_v0",
+  "H": "oak_v1"
+ },
+ "a_m05": {
+  "A": "elm_v0",
+  "B": "ash_v1",
+  "C": "fir_v1",
+  "D": "oak_v0",
+  "E": "elm_v1",
+  "F": "fir_v0",
+  "G": "oak_v1",
+  "H": "ash_v0"
+ },
+ "b_m05": {
+  "A": "ash_v1",
+  "B": "fir_v0",
+  "C": "ash_v0",
+  "D": "elm_v0",
+  "E": "oak_v1",
+  "F": "oak_v0",
+  "G": "elm_v1",
+  "H": "fir_v1"
+ },
+ "a_m06": {
+  "A": "oak_v0",
+  "B": "fir_v1",
+  "C": "elm_v1",
+  "D": "ash_v1",
+  "E": "ash_v0",
+  "F": "elm_v0",
+  "G": "fir_v0",
+  "H": "oak_v1"
+ },
+ "b_m06": {
+  "A": "ash_v0",
+  "B": "fir_v0",
+  "C": "elm_v0",
+  "D": "fir_v1",
+  "E": "oak_v1",
+  "F": "elm_v1",
+  "G": "ash_v1",
+  "H": "oak_v0"
+ },
+ "a_m07": {
+  "A": "ash_v1",
+  "B": "elm_v0",
+  "C": "fir_v1",
+  "D": "oak_v1",
+  "E": "elm_v1",
+  "F": "fir_v0",
+  "G": "oak_v0",
+  "H": "ash_v0"
+ },
+ "b_m07": {
+  "A": "elm_v1",
+  "B": "ash_v0",
+  "C": "oak_v1",
+  "D": "oak_v0",
+  "E": "elm_v0",
+  "F": "ash_v1",
+  "G": "fir_v0",
+  "H": "fir_v1"
+ },
+ "a_m08": {
+  "A": "ash_v1",
+  "B": "oak_v0",
+  "C": "ash_v0",
+  "D": "fir_v1",
+  "E": "elm_v0",
+  "F": "elm_v1",
+  "G": "fir_v0",
+  "H": "oak_v1"
+ },
+ "b_m08": {
+  "A": "fir_v1",
+  "B": "elm_v1",
+  "C": "ash_v0",
+  "D": "oak_v1",
+  "E": "elm_v0",
+  "F": "ash_v1",
+  "G": "oak_v0",
+  "H": "fir_v0"
+ },
+ "a_m09": {
+  "A": "oak_v1",
+  "B": "fir_v0",
+  "C": "ash_v0",
+  "D": "elm_v0",
+  "E": "elm_v1",
+  "F": "ash_v1",
+  "G": "fir_v1",
+  "H": "oak_v0"
+ },
+ "b_m09": {
+  "A": "ash_v1",
+  "B": "fir_v1",
+  "C": "oak_v1",
+  "D": "fir_v0",
+  "E": "oak_v0",
+  "F": "elm_v1",
+  "G": "ash_v0",
+  "H": "elm_v0"
+ },
+ "a_m10": {
+  "A": "oak_v0",
+  "B": "ash_v1",
+  "C": "ash_v0",
+  "D": "elm_v0",
+  "E": "fir_v0",
+  "F": "oak_v1",
+  "G": "fir_v1",
+  "H": "elm_v1"
+ },
+ "b_m10": {
+  "A": "elm_v1",
+  "B": "fir_v1",
+  "C": "elm_v0",
+  "D": "oak_v1",
+  "E": "ash_v1",
+  "F": "fir_v0",
+  "G": "oak_v0",
+  "H": "ash_v0"
+ },
+ "a_m11": {
+  "A": "fir_v1",
+  "B": "ash_v0",
+  "C": "oak_v0",
+  "D": "elm_v0",
+  "E": "fir_v0",
+  "F": "ash_v1",
+  "G": "oak_v1",
+  "H": "elm_v1"
+ },
+ "b_m11": {
+  "A": "fir_v0",
+  "B": "elm_v1",
+  "C": "elm_v0",
+  "D": "ash_v1",
+  "E": "fir_v1",
+  "F": "oak_v0",
+  "G": "oak_v1",
+  "H": "ash_v0"
+ },
+ "a_m12": {
+  "A": "oak_v1",
+  "B": "elm_v1",
+  "C": "elm_v0",
+  "D": "fir_v1",
+  "E": "fir_v0",
+  "F": "oak_v0",
+  "G": "ash_v0",
+  "H": "ash_v1"
+ },
+ "b_m12": {
+  "A": "ash_v1",
+  "B": "fir_v0",
+  "C": "elm_v1",
+  "D": "oak_v1",
+  "E": "ash_v0",
+  "F": "elm_v0",
+  "G": "fir_v1",
+  "H": "oak_v0"
+ }
+}
