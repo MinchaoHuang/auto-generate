@@ -26,6 +26,7 @@ hit：命中帧（打直、砸到、蹬到头那一帧）。评审的出手逐�
 keep：必须保住的帧和部位 [{"part": "foot_r", "frames": 35, "tol": 0.1, "why": "蹬到"}, {"part": "hands_cross", "frames": [12, 21]}]。
   part 是 hand_l/hand_r/foot_l/foot_r（离写的位置不超过 tol stud），或 hands_cross（两只手都越过身体中线）。
   避穿和平滑会绕开它们，绕不开就报冲突（硬指标 keep），不会悄悄改掉。只标真正要紧的，不要整段全标。
+base：局部改稿的原版和改动范围，由 animgen revise 写（tools/revise.py），不要手写。
 """
 
 from __future__ import annotations
@@ -232,22 +233,10 @@ def idle() -> dict[str, Any]:
 STAND = 0.262 + 0.9995 * (THIGH + SHIN) + 0.2002  # 站直时骨盆中心离地
 
 
-def compile_program(prog: dict[str, Any], cid: str = "prog") -> Candidate:
-    fps, n = int(prog.get("fps", 30)), int(prog["frames"])
-    loop = bool(prog.get("loop"))
+def _own_values(prog: dict[str, Any], tr: dict[str, Any], n: int) -> dict[str, list[list[float]]]:
+    """骨盆、躯干、头和脚的轨道逐帧算出来：插值、惯性、抖动、呼吸、平滑都在里面。"""
+    fps, loop = int(prog.get("fps", 30)), bool(prog.get("loop"))
     per = n - 1 if loop else 0
-    tr = {k: _keys(v, per) for k, v in prog["tracks"].items()}
-    zero = [(0.0, [0.0, 0.0, 0.0], None)]
-    st = [[0, [0.55, 0.0, 0, 8, 0]], [0, [-0.55, 0.0, 0, -8, 0]]]
-    tr.setdefault("pelvis", zero)
-    tr.setdefault("hips", zero)
-    tr.setdefault("chest", tr["hips"])
-    tr.setdefault("head", zero)
-    tr.setdefault("foot_l", _keys(st[:1]))
-    tr.setdefault("foot_r", _keys(st[1:]))
-    tr.setdefault("hand_l", _keys([[0, [1.25, -1.05, 0.15, "c"]]]))
-    tr.setdefault("hand_r", _keys([[0, [-1.25, -1.05, 0.15, "c"]]]))
-
     val = {k: [curve(tr[k], f) for f in range(n)] for k in ("pelvis", *ROT, "foot_l", "foot_r")}
     for k, (hz, z) in (prog.get("follow") or {}).items():
         val[k] = _spring(val[k], hz, z, fps, loop)
@@ -270,6 +259,112 @@ def compile_program(prog: dict[str, Any], cid: str = "prog") -> Candidate:
         for k in ("pelvis", *ROT):
             cs = [_gauss([v[c] for v in val[k]], float(prog["smooth"]), loop) for c in range(3)]
             val[k] = [list(x) for x in zip(*cs)]
+    return val
+
+
+def _tracks(prog: dict[str, Any], n: int) -> dict[str, Any]:
+    tr = {k: _keys(v, n - 1 if prog.get("loop") else 0) for k, v in prog["tracks"].items()}
+    zero = [(0.0, [0.0, 0.0, 0.0], None)]
+    st = [[0, [0.55, 0.0, 0, 8, 0]], [0, [-0.55, 0.0, 0, -8, 0]]]
+    tr.setdefault("pelvis", zero)
+    tr.setdefault("hips", zero)
+    tr.setdefault("chest", tr["hips"])
+    tr.setdefault("head", zero)
+    tr.setdefault("foot_l", _keys(st[:1]))
+    tr.setdefault("foot_r", _keys(st[1:]))
+    tr.setdefault("hand_l", _keys([[0, [1.25, -1.05, 0.15, "c"]]]))
+    tr.setdefault("hand_r", _keys([[0, [-1.25, -1.05, 0.15, "c"]]]))
+    return tr
+
+
+class _Motion:
+    """轨道在任意一帧的值。程序带 base（局部改稿，见 tools/revise.py）时，只有 change 里写的部位和帧用新写的轨道，
+    其余直接取原版算出来的值，边上几帧平滑过渡。所以没点名的地方不会因为插值、惯性或呼吸微动跟着变。"""
+
+    def __init__(self, prog: dict[str, Any]):
+        self.prog, self.n = prog, int(prog["frames"])
+        self.tr = _tracks(prog, self.n)
+        self.val = _own_values(prog, self.tr, self.n)
+        self.under: _Motion | None = None
+        if prog.get("base"):
+            from . import revise
+
+            b = prog["base"]
+            self.under = _Motion(b["program"])
+            self.warp = revise.to_old(b.get("time"))
+            self.w = revise.weights(b["change"], self.n, bool(prog.get("loop")))
+            for k in self.val:
+                self.val[k] = [_mix(self.under.value(k, self.warp(f)), v, self.w[k][f], k in ROT) for f, v in enumerate(self.val[k])]
+
+    def weight(self, part: str, f: float) -> float:
+        i = min(int(f), self.n - 1)
+        a, b = self.w[part][i], self.w[part][min(i + 1, self.n - 1)]
+        return a + (b - a) * (f - i)
+
+    def value(self, track: str, f: float) -> list[float]:
+        i = max(0, min(int(f), self.n - 1))
+        return _mix(self.val[track][i], self.val[track][min(i + 1, self.n - 1)], f - i, track in ROT)
+
+    def _over(self, part: str, f: float, own: Any, old: Any) -> V3:
+        """own、old 是取值的函数，权重 0 或 1 时只算一边。"""
+        w = self.weight(part, f) if self.under else 1.0
+        return own() if w >= 1 else old(self.warp(f)) if w <= 0 else _mix(old(self.warp(f)), own(), w)
+
+    def hand(self, side: str, f: float, w: dict[str, Any], sh: V3) -> tuple[V3, V3]:
+        """手的目标和肘尖方向，世界坐标。每个关键点按这一帧的身体位置 w 换到世界坐标，再插值。"""
+        k = side[0].lower()
+        both = self._over(f"hand_{k}", f, lambda: sum(self._own_hand(side, f, w, sh), []),
+                          lambda g: sum(self.under.hand(side, g, w, sh), []))
+        return both[:3], both[3:]
+
+    def _own_hand(self, s: str, f: float, w: dict[str, Any], sh: V3) -> tuple[V3, V3]:
+        k, tr, Rc = s[0].lower(), self.tr, w["UpperTorso"][0]
+        pts = []
+        for t, v, e in tr[f"hand_{k}"]:
+            sp = v[3] if len(v) > 3 else "c"
+            b = {"c": "UpperTorso", "h": "Head", "p": "LowerTorso"}.get(sp)
+            q = _w(v[:3])
+            pts.append((t, _add(w[b][1], mx.mv(w[b][0], q)) if b else q, e))
+        if any(a <= f <= b for a, b in self.prog.get("line") or []):
+            tgt = curve(pts, f)
+        else:
+            rel = [(t, [*(d := mx.sub(q, sh)), math.sqrt(mx.dot(d, d))], e) for t, q, e in pts]
+            r = curve(rel, f)
+            tgt = _add(sh, mx.norm(r[:3]), r[3])
+        pole = _auto_pole(s, _w(mx.mv(mx.tr(Rc), mx.sub(tgt, sh))))
+        if f"elbow_{k}" in tr:
+            e = curve(tr[f"elbow_{k}"], f)
+            m = min(1.0, math.sqrt(mx.dot(e, e)))
+            pole = _add([x * (1 - m) for x in mx.norm(pole)], e)
+        return tgt, mx.mv(Rc, _w(pole))
+
+    def knee(self, k: str, f: float, auto: V3) -> V3:
+        return self._over(f"foot_{k}", f, lambda: _w(curve(self.tr[f"knee_{k}"], f)) if f"knee_{k}" in self.tr else auto,
+                          lambda g: self.under.knee(k, g, auto))
+
+    def palm(self, k: str, f: float) -> V3:
+        return self._over(f"hand_{k}", f, lambda: _w(curve(self.tr[f"palm_{k}"], f)) if f"palm_{k}" in self.tr else [0.0] * 3,
+                          lambda g: self.under.palm(k, g))
+
+    def number(self, name: str, default: float, k: str, f: float) -> float:
+        """drag、elbow_smooth 这类整段一个数的参数，跟着手走。"""
+        return self._over(f"hand_{k}", f, lambda: [float(self.prog.get(name, default))], lambda g: [self.under.number(name, default, k, g)])[0]
+
+
+def _mix(a: list[float], b: list[float], u: float, angles: bool = False) -> list[float]:
+    if u <= 0 or u >= 1:
+        return list(a if u <= 0 else b)
+    if angles:  # 后空翻落地时角度会从 −331 写回 25，走近的那边
+        b = [y - 360 * round((y - x) / 360) for x, y in zip(a, b)]
+    return [x + (y - x) * u for x, y in zip(a, b)]
+
+
+def compile_program(prog: dict[str, Any], cid: str = "prog") -> Candidate:
+    fps, n = int(prog.get("fps", 30)), int(prog["frames"])
+    loop = bool(prog.get("loop"))
+    per = n - 1 if loop else 0
+    mot = _Motion(prog)
+    val = {k: [list(v) for v in vs] for k, vs in mot.val.items()}
 
     # 腿够不到就把骨盆放低；身体穿地就抬高
     feet = {s: [foot_part(v) for v in val[f"foot_{s[0].lower()}"]] for s in pg.SIDES}
@@ -288,7 +383,7 @@ def compile_program(prog: dict[str, Any], cid: str = "prog") -> Candidate:
             val["pelvis"][f][1] -= need[f]
     lift = [0.0] * n
     for _ in range(2):
-        worlds = [_solve(prog, tr, val, feet, f, loop) for f in range(n)]
+        worlds = [_solve(mot, val, feet, f) for f in range(n)]
         low = [max(0.0, -min((mo._capsule_lowest_y if "Leg" in p else mo.part_lowest_y)(*w[p], r15.PART_SIZES[p]) for p in TORSO)) for w in worlds]
         if max(low) < 0.01:
             break
@@ -297,8 +392,8 @@ def compile_program(prog: dict[str, Any], cid: str = "prog") -> Candidate:
         for f in range(n):
             val["pelvis"][f][1] += low[f]
             lift[f] += low[f]
-    worlds = [_solve(prog, tr, val, feet, f, loop) for f in range(n)]
-    _hands(prog, tr, worlds, fps, loop, n)
+    worlds = [_solve(mot, val, feet, f) for f in range(n)]
+    _hands(mot, worlds, loop, n)
 
     g = mo.ground_y()
     rots: dict[str, list[V3]] = {j: [] for j in r15.JOINTS}
@@ -356,7 +451,7 @@ def _leg_short(val, feet, s: str, f: int, drop: float) -> float:
     return math.dist(_hip(val, f, s, drop)[2], _ankle(feet[s][f])) - 0.9995 * (THIGH + SHIN)
 
 
-def _solve(prog, tr, val, feet, f: int, loop: bool) -> dict[str, Any]:
+def _solve(mot: _Motion, val, feet, f: int) -> dict[str, Any]:
     """躯干和腿（世界坐标，地面 y = 0），手臂先按目标解出位置。"""
     w: dict[str, Any] = {"_miss": {}, "_legmiss": {}}
     Rh, ph, _ = _hip(val, f, "Left")
@@ -370,47 +465,23 @@ def _solve(prog, tr, val, feet, f: int, loop: bool) -> dict[str, Any]:
         k = s[0].lower()
         Rf, pf = feet[s][f]
         hip = _add(ph, mx.mv(Rh, OFF[f"{s}UpperLeg"][0]))
-        if f"knee_{k}" in tr:
-            pole = _w(curve(tr[f"knee_{k}"], f))
-        else:
-            pole = _add(mx.mv(Rh, [0, 0, -1.0]), mx.mv(rot([val[f"foot_{k}"][f][3], 0, 0]), [0, 0, -1.0]), 0.8)
+        pole = mot.knee(k, f, _add(mx.mv(Rh, [0, 0, -1.0]), mx.mv(rot([val[f"foot_{k}"][f][3], 0, 0]), [0, 0, -1.0]), 0.8))
         Rt, Rs, miss = leg(hip, _ankle((Rf, pf)), pole)
         w["_legmiss"][s] = miss
         w[f"{s}UpperLeg"] = (Rt, _add(hip, mx.mv(Rt, OFF[f"{s}UpperLeg"][1]), -1.0))
         knee = _add(w[f"{s}UpperLeg"][1], mx.mv(Rt, OFF[f"{s}LowerLeg"][0]))
         w[f"{s}LowerLeg"] = (Rs, _add(knee, mx.mv(Rs, OFF[f"{s}LowerLeg"][1]), -1.0))
         w[f"{s}Foot"] = (Rf, _add(_add(w[f"{s}LowerLeg"][1], mx.mv(Rs, OFF[f"{s}Foot"][0])), mx.mv(Rf, OFF[f"{s}Foot"][1]), -1.0))
-        # 手的目标：每个关键点按这一帧的身体位置换到世界坐标，再插值
         sh = _add(pc_, mx.mv(Rc, OFF[f"{s}UpperArm"][0]))
-        pts = []
-        for t, v, e in tr[f"hand_{k}"]:
-            sp = v[3] if len(v) > 3 else "c"
-            b = {"c": "UpperTorso", "h": "Head", "p": "LowerTorso"}.get(sp)
-            q = _w(v[:3])
-            pts.append((t, _add(w[b][1], mx.mv(w[b][0], q)) if b else q, e))
-        if any(a <= f <= b for a, b in prog.get("line") or []):
-            tgt = curve(pts, f)
-        else:
-            rel = [(t, [*(d := mx.sub(q, sh)), math.sqrt(mx.dot(d, d))], e) for t, q, e in pts]
-            r = curve(rel, f)
-            tgt = _add(sh, mx.norm(r[:3]), r[3])
-        w[f"_t{s}"] = tgt
-        d = _w(mx.mv(mx.tr(Rc), mx.sub(tgt, sh)))
-        pole = _auto_pole(s, d)
-        if f"elbow_{k}" in tr:
-            e = curve(tr[f"elbow_{k}"], f)
-            m = min(1.0, math.sqrt(mx.dot(e, e)))
-            pole = _add([x * (1 - m) for x in mx.norm(pole)], e)
-        w[f"_p{s}"] = mx.mv(Rc, _w(pole))
+        w[f"_t{s}"], w[f"_p{s}"] = mot.hand(s, f, w, sh)
         w[f"_s{s}"] = sh
     return w
 
 
-def _hands(prog, tr, worlds, fps: int, loop: bool, n: int) -> None:
-    drag = float(prog.get("drag", 0.5))
+def _hands(mot: _Motion, worlds, loop: bool, n: int) -> None:
     for s in pg.SIDES:
         k = s[0].lower()
-        cs = [_gauss([mx.norm(w[f"_p{s}"])[i] for w in worlds], float(prog.get("elbow_smooth", 1.5)), loop) for i in range(3)]
+        cs = [_gauss([mx.norm(w[f"_p{s}"])[i] for w in worlds], mot.number("elbow_smooth", 1.5, k, 0), loop) for i in range(3)]
         for w, q in zip(worlds, zip(*cs)):  # 肘的朝向慢慢变，手快速换方向时上臂不会突然拧一圈
             w[f"_p{s}"] = list(q)
         for w in worlds:
@@ -428,17 +499,17 @@ def _hands(prog, tr, worlds, fps: int, loop: bool, n: int) -> None:
         for f, w in enumerate(worlds):
             Rl, pl = w[f"{s}LowerArm"]
             Rh = Rl
-            if f"palm_{k}" in tr:  # 绕前臂轴把手心转过去，前臂和手腕分担
-                want = _w(curve(tr[f"palm_{k}"], f))
-                m = math.sqrt(mx.dot(want, want))
-                if m > 0.05:
-                    sg = 1.0 if s == "Left" else -1.0
-                    ax = [-x for x in dirs[f]]
-                    a, trust = pg._twist(ax, [r[0] * sg for r in Rl], mx.norm(want))
-                    a = max(-150.0, min(150.0, a)) * trust * min(1.0, m)
-                    Rh = mx.mul(pg._about(ax, math.radians(a)), Rl)
-                    Rl = mx.mul(pg._about(ax, math.radians(a * pg.FOREARM_SHARE)), Rl)
-                    w[f"{s}LowerArm"] = (Rl, pl)
+            want = mot.palm(k, f)  # 绕前臂轴把手心转过去，前臂和手腕分担
+            m = math.sqrt(mx.dot(want, want))
+            if m > 0.05:
+                sg = 1.0 if s == "Left" else -1.0
+                ax = [-x for x in dirs[f]]
+                a, trust = pg._twist(ax, [r[0] * sg for r in Rl], mx.norm(want))
+                a = max(-150.0, min(150.0, a)) * trust * min(1.0, m)
+                Rh = mx.mul(pg._about(ax, math.radians(a)), Rl)
+                Rl = mx.mul(pg._about(ax, math.radians(a * pg.FOREARM_SHARE)), Rl)
+                w[f"{s}LowerArm"] = (Rl, pl)
+            drag = mot.number("drag", 0.5, k, f)
             if drag:  # 手腕拖在前臂后面
                 g = [(f - i) % (n - 1) if loop else max(0, f - i) for i in range(1, 5)]
                 old = mx.norm([sum(c * dirs[j][x] for c, j in zip((.4, .3, .2, .1), g)) for x in range(3)])
@@ -452,7 +523,7 @@ def _hands(prog, tr, worlds, fps: int, loop: bool, n: int) -> None:
 
 # ---------------------------------------------------------------- 检查和收尾
 SIZE = {"pelvis": 3, "hips": 3, "chest": 3, "head": 3, "foot": 5, "hand": 3, "elbow": 3, "knee": 3, "palm": 3}
-FIELDS = {"name", "fps", "frames", "loop", "tracks", "line", "follow", "shake", "life", "drag", "smooth", "elbow_smooth", "speed", "allow", "air", "hit", "keep", "note"}
+FIELDS = {"name", "fps", "frames", "loop", "tracks", "line", "follow", "shake", "life", "drag", "smooth", "elbow_smooth", "speed", "allow", "air", "hit", "keep", "note", "base"}
 TRACKS = ("pelvis", *ROT, *(f"{limb}_{k}" for limb in ("foot", "hand", "elbow", "knee", "palm") for k in "lr"))
 KEEP_PARTS = ("hand_l", "hand_r", "foot_l", "foot_r", "hands_cross")
 MAX_FRAMES = 300
@@ -486,6 +557,10 @@ def validate(prog: dict[str, Any]) -> list[str]:
         out.append(f"loop 要是 true 或 false，现在是 {prog['loop']!r}")
     if not _int(n) or not 2 <= n <= MAX_FRAMES:
         return [*out, f"frames 要是 2 到 {MAX_FRAMES} 的整数，现在是 {n!r}"]
+    if prog.get("base") is not None and not out:
+        from . import revise
+
+        out += revise.check_base(prog["base"], n)
     if not isinstance(tr, dict) or not tr:
         return [*out, "tracks 要是非空的 {轨道名: 关键帧列表}"]
     last = n - 2 if prog.get("loop") else n - 1
@@ -696,6 +771,11 @@ def build(prog: dict[str, Any], cid: str, trace: list[tuple[str, Candidate]] | N
     if flips:
         c.meta["smoothed_flips"] = flips
     mark("平滑")
+    if prog.get("base"):  # 局部改稿：范围外整帧用原版
+        from . import revise
+
+        b = prog["base"]
+        revise.restore(c, build(b["program"], cid), b)
     left = {s: max(((round(arm_clear.excess(mo.fk_frame(c, f), s, None, allow), 2), f) for f in fs), default=(0, 0)) for s, fs in boxes.items()}
     left = {s: list(x) for s, x in left.items() if x[0] > 0.06}
     if left:
