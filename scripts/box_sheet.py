@@ -3,6 +3,7 @@
   blender -b --factory-startup -P scripts/box_sheet.py -- <job.json>
 job.json 由 animgen.tools.box_sheet 写：{"sheets": [{"out": png, "frames": [{部件: [旋转 3×3, 中心]}, ...]}], "sizes": {...}, "ground": y}
 sheet 里可以另写自己的 sizes、ground，和 shapes：{部件: {"around": 每圈点数, "verts": [...]}}，写了就按外形画（真人体型）；turns：每行的视角。
+versions：另外几个版本的 frames，和 frames 一样长；captions：[[每格的字]]，每个版本一行。
 人物走开或跳开超过一格时，每格改成跟着人物居中，脚下标出离第 0 帧多远（stud）。
 job 也可以给 shots：[{"eye", "look", "fov_deg", "size", "sizes", "ground", "shapes", "frames": [{"out", "parts"}]}]，
 用透视相机逐帧出单张图（tools/offline_studio.py 的离线截帧），坐标以 HumanoidRootPart 为原点。
@@ -96,32 +97,38 @@ def label(text, at):
 
 for sheet in job.get("sheets", []):
     n, frames = 0, sheet["frames"]
+    versions = [frames, *sheet.get("versions", [])]  # 几个版本对着看：同一视角的几版上下挨着
     sizes, ground = sheet.get("sizes", job["sizes"]), sheet.get("ground", job["ground"])
     shapes = {k: loft(k, v["around"], v["verts"]) for k, v in (sheet.get("shapes") or {}).items()}
-    top = max(p[1] - ground + sizes[name][1] / 2 for parts in frames for name, (_, p) in parts.items())
+    top = max(p[1] - ground + sizes[name][1] / 2 for fs in versions for parts in fs for name, (_, p) in parts.items())
     turns = sheet.get("turns", [-28.0, -90.0])
-    ROW = max(8.0, top + 2.2)  # 跳得高时行距跟着加大，不切头
-    for row, turn in enumerate(turns):
+    ROW = max(8.0, top + 2.2) + (0.8 if sheet.get("captions") else 0)  # 跳得高时行距跟着加大，不切头
+    rows = [(fs, turn, v) for turn in turns for v, fs in enumerate(versions)]
+    for row, (frames, turn, version) in enumerate(rows):
         # 角色面朝 Blender +y，转 180° 朝相机，再偏一点
         spin = Matrix.Rotation(math.radians(180 + turn), 3, "Z")
         # 人物相对第 0 帧在地面上走了多远；横移大了会跑进隔壁格子甚至跑出画面，改成跟着人物
         hips = [spin @ B @ Vector((q[0], 0, q[2])) for q in (parts["LowerTorso"][1] for parts in frames)]
-        moved = [h - hips[0] for h in hips]
+        q = versions[0][0]["LowerTorso"][1]  # 几个版本都从第一个版本的第一格量起
+        start = spin @ B @ Vector((q[0], 0, q[2]))
+        moved = [h - start for h in hips]
         follow = max(abs(m.x) for m in moved) > TRAVEL
         for k, parts in enumerate(frames):
             origin = Vector((k * STEP, 0, -row * ROW))
-            off = moved[k] if follow else Vector((0, 0, 0))
+            off = hips[k] if follow else start
             n = draw_body(n, parts, sizes, shapes, lambda p: origin - off + spin @ B @ Vector((p[0], p[1] - ground, p[2])), spin)
+            if sheet.get("captions"):
+                label(sheet["captions"][version][k], origin + Vector((-1.2, -2.4, max(top, 5.0) + 1.3)))
             if follow:
-                label(f"{off.length:.1f}", origin + Vector((0, -2.4, -0.75)))
+                label(f"{moved[k].length:.1f}", origin + Vector((0, -2.4, -0.75)))
             box(n, Matrix.Translation(origin + Vector((0, 0, -0.03))) @ Matrix.Diagonal((4.6, 4.6, 0.04, 1)), (0.6, 0.62, 0.6, 1))
             n += 1
     for o in pool[n:]:
         o.hide_render = True
-    w, h = len(frames) * STEP, len(turns) * ROW
+    w, h = len(frames) * STEP, len(rows) * ROW
     cam_data.ortho_scale = w
     cam_data.clip_end = 500
-    center = Vector(((len(frames) - 1) * STEP / 2, 0, (max(top, 5.0) - (len(turns) - 1) * ROW) / 2))
+    center = Vector(((len(frames) - 1) * STEP / 2, 0, (max(top, 5.0) + (1.0 if sheet.get("captions") else 0) - (len(rows) - 1) * ROW) / 2))
     cam.location = center - cam.rotation_euler.to_matrix() @ Vector((0, 0, -1)) * 100
     scene.render.resolution_x = 2560
     scene.render.resolution_y = int(2560 * h / w)

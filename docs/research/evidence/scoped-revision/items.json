@@ -1,0 +1,205 @@
+{
+ "e1": {
+  "src": "n1_ground_punch",
+  "v": 0,
+  "hit": 27,
+  "strike": "hand_r",
+  "request": "把这一拳改得更有力量，蓄力再久一点，但是不要改变命中时刻和脚步。",
+  "ref": {
+   "change": [
+    {
+     "parts": [
+      "torso",
+      "head",
+      "hands"
+     ],
+     "frames": [
+      0,
+      60
+     ]
+    }
+   ],
+   "lock": [
+    "hit",
+    "feet",
+    "length"
+   ]
+  }
+ },
+ "e2": {
+  "src": "pt1_push_kick",
+  "v": 0,
+  "hit": 33,
+  "strike": "foot_r",
+  "request": "踢高一点，踢到对方胸口的位置，支撑脚和两只手别动，踢到的时刻也别变。",
+  "ref": {
+   "change": [
+    {
+     "parts": [
+      "torso",
+      "head",
+      "foot_r"
+     ],
+     "frames": [
+      12,
+      62
+     ]
+    }
+   ],
+   "lock": [
+    "hit",
+    "foot_l",
+    "hands",
+    "length"
+   ]
+  }
+ },
+ "e3": {
+  "src": "pt2_wind_blades",
+  "v": 0,
+  "hit": 27,
+  "strike": "hand_l",
+  "request": "双臂甩开以后多停半秒再收，前面的动作一帧都不要改。",
+  "ref": {
+   "change": [
+    {
+     "parts": [
+      "all"
+     ],
+     "frames": [
+      28,
+      999
+     ]
+    }
+   ],
+   "lock": []
+  }
+ },
+ "e4": {
+  "src": "n2_thunder_chop",
+  "v": 0,
+  "hit": 54,
+  "strike": "hand_r",
+  "request": "蓄雷的时候左手别空着，扶住举起来的右手腕，往下劈的那一下保持不变。",
+  "ref": {
+   "change": [
+    {
+     "parts": [
+      "hand_l"
+     ],
+     "frames": [
+      0,
+      53
+     ]
+    }
+   ],
+   "lock": [
+    "hit",
+    "feet",
+    "hand_r",
+    "length",
+    "torso"
+   ]
+  }
+ },
+ "e5": {
+  "src": "c1_shoulder_charge",
+  "v": 0,
+  "hit": 24,
+  "strike": null,
+  "request": "撞完以后踉跄得更狼狈一点，差点摔倒才稳住，撞上去之前不要动。",
+  "ref": {
+   "change": [
+    {
+     "parts": [
+      "all"
+     ],
+     "frames": [
+      25,
+      83
+     ]
+    }
+   ],
+   "lock": [
+    "hit",
+    "length"
+   ]
+  }
+ },
+ "e6": {
+  "src": "pt5_limp_walk",
+  "v": 0,
+  "hit": null,
+  "strike": null,
+  "request": "上身再弯低一点、头垂下去，看起来更疼，脚步和节奏不要变。",
+  "ref": {
+   "change": [
+    {
+     "parts": [
+      "torso",
+      "head",
+      "hands"
+     ],
+     "frames": [
+      0,
+      48
+     ]
+    }
+   ],
+   "lock": [
+    "feet",
+    "length"
+   ]
+  }
+ },
+ "e7": {
+  "src": "n5_shadow_backflip",
+  "v": 0,
+  "hit": 38,
+  "strike": "foot_l",
+  "request": "落地以后蹲得再低一点，低头缓一下再抬头起身，空翻的过程不要变。",
+  "ref": {
+   "change": [
+    {
+     "parts": [
+      "all"
+     ],
+     "frames": [
+      38,
+      999
+     ]
+    }
+   ],
+   "lock": [
+    "hit",
+    "foot_l"
+   ]
+  }
+ },
+ "e8": {
+  "src": "n4_poison_collapse",
+  "v": 0,
+  "hit": null,
+  "strike": null,
+  "request": "捂着肚子晃的那两下幅度再大一点，后面跪倒趴下的部分保持原样。",
+  "ref": {
+   "change": [
+    {
+     "parts": [
+      "torso",
+      "head",
+      "hands",
+      "feet"
+     ],
+     "frames": [
+      10,
+      64
+     ]
+    }
+   ],
+   "lock": [
+    "length"
+   ]
+  }
+ }
+}

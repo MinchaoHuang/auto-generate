@@ -1,0 +1,1 @@
+{"request":"双臂甩开以后多停半秒再收，前面的动作一帧都不要改。","change":[{"parts":["pelvis","chest"],"frames":[31,60],"why":"多出来的半秒里身体再慢慢挺开、沉一点，免得像定格"}],"lock":["hit"],"expect":{"hold_s":"+","length_s":"+"},"strike":"hand_l","time":[[0,0],[30,30],[40,55],[71,86]]}

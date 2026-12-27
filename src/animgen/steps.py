@@ -102,7 +102,9 @@ def program_check(cfg: Config, path: Path, only: list[int] | None = None, frames
 
     raw = json.loads(Path(path).read_text(encoding="utf-8"))
     if "tracks" in raw:
-        spec = MotionSpec(clip=Path(path).stem, category="", text="", frames=int(raw.get("frames", 0)), loop=bool(raw.get("loop")))
+        p = Path(path).resolve()  # 改稿目录里都叫 old.json、new.json，图要分开放
+        name = f"{p.parent.parent.name}_{p.parent.name}_{p.stem}" if p.stem in ("old", "new", "result") else p.stem
+        spec = MotionSpec(clip=name, category="", text="", frames=int(raw.get("frames", 0)), loop=bool(raw.get("loop")))
         progs = [raw]
     else:
         spec = MotionSpec.from_dict(raw)

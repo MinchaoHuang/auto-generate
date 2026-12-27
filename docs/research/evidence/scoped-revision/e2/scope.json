@@ -1,0 +1,1 @@
+{"request":"踢高一点，踢到对方胸口的位置，支撑脚和两只手别动，踢到的时刻也别变。","change":[{"parts":["foot_r"],"frames":[17,56],"why":"蹬到胸口高度"},{"parts":["pelvis","hips"],"frames":[20,56],"why":"抬高腿时胯要翻上去"}],"lock":["hit","foot_l","hands","length"],"expect":{"reach_up":"+"},"strike":"foot_r"}

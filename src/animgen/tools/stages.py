@@ -11,7 +11,7 @@ from typing import Any
 
 from .. import r15
 from ..datatypes import Candidate
-from . import arm_clear, bodies, motion_ops as mo, program, protect
+from . import arm_clear, bodies, motion_ops as mo, program, protect, revise
 from . import mixamo as mx
 
 NOTE = 0.25   # 普通关键帧偏这么多 stud 才说
@@ -27,8 +27,12 @@ def key_errors(prog: dict[str, Any], trace: list[tuple[str, Candidate]]) -> list
     """每个手、脚整数关键帧在各阶段离作者写的位置多远。"""
     out = []
     fk: dict[tuple[int, int], Any] = {}
+    b = prog.get("base")  # 局部改稿：范围外和过渡帧用的是原版的值，不拿新写的关键帧去比
+    free = revise.weights(b["change"], int(prog["frames"]), bool(prog.get("loop"))) if b else None
     for track in ("hand_l", "hand_r", "foot_l", "foot_r"):
         for f, goal in sorted(program.authored(prog, track).items()):
+            if free and free[track][f] < 1:
+                continue
             ref, at = program.ref_at(prog, track, f), []
             goal = program.lifted(trace[0][1], goal, f, ref)
             for i, (_, c) in enumerate(trace):

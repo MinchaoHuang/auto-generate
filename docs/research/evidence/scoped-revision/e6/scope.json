@@ -1,0 +1,1 @@
+{"request":"上身再弯低一点、头垂下去，看起来更疼，脚步和节奏不要变。","change":[{"parts":["hips","chest","head"],"frames":[0,48],"why":"上身弯低、头垂下去"},{"parts":["hand_r"],"frames":[0,48],"why":"胸弯低后手会被带到胯后面，改成跟骨盆走，仍按在原来的右腰上"}],"lock":["feet","length"],"expect":{"lean":"+","head_down":"+"}}

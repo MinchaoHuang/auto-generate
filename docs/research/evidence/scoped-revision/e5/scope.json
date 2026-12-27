@@ -1,0 +1,1 @@
+{"request":"撞完以后踉跄得更狼狈一点，差点摔倒才稳住，撞上去之前不要动。","change":[{"parts":["pelvis","hips","chest","head","foot_l","foot_r","hand_l","hand_r"],"frames":[28,83],"why":"连抢三步、上身栽下去手快撑地才稳住"}],"lock":["hit","length"],"expect":{"pelvis_low":"-","lean":"+","travel":"+"}}

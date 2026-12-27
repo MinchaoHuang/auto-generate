@@ -8,6 +8,9 @@
   animgen auto status [<clip>...]            各 clip 的状态和下一步
   animgen program check <spec.json|程序.json>... [--variant 0,1] [--frames A B] [--cells N] [--no-render]
                                              写动作程序时自查：写法、硬指标、实测数据、方块人图（不需要 Studio，约几秒）
+  animgen revise open <spec|程序|候选.json> "<原句>" [--variant N] [--hit 帧]   局部改稿：开一份副本和改动范围
+  animgen revise retime|check <目录> [--frames A B] [--no-render]
+                                             只动范围里的部位和帧，核对命中、脚步和其他部位没被改坏，出前后对照图（不需要 Studio）
   animgen worker [--once]                    PC 上跑：处理 Mac 经 git 队列发来的 Kimodo 生成和修复任务
   animgen check                              检查 Blender、动作库、Studio 连接
   animgen context "<需求>"                    写 spec 用的参考（相似 spec、rubric、姿势、动作库）
@@ -95,6 +98,22 @@ def main(argv: list[str] | None = None) -> int:
     pg.add_argument("--frames", type=int, nargs=2, metavar=("A", "B"), help="只画这一段的每一帧")
     pg.add_argument("--cells", type=int, default=16)
     pg.add_argument("--no-render", action="store_true")
+    rs = sub.add_parser("revise", help="局部改稿：只动点名的部位和帧，自动核对别处")
+    how = rs.add_subparsers(dest="action", required=True)
+    ro = how.add_parser("open", help="开一份改稿")
+    ro.add_argument("source", type=Path, help="spec、动作程序、候选或 library/selected/ 里的 JSON")
+    ro.add_argument("request", help="用户的原句，一个字不改")
+    ro.add_argument("--variant", type=int, help="spec 里有几个版本时，改哪一个")
+    ro.add_argument("--hit", type=int, help="原版没写命中帧时补上")
+    ro.add_argument("--hit-part", help="原版没写出手部位时补上，比如 foot_r、shoulder_r")
+    ro.add_argument("--out", type=Path)
+    how.add_parser("retime", help="按 scope.json 的 time 重排副本的帧号").add_argument("dir", type=Path)
+    rc = how.add_parser("check", help="合并、编译、核对、出对照图")
+    rc.add_argument("dir", type=Path)
+    rc.add_argument("--frames", type=int, nargs=2, metavar=("A", "B"), help="对照图只画新版的这一段")
+    rc.add_argument("--cells", type=int, default=10)
+    rc.add_argument("--left", action="store_true", help="侧面改从角色左边看")
+    rc.add_argument("--no-render", action="store_true")
     wk = sub.add_parser("worker", help="PC 端队列 worker")
     wk.add_argument("--once", action="store_true")
     wk.add_argument("--poll", type=float, default=10)
@@ -370,6 +389,20 @@ def main(argv: list[str] | None = None) -> int:
                 res[p] = [{"problems": [str(e)]}]
         _print(res)
         return 1 if any(r["problems"] or r.get("errors") for rows in res.values() for r in rows) else 0
+    elif a.cmd == "revise":
+        from animgen import revise
+
+        try:
+            if a.action == "open":
+                _print(revise.open_task(cfg, a.source, a.request, a.variant, a.hit, a.hit_part, a.out))
+            elif a.action == "retime":
+                _print(revise.retime(a.dir))
+            else:
+                res = revise.check(cfg, a.dir, a.frames, a.cells, not a.no_render, a.left)
+                _print(res)
+                return 0 if res["ok"] else 1
+        except (ValueError, OSError) as exc:
+            ap.error(str(exc))
     elif a.cmd == "exam":
         from animgen import auto, exam
         items = exam.load_items(Path(a.items), a.sha)
