@@ -1,0 +1,60 @@
+{
+ "s1": {
+  "clip": "n1_big_hook",
+  "cand": "n1_big_hook_r0_c1",
+  "frames": 80,
+  "view": {
+   "zoom": 1.2
+  }
+ },
+ "s2": {
+  "clip": "n2_flying_side_kick",
+  "cand": "n2_flying_side_kick_r0_c1",
+  "frames": 76,
+  "view": {
+   "zoom": 1.5,
+   "shift": [
+    0,
+    0.5,
+    4
+   ]
+  }
+ },
+ "s3": {
+  "clip": "n3_lift_and_slam",
+  "cand": "n3_lift_and_slam_r0_c1",
+  "frames": 102,
+  "view": {
+   "zoom": 1.2
+  }
+ },
+ "s4": {
+  "clip": "n4_blinded_stagger",
+  "cand": "n4_blinded_stagger_r0_c0",
+  "frames": 108,
+  "view": {
+   "zoom": 1.2
+  }
+ },
+ "s5": {
+  "clip": "n5_dive_roll",
+  "cand": "n5_dive_roll_r0_c1_e1",
+  "frames": 84,
+  "view": {
+   "zoom": 1.7,
+   "shift": [
+    0,
+    0,
+    5
+   ]
+  }
+ },
+ "s6": {
+  "clip": "n6_impatient_wait",
+  "cand": "n6_impatient_wait_r0_c1",
+  "frames": 150,
+  "view": {
+   "zoom": 1.2
+  }
+ }
+}
