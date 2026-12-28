@@ -10,10 +10,11 @@
 轨道：
   pelvis            [左, 高度差, 前]，0 是站直
   hips/chest/head   [转向, 前倾, 左倾]
-  foot_l/foot_r     [左, 前, 离地高度, 脚尖转向, 脚跟抬起(正)/脚尖抬起(负)]；数值不变就是踩死
+  foot_l/foot_r     [左, 前, 离地高度, 脚尖转向, 脚跟抬起(正)/脚尖抬起(负)]；数值不变就是踩死。
+                    第 6 个写 "p" 就跟着骨盆走（翻滚、空翻）：[左, 前, 比骨盆中心高多少, 脚尖转向, 脚跟抬起, "p"]，都相对骨盆，站直约 [0.55, 0, -2.1, 0, 0, "p"]
   hand_l/hand_r     [左, 上, 前, "c"|"w"|"h"|"p"]：c 相对胸中心并跟着胸转，h 相对头，p 相对骨盆，w 世界（高度从地面算）
   elbow_l/elbow_r   肘朝哪边，胸坐标；不写按手的方向自动定
-  knee_l/knee_r     膝朝哪边，世界坐标；不写按骨盆和脚尖
+  knee_l/knee_r     膝朝哪边，世界坐标，第 4 个写 "p" 就相对骨盆；不写按骨盆和脚尖（人倒过来时只按骨盆）
   palm_l/palm_r     手心朝哪，世界坐标 [左, 上, 前]，[0,0,0] 表示不管
   line              [[起, 止], ...]：这些帧里手走直线（直拳）；其余绕肩走弧线
 其他：follow {"head": [频率Hz, 阻尼]} 让这条轨道带惯性（会轻微过冲再稳住，已补偿延迟）；shake 冲击后的衰减抖动
@@ -165,6 +166,50 @@ def foot_part(v: list[float]) -> tuple[mx.M3, V3]:
     return R, c
 
 
+def _turn(a: mx.M3, b: mx.M3, u: float) -> mx.M3:
+    """从朝向 a 沿最短的弧转到 b 的 u 处。"""
+    if u <= 0 or u >= 1:
+        return a if u <= 0 else b
+    m = mx.mul(b, mx.tr(a))
+    ang = math.acos(max(-1.0, min(1.0, (m[0][0] + m[1][1] + m[2][2] - 1) / 2)))
+    if ang < 1e-6:
+        return b
+    ax = [m[2][1] - m[1][2], m[0][2] - m[2][0], m[1][0] - m[0][1]]
+    if ang > math.pi - 1e-3:  # 正好转半圈时上面三个数都接近 0，从 m + I 里取轴
+        i = max(range(3), key=lambda j: m[j][j])
+        ax = [m[j][i] + (1.0 if j == i else 0.0) for j in range(3)]
+    return mx.mul(pg._about(mx.norm(ax), ang * u), a)
+
+
+def _on_body(v: list) -> bool:
+    """这个关键帧是不是跟着骨盆走（末尾写了 "p"）。"""
+    return bool(v) and v[-1] == "p"
+
+
+def _foot_runs(keys: list) -> list[tuple[bool, list[tuple[float, list, str | None]]]]:
+    """脚的关键帧按参考系切成一段段：[(跟不跟骨盆, 这一段的关键帧)]。"""
+    runs: list[tuple[bool, list]] = []
+    for t, v, e in _keys(keys):
+        if not runs or runs[-1][0] != _on_body(v):
+            runs.append((_on_body(v), []))
+        runs[-1][1].append((t, v[:5], e))
+    return runs
+
+
+def foot_rows(keys: list, n: int, loop: bool = False) -> list[list[float]]:
+    """脚轨道逐帧的世界坐标值。跟着骨盆的那些帧（含两头的过渡）这里给不出位置，只把离地写成 1：没踩住。"""
+    runs = _foot_runs(keys)
+    world = [k for body, ks in runs if not body for k in ks] or [(0.0, [0.0] * 5, None)]
+    tr = _keys(world, n - 1 if loop else 0)
+    rows = [curve(tr, f) for f in range(n)]
+    if any(body for body, _ in runs):
+        for f in range(n):
+            if not any(ks[0][0] <= f <= ks[-1][0] or (i == 0 and f < ks[0][0]) or (i == len(runs) - 1 and f > ks[-1][0])
+                       for i, (body, ks) in enumerate(runs) if not body):
+                rows[f][2] = 1.0
+    return rows
+
+
 def _pin_pivots(val: dict[str, list[list[float]]], pivots: list[dict[str, Any]]) -> dict[str, float]:
     """pivot 段：把脚中心改到绕前脚掌转的位置上。val 是逐帧的轨道值，原地改；返回 {脚: 转完离写的位置多远}。"""
     left: dict[str, float] = {}
@@ -270,7 +315,8 @@ def _own_values(prog: dict[str, Any], tr: dict[str, Any], n: int) -> dict[str, l
     """骨盆、躯干、头和脚的轨道逐帧算出来：插值、惯性、抖动、呼吸、平滑都在里面。"""
     fps, loop = int(prog.get("fps", 30)), bool(prog.get("loop"))
     per = n - 1 if loop else 0
-    val = {k: [curve(tr[k], f) for f in range(n)] for k in ("pelvis", *ROT, "foot_l", "foot_r")}
+    val = {k: [curve(tr[k], f) for f in range(n)] for k in ("pelvis", *ROT)}
+    val.update({k: foot_rows(tr[k], n, loop) for k in ("foot_l", "foot_r")})
     _pin_pivots(val, prog.get("pivot") or [])
     for k, (hz, z) in (prog.get("follow") or {}).items():
         val[k] = _spring(val[k], hz, z, fps, loop)
@@ -297,7 +343,7 @@ def _own_values(prog: dict[str, Any], tr: dict[str, Any], n: int) -> dict[str, l
 
 
 def _tracks(prog: dict[str, Any], n: int) -> dict[str, Any]:
-    tr = {k: _keys(v, n - 1 if prog.get("loop") else 0) for k, v in prog["tracks"].items()}
+    tr = {k: _keys(v, n - 1 if prog.get("loop") and not k.startswith("foot") else 0) for k, v in prog["tracks"].items()}
     zero = [(0.0, [0.0, 0.0, 0.0], None)]
     st = [[0, [0.55, 0.0, 0, 8, 0]], [0, [-0.55, 0.0, 0, -8, 0]]]
     tr.setdefault("pelvis", zero)
@@ -319,6 +365,8 @@ class _Motion:
         self.prog, self.n = prog, int(prog["frames"])
         self.tr = _tracks(prog, self.n)
         self.val = _own_values(prog, self.tr, self.n)
+        self.own = {k: list(v) for k, v in self.val.items()}
+        self.body = {k: _foot_runs(self.tr[f"foot_{k}"]) for k in "lr" if any(_on_body(x[1]) for x in self.tr[f"foot_{k}"])}
         self.under: _Motion | None = None
         if prog.get("base"):
             from . import revise
@@ -377,9 +425,46 @@ class _Motion:
             pole = _add([x * (1 - m) for x in mx.norm(pole)], e)
         return tgt, mx.mv(Rc, _w(pole))
 
-    def knee(self, k: str, f: float, auto: V3) -> V3:
-        return self._over(f"foot_{k}", f, lambda: _w(curve(self.tr[f"knee_{k}"], f)) if f"knee_{k}" in self.tr else auto,
-                          lambda g: self.under.knee(k, g, auto))
+    def rides(self, k: str) -> bool:
+        """这只脚（或原版的这只脚）有没有跟着骨盆走的关键帧。"""
+        return k in self.body or bool(self.under and self.under.rides(k))
+
+    def foot(self, k: str, f: float, Rh: mx.M3, ph: V3) -> tuple[mx.M3, V3, float]:
+        """脚块的旋转、中心，和跟着骨盆走的程度（0 踩世界坐标，1 完全跟着）。Rh、ph 是这一帧骨盆的旋转和中心。"""
+        w = self.weight(f"foot_{k}", f) if self.under else 1.0
+        if w <= 0:
+            return self._old_foot(k, f)
+        now = self._own_foot(k, f, Rh, ph)
+        return now if w >= 1 else _blend_foot(self._old_foot(k, f), now, w)
+
+    def _old_foot(self, k: str, f: float) -> tuple[mx.M3, V3, float]:
+        g = self.warp(f)
+        Rh, ph, _ = _hip({"hips": [self.under.value("hips", g)], "pelvis": [self.under.value("pelvis", g)]}, 0, "Left")
+        return self.under.foot(k, g, Rh, ph)
+
+    def _own_foot(self, k: str, f: float, Rh: mx.M3, ph: V3) -> tuple[mx.M3, V3, float]:
+        def at(run: tuple[bool, list], g: float) -> tuple[mx.M3, V3, float]:
+            if not run[0]:
+                return (*foot_part(self.own[f"foot_{k}"][max(0, min(self.n - 1, round(g)))]), 0.0)
+            v = curve(run[1], g)
+            return mx.mul(Rh, rot([v[3], v[4], 0])), _add(ph, mx.mv(Rh, [-v[0], v[2], -v[1]])), 1.0
+
+        runs = self.body.get(k)
+        if not runs:
+            return at((False, []), f)
+        i = max((i for i, (_, ks) in enumerate(runs) if ks[0][0] <= f), default=0)
+        end = runs[i][1][-1][0]
+        if f <= end or i == len(runs) - 1:
+            return at(runs[i], f)
+        nxt = runs[i + 1]
+        start, ease = nxt[1][0][0], nxt[1][0][2] or "io"
+        return _blend_foot(at(runs[i], end), at(nxt, start), EASE[ease]((f - end) / (start - end)))
+
+    def knee(self, k: str, f: float, auto: V3, Rh: mx.M3) -> V3:
+        def own() -> V3:
+            tr = self.tr.get(f"knee_{k}")
+            return curve([(t, mx.mv(Rh, _w(v[:3])) if _on_body(v) else _w(v[:3]), e) for t, v, e in tr], f) if tr else auto
+        return self._over(f"foot_{k}", f, own, lambda g: self.under.knee(k, g, auto, Rh))
 
     def palm(self, k: str, f: float) -> V3:
         return self._over(f"hand_{k}", f, lambda: _w(curve(self.tr[f"palm_{k}"], f)) if f"palm_{k}" in self.tr else [0.0] * 3,
@@ -388,6 +473,10 @@ class _Motion:
     def number(self, name: str, default: float, k: str, f: float) -> float:
         """drag、elbow_smooth 这类整段一个数的参数，跟着手走。"""
         return self._over(f"hand_{k}", f, lambda: [float(self.prog.get(name, default))], lambda g: [self.under.number(name, default, k, g)])[0]
+
+
+def _blend_foot(a: tuple[mx.M3, V3, float], b: tuple[mx.M3, V3, float], u: float) -> tuple[mx.M3, V3, float]:
+    return _turn(a[0], b[0], u), _mix(a[1], b[1], u), a[2] + (b[2] - a[2]) * u
 
 
 def _mix(a: list[float], b: list[float], u: float, angles: bool = False) -> list[float]:
@@ -406,7 +495,22 @@ def compile_program(prog: dict[str, Any], cid: str = "prog", old: Candidate | No
     val = {k: [list(v) for v in vs] for k, vs in mot.val.items()}
 
     # 腿够不到就把骨盆放低；身体穿地就抬高
-    feet = {s: [foot_part(v) for v in val[f"foot_{s[0].lower()}"]] for s in pg.SIDES}
+    flying = {f for a, b, *_ in prog.get("air") or [] for f in range(a + 1, b)}  # 这些帧的高度是草稿，之后由重力算
+
+    def place(s: str, f: int) -> tuple[mx.M3, V3, float]:
+        k = s[0].lower()
+        if not mot.rides(k):
+            return (*foot_part(val[f"foot_{k}"][f]), 0.0)
+        R, c, on = mot.foot(k, f, *_hip(val, f, s)[:2])
+        low = mo.part_lowest_y(R, c, r15.PART_SIZES["LeftFoot"])
+        return R, _add(c, [0, -low, 0]) if low < 0 and f not in flying else c, on
+
+    def refoot() -> None:  # 骨盆挪了，跟着它走的脚要重新算
+        for s in pg.SIDES:
+            if mot.rides(s[0].lower()):
+                feet[s] = [place(s, f) for f in range(n)]
+
+    feet = {s: [place(s, f) for f in range(n)] for s in pg.SIDES}
     need = [0.0] * n
     for f in range(n):
         for s in pg.SIDES:
@@ -420,6 +524,7 @@ def compile_program(prog: dict[str, Any], cid: str = "prog", old: Candidate | No
         need = [max(a, b) for a, b in zip(_gauss(wide, 1.2, loop), raw)]
         for f in range(n):
             val["pelvis"][f][1] -= need[f]
+        refoot()
     lift = [0.0] * n
     for _ in range(2):
         worlds = [_solve(mot, val, feet, f) for f in range(n)]
@@ -431,6 +536,7 @@ def compile_program(prog: dict[str, Any], cid: str = "prog", old: Candidate | No
         for f in range(n):
             val["pelvis"][f][1] += low[f]
             lift[f] += low[f]
+        refoot()
     worlds = [_solve(mot, val, feet, f) for f in range(n)]
     _hands(mot, worlds, loop, n)
 
@@ -453,7 +559,7 @@ def compile_program(prog: dict[str, Any], cid: str = "prog", old: Candidate | No
                          "arm_short": {s: [round(max(w["_miss"][s] for w in worlds), 2), max(range(n), key=lambda f: worlds[f]["_miss"][s])] for s in pg.SIDES},
                          "leg_short": {s: round(max(w["_legmiss"][s] for w in worlds), 2) for s in pg.SIDES}}
     if prog.get("pivot"):
-        rows = {k: [curve(mot.tr[k], f) for f in range(n)] for k in ("foot_l", "foot_r")}
+        rows = {k: foot_rows(mot.tr[k], n) for k in ("foot_l", "foot_r")}
         c.meta["program"]["pivot"] = _pin_pivots(rows, prog["pivot"])
         c.meta["pivot"] = {p: [list(x["frames"]) for x in prog["pivot"] if x["part"] == k] for k, p in (("foot_l", "LeftFoot"), ("foot_r", "RightFoot"))}
     if prog.get("air"):
@@ -506,9 +612,18 @@ def _solve(mot: _Motion, val, feet, f: int) -> dict[str, Any]:
     w["Head"] = (Rd, _add(_add(pc_, mx.mv(Rc, OFF["Head"][0])), mx.mv(Rd, OFF["Head"][1]), -1.0))
     for s in pg.SIDES:
         k = s[0].lower()
-        Rf, pf = feet[s][f]
+        Rf, pf, on = feet[s][f]
         hip = _add(ph, mx.mv(Rh, OFF[f"{s}UpperLeg"][0]))
-        pole = mot.knee(k, f, _add(mx.mv(Rh, [0, 0, -1.0]), mx.mv(rot([val[f"foot_{k}"][f][3], 0, 0]), [0, 0, -1.0]), 0.8))
+        # 脚离地、身体又倾过 60° 时，世界坐标的脚尖方向会把膝盖掰反：慢慢改成绕骨盆的左右轴弯，腿抬到哪都不会反
+        tilt = 1.0 - max(0.0, min(1.0, 2.0 * Rh[1][1]))
+        off = max(0.0, min(1.0, (mo.part_lowest_y(Rf, pf, r15.PART_SIZES["LeftFoot"]) - 0.05) / 0.3))
+        m = max(on, tilt * off)
+        auto = _add(mx.mv(Rh, [0, 0, -1.0]), mx.mv(rot([val[f"foot_{k}"][f][3], 0, 0]), [0, 0, -1.0]), 0.8)
+        if m > 0:
+            hinge = mx.cross(mx.mv(Rh, [1.0, 0, 0]), mx.norm(mx.sub(_ankle((Rf, pf)), hip)))
+            hinge = _add(hinge, mx.mv(Rh, [0, 0, -1.0]), 0.3)  # 腿往侧面劈开、和左右轴平行时，膝盖朝身体前面
+            auto = _add([(1.0 - m) * x for x in auto], hinge, m)
+        pole = mot.knee(k, f, auto, Rh)
         Rt, Rs, miss = leg(hip, _ankle((Rf, pf)), pole)
         w["_legmiss"][s] = miss
         w[f"{s}UpperLeg"] = (Rt, _add(hip, mx.mv(Rt, OFF[f"{s}UpperLeg"][1]), -1.0))
@@ -569,6 +684,7 @@ SIZE = {"pelvis": 3, "hips": 3, "chest": 3, "head": 3, "foot": 5, "hand": 3, "el
 FIELDS = {"name", "fps", "frames", "loop", "tracks", "line", "follow", "shake", "life", "drag", "smooth", "elbow_smooth", "speed", "allow", "air", "hit", "hit_part", "pivot", "keep", "note", "base"}
 TRACKS = ("pelvis", *ROT, *(f"{limb}_{k}" for limb in ("foot", "hand", "elbow", "knee", "palm") for k in "lr"))
 KEEP_PARTS = ("hand_l", "hand_r", "foot_l", "foot_r", "hands_cross")
+REFS = {"hand": "cwhp", "foot": "wp", "knee": "wp"}  # 值的末尾可以写的参考系
 MAX_FRAMES = 300
 FPS = (10, 60)
 
@@ -605,8 +721,8 @@ def _pivot_problems(prog: dict[str, Any], last: int) -> list[str]:
         ends[x["part"]] = fr[1]
         keys = prog["tracks"].get(x["part"]) if isinstance(prog.get("tracks"), dict) else None
         try:
-            tr = _keys(keys)
-            bad = [f for f in range(fr[0], fr[1] + 1) if curve(tr, f)[2] > 0.05 or curve(tr, f)[4] < -0.5]
+            rows = foot_rows(keys, last + 1)
+            bad = [f for f in range(fr[0], fr[1] + 1) if rows[f][2] > 0.05 or rows[f][4] < -0.5]
         except (TypeError, IndexError, ValueError, KeyError):  # 轨道本身写错，上面已经报了
             bad = [] if keys else [fr[0]]
         if bad:
@@ -650,9 +766,12 @@ def validate(prog: dict[str, Any]) -> list[str]:
             if t in seen:
                 out.append(f"{name} 第 {t} 帧写了两次")
             seen.add(t)
-            ref = v[3] if name.startswith("hand_") and len(v) == 4 else None
-            if ref is not None and ref not in ("c", "w", "h", "p"):
-                out.append(f"{name} 第 {t} 帧的参考系 {ref!r} 只能是 c、w、h、p")
+            refs = REFS.get(name.split("_")[0], "")
+            ref = v[size] if refs and len(v) == size + 1 else None
+            if ref is not None and ref not in tuple(refs):
+                out.append(f"{name} 第 {t} 帧的参考系 {ref!r} 只能是 {'、'.join(refs)}")
+            elif ref == "p" and name.startswith("foot") and prog.get("loop"):
+                out.append(f"{name} 第 {t} 帧：循环动作的脚不能写 \"p\"")
             if len(v) - (ref is not None) != size or not all(_num(x) for x in v[:size]):
                 out.append(f"{name} 第 {t} 帧要 {size} 个数，现在是 {v!r}")
             if len(k) == 3 and k[2] is not None and k[2] not in EASE:
@@ -721,8 +840,7 @@ def _planted(prog: dict[str, Any], n: int) -> dict[str, str]:
     back = float(prog.get("speed", 0.0)) / int(prog.get("fps", 30)) if loop else 0.0
     out = {}
     for foot, k, x in (("LeftFoot", "foot_l", 0.55), ("RightFoot", "foot_r", -0.55)):
-        tr = _keys(prog["tracks"].get(k) or [[0, [x, 0, 0, 0, 0]]], n - 1 if loop else 0)
-        v = [curve(tr, f) for f in range(n)]
+        v = foot_rows(prog["tracks"].get(k) or [[0, [x, 0, 0, 0, 0]]], n, loop)
         still = [abs(b[0] - a[0]) < 0.01 and abs(b[1] - a[1] + back) < 0.02 and max(a[2], b[2]) < 0.01
                  and abs(b[4] - a[4]) < 6 for a, b in zip(v, v[1:])]
         out[foot] = "".join("1" if (still[f] if f < n - 1 else False) or (f > 0 and still[f - 1]) else "0" for f in range(n))
@@ -730,11 +848,11 @@ def _planted(prog: dict[str, Any], n: int) -> dict[str, str]:
 
 
 def ref_at(prog: dict[str, Any], track: str, f: float) -> str:
-    """手这条轨道在第 f 帧用的参考系（上一个关键帧写的）。脚都是世界坐标。"""
-    if not track.startswith("hand"):
-        return "w"
+    """这条轨道在第 f 帧用的参考系（上一个关键帧写的）。手默认 c，脚默认 w。"""
     rows = sorted(prog["tracks"].get(track) or [], key=lambda k: k[0])
     v = next((k[1] for k in reversed(rows) if k[0] <= f), rows[0][1] if rows else [])
+    if track.startswith("foot"):
+        return "p" if _on_body(v) else "w"
     return v[3] if len(v) > 3 else "c"
 
 
@@ -748,12 +866,16 @@ def authored(prog: dict[str, Any], track: str) -> dict[int, list[float]]:
     """整数帧的关键帧 → 作者写的手或脚中心 [左, 上, 前]（各自的参考系）。写了 pivot 的脚按转过之后的位置算。"""
     turns = [x for x in prog.get("pivot") or [] if x["part"] == track]
     if turns:
-        tr = _keys(prog["tracks"][track])
-        rows = [curve(tr, f) for f in range(int(prog["frames"]))]
+        rows = foot_rows(prog["tracks"][track], int(prog["frames"]))
         _pin_pivots({track: rows}, turns)
-        return {int(k[0]): _w(foot_part(rows[int(k[0])])[1]) for k in prog["tracks"][track] if int(k[0]) == k[0]}
-    return {int(k[0]): _w(foot_part(k[1])[1]) if track.startswith("foot") else [float(x) for x in k[1][:3]]
-            for k in prog["tracks"].get(track) or [] if int(k[0]) == k[0]}
+
+    def at(t: int, v: list) -> list[float]:
+        if not track.startswith("foot"):
+            return [float(x) for x in v[:3]]
+        if _on_body(v):
+            return [float(v[0]), float(v[2]), float(v[1])]
+        return _w(foot_part(rows[t] if turns else v[:5])[1])
+    return {int(k[0]): at(int(k[0]), k[1]) for k in prog["tracks"].get(track) or [] if int(k[0]) == k[0]}
 
 
 SHORT_OK = 0.3
