@@ -5,6 +5,8 @@ reviews.json → `animgen auto next` → ……直到每个 clip 是 done 或 fa
 不调用任何大模型；判断（spec、评审、特效计划）都由 agent 会话完成。
 
 每个 clip 的状态写在 out/<clip>/auto.json：
+  needs_check   （动作程序，[pipeline] motion_review = false，默认）过了硬指标、截好帧，按 check_task.md 看图核对并选一版；
+                有明显的坏就改 spec，再 next 重新编译截帧，见 motion_check.py。下面几个评审、返工状态这时不会出现
   needs_review  候选已截帧，out/<clip>/critic_task.md 列出还要评审的候选（修复轮只列新候选）
   needs_pairs   攻击类动作有 2 个以上候选过线且分数接近，等两个评审匿名两两比较（out/<clip>/pairs/judge1、judge2）
   needs_vfx     第一名已自动选定（picked.json），交接文件 out/<clip>/selected.json 已写好，等配特效
@@ -32,7 +34,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from animgen import carry, rework, steps, vfx_review
+from animgen import carry, motion_check, rework, steps, vfx_review
 from animgen.config import Config
 from animgen.datatypes import Candidate, MotionSpec
 from animgen.tools.studio import client_kind
@@ -131,6 +133,7 @@ def start(cfg: Config, spec_paths: list[Path], seed: int = 0, verbose: bool = Tr
         rw = rework.enabled(cfg)
         if rw:
             st.update(rework=True, best=old.get("best") if old else None)
+        if rw or motion_check.enabled(cfg):
             if (out / "candidates").exists() and old:  # 上一版的候选和截图挪走，重名的不会混
                 _archive(out, old.get("attempt", 0))
         for name in ("reviews.json", "selected.json"):  # 上一次的评审和交接不能混进新一批
@@ -148,6 +151,15 @@ def start(cfg: Config, spec_paths: list[Path], seed: int = 0, verbose: bool = Tr
             res.append({"clip": clip, "state": "failed", "critic_task": None, "reason": st["reason"]})
             continue
         prev = _load(out / "preview.json", {})
+        if motion_check.enabled(cfg) and prev.get("generator") == "program":
+            st.pop("rework", None)
+            st.update(category=prev["spec"].get("category"), generator="program",
+                      request=json.loads(sp.read_text(encoding="utf-8")).get("request"))
+            motion_check.begin(cfg, st, prev)
+            _set_state(st, "needs_check", seed=seed, candidates=st["pending"])
+            _save_auto(cfg, st)
+            res.append({"clip": clip, "state": "needs_check", "check_task": st["check_task"]})
+            continue
         if not prev.get("candidates"):
             st["reason"] = "候选全部没过硬指标（自动修复也没修好）"
             if rw:
@@ -181,7 +193,7 @@ def start(cfg: Config, spec_paths: list[Path], seed: int = 0, verbose: bool = Tr
 def _archive(out: Path, attempt: int) -> None:
     d = out / f"attempt{attempt}"
     d.mkdir(exist_ok=True)
-    for name in ("candidates", "captures", "rounds", "edits", "preview.json", "rewrite_task.md", "edit_task.md"):
+    for name in ("check.json", "check_task.md", "candidates", "captures", "rounds", "edits", "preview.json", "rewrite_task.md", "edit_task.md"):
         if (out / name).exists() and not (d / name).exists():
             (out / name).replace(d / name)
 
@@ -229,6 +241,27 @@ def _advance_rework(cfg: Config, st: dict[str, Any]) -> None:
     else:
         _rewrite(cfg, st, info)
     _save_auto(cfg, st)
+
+
+def _advance_check(cfg: Config, st: dict[str, Any]) -> dict[str, Any]:
+    act, info = motion_check.advance(cfg, st)
+    st.pop("check_error", None)
+    if act == "restart":
+        fixes = st.get("fixes", 0) + 1
+        start(cfg, [Path(st["spec_path"])], seed=int(st["seed"]), verbose=False)
+        st = _load_auto(cfg, st["clip"])
+        st["fixes"] = fixes
+    elif act == "wait":
+        st["check_error"] = info["reason"]
+    elif act == "fail":
+        _fail(cfg, st, info["reason"])
+    else:
+        cid = info["candidate"]
+        steps._dump(_out(cfg, st["clip"]) / "picked.json", {"clip": st["clip"], "picked": cid, "agent_rank": None,
+                                                            "note": "播放核对后选定，没有评审打分", "t": _now()})
+        _handoff(cfg, st, cid, {"score": None, "tags": [], "notes": [x for x in (info["saw"], info.get("why")) if x]})
+    _save_auto(cfg, st)
+    return st
 
 
 def _advance_edit(cfg: Config, st: dict[str, Any]) -> None:
@@ -445,7 +478,13 @@ def _report(cfg: Config, st: dict[str, Any]) -> dict[str, Any]:
     s = st["state"]
     files: list[str] = []
     checks = None
-    if s == "needs_review" and st.get("rework"):
+    if s == "needs_check":
+        files = [st["check_task"], st["spec_path"]]
+        nxt = (f"按 {st['check_task']} 看图核对：选一版写 check.json，或改 {st['spec_path']}；之后 animgen auto next {clip}" if st["pending"]
+               else f"没有版本过硬指标，按 {st['check_task']} 里的错误改 {st['spec_path']}，再 animgen auto next {clip}")
+        if st.get("check_error"):
+            nxt += f"。现在：{st['check_error']}"
+    elif s == "needs_review" and st.get("rework"):
         files = st["review_tasks"]
         nxt = (f"第 {st['round']} 轮：派两个互相独立的评审子代理，各做一份 task（{'、'.join(files)}），"
                f"不要告诉它们哪个是修改版；都写完后 animgen auto next {clip}")
@@ -505,7 +544,7 @@ def _report(cfg: Config, st: dict[str, Any]) -> dict[str, Any]:
             nxt += f"。现在：{st['vfx_error']}"
     elif s == "vfx_failed":
         files = [str(out / "export" / f"{clip}.vfx.luau"), str(out / "vfx" / "sheet.png")]
-        nxt = f"动作过线、特效没过线（{st.get('reason')}），如实汇报，不算完成"
+        nxt = f"动作已选定、特效没过线（{st.get('reason')}），如实汇报，不算完成"
     elif s == "done":
         files = [str(out / "export" / f"{clip}.vfx.luau"), str(out / "selected.json")]
         from animgen.tools.delivery import inspect_export
@@ -540,7 +579,7 @@ def resume(cfg: Config, files: list[Path]) -> list[dict[str, Any]]:
         rep = _report(cfg, st)
         sheet = _load(_out(cfg, st["clip"]) / "preview.json")["candidates"][st["selected"]]["sheet"]
         rep["files"].append(sheet)
-        rep["next_action"] = f"先看本机截的联系表 {sheet}，和评审过的动作一致再往下。" + rep["next_action"]
+        rep["next_action"] = f"先看本机截的联系表 {sheet}，和选定时的动作一致、没有明显的坏再往下。" + rep["next_action"]
         res.append(rep)
     return res
 
@@ -561,6 +600,8 @@ def advance(cfg: Config, clips: list[str]) -> list[dict[str, Any]]:
             if _sha(st["spec_path"]) != st["spec_sha"]:
                 start(cfg, [Path(st["spec_path"])], seed=int(st["seed"]) + 1, verbose=False)
                 st = _load_auto(cfg, clip)
+        elif st["state"] == "needs_check":
+            st = _advance_check(cfg, st)
         elif st["state"] == "needs_edit":
             _advance_edit(cfg, st)
         elif st["state"] == "needs_review" and st.get("rework"):

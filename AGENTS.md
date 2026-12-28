@@ -23,6 +23,7 @@
 | 整理 rubric（草稿） | `animgen-curator` |
 
 子代理定义在 `agents/`：作者 `animgen-program-author`、`animgen-vfx-author`，评审 `animgen-rework-judge`、`animgen-vfx-judge`（每轮两个，互相独立，作者不评自己的）。
+动作程序默认不评审，看图核对一遍就选定；`animgen-rework-judge` 只在 `motion_review = true` 或用 Kimodo 时派。
 `animgen-rework-planner`（写 Kimodo 的 spec）和 `animgen-critic`（手动流程）平常用不到。
 
 没有 Studio 的机器（云端）先跑 `bash scripts/setup_offline.sh`，能做到特效草稿；特效打分和发布回到 Mac。

@@ -474,7 +474,11 @@ def write_rewrite_task(cfg: Config, st: dict[str, Any]) -> Path:
 
 # ------------------------------------------------------------------ 成绩单和确认轮
 def _first_and_final(st: dict[str, Any]) -> tuple[tuple[int, str, float] | None, tuple[int, str, float] | None]:
-    """(第一版第一轮的最好候选, 全程最好 / 选定的候选)，各是 (第几版, id, 分数)。"""
+    """(第一版第一轮的最好候选, 全程最好 / 选定的候选)，各是 (第几版, id, 分数)。
+    只做播放核对的动作没有评审分：两个都是选定的那版，分数是 None。"""
+    if st.get("check"):
+        x = (st["attempt"], st["selected"], None) if st.get("selected") else None
+        return x, x
     r1 = next((h for h in st["history"] if h.get("event") == "round" and h["attempt"] == 0 and h["round"] == 1), None)
     first = (0, r1["best"][0], r1["best"][1]) if r1 else None
     b = st.get("best")
@@ -508,7 +512,7 @@ def report(cfg: Config, clips: list[str], min_score: float) -> dict[str, Any]:
         st = json.loads(p.read_text(encoding="utf-8"))
         first, final = _first_and_final(st)
         row = {"clip": clip, "category": st.get("category"), "state": st["state"], "first": first and first[2], "final": final and final[2],
-               "passed": st["state"] in ("needs_vfx", "done"), "rewrites": st["attempt"],
+               "passed": st["state"] in ("needs_vfx", "done") and not st.get("check"), "rewrites": st["attempt"],
                "fix_rounds": sum(1 for h in st["history"] if h.get("event") == "round" and h["round"] > 1),
                "how": ("首轮" if final and first and final[:2] == first[:2] else "自动修" if final and "_w" in final[1] else "改程序" if final and "_e" in final[1].rsplit("_c", 1)[-1] else "改写") if final else None}
         cdir = cfg.resolve("out_dir") / clip / "rounds" / "confirm"

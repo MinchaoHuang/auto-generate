@@ -9,14 +9,14 @@
 ## 用法
 
 在仓库里打开 agent，说“做一个……的动作”。它按 [`animgen-auto`](.agents/skills/animgen-auto/SKILL.md) skill 走完：
-写动作程序 → 编译和硬指标 → 截帧（Studio，没有就离线渲染）→ 两位独立评审（平均 0.7 过线，没过自动返工）→ 写特效并同样评审 → 导出。中间不需要人挑选。
+写动作程序 → 编译和硬指标 → 截帧（Studio，没有就离线渲染）→ 看图核对、选一版（不打分）→ 写特效 → 两位独立评审（平均 0.7 过线，没过返工）→ 导出。中间不需要人挑选。
 
 ```bash
 pip install -e .                          # 或者每条命令前加 PYTHONPATH=src，用 python3 -m animgen
 animgen check                             # Blender、Studio 连接，截帧用哪种方式
 animgen program check library/specs/n1_ground_punch.json   # 离线自查动作程序，不需要 Studio
 animgen auto start library/specs/<clip>.json             # 开始；之后按 next_action 做
-animgen auto next <clip>                  # 评审或改稿写好后推进
+animgen auto next <clip>                  # 核对、评审或改稿写好后推进
 animgen auto status                       # 各动作的状态和下一步
 animgen auto resume <clip>.json           # 在 Mac 上接着做云端选定的动作
 animgen revise open <来源> "<要改什么>"    # 局部改稿：只动该动的部位和帧，再用 revise check 核对别处没变
@@ -25,7 +25,7 @@ animgen dynamic motion <候选.json> --out out/replay      # 逐帧回放，标�
 
 全部命令见 [`src/animgen/cli.py`](src/animgen/cli.py) 开头。成品在 `out/<clip>/export/`。
 
-**没有 Studio 也能做动作**（云端、Linux）：先跑 `bash scripts/setup_offline.sh`，之后写动作、评审、返工都离线完成，特效也能离线边看边写（形状和时机与 Studio 一致，粒子和材质近似）。特效打分、脚滑实测和发布仍要 Studio。
+**没有 Studio 也能做动作**（云端、Linux）：先跑 `bash scripts/setup_offline.sh`，之后写动作、看图核对都离线完成，特效也能离线边看边写（形状和时机与 Studio 一致，粒子和材质近似）。特效打分、脚滑实测和发布仍要 Studio。
 
 **特效打分和发布的前提**：Roblox Studio 开着一个**未发布的空 place**，并在 Assistant 设置里打开 “Enable Studio as MCP server”；
 装了 Blender（`brew install --cask blender`）。改用 Kimodo 生成时才需要带 NVIDIA 显卡的 PC，见 [SETUP.md](SETUP.md)。

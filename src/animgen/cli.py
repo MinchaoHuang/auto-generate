@@ -1,7 +1,7 @@
 """命令行入口。这些命令是给 agent（Claude Code / Codex / Antigravity）调用的工具，本身不调用任何大模型。
 
-  animgen auto start <spec.json>... [--seed N] 全自动主入口：编译动作程序（或取 Kimodo 候选）→ 硬指标 → 截帧 → 等评审
-  animgen auto next <clip>...                评审或改稿写好后推进：排序 → 返工或选定 → 特效 → 特效评审 → done
+  animgen auto start <spec.json>... [--seed N] 全自动主入口：编译动作程序（或取 Kimodo 候选）→ 硬指标 → 截帧 → 等播放核对
+  animgen auto next <clip>...                核对、评审或改稿写好后推进：选定动作 → 特效 → 特效评审 → done
   animgen exam brief|control|final|report <考题.json> --sha <hash>  新动作考试（完整流程对裸模型）
   animgen auto resume <clip>.json...         接着做云端选定的动作（library/selected/ 里的文件），本机要有 Studio
   animgen auto confirm|report [<clip>...]     自动返工模式：全部结束后出确认评审任务 / 成绩单
