@@ -315,8 +315,9 @@ local DEFAULTS = {
 		Anchored = false, CanCollide = true, CastShadow = true, Shape = Enum.PartType.Block, Reflectance = 0 },
 	Attachment = { CFrame = CFrame.identity },
 	Beam = { Width0 = 1, Width1 = 1, CurveSize0 = 0, CurveSize1 = 0, Segments = 10, FaceCamera = false, LightInfluence = 0, LightEmission = 0, Brightness = 1,
-		ZOffset = 0, Enabled = true, Color = ColorSequence.new(Color3.new(1, 1, 1)), Transparency = NumberSequence.new(0.5) },
-	Trail = { Lifetime = 2, LightEmission = 0, LightInfluence = 0, Brightness = 1, FaceCamera = false, MinLength = 0.1, Enabled = true,
+		ZOffset = 0, Enabled = true, Color = ColorSequence.new(Color3.new(1, 1, 1)), Transparency = NumberSequence.new(0.5),
+		Texture = "", TextureLength = 1, TextureMode = Enum.TextureMode.Stretch, TextureSpeed = 1 },
+	Trail = { Texture = "", TextureLength = 1, TextureMode = Enum.TextureMode.Stretch, Lifetime = 2, LightEmission = 0, LightInfluence = 0, Brightness = 1, FaceCamera = false, MinLength = 0.1, Enabled = true,
 		WidthScale = NumberSequence.new(1), Color = ColorSequence.new(Color3.new(1, 1, 1)), Transparency = NumberSequence.new(0.5) },
 	ParticleEmitter = { Rate = 20, Enabled = true, TimeScale = 1, Texture = "rbxasset://textures/particles/sparkles_main.dds", Color = ColorSequence.new(Color3.new(1, 1, 1)),
 		LightEmission = 0, LightInfluence = 0, Brightness = 1, Size = NumberSequence.new(1), Transparency = NumberSequence.new(0), Squash = NumberSequence.new(0),
@@ -331,8 +332,8 @@ local DEFAULTS = {
 }
 -- 能写但离线用不上的属性。不在这里和 DEFAULTS 里的名字一写就报错，免得拼错的属性到了 Studio 才出错
 local ALSO = { any = "Name Parent Archivable", BasePart = "Position Orientation Rotation CanQuery CanTouch Massless Locked TopSurface BottomSurface LeftSurface RightSurface FrontSurface BackSurface MaterialVariant",
-	Attachment = "Position Orientation WorldPosition WorldCFrame Visible", Beam = "Attachment0 Attachment1 Texture TextureLength TextureMode TextureSpeed",
-	Trail = "Attachment0 Attachment1 Texture TextureLength TextureMode MaxLength", SpecialMesh = "Offset VertexColor MeshId TextureId",
+	Attachment = "Position Orientation WorldPosition WorldCFrame Visible", Beam = "Attachment0 Attachment1",
+	Trail = "Attachment0 Attachment1 MaxLength", SpecialMesh = "Offset VertexColor MeshId TextureId",
 	ParticleEmitter = "VelocityInheritance WindAffectsDrag ShapePartial FlipbookLayout FlipbookMode FlipbookFramerate FlipbookStartRandom",
 	Camera = "Focus", Workspace = "CurrentCamera" }
 for k, v in ALSO do
@@ -658,9 +659,22 @@ local function shapeOf(x)
 	return s, size
 end
 
+-- 贴图文件名（不带目录和扩展名），画图那边按它找替身；没有贴图是空串
+local function texName(x) return x.Texture:match("([%w_]+)%.%w+$") or x.Texture end
+-- 光带、拖尾的贴图：{名字, 沿长度重复几遍, 起点挪多少}。Stretch：整条重复 TextureLength 遍；Wrap、Static：每 TextureLength stud 一遍
+local function texAlong(x, length: number, speed: number)
+	if x.Texture == "" then return nil end
+	local n = if x.TextureMode == Enum.TextureMode.Stretch then x.TextureLength else length / max(x.TextureLength, 1e-4)
+	return { name = texName(x), rep = n, shift = -(speed * Shim.now) % 1 }
+end
+local function trailLength(path): number
+	local n = 0
+	for i = 2, #path do n += ((path[i][2] + path[i][3]) / 2 - (path[i - 1][2] + path[i - 1][3]) / 2).Magnitude end
+	return n
+end
 function Shim.snapshot(character)
 	local eye = workspace.CurrentCamera.CFrame.Position
-	local s = { parts = {}, beams = {}, strips = {}, lights = {}, particles = {} }
+	local s = { parts = {}, beams = {}, beam_tex = {}, beam_ramp = {}, strips = {}, lights = {}, particles = {} }
 	for _, x in workspace:GetDescendants() do
 		local c = raw[x].class
 		if PARTS[c] and x.Transparency < 0.995 and x.Parent ~= character then
@@ -676,7 +690,26 @@ function Shim.snapshot(character)
 				y0 = (eye - w0.Position):Cross(d).Unit
 				y1 = (eye - w1.Position):Cross(d).Unit
 			end
-			table.insert(s.beams, push({}, w0.Position, w0.Position + w0.RightVector * x.CurveSize0, w1.Position - w1.RightVector * x.CurveSize1, w1.Position,
+			local p0, p1, p2, p3 = w0.Position, w0.Position + w0.RightVector * x.CurveSize0, w1.Position - w1.RightVector * x.CurveSize1, w1.Position
+			local id = tostring(#s.beams)
+			if x.Texture ~= "" then
+				local length, last = 0, p0
+				for i = 1, 10 do
+					local u = i / 10
+					local p = p0 * (1 - u) ^ 3 + p1 * (3 * u * (1 - u) ^ 2) + p2 * (3 * u * u * (1 - u)) + p3 * u ^ 3
+					length, last = length + (p - last).Magnitude, p
+				end
+				s.beam_tex[id] = texAlong(x, length, x.TextureSpeed)
+			end
+			if #ca > 2 or #ta > 2 then -- 中间还有关键点：每段的端点各取一次（Roblox 也只在这些点上变色）
+				local ramp = {}
+				for i = 0, max(1, x.Segments) do
+					local u = i / max(1, x.Segments)
+					table.insert(ramp, push({}, at(x.Color, u), 1 - at(x.Transparency, u)))
+				end
+				s.beam_ramp[id] = ramp
+			end
+			table.insert(s.beams, push({}, p0, p1, p2, p3,
 				y0, y1, x.Width0, x.Width1, ca[1].Value, cb[#cb].Value, 1 - ta[1].Value, 1 - tb[#tb].Value, x.LightEmission, x.Brightness, x.ZOffset, x.Segments))
 		elseif c == "Trail" and raw[x].path and #raw[x].path > 1 then
 			local pts, path = {}, raw[x].path
@@ -691,7 +724,7 @@ function Shim.snapshot(character)
 				half *= at(x.WidthScale, u)
 				table.insert(pts, push({}, mid + half, mid - half, at(x.Color, u), 1 - at(x.Transparency, u)))
 			end
-			table.insert(s.strips, { points = pts, emission = x.LightEmission, bright = x.Brightness })
+			table.insert(s.strips, { points = pts, emission = x.LightEmission, bright = x.Brightness, tex = texAlong(x, trailLength(path), 0) })
 		elseif (c == "PointLight" or c == "SpotLight") and x.Enabled and x.Brightness > 0.001 then
 			table.insert(s.lights, push({}, worldOf(x.Parent).Position, x.Color, x.Range, x.Brightness))
 		elseif c == "ParticleEmitter" and raw[x].live and #raw[x].live > 0 then
@@ -701,7 +734,7 @@ function Shim.snapshot(character)
 				table.insert(list, push({}, if p.locked then host * p.locked else p.pos, p.vel, at(x.Size, u, p.env), at(x.Squash, u), p.rot, at(x.Color, u),
 					1 - math.clamp(at(x.Transparency, u, p.env), 0, 1), p.id))
 			end
-			table.insert(s.particles, { list = list, texture = x.Texture:match("([%w_]+)%.%w+$") or x.Texture, emission = x.LightEmission, bright = x.Brightness,
+			table.insert(s.particles, { list = list, texture = texName(x), emission = x.LightEmission, bright = x.Brightness,
 				z = x.ZOffset, orient = x.Orientation.Name })
 		end
 	end
