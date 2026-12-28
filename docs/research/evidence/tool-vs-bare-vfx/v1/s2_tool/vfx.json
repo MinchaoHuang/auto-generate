@@ -1,0 +1,151 @@
+{
+ "candidate": "n2_flying_side_kick_r0_c1",
+ "element": "water",
+ "note": "出脚前什么都没有；27 帧左脚蹬出，脚上亮起一颗蓝星，后面拖出彗星尾巴，33–38 帧最长；脚往下落时光尾收掉，星点留在空中，落地摆架势时一颗颗闪着飘落、熄灭",
+ "view": {
+  "zoom": 1.5,
+  "shift": [
+   0,
+   0.5,
+   4
+  ]
+ },
+ "layers": [
+  {
+   "id": "彗星尾巴",
+   "kind": "comet_tail",
+   "at": "LeftFoot",
+   "frames": [
+    27,
+    92
+   ],
+   "emit": 0.4,
+   "life": 0.52,
+   "stream": [
+    6.5,
+    9.5,
+    -30
+   ],
+   "lead": [
+    0,
+    0.1,
+    0.3
+   ],
+   "width": [
+    [
+     27,
+     0.9
+    ],
+    [
+     31,
+     2.1,
+     "out"
+    ],
+    [
+     39,
+     1.9
+    ]
+   ],
+   "linger": [
+    1.0,
+    2.05
+   ],
+   "color": "main",
+   "color2": "main",
+   "core": "accent",
+   "glow": 0.3,
+   "stars": 38,
+   "drag": 2.4,
+   "head_star": 1.3,
+   "straight": 0.75,
+   "sink": 1.7,
+   "drift": 0.6,
+   "spread": 1.15,
+   "star_size": [
+    0.45,
+    1.15
+   ],
+   "push": [
+    0.12,
+    0.85
+   ],
+   "strands": 5,
+   "fan": 1.0
+  },
+  {
+   "id": "脚上的蓝光",
+   "kind": "light",
+   "at": "LeftFoot",
+   "frames": [
+    27,
+    43
+   ],
+   "color": "main",
+   "range": 8,
+   "power": [
+    [
+     27,
+     0
+    ],
+    [
+     32,
+     2,
+     "out"
+    ],
+    [
+     38,
+     1.6
+    ],
+    [
+     43,
+     0
+    ]
+   ]
+  },
+  {
+   "id": "落地尘",
+   "kind": "particles",
+   "frames": [
+    43,
+    62
+   ],
+   "pos": [
+    0,
+    0.4,
+    5.6
+   ],
+   "texture": "smoke",
+   "burst": 12,
+   "outward": 1,
+   "area_size": [
+    2,
+    0.2,
+    2.6
+   ],
+   "size": [
+    0.5,
+    1.3
+   ],
+   "life": [
+    0.35,
+    0.6
+   ],
+   "speed": [
+    2,
+    4
+   ],
+   "drag": 3,
+   "opacity": 0.35,
+   "color": [
+    205,
+    215,
+    230
+   ]
+  }
+ ],
+ "procedural": [
+  {
+   "layer": "foot_plant"
+  }
+ ]
+}
