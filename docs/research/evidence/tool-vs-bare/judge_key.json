@@ -1,0 +1,64 @@
+{
+ "a_s1": {
+  "A": "bare0",
+  "B": "first",
+  "C": "bare1"
+ },
+ "b_s1": {
+  "A": "first",
+  "B": "bare0",
+  "C": "bare1"
+ },
+ "a_s2": {
+  "A": "bare0",
+  "B": "bare1",
+  "C": "first"
+ },
+ "b_s2": {
+  "A": "first",
+  "B": "bare0",
+  "C": "bare1"
+ },
+ "a_s3": {
+  "A": "bare1",
+  "B": "first",
+  "C": "bare0"
+ },
+ "b_s3": {
+  "A": "first",
+  "B": "bare1",
+  "C": "bare0"
+ },
+ "a_s4": {
+  "A": "first",
+  "B": "bare0",
+  "C": "bare1"
+ },
+ "b_s4": {
+  "A": "bare0",
+  "B": "bare1",
+  "C": "first"
+ },
+ "a_s5": {
+  "A": "bare0",
+  "B": "bare1",
+  "C": "final",
+  "D": "first"
+ },
+ "b_s5": {
+  "A": "first",
+  "B": "bare0",
+  "C": "final",
+  "D": "bare1"
+ },
+ "a_s6": {
+  "A": "bare1",
+  "B": "first",
+  "C": "bare0"
+ },
+ "b_s6": {
+  "A": "first",
+  "B": "bare1",
+  "C": "bare0"
+ }
+}
