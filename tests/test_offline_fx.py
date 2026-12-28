@@ -1,5 +1,6 @@
 """离线特效预览：真的特效模板在 luau 命令行里跑，画出来的东西在该在的位置。没装 luau 的机器跳过要运行的部分。"""
 
+import importlib.util
 import json
 import subprocess
 import tempfile
@@ -23,6 +24,13 @@ LIB = REPO_ROOT / "library"
 RANDOM = {1: "0.948434420619 0.061285879734 0.877015954806 0.698493278605 -0.134617153 0.5320317 -0.1018714 -0.8405739 -0.2351143 0.8743027 -0.4246363 0.6759436 -0.0005649 0.7369531 0.667764555825",
           5: "0.834072405847 0.167259996528 0.822923465915 0.222733201161 -0.015424596 -0.6152986 0.1639090 0.7710651 0.3692220 -0.2523659 0.8944197 0.2171362 0.9752924 -0.0406992 0.459378066322",
           24: "0.285677644963 0.029489792421 0.660603592913 0.518905211156 -0.317821512 -0.4328202 -0.3253179 -0.8407348 0.4295975 -0.8514581 -0.3007738 -0.3247827 -0.9451770 -0.0340099 0.610636478553"}
+
+
+def fx_render():
+    spec = importlib.util.spec_from_file_location("fx_render", REPO_ROOT / "scripts" / "fx_render.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
 
 
 def works(fn, *a):
@@ -163,6 +171,59 @@ class DrawTest(unittest.TestCase):
         self.assertEqual(len(red[0]), 0)
         self.assertGreater(len(red[1]), 500)
         self.assertLess(red[1][:, 1].mean(), 600)  # 角色右边 = 右前方机位看过去的画面左边
+
+
+class TextureTest(unittest.TestCase):
+    """带贴图的光带、拖尾：以前贴图被忽略，软烟画成实心方块。"""
+
+    def draw(self, **more):
+        fx = fx_render()
+        scene = {"frame": 0, "view": "v", "parts": [], "beams": [], "strips": [], "lights": [], "particles": [], **more}
+        job = {"views": {"v": {"eye": [0, 3, -10], "look": [0, 3, 0]}}, "fov_deg": 40, "size": [150, 100], "ground": 0, "body": {"sizes": {}, "shapes": {}}, "poses": {"0": {}}}
+        empty = {**scene, "beams": [], "strips": []}
+        a, b = (fx.render(job, s, fx.textures()).astype(int) for s in (scene, empty))
+        return abs(a - b).max(-1)
+
+    # 一张 4×4 的方片，正对镜头，画面里约占 55×55 像素
+    BEAM = [-2, 3, 0, -2, 3, 0, 2, 3, 0, 2, 3, 0, 0, 1, 0, 0, 1, 0, 4, 4, 1, 0, 0, 1, 0, 0, 1, 1, 0, 1, 0, 1]
+    SMOKE = {"name": "smoke_main", "rep": 1, "shift": 0}
+
+    def test_smoke_beam_is_round_not_square(self):
+        for name, got, solid in (
+                ("beam", {"beams": [self.BEAM], "beam_tex": {"0": self.SMOKE}}, {"beams": [self.BEAM]}),
+                ("trail", *({"strips": [{"points": [[x, 5, 0, x, 1, 0, 1, 0, 0, 1] for x in (-2, 0, 2)], "emission": 0, "bright": 1, **t}]} for t in ({"tex": self.SMOKE}, {})))):
+            with self.subTest(name):
+                smoke, square = self.draw(**got), self.draw(**solid)
+                self.assertGreater(square[27, 52], 40)  # 没贴图的带子还是实心的，角上也有颜色
+                self.assertLess(smoke[27, 52], 6)
+                self.assertGreater(smoke[50, 75], 30)
+
+    def test_colours_between_the_ends_are_drawn(self):
+        b = [*self.BEAM[:26], 0, 0, *self.BEAM[28:31], 2]  # 两头全透明，中间不透明
+        self.assertEqual(self.draw(beams=[b]).max(), 0)
+        self.assertGreater(self.draw(beams=[b], beam_ramp={"0": [[1, 0, 0, 0], [1, 0, 0, 1], [1, 0, 0, 0]]})[50, 75], 40)
+
+    @unittest.skipUnless(LUAU, "没有 luau 命令行：bash scripts/setup_offline.sh")
+    def test_snapshot_carries_texture_and_ramp(self):
+        shim = (REPO_ROOT / "studio/offline/RobloxShim.luau").read_text(encoding="utf-8")
+        code = f"local Shim = (function()\n{shim}\nend)()\n" + """Shim.now = 0.25
+            local p = Instance.new("Part") p.Parent = workspace
+            local function at(x) local a = Instance.new("Attachment") a.Position = Vector3.new(x, 0, 0) a.Parent = p return a end
+            local function beam(props) local b = Instance.new("Beam") b.Attachment0, b.Attachment1 = at(0), at(6) for k, v in props do b[k] = v end b.Parent = p end
+            local smoke = "rbxasset://textures/particles/smoke_main.dds"
+            beam({})
+            beam({ Texture = smoke, TextureLength = 2 })
+            beam({ Texture = smoke, TextureLength = 2, TextureMode = Enum.TextureMode.Wrap, TextureSpeed = 0, Segments = 2,
+                Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 0), NumberSequenceKeypoint.new(1, 1) }) })
+            print(Shim.json(Shim.snapshot(nil)))"""
+        with tempfile.TemporaryDirectory() as t:
+            f = Path(t) / "b.luau"
+            f.write_text(code, encoding="utf-8")
+            p = subprocess.run([offline_fx.find_luau(), str(f)], capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(p.returncode, 0, p.stderr)
+        s = json.loads(p.stdout)
+        self.assertEqual(s["beam_tex"], {"1": {"name": "smoke_main", "rep": 2, "shift": 0.75}, "2": {"name": "smoke_main", "rep": 3, "shift": 0}})
+        self.assertEqual([x[3] for x in s["beam_ramp"]["2"]], [0, 1, 0])
 
 
 @unittest.skipUnless(LUAU, "没有 luau 命令行：bash scripts/setup_offline.sh")

@@ -73,6 +73,7 @@ Luau 自带的 `math`（含 `math.noise`）、`table`、`Random`、`Vector3`、`
 - 挂在快动部位上连续往外发东西时，两次 draw 之间部位已经走了一大段。记住上一次的位置和时刻，按每个东西该脱手的时刻补出位置，不然会挤成锯齿。
 - `Shape = Enum.PartType.Ball` 压不扁，要椭球就加一个 `SpecialMesh`，`MeshType = Enum.MeshType.Sphere`。圆柱的轴是 X。
 - 半透明的部件叠在一起，重叠处会更深，看得见里面的边。Neon 会发光，深色几乎变黑；Glass、ForceField 半透明时更好看。
+- `Beam` 贴图的 `TextureSpeed` 默认是 1，图案会沿带子滑；当一张不动的软烟图用时写 0。
 - `Beam`、`Trail` 要两个 `Attachment`。粒子用 `Emit(n)` 一次放完，或设 `Rate`，层结束时没飘完的会一起消失，`frames` 要留够。
-- 离线预览里 `Beam` 的颜色和透明度只画两头的值，Highlight 不画，Glass、Ice 的质感是近似的。
+- 离线预览里 `Beam`、`Trail` 会画贴图，但贴图是替身，软烟的外形和位置可信，细纹理不可信；Highlight 不画，Glass、Ice 的质感是近似的。
 - 离线预览说“没有 X”，是假的 Roblox 没实现它，不是你写错了：换个写法，或在回报里说明。

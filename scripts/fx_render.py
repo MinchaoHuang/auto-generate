@@ -361,18 +361,26 @@ def render(job, s, tex):
 
     if s["beams"]:
         q = np.array(s["beams"], F)
-        q = q[(q[:, 26:28].max(1) > 0.003) & (q[:, 18:20].max(1) > 1e-4)]
-        for seg in np.unique(q[:, 31]):
-            b = q[q[:, 31] == seg]
+        ramps, skins = s.get("beam_ramp") or {}, s.get("beam_tex") or {}
+        look = [json.dumps([skins.get(str(i)), str(i) in ramps]) for i in range(len(q))]  # 贴图一样的一起画
+        seen = np.array([str(i) in ramps for i in range(len(q))]) | (q[:, 26:28].max(1) > 0.003)
+        groups = {}
+        for i in np.flatnonzero(seen & (q[:, 18:20].max(1) > 1e-4)):
+            groups.setdefault((q[i, 31], look[i]), []).append(i)
+        for (seg, key), rows in groups.items():
+            b, (skin, ramped) = q[rows], json.loads(key)
             u = np.linspace(0, 1, max(1, int(seg)) + 1, dtype=F)[None, :, None]
             p0, p1, p2, p3 = (b[:, None, i:i + 3] for i in (0, 3, 6, 9))
             mid = p0 * (1 - u) ** 3 + 3 * p1 * u * (1 - u) ** 2 + 3 * p2 * u * u * (1 - u) + p3 * u ** 3
             side = unit(b[:, None, 12:15] * (1 - u) + b[:, None, 15:18] * u) * (b[:, None, 18:19] * (1 - u) + b[:, None, 19:20] * u) / 2
             rgba = np.concatenate([b[:, None, 20:23] * (1 - u) + b[:, None, 23:26] * u, b[:, None, 26:27] * (1 - u) + b[:, None, 27:28] * u], -1)
+            if ramped:
+                rgba = np.array([ramps[str(i)] for i in rows], F)
             t, attr = band(mid + side, mid - side, rgba)
             own = np.repeat(np.arange(len(b)), int(max(1, seg)) * 2)
             k, pix, w, z = raster(cam, t)
             at = (attr[k] * w[..., None]).sum(1)
+            at = skinned(at, k, w, u.ravel(), len(b), skin, tex)
             zo = b[own, 30][k]
             dist = np.linalg.norm((b[:, 0:3] + b[:, 9:12]) / 2 - cam.eye, axis=1)[own][k]
             rgb = at[:, :3] * b[own, 29][k][:, None]
@@ -381,7 +389,7 @@ def render(job, s, tex):
         p = np.array(st["points"], F)[None]
         t, attr = band(p[..., :3], p[..., 3:6], p[..., 6:10])
         k, pix, w, z = raster(cam, t)
-        at = (attr[k] * w[..., None]).sum(1)
+        at = skinned((attr[k] * w[..., None]).sum(1), k, w, along(p[0]), 1, st.get("tex"), tex)
         add(pix, z, z, at[:, :3] * st["bright"], at[:, 3], st["emission"])
     for e in s["particles"]:
         q = np.array(e["list"], F)
@@ -450,6 +458,25 @@ def band(a, b, attr):
     i = [a[:, :-1], a[:, 1:], b[:, 1:], a[:, :-1], b[:, 1:], b[:, :-1]]
     j = [attr[:, :-1], attr[:, 1:], attr[:, 1:], attr[:, :-1], attr[:, 1:], attr[:, :-1]]
     return np.stack(i, 2).reshape(-1, 3, 3), np.stack(j, 2).reshape(-1, 3, attr.shape[-1])
+
+
+def along(p):
+    """拖尾的每个点在整条长度上走到几成。"""
+    mid = (p[:, :3] + p[:, 3:6]) / 2
+    d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(mid, axis=0), axis=1))]
+    return (d / max(d[-1], 1e-6)).astype(F)
+
+
+def skinned(at, k, w, u, n, skin, tex):
+    """光带、拖尾上每个像素的颜色和不透明度乘上贴图。k、w 是 raster 给的三角形和重心坐标，u 是各点在长度上的几成，n 是几条带子。"""
+    img = tex.get(skin["name"]) if skin else None
+    if img is None:  # 没有贴图就是一条实心带子
+        return at
+    ends = np.stack([u[:-1], u[1:], u[1:], u[:-1], u[1:], u[:-1]], -1).reshape(-1, 3)  # 顶点次序和 band 一样
+    x = (np.tile(ends, (n, 1))[k] * w).sum(1) * skin["rep"] + skin["shift"]
+    y = (np.array([[0, 0, 1], [0, 1, 1]], F)[k % 2] * w).sum(1)
+    g = img[np.clip((y * 128).astype(int), 0, 127), (np.floor(x * 128).astype(int)) % 128]
+    return np.concatenate([at[:, :3] * g[:, :1], at[:, 3:4] * g[:, 1:]], -1)
 
 
 def finish(col, glow):
