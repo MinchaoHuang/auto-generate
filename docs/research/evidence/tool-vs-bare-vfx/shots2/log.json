@@ -1,0 +1,596 @@
+{
+ "s1_bare": {
+  "fired": {
+   "neutral/Masculine": [
+    {
+     "marker": "fx",
+     "time": 0.06666667014360428,
+     "clock": 30992.526062041667
+    }
+   ]
+  },
+  "shots": {
+   "neutral/Masculine": [
+    "neutral_Masculine_000.png",
+    "neutral_Masculine_006.png",
+    "neutral_Masculine_013.png",
+    "neutral_Masculine_019.png",
+    "neutral_Masculine_025.png",
+    "neutral_Masculine_031.png",
+    "neutral_Masculine_038.png",
+    "neutral_Masculine_044.png",
+    "neutral_Masculine_050.png",
+    "neutral_Masculine_056.png",
+    "neutral_Masculine_063.png",
+    "neutral_Masculine_069.png",
+    "neutral_Masculine_075.png",
+    "neutral_Masculine_081.png",
+    "neutral_Masculine_088.png",
+    "neutral_Masculine_094.png"
+   ],
+   "neutral/Masculine/game": [
+    "neutral_Masculine_game_000.png",
+    "neutral_Masculine_game_006.png",
+    "neutral_Masculine_game_013.png",
+    "neutral_Masculine_game_019.png",
+    "neutral_Masculine_game_025.png",
+    "neutral_Masculine_game_031.png",
+    "neutral_Masculine_game_038.png",
+    "neutral_Masculine_game_044.png",
+    "neutral_Masculine_game_050.png",
+    "neutral_Masculine_game_056.png",
+    "neutral_Masculine_game_063.png",
+    "neutral_Masculine_game_069.png",
+    "neutral_Masculine_game_075.png",
+    "neutral_Masculine_game_081.png",
+    "neutral_Masculine_game_088.png",
+    "neutral_Masculine_game_094.png"
+   ]
+  }
+ },
+ "s1_tool": {
+  "fired": {
+   "earth/Masculine": [
+    {
+     "marker": "fx_9",
+     "time": 0.3333333432674408,
+     "clock": 31041.509394499997
+    },
+    {
+     "marker": "fx_26",
+     "time": 0.8666669726371765,
+     "clock": 31049.873790541664
+    },
+    {
+     "marker": "fx_33",
+     "time": 1.100000262260437,
+     "clock": 31052.940828124993
+    },
+    {
+     "marker": "fx_34",
+     "time": 1.1333335638046265,
+     "clock": 31053.124273625
+    }
+   ]
+  },
+  "shots": {
+   "earth/Masculine": [
+    "earth_Masculine_000.png",
+    "earth_Masculine_006.png",
+    "earth_Masculine_013.png",
+    "earth_Masculine_019.png",
+    "earth_Masculine_025.png",
+    "earth_Masculine_031.png",
+    "earth_Masculine_038.png",
+    "earth_Masculine_044.png",
+    "earth_Masculine_050.png",
+    "earth_Masculine_056.png",
+    "earth_Masculine_063.png",
+    "earth_Masculine_069.png",
+    "earth_Masculine_075.png",
+    "earth_Masculine_081.png",
+    "earth_Masculine_088.png",
+    "earth_Masculine_094.png"
+   ],
+   "earth/Masculine/game": [
+    "earth_Masculine_game_000.png",
+    "earth_Masculine_game_006.png",
+    "earth_Masculine_game_013.png",
+    "earth_Masculine_game_019.png",
+    "earth_Masculine_game_025.png",
+    "earth_Masculine_game_031.png",
+    "earth_Masculine_game_038.png",
+    "earth_Masculine_game_044.png",
+    "earth_Masculine_game_050.png",
+    "earth_Masculine_game_056.png",
+    "earth_Masculine_game_063.png",
+    "earth_Masculine_game_069.png",
+    "earth_Masculine_game_075.png",
+    "earth_Masculine_game_081.png",
+    "earth_Masculine_game_088.png",
+    "earth_Masculine_game_094.png"
+   ]
+  }
+ },
+ "s2_bare": {
+  "fired": {
+   "neutral/Masculine": [
+    {
+     "marker": "fx",
+     "time": 0.06666667014360428,
+     "clock": 31085.272781833337
+    }
+   ]
+  },
+  "shots": {
+   "neutral/Masculine": [
+    "neutral_Masculine_000.png",
+    "neutral_Masculine_006.png",
+    "neutral_Masculine_012.png",
+    "neutral_Masculine_018.png",
+    "neutral_Masculine_024.png",
+    "neutral_Masculine_030.png",
+    "neutral_Masculine_036.png",
+    "neutral_Masculine_042.png",
+    "neutral_Masculine_048.png",
+    "neutral_Masculine_054.png",
+    "neutral_Masculine_060.png",
+    "neutral_Masculine_066.png",
+    "neutral_Masculine_072.png",
+    "neutral_Masculine_078.png",
+    "neutral_Masculine_084.png",
+    "neutral_Masculine_090.png"
+   ],
+   "neutral/Masculine/game": [
+    "neutral_Masculine_game_000.png",
+    "neutral_Masculine_game_006.png",
+    "neutral_Masculine_game_012.png",
+    "neutral_Masculine_game_018.png",
+    "neutral_Masculine_game_024.png",
+    "neutral_Masculine_game_030.png",
+    "neutral_Masculine_game_036.png",
+    "neutral_Masculine_game_042.png",
+    "neutral_Masculine_game_048.png",
+    "neutral_Masculine_game_054.png",
+    "neutral_Masculine_game_060.png",
+    "neutral_Masculine_game_066.png",
+    "neutral_Masculine_game_072.png",
+    "neutral_Masculine_game_078.png",
+    "neutral_Masculine_game_084.png",
+    "neutral_Masculine_game_090.png"
+   ]
+  }
+ },
+ "s2_tool": {
+  "fired": {
+   "water/Masculine": [
+    {
+     "marker": "fx_26",
+     "time": 0.8666669726371765,
+     "clock": 31139.45382533333
+    },
+    {
+     "marker": "fx_43",
+     "time": 1.466666579246521,
+     "clock": 31147.936805583333
+    }
+   ]
+  },
+  "shots": {
+   "water/Masculine": [
+    "water_Masculine_000.png",
+    "water_Masculine_006.png",
+    "water_Masculine_012.png",
+    "water_Masculine_018.png",
+    "water_Masculine_024.png",
+    "water_Masculine_030.png",
+    "water_Masculine_036.png",
+    "water_Masculine_042.png",
+    "water_Masculine_048.png",
+    "water_Masculine_054.png",
+    "water_Masculine_060.png",
+    "water_Masculine_066.png",
+    "water_Masculine_072.png",
+    "water_Masculine_078.png",
+    "water_Masculine_084.png",
+    "water_Masculine_090.png"
+   ],
+   "water/Masculine/game": [
+    "water_Masculine_game_000.png",
+    "water_Masculine_game_006.png",
+    "water_Masculine_game_012.png",
+    "water_Masculine_game_018.png",
+    "water_Masculine_game_024.png",
+    "water_Masculine_game_030.png",
+    "water_Masculine_game_036.png",
+    "water_Masculine_game_042.png",
+    "water_Masculine_game_048.png",
+    "water_Masculine_game_054.png",
+    "water_Masculine_game_060.png",
+    "water_Masculine_game_066.png",
+    "water_Masculine_game_072.png",
+    "water_Masculine_game_078.png",
+    "water_Masculine_game_084.png",
+    "water_Masculine_game_090.png"
+   ]
+  }
+ },
+ "s3_bare": {
+  "fired": {
+   "neutral/Masculine": [
+    {
+     "marker": "fx",
+     "time": 0.03333333507180214,
+     "clock": 31173.70218629166
+    }
+   ]
+  },
+  "shots": {
+   "neutral/Masculine": [
+    "neutral_Masculine_000.png",
+    "neutral_Masculine_008.png",
+    "neutral_Masculine_015.png",
+    "neutral_Masculine_023.png",
+    "neutral_Masculine_031.png",
+    "neutral_Masculine_039.png",
+    "neutral_Masculine_046.png",
+    "neutral_Masculine_054.png",
+    "neutral_Masculine_062.png",
+    "neutral_Masculine_070.png",
+    "neutral_Masculine_077.png",
+    "neutral_Masculine_085.png",
+    "neutral_Masculine_093.png",
+    "neutral_Masculine_101.png",
+    "neutral_Masculine_108.png",
+    "neutral_Masculine_116.png"
+   ],
+   "neutral/Masculine/game": [
+    "neutral_Masculine_game_000.png",
+    "neutral_Masculine_game_008.png",
+    "neutral_Masculine_game_015.png",
+    "neutral_Masculine_game_023.png",
+    "neutral_Masculine_game_031.png",
+    "neutral_Masculine_game_039.png",
+    "neutral_Masculine_game_046.png",
+    "neutral_Masculine_game_054.png",
+    "neutral_Masculine_game_062.png",
+    "neutral_Masculine_game_070.png",
+    "neutral_Masculine_game_077.png",
+    "neutral_Masculine_game_085.png",
+    "neutral_Masculine_game_093.png",
+    "neutral_Masculine_game_101.png",
+    "neutral_Masculine_game_108.png",
+    "neutral_Masculine_game_116.png"
+   ]
+  }
+ },
+ "s4_bare": {
+  "fired": {
+   "neutral/Masculine": [
+    {
+     "marker": "fx",
+     "time": 0.03333333507180214,
+     "clock": 31224.65029358334
+    }
+   ]
+  },
+  "shots": {
+   "neutral/Masculine": [
+    "neutral_Masculine_000.png",
+    "neutral_Masculine_008.png",
+    "neutral_Masculine_016.png",
+    "neutral_Masculine_024.png",
+    "neutral_Masculine_033.png",
+    "neutral_Masculine_041.png",
+    "neutral_Masculine_049.png",
+    "neutral_Masculine_057.png",
+    "neutral_Masculine_065.png",
+    "neutral_Masculine_073.png",
+    "neutral_Masculine_081.png",
+    "neutral_Masculine_089.png",
+    "neutral_Masculine_098.png",
+    "neutral_Masculine_106.png",
+    "neutral_Masculine_114.png",
+    "neutral_Masculine_122.png"
+   ],
+   "neutral/Masculine/game": [
+    "neutral_Masculine_game_000.png",
+    "neutral_Masculine_game_008.png",
+    "neutral_Masculine_game_016.png",
+    "neutral_Masculine_game_024.png",
+    "neutral_Masculine_game_033.png",
+    "neutral_Masculine_game_041.png",
+    "neutral_Masculine_game_049.png",
+    "neutral_Masculine_game_057.png",
+    "neutral_Masculine_game_065.png",
+    "neutral_Masculine_game_073.png",
+    "neutral_Masculine_game_081.png",
+    "neutral_Masculine_game_089.png",
+    "neutral_Masculine_game_098.png",
+    "neutral_Masculine_game_106.png",
+    "neutral_Masculine_game_114.png",
+    "neutral_Masculine_game_122.png"
+   ]
+  }
+ },
+ "s4_tool": {
+  "fired": {
+   "air/Masculine": [
+    {
+     "marker": "fx_2",
+     "time": 0.06666667014360428,
+     "clock": 31276.598103875003
+    },
+    {
+     "marker": "fx_3",
+     "time": 0.10000000894069672,
+     "clock": 31276.781083166657
+    },
+    {
+     "marker": "fx_9",
+     "time": 0.30000001192092896,
+     "clock": 31279.613946625002
+    }
+   ]
+  },
+  "shots": {
+   "air/Masculine": [
+    "air_Masculine_000.png",
+    "air_Masculine_008.png",
+    "air_Masculine_016.png",
+    "air_Masculine_024.png",
+    "air_Masculine_033.png",
+    "air_Masculine_041.png",
+    "air_Masculine_049.png",
+    "air_Masculine_057.png",
+    "air_Masculine_065.png",
+    "air_Masculine_073.png",
+    "air_Masculine_081.png",
+    "air_Masculine_089.png",
+    "air_Masculine_098.png",
+    "air_Masculine_106.png",
+    "air_Masculine_114.png",
+    "air_Masculine_122.png"
+   ],
+   "air/Masculine/game": [
+    "air_Masculine_game_000.png",
+    "air_Masculine_game_008.png",
+    "air_Masculine_game_016.png",
+    "air_Masculine_game_024.png",
+    "air_Masculine_game_033.png",
+    "air_Masculine_game_041.png",
+    "air_Masculine_game_049.png",
+    "air_Masculine_game_057.png",
+    "air_Masculine_game_065.png",
+    "air_Masculine_game_073.png",
+    "air_Masculine_game_081.png",
+    "air_Masculine_game_089.png",
+    "air_Masculine_game_098.png",
+    "air_Masculine_game_106.png",
+    "air_Masculine_game_114.png",
+    "air_Masculine_game_122.png"
+   ]
+  }
+ },
+ "s5_bare": {
+  "fired": {
+   "neutral/Masculine": [
+    {
+     "marker": "fx",
+     "time": 0.03333333507180214,
+     "clock": 31328.028947499988
+    }
+   ]
+  },
+  "shots": {
+   "neutral/Masculine": [
+    "neutral_Masculine_000.png",
+    "neutral_Masculine_007.png",
+    "neutral_Masculine_013.png",
+    "neutral_Masculine_020.png",
+    "neutral_Masculine_026.png",
+    "neutral_Masculine_033.png",
+    "neutral_Masculine_039.png",
+    "neutral_Masculine_046.png",
+    "neutral_Masculine_052.png",
+    "neutral_Masculine_059.png",
+    "neutral_Masculine_065.png",
+    "neutral_Masculine_072.png",
+    "neutral_Masculine_078.png",
+    "neutral_Masculine_085.png",
+    "neutral_Masculine_091.png",
+    "neutral_Masculine_098.png"
+   ],
+   "neutral/Masculine/game": [
+    "neutral_Masculine_game_000.png",
+    "neutral_Masculine_game_007.png",
+    "neutral_Masculine_game_013.png",
+    "neutral_Masculine_game_020.png",
+    "neutral_Masculine_game_026.png",
+    "neutral_Masculine_game_033.png",
+    "neutral_Masculine_game_039.png",
+    "neutral_Masculine_game_046.png",
+    "neutral_Masculine_game_052.png",
+    "neutral_Masculine_game_059.png",
+    "neutral_Masculine_game_065.png",
+    "neutral_Masculine_game_072.png",
+    "neutral_Masculine_game_078.png",
+    "neutral_Masculine_game_085.png",
+    "neutral_Masculine_game_091.png",
+    "neutral_Masculine_game_098.png"
+   ]
+  }
+ },
+ "s5_tool": {
+  "fired": {
+   "air/Masculine": [
+    {
+     "marker": "fx_15",
+     "time": 0.5333333611488342,
+     "clock": 31379.260621374997
+    },
+    {
+     "marker": "fx_16",
+     "time": 0.5333333611488342,
+     "clock": 31379.26129520833
+    },
+    {
+     "marker": "fx_24",
+     "time": 0.8000002503395081,
+     "clock": 31381.19363020832
+    },
+    {
+     "marker": "fx_28",
+     "time": 0.933333694934845,
+     "clock": 31383.078291083337
+    }
+   ]
+  },
+  "shots": {
+   "air/Masculine": [
+    "air_Masculine_000.png",
+    "air_Masculine_007.png",
+    "air_Masculine_013.png",
+    "air_Masculine_020.png",
+    "air_Masculine_026.png",
+    "air_Masculine_033.png",
+    "air_Masculine_039.png",
+    "air_Masculine_046.png",
+    "air_Masculine_052.png",
+    "air_Masculine_059.png",
+    "air_Masculine_065.png",
+    "air_Masculine_072.png",
+    "air_Masculine_078.png",
+    "air_Masculine_085.png",
+    "air_Masculine_091.png",
+    "air_Masculine_098.png"
+   ],
+   "air/Masculine/game": [
+    "air_Masculine_game_000.png",
+    "air_Masculine_game_007.png",
+    "air_Masculine_game_013.png",
+    "air_Masculine_game_020.png",
+    "air_Masculine_game_026.png",
+    "air_Masculine_game_033.png",
+    "air_Masculine_game_039.png",
+    "air_Masculine_game_046.png",
+    "air_Masculine_game_052.png",
+    "air_Masculine_game_059.png",
+    "air_Masculine_game_065.png",
+    "air_Masculine_game_072.png",
+    "air_Masculine_game_078.png",
+    "air_Masculine_game_085.png",
+    "air_Masculine_game_091.png",
+    "air_Masculine_game_098.png"
+   ]
+  }
+ },
+ "s6_bare": {
+  "fired": {
+   "neutral/Masculine": [
+    {
+     "marker": "fx",
+     "time": 0.06666667014360428,
+     "clock": 31407.02650508334
+    }
+   ]
+  },
+  "shots": {
+   "neutral/Masculine": [
+    "neutral_Masculine_000.png",
+    "neutral_Masculine_011.png",
+    "neutral_Masculine_022.png",
+    "neutral_Masculine_033.png",
+    "neutral_Masculine_044.png",
+    "neutral_Masculine_055.png",
+    "neutral_Masculine_066.png",
+    "neutral_Masculine_077.png",
+    "neutral_Masculine_087.png",
+    "neutral_Masculine_098.png",
+    "neutral_Masculine_109.png",
+    "neutral_Masculine_120.png",
+    "neutral_Masculine_131.png",
+    "neutral_Masculine_142.png",
+    "neutral_Masculine_153.png",
+    "neutral_Masculine_164.png"
+   ],
+   "neutral/Masculine/game": [
+    "neutral_Masculine_game_000.png",
+    "neutral_Masculine_game_011.png",
+    "neutral_Masculine_game_022.png",
+    "neutral_Masculine_game_033.png",
+    "neutral_Masculine_game_044.png",
+    "neutral_Masculine_game_055.png",
+    "neutral_Masculine_game_066.png",
+    "neutral_Masculine_game_077.png",
+    "neutral_Masculine_game_087.png",
+    "neutral_Masculine_game_098.png",
+    "neutral_Masculine_game_109.png",
+    "neutral_Masculine_game_120.png",
+    "neutral_Masculine_game_131.png",
+    "neutral_Masculine_game_142.png",
+    "neutral_Masculine_game_153.png",
+    "neutral_Masculine_game_164.png"
+   ]
+  }
+ },
+ "s6_tool": {
+  "fired": {
+   "fire/Masculine": [
+    {
+     "marker": "fx_24",
+     "time": 0.8000002503395081,
+     "clock": 31470.356389708322
+    },
+    {
+     "marker": "fx_103",
+     "time": 3.4666647911071777,
+     "clock": 31484.62313612498
+    },
+    {
+     "marker": "fx_108",
+     "time": 3.633331298828125,
+     "clock": 31484.707725291664
+    }
+   ]
+  },
+  "shots": {
+   "fire/Masculine": [
+    "fire_Masculine_000.png",
+    "fire_Masculine_011.png",
+    "fire_Masculine_022.png",
+    "fire_Masculine_033.png",
+    "fire_Masculine_044.png",
+    "fire_Masculine_055.png",
+    "fire_Masculine_066.png",
+    "fire_Masculine_077.png",
+    "fire_Masculine_087.png",
+    "fire_Masculine_098.png",
+    "fire_Masculine_109.png",
+    "fire_Masculine_120.png",
+    "fire_Masculine_131.png",
+    "fire_Masculine_142.png",
+    "fire_Masculine_153.png",
+    "fire_Masculine_164.png"
+   ],
+   "fire/Masculine/game": [
+    "fire_Masculine_game_000.png",
+    "fire_Masculine_game_011.png",
+    "fire_Masculine_game_022.png",
+    "fire_Masculine_game_033.png",
+    "fire_Masculine_game_044.png",
+    "fire_Masculine_game_055.png",
+    "fire_Masculine_game_066.png",
+    "fire_Masculine_game_077.png",
+    "fire_Masculine_game_087.png",
+    "fire_Masculine_game_098.png",
+    "fire_Masculine_game_109.png",
+    "fire_Masculine_game_120.png",
+    "fire_Masculine_game_131.png",
+    "fire_Masculine_game_142.png",
+    "fire_Masculine_game_153.png",
+    "fire_Masculine_game_164.png"
+   ]
+  }
+ }
+}
