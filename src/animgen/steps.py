@@ -1006,7 +1006,8 @@ def viewer(cfg: Config, clip: str, verbose: bool = True) -> dict[str, Any]:
     vfx_cid = json.loads(vfx_state.read_text(encoding="utf-8"))["candidate"] if vfx_state.exists() else None
     plan_file = out / "export" / f"{clip}.vfx.luau"
     plan_luau = plan_file.read_text(encoding="utf-8") if (vfx_cid and plan_file.exists()) else None
-    markers = json.loads((out / "vfx.json").read_text(encoding="utf-8")).get("markers", []) if plan_luau else []
+    # 标记取导出的那份：特效程序（layers）的 vfx.json 里没有 markers，照它装的话查看器里一个特效都不放（2026-12-28 实测）
+    markers = json.loads((out / "export" / f"{clip}.keyframes.json").read_text(encoding="utf-8")).get("markers", []) if plan_luau else []
 
     studio = make_studio(cfg.studio)
     cands, fade, duration = [], {"in": 0.2, "out": 0.2}, 0.0
