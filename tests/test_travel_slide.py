@@ -2,7 +2,7 @@
 
 import unittest
 
-from animgen.tools.studio import MCPStudio, _summarize_samples
+from animgen.tools.studio import MCPStudio, _summarize_samples, _travel_shift
 
 
 def sample(t, z, out=None):
@@ -16,6 +16,17 @@ class TravelSlideTest(unittest.TestCase):
     def test_fade_out_is_reported_apart(self):
         r = _summarize_samples(self.ROWS, travel=True)
         self.assertEqual((r["Left_planted_slide"], r["Left_contact_slide"], r["Left_fade_out_slide"]), (0.1, 0.1, 6.1))
+
+    def test_no_fade_samples_is_not_zero(self):
+        self.assertIsNone(_summarize_samples(self.ROWS[:2], travel=True)["Left_fade_out_slide"])
+
+    def test_target_shift_uses_the_peak_frame(self):
+        reach = {"layer": "hand_reach", "params": {"target": "enemy", "offset": [0, 0, 0], "window": {"peak": "hit"}}}
+        path, marks = [[0, 0], [-1, -2], [-3, -4]], [{"name": "hit", "frame": 1}]
+        got = _travel_shift([reach, {"layer": "foot_plant"}], path, marks)
+        self.assertEqual((got[0]["travelShift"], got[1]), ([-1, -2], {"layer": "foot_plant"}))
+        self.assertNotIn("travelShift", reach)
+        self.assertEqual(_travel_shift([reach], None, marks), [reach])
 
     def test_in_place_clips_still_count_everything(self):
         r = _summarize_samples(self.ROWS)

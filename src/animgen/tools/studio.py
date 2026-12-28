@@ -572,7 +572,7 @@ return 'ok'
         import time as _time
 
         ks_name = plan.get("_ks_name")
-        layers = plan.get("procedural", [])
+        layers = _travel_shift(plan.get("procedural", []), plan.get("_travel"), plan.get("markers", []))
         opts = {"fps": fps, "markers": plan.get("markers", []), "fadeOut": fade_out}
         code = f"""
 local HS = game:GetService('HttpService')
@@ -597,6 +597,8 @@ local layers = HS:JSONDecode([==[{_json.dumps(layers)}]==])
 local opts = HS:JSONDecode([==[{_json.dumps(opts)}]==])
 local rayParams = RaycastParams.new() rayParams.FilterDescendantsInstances = {{rig}} rayParams.FilterType = Enum.RaycastFilterType.Exclude
 local root = rig.HumanoidRootPart
+local fitted = false
+for _, L in layers do fitted = fitted or L.layer == 'root_fit' end
 -- 测试 place 里有的体型叠在同一个位置：把离得近的其他测试角色挪开（playtest 里改的，停止后复原）
 for _, m in workspace.AnimgenStage:GetChildren() do
 	local r = m ~= rig and m:FindFirstChild('HumanoidRootPart')
@@ -624,7 +626,9 @@ end
 local function targetPos(L)
 	local o = L.params and L.params.offset
 	if not o then return nil end
-	return root.CFrame:PointToWorldSpace(Vector3.new(o[1], o[2], o[3]))
+	-- 目标点按参考体型写。腿长的体型走得更远，多走的那段要补上（手臂伸出的部分不放大）
+	local s, k = L.travelShift, fitted and PL.legScale(rig) - 1 or 0
+	return root.CFrame:PointToWorldSpace(Vector3.new(o[1] + (s and s[1] * k or 0), o[2], o[3] + (s and s[2] * k or 0)))
 end
 local function run(withLayers)
 	for _, t in animator:GetPlayingAnimationTracks() do t:Stop(0) end
@@ -952,6 +956,22 @@ def marker_timing(run: dict[str, Any], fps: int, markers: list[dict[str, Any]]) 
     return out
 
 
+def _travel_shift(layers: list[dict[str, Any]], travel: list[list[float]] | None, markers: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """会位移的动作：给有目标点和时间窗的层记下窗口峰值那帧的身体水平位移 [x, z]，检查时按体型补多走的那段。"""
+    if not travel:
+        return layers
+    at = {m["name"]: m["frame"] for m in markers}
+    out = []
+    for layer in layers:
+        p = layer.get("params") or {}
+        peak = (p.get("window") or {}).get("peak")
+        f = at.get(peak, peak)
+        if p.get("offset") and p.get("target") and isinstance(f, (int, float)):
+            layer = {**layer, "travelShift": travel[max(0, min(int(f), len(travel) - 1))]}
+        out.append(layer)
+    return out
+
+
 def _summarize_samples(samples: list[dict[str, Any]], contact_h: float = 0.1, planted_h: float = 0.04,
                        travel: bool = False) -> dict[str, Any]:
     """脚底离地高度（最低、最高）、接触时脚滑（stud）、头和目标方向的平均点积、手离目标的最近距离。
@@ -984,7 +1004,7 @@ def _summarize_samples(samples: list[dict[str, Any]], contact_h: float = 0.1, pl
         out[f"{side}_contact_slide"] = round(slide, 3)
         out[f"{side}_planted_slide"] = round(planted, 3)
         if travel:
-            out[f"{side}_fade_out_slide"] = round(fading, 3)
+            out[f"{side}_fade_out_slide"] = round(fading, 3) if any(s.get("out") for s in samples) else None  # None：淡出段没采到样
     looks = [s["look"] for s in samples if "look" in s]
     if looks:
         out["look_dot_mean"] = round(sum(looks) / len(looks), 3)
