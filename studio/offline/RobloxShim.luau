@@ -329,6 +329,17 @@ local DEFAULTS = {
 	Camera = { CFrame = CFrame.identity, FieldOfView = 70, CameraType = Enum.CameraType.Custom },
 	Folder = {}, Model = {}, Workspace = {}, WedgePart = {}, Part = {},
 }
+-- 能写但离线用不上的属性。不在这里和 DEFAULTS 里的名字一写就报错，免得拼错的属性到了 Studio 才出错
+local ALSO = { any = "Name Parent Archivable", BasePart = "Position Orientation Rotation CanQuery CanTouch Massless Locked TopSurface BottomSurface LeftSurface RightSurface FrontSurface BackSurface MaterialVariant",
+	Attachment = "Position Orientation WorldPosition WorldCFrame Visible", Beam = "Attachment0 Attachment1 Texture TextureLength TextureMode TextureSpeed",
+	Trail = "Attachment0 Attachment1 Texture TextureLength TextureMode MaxLength", SpecialMesh = "Offset VertexColor MeshId TextureId",
+	ParticleEmitter = "VelocityInheritance WindAffectsDrag ShapePartial FlipbookLayout FlipbookMode FlipbookFramerate FlipbookStartRandom",
+	Camera = "Focus", Workspace = "CurrentCamera" }
+for k, v in ALSO do
+	local set = {}
+	for n in v:gmatch("%S+") do set[n] = true end
+	ALSO[k] = set
+end
 local NOT_DRAWN = { Highlight = "轮廓光", BloomEffect = "后期", ColorCorrectionEffect = "后期", SunRaysEffect = "后期", DepthOfFieldEffect = "后期", BlurEffect = "后期",
 	AudioPlayer = "声音", AudioEmitter = "声音", Wire = "声音", Sound = "声音" }
 local PARTS = { Part = true, WedgePart = true }
@@ -440,6 +451,10 @@ function Inst.__newindex(self, k, v)
 	if Shim.locked and (d.body and d.props.Parent == Shim.locked or self == Shim.locked or k == "Parent" and v and (v == Shim.locked or v:IsDescendantOf(Shim.locked))) then
 		error("画笔不能改角色，也不能往角色身上挂东西（" .. tostring(k) .. "）", 2)
 	end
+	local base = if PARTS[d.class] then "BasePart" else d.class
+	if not NOT_DRAWN[d.class] and not ALSO.any[k] and DEFAULTS[base][k] == nil and not (ALSO[base] and ALSO[base][k]) then
+		error(`{d.class} 没有属性 {tostring(k)}，或离线预览不认识它`, 2)
+	end
 	if k == "Parent" then
 		assert(not d.dead or v == nil, "已经 Destroy 的实例不能再设 Parent")
 		detach(self)
@@ -452,6 +467,8 @@ function Inst.__newindex(self, k, v)
 		d.props.CFrame = CFrame.fromOrientation(math.rad(v.X), math.rad(v.Y), math.rad(v.Z)) + self.Position
 	elseif k == "WorldPosition" then
 		d.props.CFrame = (d.props.CFrame or CFrame.identity).Rotation + worldOf(d.props.Parent):Inverse() * v
+	elseif k == "WorldCFrame" then
+		d.props.CFrame = worldOf(d.props.Parent):Inverse() * v
 	else
 		d.props[k] = v
 	end

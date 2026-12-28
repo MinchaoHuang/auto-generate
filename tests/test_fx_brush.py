@@ -49,6 +49,11 @@ class CompileTest(Case):
                 self.assertTrue(any(word in e for e in self.plan(RING, **kw)[1]))
         self.assertIn("brush.md", expand({"layers": [{"kind": "nope", "frames": [0, 5]}]}, self.lib / "vfx_recipes")[1][0])
 
+    def test_required_field(self):
+        code = RING.replace('"keys": true', '"keys": true, "required": true')
+        self.assertTrue(any("radius 要写" in e for e in self.plan(code)[1]))
+        self.ok(code, radius=2)
+
     def test_code_that_cannot_ship_is_refused(self):
         for bad, word in (("game.Players:ClearAllChildren()", "game"), ("local p = Instance.new('Part')", "env.new"), ("local x = math.random()", "L.seed"),
                           ("task.wait()", "t"), ("local x = 'rbxassetid://1'", "素材")):
@@ -101,6 +106,7 @@ class RunTest(Case):
         part = "env.new('Part', {Size = Vector3.one, CFrame = cf})"
         for body, build, word in (("local x = nil + 1", "", "第 5 行"), (part, "", "同一时刻"),
                                   ("env.character:FindFirstChild('Head').Transparency = 1", "", "不能改角色"),
+                                  ("env.new('Part', {Colour = cf})", "", "没有属性 Colour"),
                                   ("env.new('Part', {Parent = env.character})", "", "env.folder"),
                                   ("if t > last then last = t " + part + " end", "local last = -1", "60 次"), ("", "", "没画出东西")):
             with self.subTest(body):

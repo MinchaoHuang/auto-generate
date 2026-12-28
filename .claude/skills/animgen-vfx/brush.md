@@ -37,6 +37,7 @@ end
 ```
 - 开头的 JSON 里 `about` 说画什么；`fields` 是这支画笔自己的字段，都要有 `default`，在 `vfx.json` 里不写就用它。
   `keys: true` 的可以写关键帧（一个数或一组数），代码里用 `env.sample(L.字段, t)` 取；其余直接读 `L.字段`。
+  `required: true` 的在 `vfx.json` 里必须写（`default` 仍要写，用来看出类型，不能是关键帧）。
   `type: "color"` 是颜色，用 `env.color` 换成 Color3；`type: "part"` 是 R15 部件名；有 `choices` 的只能选其中一个。
 - 所有层共有的字段（`frames`、`at`、`follow`、`pos`、`rot`、`scale`、`alpha`、`color`、`color2`、`seed`、`min_quality`）不用声明。
   `pos`、`rot`、`at` 已经算进 `cf`，`scale` 和体型已经算进 `s`，`alpha` 是这一刻该有的不透明度（0–1，已含淡出）。
@@ -48,7 +49,7 @@ end
 | `env.new(类, {属性})` | 新建 Part、WedgePart、SpecialMesh、Attachment、Beam、Trail、ParticleEmitter、PointLight、SpotLight、Highlight。默认放在本层文件夹里；`Parent` 可以写自己建的别的东西。部件自动固定、不碰撞 |
 | `env.copy(部件, {属性})` | 把任何一个部件（自己建的，或角色身上的）照外形复制一份，停在此刻的位置，不带贴图和关节 |
 | `env.character` | 角色。`env.character:FindFirstChild("LeftFoot")` 拿部件，读它的 CFrame、Size。只读，不能改 |
-| `env.band(n)` | n 段的软边光带，返回 `fn(点, 宽, 不透明度)`：点是 n+1 个世界坐标，后两个是函数 `fn(i)`。自动朝镜头，颜色用这层的 `color`、`color2`、`L.core`，亮度用 `L.glow` |
+| `env.band(n, 省)` | n 段的光带。默认软边，一段要叠 9–16 条 Beam；第二个参数写 `true` 只画一条，拿来画很多根细丝。返回 `fn(点, 宽, 不透明度)`：点是 n+1 个世界坐标，后两个是函数 `fn(i)`。自动朝镜头，颜色用这层的 `color`、`color2`。想在 `vfx.json` 里调亮芯颜色和亮度，把 `core`、`glow` 声明成画笔的字段 |
 | `env.sample(关键帧, t)` | 取关键帧这一刻的值，几个数的返回列表 |
 | `env.color(颜色)` | `main`、`accent`、`core`、`deep` 或 `[r, g, b]` → Color3，跟着元素变 |
 | `env.vec(v)`、`env.dir(v)` | `[左, 上, 前]` → 按体型放大的偏移；→ 按角色朝向转好的世界方向 |
@@ -68,6 +69,8 @@ Luau 自带的 `math`（含 `math.noise`）、`table`、`Random`、`Vector3`、`
 - 部件最多 160 个、粒子最多 220 粒，和其他层加在一起算。返回的 `cost` 里自造画笔是跑一遍数出来的。优先少而清楚：部件都要在开头建好反复用，看不见时 `Transparency = 1`。
 
 ## Roblox 的脾气
+- 拼面（帘子、布、墙）直接用 `env.new("Beam")` 配 `CurveSize0/1`，别用 `env.band`。
+- 挂在快动部位上连续往外发东西时，两次 draw 之间部位已经走了一大段。记住上一次的位置和时刻，按每个东西该脱手的时刻补出位置，不然会挤成锯齿。
 - `Shape = Enum.PartType.Ball` 压不扁，要椭球就加一个 `SpecialMesh`，`MeshType = Enum.MeshType.Sphere`。圆柱的轴是 X。
 - 半透明的部件叠在一起，重叠处会更深，看得见里面的边。Neon 会发光，深色几乎变黑；Glass、ForceField 半透明时更好看。
 - `Beam`、`Trail` 要两个 `Attachment`。粒子用 `Emit(n)` 一次放完，或设 `Rate`，层结束时没飘完的会一起消失，`frames` 要留够。

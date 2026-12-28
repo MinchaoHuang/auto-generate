@@ -546,10 +546,10 @@ local function toolbox(env, L)
 		c.Parent = env.folder
 		return c
 	end
-	-- 穿过一串世界坐标点、朝着镜头的软边光带，n 段。返回 fn(点 {Vector3}（n+1 个）, 宽(i), 不透明度(i))
-	env.band = function(n: number)
+	-- 穿过一串世界坐标点、朝着镜头的光带，n 段。默认叠好几层，边缘柔；plain 只画一层，省十倍。返回 fn(点 {Vector3}（n+1 个）, 宽(i), 不透明度(i))
+	env.band = function(n: number, plain: boolean?)
 		local a = anchorPart(env, L)
-		local bands = strips(env, L, a, n)
+		local bands = if plain then { { strip(a, n, env.color(L.color), env.color(L.color2 or L.color), L.glow or 0.4, 1, 0), 1, 1 } } else strips(env, L, a, n)
 		return function(pts: { Vector3 }, width: (number) -> number, alpha: (number) -> number)
 			assert(#pts == n + 1, "env.band 要给 n+1 个点")
 			a.CFrame = CFrame.new(pts[1])

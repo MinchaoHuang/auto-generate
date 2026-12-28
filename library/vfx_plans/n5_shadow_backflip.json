@@ -1,0 +1,286 @@
+{
+  "candidate": "n5_shadow_backflip_r0_c0",
+  "element": "lightning",
+  "note": "后空翻躲开。1 起跳：脚下一点黑影；2 腾空：一串定格的人形暗影从原地一路跟到落点，散成碎片；3 落地 38：黑雾从脚下炸开贴地外滚，单手撑地停住时余雾还在，起身时散完。颜色写死成暗影的黑紫，不跟元素变。",
+  "view": {
+    "zoom": 1.15,
+    "shift": [
+      0,
+      0,
+      -1
+    ]
+  },
+  "layers": [
+    {
+      "id": "残影",
+      "kind": "shadow_afterimage",
+      "frames": [
+        13,
+        53
+      ],
+      "count": 6,
+      "span": 0.6,
+      "life": 0.68,
+      "spread": [
+        0.9,
+        0.5,
+        4.4
+      ],
+      "color": [
+        72,
+        34,
+        120
+      ],
+      "tail": [
+        20,
+        9,
+        38
+      ],
+      "solid": 1,
+      "near": 0.4
+    },
+    {
+      "id": "残影冒的烟",
+      "kind": "particles",
+      "at": "LowerTorso",
+      "frames": [
+        15,
+        38
+      ],
+      "rate": 34,
+      "size": [
+        0.9,
+        1.8
+      ],
+      "life": [
+        0.35,
+        0.7
+      ],
+      "speed": [
+        0.2,
+        1
+      ],
+      "texture": "smoke",
+      "color": [
+        48,
+        22,
+        78
+      ],
+      "color2": [
+        14,
+        6,
+        26
+      ],
+      "glow": 0,
+      "opacity": 0.55,
+      "area_size": [
+        1,
+        1,
+        1
+      ],
+      "accel": [
+        0,
+        2,
+        1
+      ]
+    },
+    {
+      "id": "起跳一小团黑烟",
+      "glow": 0,
+      "texture": "smoke",
+      "kind": "particles",
+      "frames": [
+        16,
+        20
+      ],
+      "pos": [
+        0,
+        0.6,
+        0
+      ],
+      "burst": 12,
+      "size": [
+        0.8,
+        1.6
+      ],
+      "life": [
+        0.3,
+        0.6
+      ],
+      "speed": [
+        2,
+        4
+      ],
+      "drag": 3,
+      "outward": 1,
+      "area_size": [
+        1.6,
+        0.2,
+        1.6
+      ],
+      "color": [
+        48,
+        22,
+        78
+      ],
+      "color2": [
+        14,
+        6,
+        26
+      ],
+      "opacity": 0.6
+    },
+    {
+      "id": "落地烟须",
+      "kind": "smoke_tendrils",
+      "frames": [
+        38,
+        74
+      ],
+      "pos": [
+        0,
+        0,
+        -2.6
+      ],
+      "radius": [
+        [
+          38,
+          1.2
+        ],
+        [
+          42,
+          4.4,
+          "out"
+        ],
+        [
+          74,
+          6,
+          "out"
+        ]
+      ],
+      "color": [
+        26,
+        10,
+        46
+      ],
+      "color2": [
+        12,
+        5,
+        22
+      ],
+      "core": [
+        34,
+        14,
+        58
+      ],
+      "glow": 0,
+      "width": 1.1,
+      "inner": 0.35,
+      "count": 8,
+      "bands_per": 8,
+      "twist": 38
+    },
+    {
+      "id": "落地黑雾",
+      "glow": 0,
+      "texture": "smoke",
+      "kind": "particles",
+      "frames": [
+        38,
+        46
+      ],
+      "pos": [
+        0,
+        1,
+        -2.6
+      ],
+      "burst": 80,
+      "size": [
+        1.2,
+        2.2
+      ],
+      "life": [
+        0.6,
+        1.2
+      ],
+      "speed": [
+        5,
+        10
+      ],
+      "drag": 3.5,
+      "outward": 1,
+      "area_size": [
+        5,
+        0.2,
+        5
+      ],
+      "color": [
+        34,
+        15,
+        58
+      ],
+      "color2": [
+        10,
+        4,
+        20
+      ],
+      "opacity": 0.9,
+      "accel": [
+        0,
+        0.6,
+        0
+      ]
+    },
+    {
+      "id": "停住时的余雾",
+      "glow": 0,
+      "texture": "smoke",
+      "kind": "particles",
+      "frames": [
+        42,
+        58
+      ],
+      "pos": [
+        0,
+        0.9,
+        -2.6
+      ],
+      "rate": 26,
+      "size": [
+        1,
+        1.8
+      ],
+      "life": [
+        0.5,
+        0.9
+      ],
+      "speed": [
+        1,
+        2.5
+      ],
+      "drag": 1.5,
+      "outward": 1,
+      "area_size": [
+        8,
+        0.2,
+        8
+      ],
+      "color": [
+        40,
+        18,
+        68
+      ],
+      "color2": [
+        12,
+        5,
+        22
+      ],
+      "opacity": 0.5
+    }
+  ],
+  "procedural": [
+    {
+      "layer": "foot_plant"
+    }
+  ]
+}

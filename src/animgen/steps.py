@@ -802,8 +802,8 @@ def vfx(cfg: Config, *args: Any, **kw: Any) -> dict[str, Any]:
 
 def _vfx(cfg: Config, clip: str, elements: list[str] | None = None, bodies: list[str] | None = None,
         playtest: bool = False, verbose: bool = True, ground: str = "flat", draft: bool = False,
-        shots: list[int] | None = None) -> dict[str, Any]:
-    """draft：作者边写边看，只截 Masculine 的两个机位（shots 指定帧号），不导出、不查同步。
+        shots: list[int] | None = None, phone: bool = False) -> dict[str, Any]:
+    """phone：草稿按手机画质（0.5）画。draft：作者边写边看，只截 Masculine 的两个机位（shots 指定帧号），不导出、不查同步。
     读 agent 写的 out/<clip>/vfx.json：搭带 marker 的 KeyframeSequence，编辑模式挂特效逐帧播放截图，
     检查 marker 触发时刻；--playtest 时再在 playtest 里检查程序化修饰。导出 out/<clip>/export/。"""
     from animgen.datatypes import Candidate
@@ -879,6 +879,10 @@ def _vfx(cfg: Config, clip: str, elements: list[str] | None = None, bodies: list
     spec = json.loads((out / "preview.json").read_text(encoding="utf-8"))["spec"]
     # 计划写死了元素（冰冻、风刃）就只看那一种；否则跟玩家光环走，看火和水两种
     elements = elements or ([plan["element"]] if plan.get("element") else ["fire", "water"])
+    if phone:
+        if not draft:
+            raise SystemExit("--phone 只用来看草稿，和 --draft 一起写")
+        plan["quality"] = fx_program.QUALITY["phone"]
     bodies = ["Masculine"] if draft else bodies or ["Masculine", "Block"]
     elements = elements[:1] if draft else elements
     studio = make_studio(cfg.studio)

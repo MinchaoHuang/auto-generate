@@ -484,7 +484,7 @@ return string.format('%f %f %f %f', st.track.Length, rig.HumanoidRootPart.Positi
         lines.append(f"local E = {self._inline_file(tdir / 'Elements.luau')}")
         lines.append(f"local K = {self._inline_file(tdir / 'FxKit.luau')}")
         lines.append(f"local R = {self._module('VfxRuntime')}")
-        payload = _json.dumps({"effects": plan.get("effects", []), "element": plan.get("element")}, separators=(",", ":"))
+        payload = _json.dumps({"effects": plan.get("effects", []), "element": plan.get("element"), "quality": plan.get("quality")}, separators=(",", ":"))
         lines.append(f"local plan = game:GetService('HttpService'):JSONDecode([==[{payload}]==])")
         lines.append("_G.AnimgenVfx = {T = T, E = E, K = K, R = R, plan = plan}")
         return "\n".join(lines)
@@ -518,7 +518,7 @@ for _, d in rig:GetDescendants() do if d.Name:sub(1, 10) == 'AnimgenFx_' then d:
 _G.AnimgenFired = {{}}
 local stage = {{now = 0, steps = {{}}}}
 _G.AnimgenFxStage = stage
-_G.AnimgenVfxConns = V.R.bind(st.track, rig, V.plan, {{element = '{el}', timeScale = {ts}, stage = stage}}, V.T, V.E, function(m, t)
+_G.AnimgenVfxConns = V.R.bind(st.track, rig, V.plan, {{element = '{el}', timeScale = {ts}, stage = stage, quality = V.plan.quality}}, V.T, V.E, function(m, t)
 	table.insert(_G.AnimgenFired, {{marker = m, time = t, clock = os.clock()}})
 end, V.K)
 st.track.TimePosition = 0

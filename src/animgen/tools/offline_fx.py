@@ -48,7 +48,7 @@ def program(plan: dict[str, Any], job: dict[str, Any]) -> str:
     for name, code in plan.get("brushes", {}).items():
         lines.append(f"T['brush_{name}'] = (function() --<<{name}\n{code}\nend)()")
     lines += [f"local V = {{T = T, E = {_inline(tdir / 'Elements.luau')}, K = {_inline(tdir / 'FxKit.luau')}, R = {_inline(src / 'src' / 'VfxRuntime.luau')}}}",
-              f"V.plan = {_to_luau({'effects': plan.get('effects', []), 'element': plan.get('element')})}",
+              f"V.plan = {_to_luau({'effects': plan.get('effects', []), 'element': plan.get('element'), 'quality': plan.get('quality')})}",
               f"local drive = {_inline(src / 'offline' / 'FxDriver.luau')}",
               # 姿势是几万个数，写成 Luau 字面量会超常量上限，用字符串带进去
               "local function nums(s) local t = {} for x in s:gmatch('%S+') do t[#t + 1] = tonumber(x) end return t end",

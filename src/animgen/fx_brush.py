@@ -67,7 +67,7 @@ def parse(name: str, code: str) -> tuple[Brush, list[str]]:
         elif not isinstance(f, dict) or "default" not in f:
             errs.append(f"{where}：字段 {k} 要写 default")
         elif f.get("keys") and not (_num(f["default"]) or isinstance(f["default"], list) and f["default"] and all(map(_num, f["default"]))):
-            errs.append(f"{where}：字段 {k} 能写关键帧（keys），default 要是一个数或一组数")
+            errs.append(f"{where}：字段 {k} 能写关键帧（keys），default 只能是一个数或一组数，不能是关键帧。非写关键帧不可的字段加 required: true")
         elif f.get("type") not in (None, *TYPES):
             errs.append(f"{where}：字段 {k} 的 type 只有 {'、'.join(sorted(TYPES))}，其他类型看 default 就知道，不用写")
     text = re.sub(r"--\[(=*)\[.*?\]\1\]|--[^\n]*", lambda x: "\n" * x[0].count("\n"), code, flags=re.S)
@@ -99,6 +99,8 @@ def compile_fields(b: Brush, L: dict[str, Any], start: int, fps: float) -> tuple
 
     out, errs = {}, []
     for k, f in b.fields.items():
+        if f.get("required") and k not in L:
+            errs.append(f"{k} 要写，画笔 {b.name} 靠它才画得出东西")
         v, d = L.get(k, f["default"]), f["default"]
         if f.get("keys"):
             out[k] = _keys(v, 0 if _num(d) else len(d), start, fps)

@@ -44,7 +44,7 @@
   animgen vfx <clip> [--element fire] [--playtest [--ground step]]
                                              按 out/<clip>/vfx.json 挂特效截帧、查 marker 同步、导出；
                                              --playtest 时在 playtest 里查程序化修饰（脚贴地、看向、手部到位）
-  animgen vfx <clip> --draft [--shots 20 24 28]
+  animgen vfx <clip> --draft [--shots 20 24 28] [--phone]
                                              写特效程序（vfx.json 的 layers）时边写边看，几秒出图，不导出；
                                              没有 Studio 时自动用离线预览（形状和时机准，粒子、材质近似）
   animgen viewer <clip>                      把候选装进测试 place，在 Studio 里按 Play 后按数字键切换着看
@@ -219,6 +219,7 @@ def main(argv: list[str] | None = None) -> int:
     v.add_argument("--element", action="append", help="预览哪些元素，可重复；默认 fire 和 water")
     v.add_argument("--body", action="append", help="预览哪些体型，可重复；默认 Masculine 和 Block")
     v.add_argument("--draft", action="store_true", help="边写边看：只截 Masculine 两个机位，不导出")
+    v.add_argument("--phone", action="store_true", help="和 --draft 一起用：按手机画质出图")
     v.add_argument("--shots", type=int, nargs="+", help="只截这些帧（可以超过动作长度）")
     v.add_argument("--playtest", action="store_true", help="在 playtest 里检查程序化修饰（会启动并停止 playtest）")
     v.add_argument("--ground", choices=["flat", "step"], default="flat",
@@ -423,7 +424,7 @@ def main(argv: list[str] | None = None) -> int:
         _print([vfx_auto(cfg.resolve("out_dir"), cfg.resolve("library_dir"), c, force=a.force) for c in a.clip])
     elif a.cmd == "vfx":
         _print(steps.vfx(cfg, a.clip, a.element, a.body, a.playtest, verbose=not a.quiet, ground=a.ground,
-                         draft=a.draft, shots=a.shots))
+                         draft=a.draft, shots=a.shots, phone=a.phone))
     elif a.cmd == "viewer":
         _print(steps.viewer(cfg, a.clip))
     elif a.cmd == "loco-check":

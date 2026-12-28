@@ -33,7 +33,7 @@ return function(Shim, V, JOB)
 		end }
 	local stage = { now = 0, steps = {} }
 	local fired = {}
-	V.R.bind(track, char, V.plan, { element = JOB.element, stage = stage, quality = JOB.quality }, V.T, V.E, function(m, t)
+	V.R.bind(track, char, V.plan, { element = JOB.element, stage = stage, quality = JOB.quality or V.plan.quality }, V.T, V.E, function(m, t)
 		table.insert(fired, { marker = m, time = t })
 	end, V.K)
 
