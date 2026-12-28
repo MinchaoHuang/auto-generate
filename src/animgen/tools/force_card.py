@@ -23,7 +23,7 @@ from typing import Any
 from ..datatypes import Candidate
 from . import motion_ops as mo
 from .beats import _norm, _smooth_v, _vel
-from .strike_sheet import find_strike, hit_part, limb_bend, part_track
+from .strike_sheet import find_strike, limb_bend, part_track
 
 WINDUP_S, STOP_S = 0.5, 0.1
 NAMES = {"Hand": "手", "LowerArm": "肘", "UpperArm": "肩", "Foot": "脚", "LowerLeg": "膝", "Head": "头", "UpperTorso": "胸", "LowerTorso": "胯"}

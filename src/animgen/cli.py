@@ -1,7 +1,7 @@
 """命令行入口。这些命令是给 agent（Claude Code / Codex / Antigravity）调用的工具，本身不调用任何大模型。
 
-  animgen auto start <spec.json>... [--seed N] 全自动主入口：出候选（Mac 上经 PC 队列）→ 自动修复 → 截帧 → 等评审
-  animgen auto next <clip>...                评审写好后推进：排序 → 按评审标签修复 → 自动选定 → 写 selected.json → 等特效 → done
+  animgen auto start <spec.json>... [--seed N] 全自动主入口：编译动作程序（或取 Kimodo 候选）→ 硬指标 → 截帧 → 等评审
+  animgen auto next <clip>...                评审或改稿写好后推进：排序 → 返工或选定 → 特效 → 特效评审 → done
   animgen exam brief|control|final|report <考题.json> --sha <hash>  新动作考试（完整流程对裸模型）
   animgen auto resume <clip>.json...         接着做云端选定的动作（library/selected/ 里的文件），本机要有 Studio
   animgen auto confirm|report [<clip>...]     自动返工模式：全部结束后出确认评审任务 / 成绩单
@@ -12,7 +12,7 @@
   animgen revise retime|check <目录> [--frames A B] [--no-render]
                                              只动范围里的部位和帧，核对命中、脚步和其他部位没被改坏，出前后对照图（不需要 Studio）
   animgen worker [--once]                    PC 上跑：处理 Mac 经 git 队列发来的 Kimodo 生成和修复任务
-  animgen check                              检查 Blender、动作库、Studio 连接
+  animgen check                              检查 Blender、Studio 连接，截帧用 Studio 还是离线渲染
   animgen context "<需求>"                    写 spec 用的参考（相似 spec、rubric、姿势、动作库）
   animgen pose check <spec.json>...          出候选前离线查 keypose：手落在哪、有没有插进头或躯干、膝和脚的离地高度
   animgen pose goal '<goal JSON>'           给脚、重心、手的目标点，用 IK 解出全身朝向（写法见 tools/pose_goal.py）
@@ -28,7 +28,7 @@
   animgen dynamic motion A.json [B.json] --out DIR [--holds FILE]  逐帧回放、两版同步对比，标出静帧之间的单帧折返和跳变（不需要 Studio）
   animgen dynamic play RECORDING --out DIR    核对本地试玩录像的时间戳，按输入和命中事件定位画面（要 ffmpeg）
   animgen geode [prop.json] [--hand Right|Left] [--studio]  生成本地试玩场景和脚本，可选编辑模式实拍
-  animgen preview <spec.json>... [--seed N]  出候选 → 硬指标 → Studio 截帧 → 联系表 → 评审任务
+  animgen preview <spec.json>... [--seed N]  出候选 → 硬指标 → 截帧（Studio 或离线）→ 联系表 → 评审任务
   animgen rank <clip> [--reviews FILE]       读 agent 写的 reviews.json，出 ranking.json 和 review.md
   animgen pairs <clip> [--tally]             过线候选匿名两两比较：出两份任务（X/Y 互换）；--tally 汇总投票、重排
   animgen pick <clip> <candidate_id>         记录人挑的结果

@@ -79,37 +79,3 @@ class CheckResult:
     ok: bool
     issues: list[Issue] = field(default_factory=list)
     metrics: dict[str, float] = field(default_factory=dict)
-
-
-@dataclass
-class Capture:
-    candidate_id: str
-    temp_anim_id: str
-    frames: dict[str, list[str]]  # 体型 → 截帧图片路径
-    video: dict[str, str] = field(default_factory=dict)  # 体型 → 录屏路径（可选）
-
-
-@dataclass
-class Review:
-    candidate_id: str
-    score: float  # 0–1
-    notes: list[str] = field(default_factory=list)
-    model: str = ""
-
-
-@dataclass
-class Decision:
-    kind: str  # repair | edit_spec | switch_model | give_up
-    reason: str = ""
-    target: str | None = None  # repair：候选 id
-    frames: list[int] = field(default_factory=list)  # repair：要重做的帧段 [start, end]
-    new_spec: dict[str, Any] | None = None  # edit_spec
-    model: str | None = None  # switch_model：生成器名
-
-
-@dataclass
-class VfxPlan:
-    markers: list[dict[str, Any]]  # [{name, frame}]，写进 KeyframeSequence 的 KeyframeMarker
-    luau: str  # 运行时脚本，用 GetMarkerReachedSignal 触发
-    procedural_luau: str = ""
-    templates_used: list[str] = field(default_factory=list)

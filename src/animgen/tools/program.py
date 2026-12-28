@@ -49,7 +49,6 @@ from .strike_sheet import HIT_PARTS
 V3 = list[float]
 OFF = r15.JOINT_OFFSETS
 THIGH, SHIN = pg.UPPER, pg.LOWER
-ANKLE = 0.262          # 脚踝离脚底
 TOE = [0.0, -0.156, -mo.BALL]  # 前脚掌在脚块里的位置
 E_OUT, E_DOWN = 0.5, 0.7738   # 肩到肘：R15 的上臂方块偏在肩关节外侧半 stud
 FORE = 0.2748 + 0.5322 + 0.1316  # 肘到手中心

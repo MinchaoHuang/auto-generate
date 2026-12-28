@@ -29,7 +29,7 @@ from pathlib import Path
 from typing import Any
 
 from animgen.config import REPO_ROOT
-from animgen.datatypes import Candidate, Capture, VfxPlan
+from animgen.datatypes import Candidate
 from animgen.tools import airborne
 from animgen.tools.motion_ops import clearance, contact_track
 
@@ -458,9 +458,6 @@ return string.format('%f %f %f %f', st.track.Length, rig.HumanoidRootPart.Positi
                 raise BlankCapture(f"{temp_id} 在 {body} 上截到的 {len(paths)} 帧完全相同，角色可能不在镜头里")
             frames[body] = paths
         return frames
-
-    def preview_with_vfx(self, temp_id: str, plan: VfxPlan, out_dir: Path) -> None:
-        return None  # TODO：特效挂载放到 MVP 第 2 步
 
     # ------------------------------------------------------------------ 第 3 步：特效和程序化修饰
     @staticmethod

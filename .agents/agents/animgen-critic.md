@@ -1,6 +1,6 @@
 ---
 name: animgen-critic
-description: 评审一个动作 clip 的候选：看 Studio 截帧联系表，按 rubric 打分，写 out/<clip>/reviews.json 并运行 animgen rank。主流程同时处理多个 clip 时，每个 clip 派一个。
+description: 评审一个动作 clip 的候选：手动流程（animgen preview）用：看联系表，按 rubric 打分，写 out/<clip>/reviews.json 并运行 animgen rank，每个 clip 派一个。自动流程用 animgen-rework-judge。
 model: inherit
 ---
 

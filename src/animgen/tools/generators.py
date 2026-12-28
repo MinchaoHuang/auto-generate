@@ -1,11 +1,12 @@
 """生成器：按路由出 N 个候选。
 
 - fake            假数据，正弦曲线组成的 R15 动作
-- roblox_generate Studio MCP 的 generate_animation（这版 Studio 对外不可用）
-- mixamo          本地 Mixamo 库检索 + 重定向到 R15（MVP 第 1 步的临时来源）
-- kimodo          3090 上的 Kimodo 推理服务（第 4 步），出 SOMA 骨架，需要重定向
-- motionbricks    3090 上的 MotionBricks（移动类，可选）
-HY-Motion 许可未确认，不注册。
+- program         agent 写的动作程序，本机编译成 R15（默认）
+- kimodo          3090 PC 上的 Kimodo 生成的 run，读进来换算成 R15（可切换）
+- mixamo          本地 Mixamo 库检索 + 换算成 R15（早期跑通流程用）
+- roblox_generate Studio MCP 的 generate_animation（没有接入）
+- motionbricks    占位，没有接入
+HY-Motion 的许可不允许用在全球上线的游戏里，不注册。
 """
 
 from __future__ import annotations
@@ -22,7 +23,6 @@ from animgen.datatypes import Candidate, MotionSpec
 
 class Generator(ABC):
     name = "base"
-    outputs_r15 = True
 
     def __init__(self, settings: dict[str, Any] | None = None, studio=None):
         self.settings = settings or {}
@@ -136,7 +136,6 @@ class KimodoGenerator(Generator):
     """
 
     name = "kimodo"
-    outputs_r15 = True  # 重定向在这里做完
 
     def __init__(self, settings=None, studio=None):
         super().__init__(settings, studio)
@@ -405,7 +404,6 @@ class ProgramGenerator(Generator):
 
 class MotionBricksGenerator(Generator):
     name = "motionbricks"
-    outputs_r15 = False
 
     def generate(self, spec: MotionSpec, n: int, seed: int = 0) -> list[Candidate]:
         raise NotImplementedError(f"MotionBricks 服务未接入：{self.settings.get('endpoint')}")

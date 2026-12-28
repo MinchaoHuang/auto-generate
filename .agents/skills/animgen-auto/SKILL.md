@@ -5,7 +5,7 @@ description: 全自动做动作（主入口）：用户给一句或几句自然�
 
 # 全自动做动作（一句话进，成品出）
 
-人只给一句话（或一串），中间不跑命令、不挑候选（Max 2026-12-20 定）。你负责所有判断（spec、评审、特效计划），
+人只给一句话（或一串），中间不跑命令、不挑候选（Max 2026-12-20 定）。你负责所有判断（spec、评审、特效），
 `animgen auto` 只做确定性的状态推进。**不要调用任何大模型 API。** 没装成命令时用 `PYTHONPATH=src python3 -m animgen ...`。
 
 ## 默认流程：动作程序 + 自动返工
@@ -33,7 +33,7 @@ description: 全自动做动作（主入口）：用户给一句或几句自然�
 ## 改用 Kimodo
 整个项目换：`[generators] default = "kimodo"`。单个动作换：spec 里写 `"router_hint": "kimodo"`。spec 由 `animgen-rework-planner` 写，
 写法照 `animgen-produce-clip` 第 1 步，先跑 `animgen pose check <spec>`。Mac 上要设 `[generators.kimodo] mode = "queue"`，PC 上开着
-`animgen --config config/animgen.pc.toml worker`（SETUP.md 3.6）。没过线时系统按标签自动挑修法（`src/animgen/tools/fixes.py`），
+`animgen --config config/animgen.pc.toml worker`（SETUP.md 3.4）。没过线时系统按标签自动挑修法（`src/animgen/tools/fixes.py`），
 没有 `needs_edit` 这一步；修法的成效也记在 `library/rework/ledger.jsonl`。考试要条件一致时写 `rework_ledger_out`。
 
 ## 5. 配特效（needs_vfx）

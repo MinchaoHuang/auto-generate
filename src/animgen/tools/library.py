@@ -1,12 +1,4 @@
-"""动作库和 rubric：存在 git 里的 library/ 目录。
-
-- specs/          已通过的 spec（few-shot 和检索复用）
-- poses/          姿势库，spec 里用 pose_ref 引用
-- rubric/         每个类别一份评审规则（Markdown）
-- vfx_templates/  特效模板（Luau）
-- accepted/       已通过的动作数据（TODO）
-- index/          向量索引（不进 git；TODO，现在用关键词重合度代替）
-"""
+"""读 library/ 里的 spec、rubric 和特效模板。目录说明见 library/README.md。"""
 
 from __future__ import annotations
 
@@ -47,10 +39,6 @@ class Library:
         if not p.exists():
             p = self.root / "rubric" / "_default.md"
         return p.read_text(encoding="utf-8") if p.exists() else ""
-
-    def accepted_examples(self, category: str) -> list[str]:
-        d = self.root / "accepted" / category
-        return [p.name for p in sorted(d.glob("*"))] if d.exists() else []
 
     def vfx_templates(self) -> list[str]:
         d = self.root / "vfx_templates"

@@ -430,7 +430,7 @@ def pin_feet(cand: Candidate, contacts: dict[str, str], drift: tuple[float, floa
     弯曲平面里），脚保持原来的世界朝向，根和上身不动；只钉水平方向，高度沿用原来的。段前段后各 blend 帧渐入渐出。
     腿够不着时按 reach 截到腿长以内。原地修改，返回每只脚改了几帧、最大挪动量和膝盖角度的最大单帧变化。"""
     from animgen.tools.mixamo import euler_xyz, mul, mv, tr
-    from animgen.tools.motion_ops import compute_feet, euler_m, fk_frame
+    from animgen.tools.motion_ops import compute_feet, fk_frame
 
     L = cand.frames
     dx, dz = drift
