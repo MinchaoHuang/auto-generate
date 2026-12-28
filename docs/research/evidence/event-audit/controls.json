@@ -1,0 +1,904 @@
+{
+  "charge": {
+    "id": "c1_shoulder_charge_r0_c1_e1",
+    "hit": 28,
+    "review": 0.745,
+    "root_net": 3.8004,
+    "cases": [
+      {
+        "mode": "original",
+        "card": {
+          "hand": "LeftHand",
+          "start": 18,
+          "peak": 26,
+          "contact": 28,
+          "speed": 19.5,
+          "extend_s": 0.189,
+          "stop": 0.04,
+          "pullback": 1.61,
+          "elbow_bend": 60,
+          "torso_turn": 99,
+          "hip_turn": 75,
+          "weight_shift": 3.53,
+          "rise": -0.15,
+          "straightness": 0.61,
+          "score": 0.92,
+          "flags": []
+        },
+        "shoulder_max_xz_change": 0.0,
+        "shoulder_advance_18_28": 4.59871
+      },
+      {
+        "mode": "freeze_left_at_18",
+        "card": {
+          "hand": "RightHand",
+          "start": 16,
+          "peak": 26,
+          "contact": 28,
+          "speed": 18.0,
+          "extend_s": 0.148,
+          "stop": 0.03,
+          "pullback": 0.53,
+          "elbow_bend": 67,
+          "torso_turn": 86,
+          "hip_turn": 73,
+          "weight_shift": 4.25,
+          "rise": -0.12,
+          "straightness": 0.82,
+          "score": 0.86,
+          "flags": []
+        },
+        "shoulder_max_xz_change": 0.0,
+        "shoulder_advance_18_28": 4.59871
+      },
+      {
+        "mode": "remove_root_z",
+        "card": {
+          "hand": "LeftHand",
+          "start": 18,
+          "peak": 26,
+          "contact": 28,
+          "speed": 19.5,
+          "extend_s": 0.189,
+          "stop": 0.04,
+          "pullback": 1.61,
+          "elbow_bend": 60,
+          "torso_turn": 99,
+          "hip_turn": 75,
+          "weight_shift": 0.01,
+          "rise": -0.15,
+          "straightness": 0.69,
+          "score": 0.76,
+          "flags": [
+            "重心没动：骨盆前移 0.01、上升 -0.15 stud"
+          ]
+        },
+        "shoulder_max_xz_change": 5.15404,
+        "shoulder_advance_18_28": 1.08345
+      },
+      {
+        "mode": "reverse_root_z",
+        "card": {
+          "hand": "LeftHand",
+          "start": 18,
+          "peak": 26,
+          "contact": 28,
+          "speed": 19.5,
+          "extend_s": 0.189,
+          "stop": 0.04,
+          "pullback": 1.61,
+          "elbow_bend": 60,
+          "torso_turn": 99,
+          "hip_turn": 75,
+          "weight_shift": -3.5,
+          "rise": -0.15,
+          "straightness": 0.83,
+          "score": 0.75,
+          "flags": [
+            "重心没动：骨盆前移 -3.5、上升 -0.15 stud"
+          ]
+        },
+        "shoulder_max_xz_change": 10.30808,
+        "shoulder_advance_18_28": -2.43181
+      }
+    ]
+  },
+  "slide": [
+    {
+      "amplitude": 0,
+      "ok": true,
+      "issues": [],
+      "net": 0.0,
+      "max_step": 0.0,
+      "max_drift": 0.0
+    },
+    {
+      "amplitude": 0.3,
+      "ok": true,
+      "issues": [],
+      "net": 0.0,
+      "max_step": 0.0157,
+      "max_drift": 0.3
+    },
+    {
+      "amplitude": 0.6,
+      "ok": true,
+      "issues": [],
+      "net": 0.0,
+      "max_step": 0.0314,
+      "max_drift": 0.6
+    }
+  ],
+  "sampling": [
+    {
+      "clip": "c1_shoulder_charge",
+      "variant": 0,
+      "hit": 24,
+      "uniform": {
+        "frames": [
+          0,
+          8,
+          15,
+          23,
+          30,
+          38,
+          45,
+          53,
+          60,
+          68,
+          75,
+          83
+        ],
+        "gap": 1,
+        "max_interval": 8
+      },
+      "events": {
+        "frames": [
+          0,
+          10,
+          15,
+          23,
+          30,
+          38,
+          45,
+          53,
+          60,
+          68,
+          75,
+          83
+        ],
+        "gap": 1,
+        "max_interval": 10
+      },
+      "anchor": {
+        "frames": [
+          0,
+          8,
+          15,
+          24,
+          30,
+          38,
+          45,
+          53,
+          60,
+          68,
+          75,
+          83
+        ],
+        "gap": 0,
+        "max_interval": 9
+      },
+      "balanced": {
+        "frames": [
+          0,
+          8,
+          16,
+          24,
+          31,
+          39,
+          46,
+          54,
+          61,
+          68,
+          76,
+          83
+        ],
+        "gap": 0,
+        "max_interval": 8
+      }
+    },
+    {
+      "clip": "c1_shoulder_charge",
+      "variant": 1,
+      "hit": 32,
+      "uniform": {
+        "frames": [
+          0,
+          8,
+          15,
+          23,
+          30,
+          38,
+          45,
+          53,
+          60,
+          68,
+          75,
+          83
+        ],
+        "gap": 2,
+        "max_interval": 8
+      },
+      "events": {
+        "frames": [
+          0,
+          8,
+          19,
+          23,
+          30,
+          38,
+          45,
+          53,
+          60,
+          68,
+          75,
+          83
+        ],
+        "gap": 2,
+        "max_interval": 11
+      },
+      "anchor": {
+        "frames": [
+          0,
+          8,
+          15,
+          23,
+          32,
+          38,
+          45,
+          53,
+          60,
+          68,
+          75,
+          83
+        ],
+        "gap": 0,
+        "max_interval": 9
+      },
+      "balanced": {
+        "frames": [
+          0,
+          8,
+          16,
+          24,
+          32,
+          39,
+          47,
+          54,
+          61,
+          68,
+          76,
+          83
+        ],
+        "gap": 0,
+        "max_interval": 8
+      }
+    },
+    {
+      "clip": "n1_ground_punch",
+      "variant": 0,
+      "hit": 27,
+      "uniform": {
+        "frames": [
+          0,
+          8,
+          16,
+          24,
+          32,
+          40,
+          49,
+          57,
+          65,
+          73,
+          81,
+          89
+        ],
+        "gap": 3,
+        "max_interval": 9
+      },
+      "events": {
+        "frames": [
+          0,
+          8,
+          24,
+          26,
+          32,
+          40,
+          49,
+          57,
+          65,
+          73,
+          81,
+          89
+        ],
+        "gap": 1,
+        "max_interval": 16
+      },
+      "anchor": {
+        "frames": [
+          0,
+          8,
+          16,
+          27,
+          32,
+          40,
+          49,
+          57,
+          65,
+          73,
+          81,
+          89
+        ],
+        "gap": 0,
+        "max_interval": 11
+      },
+      "balanced": {
+        "frames": [
+          0,
+          9,
+          18,
+          27,
+          35,
+          43,
+          50,
+          58,
+          66,
+          73,
+          81,
+          89
+        ],
+        "gap": 0,
+        "max_interval": 9
+      }
+    },
+    {
+      "clip": "n1_ground_punch",
+      "variant": 1,
+      "hit": 29,
+      "uniform": {
+        "frames": [
+          0,
+          9,
+          17,
+          26,
+          35,
+          43,
+          52,
+          60,
+          69,
+          78,
+          86,
+          95
+        ],
+        "gap": 3,
+        "max_interval": 9
+      },
+      "events": {
+        "frames": [
+          0,
+          22,
+          25,
+          27,
+          28,
+          32,
+          52,
+          60,
+          69,
+          78,
+          86,
+          95
+        ],
+        "gap": 1,
+        "max_interval": 22
+      },
+      "anchor": {
+        "frames": [
+          0,
+          9,
+          17,
+          29,
+          35,
+          43,
+          52,
+          60,
+          69,
+          78,
+          86,
+          95
+        ],
+        "gap": 0,
+        "max_interval": 12
+      },
+      "balanced": {
+        "frames": [
+          0,
+          10,
+          19,
+          29,
+          37,
+          45,
+          54,
+          62,
+          70,
+          79,
+          87,
+          95
+        ],
+        "gap": 0,
+        "max_interval": 10
+      }
+    },
+    {
+      "clip": "n2_thunder_chop",
+      "variant": 0,
+      "hit": 54,
+      "uniform": {
+        "frames": [
+          0,
+          9,
+          17,
+          26,
+          35,
+          43,
+          52,
+          60,
+          69,
+          78,
+          86,
+          95
+        ],
+        "gap": 2,
+        "max_interval": 9
+      },
+      "events": {
+        "frames": [
+          0,
+          9,
+          19,
+          26,
+          35,
+          43,
+          53,
+          60,
+          69,
+          78,
+          86,
+          95
+        ],
+        "gap": 1,
+        "max_interval": 10
+      },
+      "anchor": {
+        "frames": [
+          0,
+          9,
+          17,
+          26,
+          35,
+          43,
+          54,
+          60,
+          69,
+          78,
+          86,
+          95
+        ],
+        "gap": 0,
+        "max_interval": 11
+      },
+      "balanced": {
+        "frames": [
+          0,
+          9,
+          18,
+          27,
+          36,
+          45,
+          54,
+          62,
+          70,
+          79,
+          87,
+          95
+        ],
+        "gap": 0,
+        "max_interval": 9
+      }
+    },
+    {
+      "clip": "n2_thunder_chop",
+      "variant": 1,
+      "hit": 60,
+      "uniform": {
+        "frames": [
+          0,
+          9,
+          19,
+          28,
+          37,
+          47,
+          56,
+          66,
+          75,
+          84,
+          94,
+          103
+        ],
+        "gap": 4,
+        "max_interval": 10
+      },
+      "events": {
+        "frames": [
+          0,
+          9,
+          22,
+          28,
+          37,
+          47,
+          59,
+          66,
+          75,
+          84,
+          94,
+          103
+        ],
+        "gap": 1,
+        "max_interval": 13
+      },
+      "anchor": {
+        "frames": [
+          0,
+          9,
+          19,
+          28,
+          37,
+          47,
+          60,
+          66,
+          75,
+          84,
+          94,
+          103
+        ],
+        "gap": 0,
+        "max_interval": 13
+      },
+      "balanced": {
+        "frames": [
+          0,
+          10,
+          20,
+          30,
+          40,
+          50,
+          60,
+          69,
+          77,
+          86,
+          94,
+          103
+        ],
+        "gap": 0,
+        "max_interval": 10
+      }
+    },
+    {
+      "clip": "n3_water_sweep",
+      "variant": 0,
+      "hit": 28,
+      "uniform": {
+        "frames": [
+          0,
+          8,
+          16,
+          24,
+          32,
+          40,
+          47,
+          55,
+          63,
+          71,
+          79,
+          87
+        ],
+        "gap": 4,
+        "max_interval": 8
+      },
+      "events": {
+        "frames": [
+          0,
+          8,
+          16,
+          24,
+          31,
+          40,
+          47,
+          54,
+          63,
+          71,
+          79,
+          87
+        ],
+        "gap": 3,
+        "max_interval": 9
+      },
+      "anchor": {
+        "frames": [
+          0,
+          8,
+          16,
+          28,
+          32,
+          40,
+          47,
+          55,
+          63,
+          71,
+          79,
+          87
+        ],
+        "gap": 0,
+        "max_interval": 12
+      },
+      "balanced": {
+        "frames": [
+          0,
+          7,
+          14,
+          21,
+          28,
+          36,
+          45,
+          53,
+          62,
+          70,
+          79,
+          87
+        ],
+        "gap": 0,
+        "max_interval": 9
+      }
+    },
+    {
+      "clip": "n3_water_sweep",
+      "variant": 1,
+      "hit": 30,
+      "uniform": {
+        "frames": [
+          0,
+          9,
+          17,
+          26,
+          35,
+          43,
+          52,
+          60,
+          69,
+          78,
+          86,
+          95
+        ],
+        "gap": 4,
+        "max_interval": 9
+      },
+      "events": {
+        "frames": [
+          0,
+          9,
+          17,
+          26,
+          35,
+          43,
+          56,
+          57,
+          69,
+          78,
+          86,
+          95
+        ],
+        "gap": 4,
+        "max_interval": 13
+      },
+      "anchor": {
+        "frames": [
+          0,
+          9,
+          17,
+          30,
+          35,
+          43,
+          52,
+          60,
+          69,
+          78,
+          86,
+          95
+        ],
+        "gap": 0,
+        "max_interval": 13
+      },
+      "balanced": {
+        "frames": [
+          0,
+          10,
+          20,
+          30,
+          38,
+          46,
+          54,
+          62,
+          71,
+          79,
+          87,
+          95
+        ],
+        "gap": 0,
+        "max_interval": 10
+      }
+    },
+    {
+      "clip": "n5_shadow_backflip",
+      "variant": 0,
+      "hit": 38,
+      "uniform": {
+        "frames": [
+          0,
+          8,
+          16,
+          24,
+          32,
+          40,
+          47,
+          55,
+          63,
+          71,
+          79,
+          87
+        ],
+        "gap": 2,
+        "max_interval": 8
+      },
+      "events": {
+        "frames": [
+          0,
+          8,
+          15,
+          27,
+          32,
+          40,
+          47,
+          55,
+          63,
+          71,
+          79,
+          87
+        ],
+        "gap": 2,
+        "max_interval": 12
+      },
+      "anchor": {
+        "frames": [
+          0,
+          8,
+          16,
+          24,
+          32,
+          38,
+          47,
+          55,
+          63,
+          71,
+          79,
+          87
+        ],
+        "gap": 0,
+        "max_interval": 9
+      },
+      "balanced": {
+        "frames": [
+          0,
+          8,
+          15,
+          23,
+          30,
+          38,
+          46,
+          54,
+          62,
+          71,
+          79,
+          87
+        ],
+        "gap": 0,
+        "max_interval": 9
+      }
+    },
+    {
+      "clip": "n5_shadow_backflip",
+      "variant": 1,
+      "hit": 46,
+      "uniform": {
+        "frames": [
+          0,
+          9,
+          17,
+          26,
+          35,
+          43,
+          52,
+          60,
+          69,
+          78,
+          86,
+          95
+        ],
+        "gap": 3,
+        "max_interval": 9
+      },
+      "events": {
+        "frames": [
+          0,
+          19,
+          20,
+          30,
+          39,
+          43,
+          52,
+          60,
+          69,
+          78,
+          86,
+          95
+        ],
+        "gap": 3,
+        "max_interval": 19
+      },
+      "anchor": {
+        "frames": [
+          0,
+          9,
+          17,
+          26,
+          35,
+          46,
+          52,
+          60,
+          69,
+          78,
+          86,
+          95
+        ],
+        "gap": 0,
+        "max_interval": 11
+      },
+      "balanced": {
+        "frames": [
+          0,
+          9,
+          18,
+          28,
+          37,
+          46,
+          54,
+          62,
+          70,
+          79,
+          87,
+          95
+        ],
+        "gap": 0,
+        "max_interval": 10
+      }
+    }
+  ]
+}

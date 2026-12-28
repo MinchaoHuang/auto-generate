@@ -1,0 +1,1263 @@
+[
+  {
+    "clip": "c1_shoulder_charge",
+    "variant": 0,
+    "name": "低身撞穿",
+    "ok": true,
+    "issues": [
+      [
+        "warn",
+        [
+          0,
+          9
+        ],
+        "LeftFoot 在自动识别的接触段 0–9 滑动 0.115 stud（最大单帧在 9）"
+      ],
+      [
+        "warn",
+        [
+          16,
+          29
+        ],
+        "LeftFoot 在自动识别的接触段 16–29 滑动 0.393 stud（最大单帧在 29）"
+      ],
+      [
+        "warn",
+        [
+          0,
+          15
+        ],
+        "RightFoot 在自动识别的接触段 0–15 滑动 0.474 stud（最大单帧在 15）"
+      ],
+      [
+        "warn",
+        [
+          24,
+          40
+        ],
+        "RightFoot 在自动识别的接触段 24–40 滑动 0.214 stud（最大单帧在 40）"
+      ],
+      [
+        "warn",
+        [
+          56,
+          83
+        ],
+        "RightFoot 在自动识别的接触段 56–83 滑动 0.200 stud（最大单帧在 69）"
+      ]
+    ],
+    "net_root_xz": 5.8004,
+    "hand_card": {
+      "hand": "LeftHand",
+      "peak": 22,
+      "contact": 24,
+      "flags": [
+        "送出太久：0.224 秒"
+      ]
+    },
+    "kick_foot": null,
+    "hit": 24,
+    "uniform": {
+      "frames": [
+        0,
+        8,
+        15,
+        23,
+        30,
+        38,
+        45,
+        53,
+        60,
+        68,
+        75,
+        83
+      ],
+      "gap": 1
+    },
+    "events": {
+      "frames": [
+        0,
+        10,
+        15,
+        23,
+        30,
+        38,
+        45,
+        53,
+        60,
+        68,
+        75,
+        83
+      ],
+      "gap": 1
+    },
+    "strike_frames": [
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26
+    ]
+  },
+  {
+    "clip": "c1_shoulder_charge",
+    "variant": 1,
+    "name": "腾身撞回",
+    "ok": true,
+    "issues": [
+      [
+        "warn",
+        [
+          0,
+          16
+        ],
+        "LeftFoot 在自动识别的接触段 0–16 滑动 0.123 stud（最大单帧在 16）"
+      ],
+      [
+        "warn",
+        [
+          0,
+          11
+        ],
+        "RightFoot 在自动识别的接触段 0–11 滑动 0.201 stud（最大单帧在 11）"
+      ],
+      [
+        "warn",
+        [
+          18,
+          22
+        ],
+        "RightFoot 在自动识别的接触段 18–22 滑动 0.217 stud（最大单帧在 22）"
+      ],
+      [
+        "warn",
+        [
+          36,
+          44
+        ],
+        "RightFoot 在自动识别的接触段 36–44 滑动 0.187 stud（最大单帧在 44）"
+      ],
+      [
+        "warn",
+        [
+          53,
+          68
+        ],
+        "RightFoot 在自动识别的接触段 53–68 滑动 0.135 stud（最大单帧在 68）"
+      ],
+      [
+        "warn",
+        [
+          74,
+          83
+        ],
+        "RightFoot 在自动识别的接触段 74–83 滑动 0.086 stud（最大单帧在 75）"
+      ]
+    ],
+    "net_root_xz": 3.4004,
+    "hand_card": {
+      "hand": "RightHand",
+      "peak": 30,
+      "contact": 32,
+      "flags": [
+        "送出太久：0.45 秒"
+      ]
+    },
+    "kick_foot": null,
+    "hit": 32,
+    "uniform": {
+      "frames": [
+        0,
+        8,
+        15,
+        23,
+        30,
+        38,
+        45,
+        53,
+        60,
+        68,
+        75,
+        83
+      ],
+      "gap": 2
+    },
+    "events": {
+      "frames": [
+        0,
+        8,
+        19,
+        23,
+        30,
+        38,
+        45,
+        53,
+        60,
+        68,
+        75,
+        83
+      ],
+      "gap": 2
+    },
+    "strike_frames": [
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34
+    ]
+  },
+  {
+    "clip": "n1_ground_punch",
+    "variant": 0,
+    "name": "上步跪砸",
+    "ok": true,
+    "issues": [
+      [
+        "warn",
+        [],
+        "帧数 90，spec 要求 96"
+      ],
+      [
+        "warn",
+        [
+          0,
+          8
+        ],
+        "LeftFoot 在自动识别的接触段 0–8 滑动 0.078 stud（最大单帧在 8）"
+      ]
+    ],
+    "net_root_xz": 0.014,
+    "ground": {
+      "hand": "RightHand",
+      "frame": 27,
+      "gap": {
+        "Block": -0.088,
+        "Masculine": -0.0416,
+        "Feminine": 0.0664
+      }
+    },
+    "hand_card": {
+      "hand": "RightHand",
+      "peak": 25,
+      "contact": 27,
+      "flags": []
+    },
+    "kick_foot": null,
+    "hit": 27,
+    "uniform": {
+      "frames": [
+        0,
+        8,
+        16,
+        24,
+        32,
+        40,
+        49,
+        57,
+        65,
+        73,
+        81,
+        89
+      ],
+      "gap": 3
+    },
+    "events": {
+      "frames": [
+        0,
+        8,
+        24,
+        26,
+        32,
+        40,
+        49,
+        57,
+        65,
+        73,
+        81,
+        89
+      ],
+      "gap": 1
+    },
+    "strike_frames": [
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29
+    ]
+  },
+  {
+    "clip": "n1_ground_punch",
+    "variant": 1,
+    "name": "跃起落地砸",
+    "ok": true,
+    "issues": [
+      [
+        "warn",
+        [
+          0,
+          16
+        ],
+        "LeftFoot 在自动识别的接触段 0–16 滑动 0.245 stud（最大单帧在 15）"
+      ],
+      [
+        "warn",
+        [
+          0,
+          16
+        ],
+        "RightFoot 在自动识别的接触段 0–16 滑动 0.253 stud（最大单帧在 15）"
+      ],
+      [
+        "warn",
+        [
+          28,
+          82
+        ],
+        "RightFoot 在自动识别的接触段 28–82 滑动 0.282 stud（最大单帧在 82）"
+      ]
+    ],
+    "net_root_xz": 0.0173,
+    "ground": {
+      "hand": "RightHand",
+      "frame": 29,
+      "gap": {
+        "Block": -0.0681,
+        "Masculine": -0.0218,
+        "Feminine": 0.0922
+      }
+    },
+    "hand_card": {
+      "hand": "RightHand",
+      "peak": 27,
+      "contact": 29,
+      "flags": [
+        "重心没动：骨盆前移 0.14、上升 -1.82 stud"
+      ]
+    },
+    "kick_foot": null,
+    "hit": 29,
+    "uniform": {
+      "frames": [
+        0,
+        9,
+        17,
+        26,
+        35,
+        43,
+        52,
+        60,
+        69,
+        78,
+        86,
+        95
+      ],
+      "gap": 3
+    },
+    "events": {
+      "frames": [
+        0,
+        22,
+        25,
+        27,
+        28,
+        32,
+        52,
+        60,
+        69,
+        78,
+        86,
+        95
+      ],
+      "gap": 1
+    },
+    "strike_frames": [
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31
+    ]
+  },
+  {
+    "clip": "n2_thunder_chop",
+    "variant": 0,
+    "name": "后坐蓄雷·跨步劈",
+    "ok": true,
+    "issues": [],
+    "net_root_xz": 0.018,
+    "hand_card": {
+      "hand": "RightHand",
+      "peak": 52,
+      "contact": 54,
+      "flags": []
+    },
+    "kick_foot": null,
+    "hit": 54,
+    "uniform": {
+      "frames": [
+        0,
+        9,
+        17,
+        26,
+        35,
+        43,
+        52,
+        60,
+        69,
+        78,
+        86,
+        95
+      ],
+      "gap": 2
+    },
+    "events": {
+      "frames": [
+        0,
+        9,
+        19,
+        26,
+        35,
+        43,
+        53,
+        60,
+        69,
+        78,
+        86,
+        95
+      ],
+      "gap": 1
+    },
+    "strike_frames": [
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56
+    ]
+  },
+  {
+    "clip": "n2_thunder_chop",
+    "variant": 1,
+    "name": "顶天引雷·单膝砸劈",
+    "ok": true,
+    "issues": [
+      [
+        "warn",
+        [],
+        "帧数 104，spec 要求 96"
+      ]
+    ],
+    "net_root_xz": 0.0197,
+    "hand_card": {
+      "hand": "RightHand",
+      "peak": 58,
+      "contact": 60,
+      "flags": []
+    },
+    "kick_foot": null,
+    "hit": 60,
+    "uniform": {
+      "frames": [
+        0,
+        9,
+        19,
+        28,
+        37,
+        47,
+        56,
+        66,
+        75,
+        84,
+        94,
+        103
+      ],
+      "gap": 4
+    },
+    "events": {
+      "frames": [
+        0,
+        9,
+        22,
+        28,
+        37,
+        47,
+        59,
+        66,
+        75,
+        84,
+        94,
+        103
+      ],
+      "gap": 1
+    },
+    "strike_frames": [
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62
+    ]
+  },
+  {
+    "clip": "n3_water_sweep",
+    "variant": 0,
+    "name": "前扫",
+    "ok": true,
+    "issues": [
+      [
+        "warn",
+        [
+          15,
+          48
+        ],
+        "RightFoot 在自动识别的接触段 15–48 滑动 0.404 stud（最大单帧在 29）"
+      ]
+    ],
+    "net_root_xz": 0.0127,
+    "pivot": {
+      "frames": [
+        18,
+        46
+      ],
+      "bodies": {
+        "Block": {
+          "center": 0.2865,
+          "forefoot": 0.7996,
+          "toe_edge": 0.9691,
+          "lower_bound_height_range": [
+            -0.0,
+            0.0
+          ]
+        },
+        "Masculine": {
+          "center": 0.9391,
+          "forefoot": 1.4807,
+          "toe_edge": 1.69,
+          "lower_bound_height_range": [
+            -0.0,
+            0.0
+          ]
+        },
+        "Feminine": {
+          "center": 0.8196,
+          "forefoot": 1.1502,
+          "toe_edge": 1.2857,
+          "lower_bound_height_range": [
+            0.219,
+            0.2565
+          ]
+        }
+      },
+      "raw": {
+        "residual": {
+          "Block": 0.7996,
+          "Masculine": 1.4807,
+          "Feminine": 1.1502
+        },
+        "max_shift": 0,
+        "last_shift": 0,
+        "peak_root_speed": 5.5015,
+        "peak_root_accel": 81.2945
+      },
+      "block": {
+        "residual": {
+          "Block": 0.0,
+          "Masculine": 0.687,
+          "Feminine": 0.5471
+        },
+        "max_shift": 0.7996,
+        "last_shift": 0.0196,
+        "peak_root_speed": 10.8522,
+        "peak_root_accel": 160.3047
+      },
+      "shared": {
+        "residual": {
+          "Block": 0.3676,
+          "Masculine": 0.3797,
+          "Feminine": 0.2944
+        },
+        "max_shift": 1.1238,
+        "last_shift": 0.0331,
+        "peak_root_speed": 12.7291,
+        "peak_root_accel": 188.6766
+      }
+    },
+    "hand_card": {
+      "hand": "RightHand",
+      "peak": 23,
+      "contact": 25,
+      "flags": [
+        "到头后没有急停",
+        "手臂没打直：到头时肘弯 82°"
+      ]
+    },
+    "kick_foot": null,
+    "hit": 28,
+    "uniform": {
+      "frames": [
+        0,
+        8,
+        16,
+        24,
+        32,
+        40,
+        47,
+        55,
+        63,
+        71,
+        79,
+        87
+      ],
+      "gap": 4
+    },
+    "events": {
+      "frames": [
+        0,
+        8,
+        16,
+        24,
+        31,
+        40,
+        47,
+        54,
+        63,
+        71,
+        79,
+        87
+      ],
+      "gap": 3
+    },
+    "strike_frames": [
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27
+    ]
+  },
+  {
+    "clip": "n3_water_sweep",
+    "variant": 1,
+    "name": "后扫",
+    "ok": true,
+    "issues": [
+      [
+        "warn",
+        [],
+        "帧数 96，spec 要求 88"
+      ],
+      [
+        "warn",
+        [
+          17,
+          48
+        ],
+        "RightFoot 在自动识别的接触段 17–48 滑动 0.905 stud（最大单帧在 30）"
+      ],
+      [
+        "warn",
+        [
+          84,
+          95
+        ],
+        "RightFoot 在自动识别的接触段 84–95 滑动 0.077 stud（最大单帧在 85）"
+      ]
+    ],
+    "net_root_xz": 0.0173,
+    "pivot": {
+      "frames": [
+        20,
+        46
+      ],
+      "bodies": {
+        "Block": {
+          "center": 0.2865,
+          "forefoot": 0.7997,
+          "toe_edge": 0.9693,
+          "lower_bound_height_range": [
+            -0.0,
+            0.0
+          ]
+        },
+        "Masculine": {
+          "center": 0.7153,
+          "forefoot": 1.259,
+          "toe_edge": 1.4688,
+          "lower_bound_height_range": [
+            -0.0,
+            0.0
+          ]
+        },
+        "Feminine": {
+          "center": 0.6709,
+          "forefoot": 1.0057,
+          "toe_edge": 1.1432,
+          "lower_bound_height_range": [
+            0.0371,
+            0.1072
+          ]
+        }
+      },
+      "raw": {
+        "residual": {
+          "Block": 0.7997,
+          "Masculine": 1.259,
+          "Feminine": 1.0057
+        },
+        "max_shift": 0,
+        "last_shift": 0,
+        "peak_root_speed": 7.0776,
+        "peak_root_accel": 100.2686
+      },
+      "block": {
+        "residual": {
+          "Block": 0.0,
+          "Masculine": 0.4615,
+          "Feminine": 0.4309
+        },
+        "max_shift": 0.7997,
+        "last_shift": 0.0384,
+        "peak_root_speed": 12.7719,
+        "peak_root_accel": 181.1797
+      },
+      "shared": {
+        "residual": {
+          "Block": 0.2505,
+          "Masculine": 0.2809,
+          "Feminine": 0.2585
+        },
+        "max_shift": 1.005,
+        "last_shift": 0.0457,
+        "peak_root_speed": 13.521,
+        "peak_root_accel": 191.8491
+      }
+    },
+    "hand_card": {
+      "hand": "LeftHand",
+      "peak": 30,
+      "contact": 33,
+      "flags": [
+        "到头后没有急停"
+      ]
+    },
+    "kick_foot": null,
+    "hit": 30,
+    "uniform": {
+      "frames": [
+        0,
+        9,
+        17,
+        26,
+        35,
+        43,
+        52,
+        60,
+        69,
+        78,
+        86,
+        95
+      ],
+      "gap": 4
+    },
+    "events": {
+      "frames": [
+        0,
+        9,
+        17,
+        26,
+        35,
+        43,
+        56,
+        57,
+        69,
+        78,
+        86,
+        95
+      ],
+      "gap": 4
+    },
+    "strike_frames": [
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34
+    ]
+  },
+  {
+    "clip": "n4_poison_collapse",
+    "variant": 0,
+    "name": "双膝砸地前扑",
+    "ok": true,
+    "issues": [
+      [
+        "warn",
+        [
+          57,
+          135
+        ],
+        "LeftFoot 在自动识别的接触段 57–135 滑动 0.423 stud（最大单帧在 69）"
+      ],
+      [
+        "warn",
+        [
+          42,
+          135
+        ],
+        "RightFoot 在自动识别的接触段 42–135 滑动 0.613 stud（最大单帧在 66）"
+      ]
+    ],
+    "net_root_xz": 2.539
+  },
+  {
+    "clip": "n4_poison_collapse",
+    "variant": 1,
+    "name": "踉跄单膝撑地瘫倒",
+    "ok": true,
+    "issues": [
+      [
+        "warn",
+        [],
+        "帧数 150，spec 要求 136"
+      ],
+      [
+        "warn",
+        [
+          29,
+          149
+        ],
+        "RightFoot 在自动识别的接触段 29–149 滑动 0.762 stud（最大单帧在 72）"
+      ]
+    ],
+    "net_root_xz": 3.0893
+  },
+  {
+    "clip": "n5_shadow_backflip",
+    "variant": 0,
+    "name": "团身后空翻",
+    "ok": true,
+    "issues": [
+      [
+        "warn",
+        [
+          87
+        ],
+        "与 idle_default 平均差 0.150 rad，播放时用 fadeTime 0.17s 混合"
+      ],
+      [
+        "warn",
+        [
+          18,
+          37
+        ],
+        "腾空 0.67 秒，重心没走抛物线（最多偏 0.3 stud，在第 37 帧，第 34 帧附近下落中途慢了 3.3 stud/s），播放时会像被吊着：动作程序加 \"air\": [[17, 38]] 让高度按重力算。有意悬浮的不用管"
+      ],
+      [
+        "warn",
+        [
+          0,
+          16
+        ],
+        "LeftFoot 在自动识别的接触段 0–16 滑动 0.146 stud（最大单帧在 16）"
+      ],
+      [
+        "warn",
+        [
+          0,
+          17
+        ],
+        "RightFoot 在自动识别的接触段 0–17 滑动 0.298 stud（最大单帧在 17）"
+      ]
+    ],
+    "net_root_xz": 3.0109,
+    "ground": {
+      "hand": "RightHand",
+      "frame": 42,
+      "gap": {
+        "Block": -0.0615,
+        "Masculine": 0.0327,
+        "Feminine": 0.0649
+      }
+    },
+    "hit": 38,
+    "uniform": {
+      "frames": [
+        0,
+        8,
+        16,
+        24,
+        32,
+        40,
+        47,
+        55,
+        63,
+        71,
+        79,
+        87
+      ],
+      "gap": 2
+    },
+    "events": {
+      "frames": [
+        0,
+        8,
+        15,
+        27,
+        32,
+        40,
+        47,
+        55,
+        63,
+        71,
+        79,
+        87
+      ],
+      "gap": 2
+    }
+  },
+  {
+    "clip": "n5_shadow_backflip",
+    "variant": 1,
+    "name": "撤步分腿翻低弓步",
+    "ok": true,
+    "issues": [
+      [
+        "warn",
+        [],
+        "帧数 96，spec 要求 88"
+      ],
+      [
+        "warn",
+        [
+          0,
+          14
+        ],
+        "LeftFoot 在自动识别的接触段 0–14 滑动 0.224 stud（最大单帧在 13）"
+      ],
+      [
+        "warn",
+        [
+          0,
+          3
+        ],
+        "RightFoot 在自动识别的接触段 0–3 滑动 0.073 stud（最大单帧在 3）"
+      ],
+      [
+        "warn",
+        [
+          8,
+          19
+        ],
+        "RightFoot 在自动识别的接触段 8–19 滑动 0.260 stud（最大单帧在 19）"
+      ],
+      [
+        "warn",
+        [
+          44,
+          75
+        ],
+        "RightFoot 在自动识别的接触段 44–75 滑动 0.333 stud（最大单帧在 45）"
+      ],
+      [
+        "warn",
+        [
+          83,
+          95
+        ],
+        "RightFoot 在自动识别的接触段 83–95 滑动 0.172 stud（最大单帧在 84）"
+      ]
+    ],
+    "net_root_xz": 3.8019,
+    "ground": {
+      "hand": "LeftHand",
+      "frame": 47,
+      "gap": {
+        "Block": -0.0759,
+        "Masculine": -0.0843,
+        "Feminine": -0.0528
+      }
+    },
+    "hit": 46,
+    "uniform": {
+      "frames": [
+        0,
+        9,
+        17,
+        26,
+        35,
+        43,
+        52,
+        60,
+        69,
+        78,
+        86,
+        95
+      ],
+      "gap": 3
+    },
+    "events": {
+      "frames": [
+        0,
+        19,
+        20,
+        30,
+        39,
+        43,
+        52,
+        60,
+        69,
+        78,
+        86,
+        95
+      ],
+      "gap": 3
+    }
+  },
+  {
+    "clip": "pt1_push_kick",
+    "variant": 0,
+    "name": "原地提膝正蹬",
+    "ok": true,
+    "issues": [
+      [
+        "warn",
+        [],
+        "帧数 76，spec 要求 96"
+      ],
+      [
+        "warn",
+        [
+          0,
+          16
+        ],
+        "RightFoot 在自动识别的接触段 0–16 滑动 0.120 stud（最大单帧在 15）"
+      ]
+    ],
+    "net_root_xz": 0.0021,
+    "hand_card": {
+      "hand": "LeftHand",
+      "peak": 5,
+      "contact": 10,
+      "flags": [
+        "出手慢：手速峰只有 6.7 stud/s",
+        "送出太久：0.211 秒",
+        "手臂没打直：到头时肘弯 96°",
+        "上身几乎没转：11°",
+        "重心没动：骨盆前移 -0.02、上升 -0.2 stud"
+      ]
+    },
+    "kick_foot": null
+  },
+  {
+    "clip": "pt1_push_kick",
+    "variant": 1,
+    "name": "上步蹬开压上去",
+    "ok": true,
+    "issues": [
+      [
+        "warn",
+        [
+          0,
+          17
+        ],
+        "RightFoot 在自动识别的接触段 0–17 滑动 0.194 stud（最大单帧在 16）"
+      ]
+    ],
+    "net_root_xz": 0.0104,
+    "hand_card": {
+      "hand": "LeftHand",
+      "peak": 5,
+      "contact": 10,
+      "flags": [
+        "出手慢：手速峰只有 7.2 stud/s",
+        "送出太久：0.213 秒",
+        "手臂没打直：到头时肘弯 76°"
+      ]
+    },
+    "kick_foot": null
+  },
+  {
+    "clip": "pt2_wind_blades",
+    "variant": 0,
+    "name": "弓步炸开",
+    "ok": true,
+    "issues": [],
+    "net_root_xz": 0.0039,
+    "hand_card": {
+      "hand": "LeftHand",
+      "peak": 25,
+      "contact": 27,
+      "flags": [
+        "出手慢：手速峰只有 9.7 stud/s",
+        "送出太久：0.385 秒"
+      ]
+    },
+    "kick_foot": null
+  },
+  {
+    "clip": "pt2_wind_blades",
+    "variant": 1,
+    "name": "侧弓步斜斩",
+    "ok": true,
+    "issues": [],
+    "net_root_xz": 0.0039,
+    "hand_card": {
+      "hand": "LeftHand",
+      "peak": 25,
+      "contact": 28,
+      "flags": [
+        "重心没动：骨盆前移 0.13、上升 0.1 stud"
+      ]
+    },
+    "kick_foot": null
+  },
+  {
+    "clip": "pt3_frozen",
+    "variant": 0,
+    "name": "缩身冻住炸开",
+    "ok": true,
+    "issues": [],
+    "net_root_xz": 0.0131
+  },
+  {
+    "clip": "pt3_frozen",
+    "variant": 1,
+    "name": "后仰定格拧开",
+    "ok": true,
+    "issues": [
+      [
+        "warn",
+        [],
+        "帧数 126，spec 要求 114"
+      ]
+    ],
+    "net_root_xz": 0.0141
+  },
+  {
+    "clip": "pt4_tuck_jump",
+    "variant": 0,
+    "name": "摆臂团身抱膝",
+    "ok": true,
+    "issues": [
+      [
+        "warn",
+        [
+          0,
+          21
+        ],
+        "LeftFoot 在自动识别的接触段 0–21 滑动 0.277 stud（最大单帧在 21）"
+      ],
+      [
+        "warn",
+        [
+          0,
+          21
+        ],
+        "RightFoot 在自动识别的接触段 0–21 滑动 0.277 stud（最大单帧在 21）"
+      ]
+    ],
+    "net_root_xz": 0.0063
+  },
+  {
+    "clip": "pt4_tuck_jump",
+    "variant": 1,
+    "name": "垫步拔高晚团身",
+    "ok": true,
+    "issues": [
+      [
+        "warn",
+        [],
+        "帧数 93，spec 要求 85"
+      ],
+      [
+        "warn",
+        [
+          0,
+          27
+        ],
+        "LeftFoot 在自动识别的接触段 0–27 滑动 0.388 stud（最大单帧在 26）"
+      ],
+      [
+        "warn",
+        [
+          0,
+          28
+        ],
+        "RightFoot 在自动识别的接触段 0–28 滑动 0.320 stud（最大单帧在 27）"
+      ]
+    ],
+    "net_root_xz": 0.0094
+  },
+  {
+    "clip": "pt5_limp_walk",
+    "variant": 0,
+    "name": "右手捂右腰，拖右腿",
+    "ok": true,
+    "issues": [
+      [
+        "warn",
+        [
+          0
+        ],
+        "与 idle_default 平均差 0.313 rad，播放时用 fadeTime 0.2s 混合"
+      ],
+      [
+        "warn",
+        [
+          48
+        ],
+        "与 idle_default 平均差 0.313 rad，播放时用 fadeTime 0.2s 混合"
+      ]
+    ],
+    "net_root_xz": 0.0
+  },
+  {
+    "clip": "pt5_limp_walk",
+    "variant": 1,
+    "name": "左手捂左腰，左腿僵直甩步",
+    "ok": true,
+    "issues": [
+      [
+        "warn",
+        [
+          0
+        ],
+        "与 idle_default 平均差 0.368 rad，播放时用 fadeTime 0.2s 混合"
+      ],
+      [
+        "warn",
+        [
+          52
+        ],
+        "与 idle_default 平均差 0.368 rad，播放时用 fadeTime 0.2s 混合"
+      ]
+    ],
+    "net_root_xz": 0.0
+  }
+]

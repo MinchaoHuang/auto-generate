@@ -1,0 +1,451 @@
+[
+  {
+    "variant": 0,
+    "gain": 0,
+    "ok": true,
+    "issues": [
+      [
+        "warn",
+        [
+          15,
+          48
+        ],
+        "RightFoot 在自动识别的接触段 15–48 滑动 0.404 stud（最大单帧在 29）"
+      ]
+    ],
+    "pivot": {
+      "Block": {
+        "center": 0.2865,
+        "forefoot": 0.7996,
+        "toe_edge": 0.9691,
+        "lower_bound_height_range": [
+          -0.0,
+          0.0
+        ]
+      },
+      "Masculine": {
+        "center": 0.9391,
+        "forefoot": 1.4807,
+        "toe_edge": 1.69,
+        "lower_bound_height_range": [
+          -0.0,
+          0.0
+        ]
+      },
+      "Feminine": {
+        "center": 0.8196,
+        "forefoot": 1.1502,
+        "toe_edge": 1.2857,
+        "lower_bound_height_range": [
+          0.219,
+          0.2565
+        ]
+      }
+    },
+    "root_max_delta": 0.0,
+    "right_foot_max_delta": 0.0,
+    "max_pose_delta_deg": 0.0,
+    "outside_pose_delta_deg": 0.0,
+    "leg_short": {
+      "Left": 0.0,
+      "Right": 0.0
+    },
+    "max_joint_step_deg": 40.3,
+    "planted": [
+      [
+        0,
+        10
+      ],
+      [
+        16,
+        55
+      ],
+      [
+        59,
+        87
+      ]
+    ]
+  },
+  {
+    "variant": 0,
+    "gain": 0.5,
+    "ok": true,
+    "issues": [
+      [
+        "warn",
+        [
+          15,
+          48
+        ],
+        "RightFoot 在自动识别的接触段 15–48 滑动 0.404 stud（最大单帧在 29）"
+      ]
+    ],
+    "pivot": {
+      "Block": {
+        "center": 0.1133,
+        "forefoot": 0.3998,
+        "toe_edge": 0.5693,
+        "lower_bound_height_range": [
+          -0.0,
+          0.0
+        ]
+      },
+      "Masculine": {
+        "center": 0.5083,
+        "forefoot": 1.0345,
+        "toe_edge": 1.2396,
+        "lower_bound_height_range": [
+          -0.0,
+          0.0052
+        ]
+      },
+      "Feminine": {
+        "center": 0.5839,
+        "forefoot": 0.8224,
+        "toe_edge": 0.9406,
+        "lower_bound_height_range": [
+          0.0296,
+          0.2689
+        ]
+      }
+    },
+    "root_max_delta": 0.0,
+    "right_foot_max_delta": 0.0,
+    "max_pose_delta_deg": 42.314,
+    "outside_pose_delta_deg": 0.836,
+    "leg_short": {
+      "Left": 0.0,
+      "Right": 0.0
+    },
+    "max_joint_step_deg": 40.3,
+    "planted": [
+      [
+        0,
+        10
+      ],
+      [
+        16,
+        19
+      ],
+      [
+        40,
+        55
+      ],
+      [
+        59,
+        87
+      ]
+    ]
+  },
+  {
+    "variant": 0,
+    "gain": 1,
+    "ok": true,
+    "issues": [
+      [
+        "warn",
+        [
+          15,
+          48
+        ],
+        "RightFoot 在自动识别的接触段 15–48 滑动 0.404 stud（最大单帧在 29）"
+      ]
+    ],
+    "pivot": {
+      "Block": {
+        "center": 0.5131,
+        "forefoot": 0.0,
+        "toe_edge": 0.1696,
+        "lower_bound_height_range": [
+          -0.0,
+          0.0
+        ]
+      },
+      "Masculine": {
+        "center": 0.2434,
+        "forefoot": 0.4593,
+        "toe_edge": 0.6558,
+        "lower_bound_height_range": [
+          -0.0,
+          0.0
+        ]
+      },
+      "Feminine": {
+        "center": 0.6456,
+        "forefoot": 0.5712,
+        "toe_edge": 0.6084,
+        "lower_bound_height_range": [
+          -0.0,
+          0.2706
+        ]
+      }
+    },
+    "root_max_delta": 0.2377,
+    "right_foot_max_delta": 0.0173,
+    "max_pose_delta_deg": 77.415,
+    "outside_pose_delta_deg": 1.682,
+    "leg_short": {
+      "Left": 0.0,
+      "Right": 0.02
+    },
+    "max_joint_step_deg": 40.3,
+    "planted": [
+      [
+        0,
+        10
+      ],
+      [
+        16,
+        17
+      ],
+      [
+        44,
+        55
+      ],
+      [
+        59,
+        87
+      ]
+    ]
+  },
+  {
+    "variant": 1,
+    "gain": 0,
+    "ok": true,
+    "issues": [
+      [
+        "warn",
+        [],
+        "帧数 96，spec 要求 88"
+      ],
+      [
+        "warn",
+        [
+          17,
+          48
+        ],
+        "RightFoot 在自动识别的接触段 17–48 滑动 0.905 stud（最大单帧在 30）"
+      ],
+      [
+        "warn",
+        [
+          84,
+          95
+        ],
+        "RightFoot 在自动识别的接触段 84–95 滑动 0.077 stud（最大单帧在 85）"
+      ]
+    ],
+    "pivot": {
+      "Block": {
+        "center": 0.2865,
+        "forefoot": 0.7997,
+        "toe_edge": 0.9693,
+        "lower_bound_height_range": [
+          -0.0,
+          0.0
+        ]
+      },
+      "Masculine": {
+        "center": 0.7153,
+        "forefoot": 1.259,
+        "toe_edge": 1.4688,
+        "lower_bound_height_range": [
+          -0.0,
+          0.0
+        ]
+      },
+      "Feminine": {
+        "center": 0.6709,
+        "forefoot": 1.0057,
+        "toe_edge": 1.1432,
+        "lower_bound_height_range": [
+          0.0371,
+          0.1072
+        ]
+      }
+    },
+    "root_max_delta": 0.0,
+    "right_foot_max_delta": 0.0,
+    "max_pose_delta_deg": 0.0,
+    "outside_pose_delta_deg": 0.0,
+    "leg_short": {
+      "Left": 0.0,
+      "Right": 0.01
+    },
+    "max_joint_step_deg": 37.7,
+    "planted": [
+      [
+        0,
+        12
+      ],
+      [
+        17,
+        95
+      ]
+    ]
+  },
+  {
+    "variant": 1,
+    "gain": 0.5,
+    "ok": true,
+    "issues": [
+      [
+        "warn",
+        [],
+        "帧数 96，spec 要求 88"
+      ],
+      [
+        "warn",
+        [
+          17,
+          48
+        ],
+        "RightFoot 在自动识别的接触段 17–48 滑动 0.905 stud（最大单帧在 30）"
+      ],
+      [
+        "warn",
+        [
+          84,
+          95
+        ],
+        "RightFoot 在自动识别的接触段 84–95 滑动 0.077 stud（最大单帧在 85）"
+      ]
+    ],
+    "pivot": {
+      "Block": {
+        "center": 0.1133,
+        "forefoot": 0.3999,
+        "toe_edge": 0.5695,
+        "lower_bound_height_range": [
+          -0.0,
+          0.0
+        ]
+      },
+      "Masculine": {
+        "center": 0.2443,
+        "forefoot": 0.7749,
+        "toe_edge": 0.9844,
+        "lower_bound_height_range": [
+          -0.0,
+          0.0
+        ]
+      },
+      "Feminine": {
+        "center": 0.4331,
+        "forefoot": 0.6282,
+        "toe_edge": 0.7455,
+        "lower_bound_height_range": [
+          0.0017,
+          0.1103
+        ]
+      }
+    },
+    "root_max_delta": 0.0,
+    "right_foot_max_delta": 0.0,
+    "max_pose_delta_deg": 27.194,
+    "outside_pose_delta_deg": 1.2,
+    "leg_short": {
+      "Left": 0.0,
+      "Right": 0.01
+    },
+    "max_joint_step_deg": 37.7,
+    "planted": [
+      [
+        0,
+        12
+      ],
+      [
+        17,
+        21
+      ],
+      [
+        40,
+        95
+      ]
+    ]
+  },
+  {
+    "variant": 1,
+    "gain": 1,
+    "ok": true,
+    "issues": [
+      [
+        "warn",
+        [],
+        "帧数 96，spec 要求 88"
+      ],
+      [
+        "warn",
+        [
+          17,
+          48
+        ],
+        "RightFoot 在自动识别的接触段 17–48 滑动 0.905 stud（最大单帧在 30）"
+      ],
+      [
+        "warn",
+        [
+          84,
+          95
+        ],
+        "RightFoot 在自动识别的接触段 84–95 滑动 0.077 stud（最大单帧在 85）"
+      ]
+    ],
+    "pivot": {
+      "Block": {
+        "center": 0.5132,
+        "forefoot": 0.0,
+        "toe_edge": 0.1696,
+        "lower_bound_height_range": [
+          -0.0,
+          0.0
+        ]
+      },
+      "Masculine": {
+        "center": 0.3296,
+        "forefoot": 0.2898,
+        "toe_edge": 0.4896,
+        "lower_bound_height_range": [
+          -0.0,
+          0.0
+        ]
+      },
+      "Feminine": {
+        "center": 0.5922,
+        "forefoot": 0.4498,
+        "toe_edge": 0.4741,
+        "lower_bound_height_range": [
+          -0.0,
+          0.1177
+        ]
+      }
+    },
+    "root_max_delta": 0.0,
+    "right_foot_max_delta": 0.0,
+    "max_pose_delta_deg": 54.557,
+    "outside_pose_delta_deg": 2.396,
+    "leg_short": {
+      "Left": 0.0,
+      "Right": 0.01
+    },
+    "max_joint_step_deg": 37.7,
+    "planted": [
+      [
+        0,
+        12
+      ],
+      [
+        17,
+        19
+      ],
+      [
+        43,
+        49
+      ],
+      [
+        53,
+        95
+      ]
+    ]
+  }
+]
