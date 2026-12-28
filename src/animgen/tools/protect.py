@@ -116,7 +116,7 @@ def where(parts: dict[str, Any], part: str, ref: str) -> list[float]:
     limb, k = part.split("_")
     p = parts[SIDE[k] + limb.capitalize()][1]
     base = {"c": "UpperTorso", "h": "Head", "p": "LowerTorso"}.get(ref)
-    if limb == "foot" or base is None:
+    if (limb == "foot" and ref != "p") or base is None:
         q = [p[0], p[1] - ground_y(), p[2]]
     else:
         q = mx.mv(mx.tr(parts[base][0]), mx.sub(p, parts[base][1]))
