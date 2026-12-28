@@ -1,0 +1,13 @@
+{
+ "candidate": "n4_blinded_stagger_r0_c0",
+ "element": "air",
+ "note": "三拍：第2帧脸前爆开一团刺眼白光（全白亮心加尖光芒），把人晃得往后仰；光芒伸长变细散掉；捂眼乱摸的整段，头边飘着一个个白色光斑，忽明忽暗，站稳放下手后一个个化掉。",
+ "view": {"zoom": 1.2},
+ "layers": [
+  {"id": "脸前闪光", "kind": "glare_burst", "frames": [2, 17], "pos": [0, 4.75, 1.5], "color": [255, 255, 255], "radius": 2.8, "core_size": 0.95},
+  {"id": "照亮人和地", "kind": "light", "frames": [2, 16], "pos": [0, 4.7, 1.8], "color": [255, 248, 225], "range": 11, "power": [[2, 0.5], [4, 3, "out"], [8, 2.2], [16, 0]]},
+  {"id": "迸出的光点", "kind": "particles", "frames": [3, 26], "pos": [0, 4.75, 1.4], "burst": 14, "texture": "sparkle", "color": [255, 255, 255], "color2": [255, 205, 100], "size": [0.35, 0.05], "life": [0.3, 0.6], "speed": [5, 10], "spread": 180, "drag": 4},
+  {"id": "头边光斑", "kind": "glare_spots", "at": "Head", "frames": [9, 104], "count": 8, "drift": 40, "color": [255, 255, 255], "amount": [[9, 1], [76, 1], [98, 0.15], [104, 0]]}
+ ],
+ "procedural": [{"layer": "foot_plant"}]
+}

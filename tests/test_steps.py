@@ -52,6 +52,21 @@ class StepsTest(unittest.TestCase):
         self.assertIn('template = "element_burst"', lua)
         self.assertTrue(lua.strip().endswith("}"))
 
+    def test_vfx_keeps_the_authors_plan_when_the_clip_pivots(self):
+        # 拧脚的参数曾写进作者的计划，导出收据和 vfx.json 对不上，自动流程停在 needs_vfx（2026-12-28）
+        res = steps.preview(self.cfg, self.spec, verbose=False)
+        out, cid = self.tmp / "t_clip", list(res["candidates"])[0]
+        f = out / "candidates" / f"{cid}.json"
+        cand = json.loads(f.read_text(encoding="utf-8"))
+        cand["meta"]["pivot"] = {"LeftFoot": [[5, 12]]}
+        f.write_text(json.dumps(cand), encoding="utf-8")
+        plan = {"candidate": cid, "markers": [{"name": "hit", "frame": 10}],
+                "effects": [{"marker": "hit", "template": "element_burst", "attach": "RightHand"}], "procedural": [{"layer": "foot_plant"}]}
+        (out / "vfx.json").write_text(json.dumps(plan), encoding="utf-8")
+        steps.vfx(self.cfg, "t_clip", verbose=False)
+        self.assertEqual(json.loads((out / "vfx_preview.json").read_text(encoding="utf-8"))["plan"], plan)
+        self.assertIn("pivots", (out / "export" / "t_clip.bundle.json").read_text(encoding="utf-8"))
+
     def test_vfx_plan_validation(self):
         errs = steps.validate_vfx_plan(
             {"markers": [{"name": "a", "frame": 99}],
