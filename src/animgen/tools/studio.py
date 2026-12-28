@@ -323,6 +323,13 @@ class MCPStudio(StudioClient):
         )
         return self.mcp.luau(code, timeout=180).strip()
 
+    def missing_bodies(self) -> list[str]:
+        """配置要的体型里，测试 place 没有模板的。没有模板时截帧会悄悄换成方块人。"""
+        want = [b for b in self.settings.get("test_bodies", []) if b != "Block"]
+        found = self.mcp.luau("local f = workspace:FindFirstChild('AnimgenTestRigs') local t = {} "
+                              "if f then for _, m in f:GetChildren() do t[#t + 1] = m.Name end end return table.concat(t, ',')")
+        return [b for b in want if b not in found.strip().split(",")]
+
     def _setup_rig(self, temp_id: str, body: str, bi: int, *, preview: bool = False, z: float = 0) -> tuple[float, float, float, float, float]:
         """把第 bi 个体型的 rig 摆到台上并加载动画（_G.AnimgenP / _G.AnimgenPlayState）。返回 长度、HRP 高度、高、宽、x。"""
         bt, prop = self.BODIES.get(body, (0.0, 0.0))
@@ -565,7 +572,7 @@ return 'ok'
         import time as _time
 
         ks_name = plan.get("_ks_name")
-        layers = plan.get("procedural", [])
+        layers = _travel_shift(plan.get("procedural", []), plan.get("_travel"), plan.get("markers", []))
         opts = {"fps": fps, "markers": plan.get("markers", []), "fadeOut": fade_out}
         code = f"""
 local HS = game:GetService('HttpService')
@@ -590,6 +597,8 @@ local layers = HS:JSONDecode([==[{_json.dumps(layers)}]==])
 local opts = HS:JSONDecode([==[{_json.dumps(opts)}]==])
 local rayParams = RaycastParams.new() rayParams.FilterDescendantsInstances = {{rig}} rayParams.FilterType = Enum.RaycastFilterType.Exclude
 local root = rig.HumanoidRootPart
+local fitted = false
+for _, L in layers do fitted = fitted or L.layer == 'root_fit' end
 -- 测试 place 里有的体型叠在同一个位置：把离得近的其他测试角色挪开（playtest 里改的，停止后复原）
 for _, m in workspace.AnimgenStage:GetChildren() do
 	local r = m ~= rig and m:FindFirstChild('HumanoidRootPart')
@@ -617,7 +626,9 @@ end
 local function targetPos(L)
 	local o = L.params and L.params.offset
 	if not o then return nil end
-	return root.CFrame:PointToWorldSpace(Vector3.new(o[1], o[2], o[3]))
+	-- 目标点按参考体型写。腿长的体型走得更远，多走的那段要补上（手臂伸出的部分不放大）
+	local s, k = L.travelShift, fitted and PL.legScale(rig) - 1 or 0
+	return root.CFrame:PointToWorldSpace(Vector3.new(o[1] + (s and s[1] * k or 0), o[2], o[3] + (s and s[2] * k or 0)))
 end
 local function run(withLayers)
 	for _, t in animator:GetPlayingAnimationTracks() do t:Stop(0) end
@@ -652,7 +663,7 @@ local function run(withLayers)
 	while os.clock() - t0 < len + 0.1 do -- 动作在 len - fade_out 开始淡出，len 时淡完；之后修饰松开，回到不带修饰的 idle
 		local now = os.clock() - t0
 		if not stopped and now >= len - {fade_out} then clip:Stop({fade_out}) idle:Play(0) stopped = true end
-		local s = {{t = now, ct = clip.TimePosition}}
+		local s = {{t = now, ct = clip.TimePosition, out = stopped or nil}}
 		for _, side in {{'Left', 'Right'}} do
 			local f = rig:FindFirstChild(side .. 'Foot')
 			s[side] = {{f.Position.X, lowest(f) - groundAt(f.Position), f.Position.Z}}
@@ -701,7 +712,7 @@ return HS:JSONEncode(short(res))
 
         return {"layers": [p["layer"] for p in layers], "ground": ground, "body": body,
                 "markers": marker_timing(data["with"], fps, plan.get("markers", [])),
-                **{k: {**_summarize_samples(v["samples"]), "steps": v["steps"],
+                **{k: {**_summarize_samples(v["samples"], travel=bool(plan.get("_travel"))), "steps": v["steps"],
                        "marker_sync": marker_sync(opts["markers"], v["fired"], fps)} for k, v in data.items()}}
 
 
@@ -945,10 +956,29 @@ def marker_timing(run: dict[str, Any], fps: int, markers: list[dict[str, Any]]) 
     return out
 
 
-def _summarize_samples(samples: list[dict[str, Any]], contact_h: float = 0.1, planted_h: float = 0.04) -> dict[str, Any]:
+def _travel_shift(layers: list[dict[str, Any]], travel: list[list[float]] | None, markers: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """会位移的动作：给有目标点和时间窗的层记下窗口峰值那帧的身体水平位移 [x, z]，检查时按体型补多走的那段。"""
+    if not travel:
+        return layers
+    at = {m["name"]: m["frame"] for m in markers}
+    out = []
+    for layer in layers:
+        p = layer.get("params") or {}
+        peak = (p.get("window") or {}).get("peak")
+        f = at.get(peak, peak)
+        if p.get("offset") and p.get("target") and isinstance(f, (int, float)):
+            layer = {**layer, "travelShift": travel[max(0, min(int(f), len(travel) - 1))]}
+        out.append(layer)
+    return out
+
+
+def _summarize_samples(samples: list[dict[str, Any]], contact_h: float = 0.1, planted_h: float = 0.04,
+                       travel: bool = False) -> dict[str, Any]:
     """脚底离地高度（最低、最高）、接触时脚滑（stud）、头和目标方向的平均点积、手离目标的最近距离。
     contact_slide：脚底离地 < contact_h 时的水平移动（旧口径，补步的起落段也会算进去）；
-    planted_slide：脚底离地不超过这只脚本次最低高度 + planted_h 时的水平移动（真正踩实的脚在滑）。"""
+    planted_slide：脚底离地不超过这只脚本次最低高度 + planted_h 时的水平移动（真正踩实的脚在滑）。
+    travel：会位移的动作。游戏里 AnimgenPlayer 在淡出时把角色的根挪到身体位置，这里的根不动，身体会被拖回起点；
+    那一段（样本带 out）单独记成 fade_out_slide，不算进脚滑。"""
     import math
 
     out: dict[str, Any] = {"n": len(samples)}
@@ -960,15 +990,21 @@ def _summarize_samples(samples: list[dict[str, Any]], contact_h: float = 0.1, pl
         if settled:
             out[f"{side}_min_y_settled"] = round(min(settled), 3)  # 去掉开头 IK 权重渐入的 0.15 秒
         out[f"{side}_max_y"] = round(max(ys), 3)
-        slide = planted = 0.0
+        slide = planted = fading = 0.0
         for a, b in zip(samples, samples[1:]):
             d = math.hypot(b[side][0] - a[side][0], b[side][2] - a[side][2])
+            if travel and b.get("out"):
+                if b[side][1] < contact_h:
+                    fading += d
+                continue
             if a[side][1] < contact_h and b[side][1] < contact_h:
                 slide += d
             if a[side][1] < lo + planted_h and b[side][1] < lo + planted_h:
                 planted += d
         out[f"{side}_contact_slide"] = round(slide, 3)
         out[f"{side}_planted_slide"] = round(planted, 3)
+        if travel:
+            out[f"{side}_fade_out_slide"] = round(fading, 3) if any(s.get("out") for s in samples) else None  # None：淡出段没采到样
     looks = [s["look"] for s in samples if "look" in s]
     if looks:
         out["look_dot_mean"] = round(sum(looks) / len(looks), 3)
