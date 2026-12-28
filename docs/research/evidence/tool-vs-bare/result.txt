@@ -1,0 +1,13 @@
+     bare0 bare1 first final | judge a / b per version
+s1 0.675 0.645 0.615 0.615 {'bare0': (0.62, 0.73), 'first': (0.52, 0.71), 'bare1': (0.6, 0.69)}
+s2 0.745 0.715 0.660 0.660 {'bare0': (0.73, 0.76), 'bare1': (0.75, 0.68), 'first': (0.61, 0.71)}
+s3 0.570 0.765 0.710 0.710 {'bare1': (0.78, 0.75), 'first': (0.68, 0.74), 'bare0': (0.57, 0.57)}
+s4 0.635 0.630 0.745 0.745 {'first': (0.74, 0.75), 'bare0': (0.55, 0.72), 'bare1': (0.62, 0.64)}
+s5 0.715 0.630 0.745 0.720 {'bare0': (0.7, 0.73), 'bare1': (0.64, 0.62), 'final': (0.69, 0.75), 'first': (0.75, 0.74)}
+s6 0.690 0.680 0.705 0.705 {'bare1': (0.66, 0.7), 'first': (0.75, 0.66), 'bare0': (0.69, 0.69)}
+means bare avg 0.675 bare best 0.704 tool first 0.697 tool final 0.693
+final-bare avg  +0.018 [-0.031, +0.065] win 4/6
+final-bare best -0.012 [-0.059, +0.045] win 3/6
+first-bare avg  +0.022 [-0.028, +0.072] win 4/6
+>=0.7: bare versions 4 /12; bare best 3 /6; tool first 4 tool final 4 /6
+judge mean abs diff 0.059 r 0.38
