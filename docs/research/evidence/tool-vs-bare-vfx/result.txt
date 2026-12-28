@@ -1,0 +1,16 @@
+     tool_first tool_final bare_first bare_final
+s1 0.585      0.720      0.615      0.725     
+s2 0.665      0.830      0.485      0.610     
+s3 0.785      0.785      0.540      0.620     
+s4 0.575      0.780      0.710      0.705     
+s5 0.715      0.795      0.505      0.670     
+s6 0.520      0.795      0.525      0.680     
+mean 0.641      0.784      0.563      0.668     
+>=.7 2 6 1 2
+tool_final - bare_final +0.116 [+0.058, +0.170] win 5/6
+tool_first - bare_first +0.077 [-0.038, +0.186] win 3/6
+tool_final - tool_first +0.143 [+0.072, +0.212] win 5/6
+bare_final - bare_first +0.105 [+0.055, +0.145] win 5/6
+judge a tool_final - bare_final +0.127
+judge b tool_final - bare_final +0.105
+judge mean abs diff 0.034 r 0.94
