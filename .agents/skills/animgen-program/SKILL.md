@@ -22,7 +22,7 @@ description: 直接写 R15 动作：把一句话写成分轨道的“动作程�
  "fps": 30, "frames": 66, "loop": false, "test_bodies": ["Masculine", "Feminine", "Block"],
  "program": {"variants": [{"name": "侧身甩", "note": "……", "frames": 66, "tracks": {}}, {"name": "跨步甩", "frames": 72, "tracks": {}}]}}
 ```
-- `request` 必须是用户的原句，一个字不改、不删特效部分：动作评审和特效作者都按它评、按它做，`text` 只是你自己写的动作描述。
+- `request` 必须是用户的原句，一个字不改、不删特效部分：播放核对和特效作者都按它来，`text` 只是你自己写的动作描述。
 - `category` 只用 `combat`（攻击、施法）、`reaction`、`movement`、`locomotion`（只给走跑循环）、`idle`、`emote`。
 - 写 2 个 variant。两个要是不同的演法（重心路线、节奏或姿势不同），不是同一份改几个数。
 - 循环动作写 `"loop": true`，`frames` 是一圈加 1。最后结尾停在倒地之类的姿势时 `"end_pose": null`。
@@ -100,6 +100,8 @@ animgen program check library/specs/<clip>.json --variant 0 --frames 20 36
 - 腾空像被吊着（`air_arc` 提醒）：加 `air`，不要自己一帧帧凑高度。
 - 单帧转角超过硬指标：这一段加帧，或者把手的路线拉开。
 
-## 6. 改没过线的版本
+## 6. 改没过关的版本
+- 播放核对（`out/<clip>/check_task.md`）发现明显的坏：直接改 spec 里对应的地方，只修那几处。
+- 下面两种只在开了动作评审（`motion_review = true`）时出现。
 - `out/<clip>/edit_task.md`：直接改里面列出的程序副本，用 `animgen program check <副本>` 自查。先处理两位评审都提到的毛病。
 - `out/<clip>/rewrite_task.md`：换一种演法，重写 spec 里的 `program.variants`。

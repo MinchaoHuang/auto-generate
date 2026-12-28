@@ -41,6 +41,8 @@ allowed_place_ids = [73307446451168]   # "auto test"：Max 个人名下的私有
 library_dir = "library"
 out_dir = "out"
 frames_per_body = 12      # 每个体型截几帧
+motion_review = false      # 动作程序不打分、不自动返工：过硬指标、截帧看图核对一遍就选定（Max 2026-12-28 定）。
+                           # 改成 true 就回到两位评审加返工。Kimodo 生成的动作不受影响，照走下面的 rework
 rework = true             # 自动返工：两位独立评审取平均，0.7 过线；没过就改动作（动作程序直接改程序）再和原版同轮复评
 vfx_review = true         # 特效质量关：两位独立评审平均到 0.7 才算完成，没过由作者改特效程序再评，最多 3 轮
 
