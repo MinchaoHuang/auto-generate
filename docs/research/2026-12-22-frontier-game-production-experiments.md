@@ -52,7 +52,7 @@ flowchart LR
 
 ### 2.1 同一批动作，先只换取样时刻
 
-我重放了 `library/kimodo_runs/ms_punch_straight_*` 下 14 组、每组 2 个 seed × 6 个缓存样本。使用当前树的 [KimodoGenerator](../../src/animgen/tools/generators.py)、[conform 和正向运动学 FK](../../src/animgen/tools/motion_ops.py) 和[硬检查](../../src/animgen/tools/hard_check.py)，没有重新推理。168 个候选均为 60 帧、30 fps，162 个通过硬检查。
+我重放了 `library/kimodo_runs/ms_punch_straight_*`（2026-12-28 已移出 main，取回方法见 [library/README.md](../../library/README.md)）下 14 组、每组 2 个 seed × 6 个缓存样本。使用当前树的 [KimodoGenerator](../../src/animgen/tools/generators.py)、[conform 和正向运动学 FK](../../src/animgen/tools/motion_ops.py) 和[硬检查](../../src/animgen/tools/hard_check.py)，没有重新推理。168 个候选均为 60 帧、30 fps，162 个通过硬检查。
 
 沿用 [timeline.reach](../../src/animgen/tools/timeline.py#L159-L183) 的几何定义，取右手中心比头中心低 0.5–2.2 stud，且沿角色初始前方超过上胸中心至少 1.5 stud 的帧。使用未取整的距离。162 个里有 129 个至少一次满足。按 [Studio 的等时间隔](../../src/animgen/tools/studio.py#L260-L283) 取最近整数帧，只要抽到一次就算覆盖。这里没有模拟插值、遮挡、相机、真实体型和显示延迟。
 

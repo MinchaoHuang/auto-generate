@@ -13,7 +13,7 @@
 | `vfx_templates/`、`vfx_recipes/`、`vfx_plans/` | 特效运行时模板（Luau）、按动作节点的配方、各动作的特效计划 |
 | `vfx_brushes/` | agent 自己写的特效画笔（Luau），每个文件开头写了画什么、有哪些字段 |
 | `exams/` | 盲评考试的题目、匿名映射和原始评分 |
-| `kimodo_runs/` | Kimodo 生成的骨骼数据，约 640 MB，默认流程用不到；旧实验复算才需要 |
+| `kimodo_runs/` | Kimodo 生成的骨骼数据，只留 4 个：`batch1_fireball_cast`、`batch1_geode_rare_cheer`、`mvp4_aura_power_showcase` 和 `auto2_fire_uppercut` 的 `r2`（试玩场景、晶洞场景和测试要读）。其余约 600 MB 在 2026-12-28 移出 main，复算旧实验时取回：`git checkout 4714266 -- library/kimodo_runs/<clip>` |
 | `props/` | 道具配方（建模试点） |
 | `published/` | 已发布成 Roblox 资产的记录 |
 | `mixamo_raw/` | Mixamo 原始文件，不进 git |
