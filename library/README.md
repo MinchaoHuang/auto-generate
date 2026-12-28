@@ -11,6 +11,7 @@
 | `rubric/` | 按类别的评审规则，`_default.md` 兜底；`error_tags.json` 是固定错误标签表 |
 | `rework/` | 返工账本：哪种修法对哪种毛病有效 |
 | `vfx_templates/`、`vfx_recipes/`、`vfx_plans/` | 特效运行时模板（Luau）、按动作节点的配方、各动作的特效计划 |
+| `vfx_brushes/` | agent 自己写的特效画笔（Luau），每个文件开头写了画什么、有哪些字段 |
 | `exams/` | 盲评考试的题目、匿名映射和原始评分 |
 | `kimodo_runs/` | Kimodo 生成的骨骼数据，约 640 MB，默认流程用不到；旧实验复算才需要 |
 | `props/` | 道具配方（建模试点） |

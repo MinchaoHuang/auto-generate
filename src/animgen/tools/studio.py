@@ -69,7 +69,7 @@ class StudioClient(ABC):
         这是对外操作：只有 `animgen publish --upload` 会调。"""
         raise NotImplementedError
 
-    def install_viewer(self, clip: str, config_luau: str, plan_luau: str | None, ks_names: list[str]) -> dict[str, Any]:
+    def install_viewer(self, clip: str, config_luau: str, plan_luau: str | None, ks_names: list[str], brushes: dict[str, str] | None = None) -> dict[str, Any]:
         """把候选查看器装进测试 place（ReplicatedStorage.AnimgenViewer + StarterPlayerScripts 里的 LocalScript），
         playtest 时人自己按键切换候选看播放和特效。不保存、不发布。"""
         raise NotImplementedError
@@ -216,7 +216,7 @@ class FakeStudio(StudioClient):
                          repeats=1, samples_dir=None):
         return {"natural_speed": natural_speed, "cases": {}, "fake": True}
 
-    def install_viewer(self, clip, config_luau, plan_luau, ks_names):
+    def install_viewer(self, clip, config_luau, plan_luau, ks_names, brushes=None):
         return {"installed": True, "missing": [], "fake": True}
 
     def publish_animation(self, cand, markers, name, description, creator, update_target=None):
@@ -479,10 +479,12 @@ return string.format('%f %f %f %f', st.track.Length, rig.HumanoidRootPart.Positi
             if not f.exists():
                 raise FileNotFoundError(f"没有特效模板 {f}")
             lines.append(f"T['{name}'] = {self._inline_file(f)}")
+        for name, code in plan.get("brushes", {}).items():
+            lines.append(f"T['brush_{name}'] = (function()\n{code}\nend)()")
         lines.append(f"local E = {self._inline_file(tdir / 'Elements.luau')}")
         lines.append(f"local K = {self._inline_file(tdir / 'FxKit.luau')}")
         lines.append(f"local R = {self._module('VfxRuntime')}")
-        payload = _json.dumps({"effects": plan.get("effects", []), "element": plan.get("element")}, separators=(",", ":"))
+        payload = _json.dumps({"effects": plan.get("effects", []), "element": plan.get("element"), "quality": plan.get("quality")}, separators=(",", ":"))
         lines.append(f"local plan = game:GetService('HttpService'):JSONDecode([==[{payload}]==])")
         lines.append("_G.AnimgenVfx = {T = T, E = E, K = K, R = R, plan = plan}")
         return "\n".join(lines)
@@ -501,7 +503,7 @@ return string.format('%f %f %f %f', st.track.Length, rig.HumanoidRootPart.Positi
         clear = ("for _, c in (_G.AnimgenVfxConns or {}) do c:Disconnect() end _G.AnimgenVfxConns = nil "
                  "local fx = workspace:FindFirstChild('AnimgenFx_Layers') if fx then fx:Destroy() end ")
         # 粒子和老模板按实时走，要等；只有形状层时不用等
-        realtime = any(e["template"] != "fx_layers" or any(x["kind"] == "particles" for x in e["params"]["layers"])
+        realtime = any(e["template"] != "fx_layers" or any(x["kind"] == "particles" or x.get("realtime") for x in e["params"]["layers"])
                        for e in plan.get("effects", []))
         first = min((m["frame"] for m in plan.get("markers", [])), default=0) / fps
         for el in elements:
@@ -516,7 +518,7 @@ for _, d in rig:GetDescendants() do if d.Name:sub(1, 10) == 'AnimgenFx_' then d:
 _G.AnimgenFired = {{}}
 local stage = {{now = 0, steps = {{}}}}
 _G.AnimgenFxStage = stage
-_G.AnimgenVfxConns = V.R.bind(st.track, rig, V.plan, {{element = '{el}', timeScale = {ts}, stage = stage}}, V.T, V.E, function(m, t)
+_G.AnimgenVfxConns = V.R.bind(st.track, rig, V.plan, {{element = '{el}', timeScale = {ts}, stage = stage, quality = V.plan.quality}}, V.T, V.E, function(m, t)
 	table.insert(_G.AnimgenFired, {{marker = m, time = t, clock = os.clock()}})
 end, V.K)
 st.track.TimePosition = 0
@@ -876,7 +878,7 @@ return HS:JSONEncode(out)
             raise RuntimeError(f"发布 {name} 失败：{data['error']}")
         return data["content"]
 
-    def install_viewer(self, clip, config_luau, plan_luau, ks_names):
+    def install_viewer(self, clip, config_luau, plan_luau, ks_names, brushes=None):
         import json as _json
 
         def long(src: str) -> str:
@@ -894,6 +896,7 @@ return HS:JSONEncode(out)
         if plan_luau:
             mods.append(("Plan", plan_luau))
         tpls = [(p.stem, src(p)) for p in sorted(tpl_dir.glob("*.luau")) if p.stem[:1].islower()]
+        tpls += [(f"brush_{k}", v) for k, v in (brushes or {}).items()]
         code = "\n".join([
             "local RS = game:GetService('ReplicatedStorage')",
             "local old = RS:FindFirstChild('AnimgenViewer') if old then old:Destroy() end",

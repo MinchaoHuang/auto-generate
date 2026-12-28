@@ -79,7 +79,7 @@ def load_bundle(cfg: Config, clip: str) -> tuple[dict[str, Any], dict[str, Any]]
         bundle = json.loads(bpath.read_text(encoding="utf-8"))
     else:  # 老的导出没有 bundle.json：按 vfx.json 重建（和 animgen vfx 导出时的规则一样）
         plan = json.loads((out / "vfx.json").read_text(encoding="utf-8")) if (out / "vfx.json").exists() else {}
-        plan, errs = expand_recipes(plan, cfg.resolve("library_dir") / "vfx_recipes")
+        plan, errs = expand_recipes(plan, cfg.resolve("library_dir") / "vfx_recipes", out / "brushes")
         if errs:
             raise SystemExit(f"{clip}：vfx.json 有问题：" + "；".join(errs))
         bundle = {"clip": clip, "candidate": kf["id"], "fps": kf["fps"], "frames": kf["frames"],
@@ -190,6 +190,13 @@ def animations_module(reg: dict[str, Any], clips: list[str] | None = None) -> st
             f"return {_to_luau(table)}\n")
 
 
+def _brushes(reg: dict[str, Any], clips: list[str] | None) -> list[str]:
+    """要放进游戏的动作用到的自造画笔。"""
+    return sorted({x["kind"] for c, rec in reg["animations"].items() if not clips or c in clips
+                   for e in rec.get("bundle", {}).get("effects", []) if e.get("template") == "fx_layers"
+                   for x in e["params"]["layers"] if x.get("brush")})
+
+
 def build_game_kit(cfg: Config, out_dir: Path | None = None, clips: list[str] | None = None) -> Path:
     """生成 out/game_kit/Animgen/：游戏里放到 ReplicatedStorage 下（Rojo 或手动拖进去）。"""
     reg = load_registry(cfg)
@@ -205,6 +212,11 @@ def build_game_kit(cfg: Config, out_dir: Path | None = None, clips: list[str] | 
     for p in sorted(tdir.glob("*.luau")):
         if p.stem[:1].islower():
             shutil.copy(p, root / "Templates" / p.name)
+    for name in _brushes(reg, clips):
+        p = cfg.resolve("library_dir") / "vfx_brushes" / f"{name}.luau"
+        if not p.exists():
+            raise SystemExit(f"游戏包缺自造画笔 {p}：在做这个特效的机器上重新 animgen vfx 导出，把它提交进 git")
+        shutil.copy(p, root / "Templates" / f"brush_{name}.luau")
     (root / "AnimgenAnimations.luau").write_text(animations_module(reg, clips), encoding="utf-8")
     return root
 

@@ -67,7 +67,7 @@ def read_how(p: Path, tags: list[str]) -> list[dict[str, str]]:
 
 def how_lines(p: Path, tags: list[str]) -> list[str]:
     """返工任务里交代怎么写 how 文件。"""
-    return [f"改完把改法写进 `{p}`，每个针对的毛病一条，格式 `[{{\"tag\": \"{tags[0]}\", \"how\": \"……\"}}]`，tag 用 {'、'.join(tags)}。"
+    return [f"改完把改法写进 `{p}`，每个 tag 只写一条（同一个 tag 的几处改法合在一起写），格式 `[{{\"tag\": \"{tags[0]}\", \"how\": \"……\"}}]`，tag 用 {'、'.join(tags)}。"
             f"how 用一句话说做了什么，带上关键的帧数或幅度，写到别的动作遇到同样的毛病也能照着做（最多 {MAX_HOW} 字）。只写做了什么，不评价效果。"]
 
 

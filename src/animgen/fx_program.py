@@ -6,6 +6,8 @@ import copy
 import math
 from typing import Any
 
+from animgen import fx_brush
+
 EASES = {"lin", "in", "in3", "out", "out3", "io"}
 MATERIALS = {"Neon", "Ice", "Glass", "ForceField", "SmoothPlastic", "Slate", "Rock", "Basalt", "CrackedLava", "Sand", "Metal", "Wood"}
 TEXTURES = {"sparkle", "spark", "fire", "smoke", "flash", "shockwave", "glow", "vortex", "square", "element", "element_spark"}
@@ -68,11 +70,13 @@ def _color_ok(c: Any) -> bool:
     return c in ("main", "accent", "core", "deep") or (isinstance(c, list) and len(c) == 3 and all(_num(x) and 0 <= x <= 255 for x in c))
 
 
-def _layer(L: dict[str, Any], i: int, fps: float) -> tuple[dict[str, Any], list[str]]:
+def _layer(L: dict[str, Any], i: int, fps: float, brushes: dict[str, fx_brush.Brush]) -> tuple[dict[str, Any], list[str]]:
     name = f"layers[{i}]" + (f"（{L['id']}）" if L.get("id") else "")
     kind = L.get("kind")
-    if kind not in KEYED:
-        return {}, [f"{name} 的 kind 要是 {'、'.join(KEYED)}，现在是 {kind!r}"]
+    brush = brushes.get(kind) if isinstance(kind, str) and kind not in KEYED else None
+    if kind not in KEYED and not brush:
+        return {}, [f"{name} 的 kind 要是 {'、'.join(KEYED)}，或自造画笔的名字（out/<clip>/brushes/<名字>.luau，写法见 brush.md），现在是 {kind!r}"]
+    own_keyed, own_fixed = ({}, set(brush.fields)) if brush else (KEYED[kind], FIXED[kind])
     fr = L.get("frames")
     if not (isinstance(fr, list) and len(fr) == 2 and all(isinstance(x, int) and not isinstance(x, bool) for x in fr) and 0 <= fr[0] < fr[1]):
         return {}, [f"{name} 要写 frames: [起始帧, 结束帧]（整数）"]
@@ -81,7 +85,7 @@ def _layer(L: dict[str, Any], i: int, fps: float) -> tuple[dict[str, Any], list[
     dur = (b - a) / fps
     if dur > MAX_SECONDS:
         errs.append(f"{name} 持续 {dur:.1f} 秒，最多 {MAX_SECONDS:.0f} 秒")
-    extra = set(L) - COMMON - set(KEYED[kind]) - FIXED[kind]
+    extra = set(L) - COMMON - set(own_keyed) - own_fixed
     if extra:
         errs.append(f"{name} 是 {kind}，不认识的字段 {sorted(extra)}")
     miss = [k for k in NEEDS.get(kind, []) if k not in L]
@@ -91,9 +95,9 @@ def _layer(L: dict[str, Any], i: int, fps: float) -> tuple[dict[str, Any], list[
                            "at": L.get("at", "root")}
     # 贴身的层默认跟着走，挂在 root 的默认留在原地
     out["follow"] = bool(L.get("follow", out["at"] != "root" or kind in ("shell", "ribbon")))
-    keyed = {"pos": 3, "rot": 3, "scale": 0, "alpha": 0, **KEYED[kind]}
+    keyed = {"pos": 3, "rot": 3, "scale": 0, "alpha": 0, **own_keyed}
     fade = min(6, (b - a) / 3)
-    default = {"pos": [0, 0, 0], "rot": [0, 0, 0], "scale": 1, "alpha": [[a, 1], [b - fade, 1], [b, 0, "in"]], **DEFAULTS[kind]}
+    default = {"pos": [0, 0, 0], "rot": [0, 0, 0], "scale": 1, "alpha": [[a, 1], [b - fade, 1], [b, 0, "in"]], **DEFAULTS.get(kind, {})}
     for k, n in keyed.items():
         if k not in L and k not in default:
             continue
@@ -102,18 +106,24 @@ def _layer(L: dict[str, Any], i: int, fps: float) -> tuple[dict[str, Any], list[
             errs.append(f"{name}.{k} {got}")
         else:
             out[k] = got
-    for k in FIXED[kind]:
+    if brush:
+        got, bad = fx_brush.compile_fields(brush, L, a, fps)
+        out |= {**copy.deepcopy(got), "brush": True, "n": i, **({"realtime": True} if brush.realtime else {})}
+        errs += [f"{name}.{x}" for x in bad]
+    for k in () if brush else own_fixed:
         if k in L:
             out[k] = copy.deepcopy(L[k])
     for k in ("color2", "min_quality"):
         if k in L:
             out[k] = L[k]
-    for k in ("color", "color2", "core"):
+    for k in ("color", "color2", *(() if brush else ("core",))):
         if k in out and not _color_ok(out[k]):
             errs.append(f"{name}.{k} 要写 main、accent、core、deep 或 [r, g, b]")
-    for k in ("at", "to_at"):
+    for k in ("at",) if brush else ("at", "to_at"):
         if k in out and out[k] not in PARTS:
             errs.append(f"{name}.{k} 没有 {out[k]!r} 这个部位（R15 部件名或 root）")
+    if brush:  # 下面都是现成那几种层自己的字段
+        return out, errs
     for p in L.get("parts", []):
         if p not in PARTS - {"root"}:
             errs.append(f"{name}.parts 没有 {p!r} 这个部位")
@@ -153,7 +163,9 @@ def _layer(L: dict[str, Any], i: int, fps: float) -> tuple[dict[str, Any], list[
 
 
 def _cost(L: dict[str, Any]) -> tuple[int, int]:
-    """(部件数, 粒子数)。"""
+    """(部件数, 粒子数)。自造画笔的数量要跑过才知道，由 fx_brush.check 量，这里算 0。"""
+    if L.get("brush"):
+        return 0, 0
     if L["kind"] == "shards" and _num(L.get("count")):
         return int(L["count"]) * (1 if L.get("shape") == "chunk" else 2), 0
     if L["kind"] == "shell":
@@ -170,19 +182,24 @@ def _beams(L: dict[str, Any], tier: str) -> int:
     return SEGMENTS.get(L["kind"], 0) * BANDS[tier]
 
 
-def cost(plan: dict[str, Any]) -> dict[str, Any]:
-    """整套特效最忙那一帧要画多少东西，电脑（画质 1）和手机（0.5）各算一遍。只数个数，不等于帧率。plan 是带 layers 的原计划。"""
+def cost(plan: dict[str, Any], brushes: dict[str, fx_brush.Brush] | None = None, measured: dict[int, dict[str, Any]] | None = None) -> dict[str, Any]:
+    """整套特效最忙那一帧要画多少东西，电脑（画质 1）和手机（0.5）各算一遍。只数个数，不等于帧率。plan 是带 layers 的原计划，
+    measured 是 fx_brush.check 量的自造画笔每层每帧的数量。"""
     fps, rows = float(plan.get("fps", 30)), []
     for i, L in enumerate(plan.get("layers") or []):
-        got, bad = _layer(L, i, fps)
+        got, bad = _layer(L, i, fps, brushes or {})
         if not bad:
             rows.append((L, got))
+    seen = {g["n"]: (measured or {}).get(g["n"], {}) for _, g in rows if g.get("brush")}
     out: dict[str, Any] = {}
     for tier, q in QUALITY.items():
-        live = [(L["frames"], L.get("id") or f"layers[{i}]", _beams(g, tier), *_cost(g)) for i, (L, g) in enumerate(rows) if L.get("min_quality", 0) <= q]
+        live = [(L["frames"], L.get("id") or f"layers[{i}]", _beams(g, tier), *_cost(g)) for i, (L, g) in enumerate(rows)
+                if L.get("min_quality", 0) <= q and not g.get("brush")]
+        hand = [(L.get("id") or f"layers[{g['n']}]", seen[g["n"]].get(tier, [])) for L, g in rows if g.get("brush")]
         best: dict[str, Any] = {"beams": 0, "parts": 0, "particles": 0}
-        for f in sorted({x[0][0] for x in live}):
+        for f in sorted({x[0][0] for x in live} | {f for _, at in hand for f, x in enumerate(at) if any(x)}):
             on = [x for x in live if x[0][0] <= f < x[0][1]]
+            on += [((f, f + 1), name, at[f][1], at[f][0], at[f][2]) for name, at in hand if f < len(at)]
             n = sum(x[2] for x in on)
             if n > best["beams"]:
                 best.update(beams=n, frame=f, heaviest=[f"{x[1]} {x[2]}" for x in sorted(on, key=lambda x: -x[2])[:3] if x[2]])
@@ -196,7 +213,13 @@ def cost(plan: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
-def compile_layers(plan: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
+def over(cost: dict[str, Any]) -> list[str]:
+    """自造画笔量过之后，加上别的层有没有超部件和粒子的上限。"""
+    return [f"同时最多有 {cost['pc'][k]} 个{what}（自造画笔也算），手机跑不动，上限 {cap}"
+            for k, cap, what in (("parts", MAX_PARTS, "部件"), ("particles", MAX_PARTICLES, "粒子")) if cost["pc"][k] > cap]
+
+
+def compile_layers(plan: dict[str, Any], brushes: dict[str, fx_brush.Brush] | None = None) -> tuple[dict[str, Any], list[str]]:
     """把 plan["layers"] 换成 fx_layers 模板条目（同一帧开始的合成一条），需要的 marker 自动补上。"""
     plan = {**plan}
     if plan.get("element"):
@@ -215,7 +238,7 @@ def compile_layers(plan: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
         if not isinstance(L, dict):
             errs.append(f"layers[{i}] 要写成对象")
             continue
-        got, bad = _layer(L, i, fps)
+        got, bad = _layer(L, i, fps, brushes or {})
         errs += bad
         if not bad:
             groups.setdefault(L["frames"][0], []).append(got)

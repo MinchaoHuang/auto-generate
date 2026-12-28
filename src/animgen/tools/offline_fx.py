@@ -9,6 +9,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -44,8 +45,10 @@ def program(plan: dict[str, Any], job: dict[str, Any]) -> str:
     lines = [f"local Shim = {_inline(src / 'offline' / 'RobloxShim.luau')}", "local T = {}"]
     for name in sorted({e["template"] for e in plan.get("effects", [])}):
         lines.append(f"T['{name}'] = {_inline(tdir / f'{name}.luau')}")
+    for name, code in plan.get("brushes", {}).items():
+        lines.append(f"T['brush_{name}'] = (function() --<<{name}\n{code}\nend)()")
     lines += [f"local V = {{T = T, E = {_inline(tdir / 'Elements.luau')}, K = {_inline(tdir / 'FxKit.luau')}, R = {_inline(src / 'src' / 'VfxRuntime.luau')}}}",
-              f"V.plan = {_to_luau({'effects': plan.get('effects', []), 'element': plan.get('element')})}",
+              f"V.plan = {_to_luau({'effects': plan.get('effects', []), 'element': plan.get('element'), 'quality': plan.get('quality')})}",
               f"local drive = {_inline(src / 'offline' / 'FxDriver.luau')}",
               # 姿势是几万个数，写成 Luau 字面量会超常量上限，用字符串带进去
               "local function nums(s) local t = {} for x in s:gmatch('%S+') do t[#t + 1] = tonumber(x) end return t end",
@@ -62,17 +65,36 @@ def _flat(cf: Any) -> list[float]:
     return [*map(float, p), *(float(x) for row in R for x in row)]
 
 
-def simulate(plan: dict[str, Any], job: dict[str, Any], luau: str, work: Path) -> tuple[Path, dict[str, Any]]:
+def _brush_lines(text: str, code: str) -> str:
+    """报错里拼好的大文件的行号换成画笔文件自己的行号。"""
+    starts = [(i, m[1]) for i, x in enumerate(code.split("\n"), 1) if (m := re.search(r"--<<(\w+)$", x))]
+
+    def name(m: re.Match) -> str:
+        n = int(m[1])
+        at = next(((i, b) for i, b in reversed(starts) if i < n <= i + sizes[b] + 1), None)
+        return f"画笔 {at[1]} 第 {n - at[0]} 行:" if at else m[0]
+
+    rows = code.split("\n")
+    sizes = {b: next(k for k, x in enumerate(rows[i:]) if x == "end)()") for i, b in starts}
+    return re.sub(r"[^\s\"：]*run(?:\.luau)?\"?\]?:(\d+):", name, text)
+
+
+def simulate(plan: dict[str, Any], job: dict[str, Any], luau: str, work: Path, timeout: float | None = None) -> tuple[Path, dict[str, Any]]:
     """跑一种元素 × 体型。返回快照文件（每行一张图）和 {fired, warnings, not_drawn}。"""
     src, scene = work / "run.luau", work / "scene.jsonl"
-    src.write_text(program(plan, job), encoding="utf-8")
-    p = subprocess.run([luau, "-O2", str(src)], capture_output=True, text=True, encoding="utf-8")
+    code = program(plan, job)
+    src.write_text(code, encoding="utf-8")
+    try:
+        p = subprocess.run([luau, "-O2", str(src)], capture_output=True, text=True, encoding="utf-8", timeout=timeout)
+    except subprocess.TimeoutExpired:
+        raise RuntimeError(f"特效程序离线跑了 {timeout:.0f} 秒还没完，可能有死循环，或每帧算得太多") from None
     tail = [x[1:] for x in p.stdout.splitlines() if x.startswith("#")]
     if p.returncode or not tail:
-        raise RuntimeError(f"特效程序离线运行出错：{(p.stderr or p.stdout)[-1500:]}")
+        raise RuntimeError(f"特效程序离线运行出错：{_brush_lines((p.stderr or p.stdout)[-1500:], code)}")
     info = json.loads(tail[-1])
+    info["warnings"] = [_brush_lines(x, code) for x in info["warnings"]]
     if info["error"]:
-        raise RuntimeError(f"特效程序离线运行出错：{info['error']}")
+        raise RuntimeError(f"特效程序离线运行出错：{_brush_lines(info['error'], code)}")
     scene.write_text("\n".join(x[1:] for x in p.stdout.splitlines() if x.startswith("@")), encoding="utf-8")
     return scene, info
 

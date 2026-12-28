@@ -483,6 +483,84 @@ function BUILD.particles(env, L)
 	end
 end
 
+-- ---------------------------------------------------------------- 自造画笔：library/vfx_brushes/<名字>.luau
+-- 画笔是 function(env, L) → draw(t, alpha, cf, s)，和上面的 BUILD 一样；只多一组工具，写法见 .agents/skills/animgen-vfx/brush.md。
+local SAFE = { Part = true, WedgePart = true, SpecialMesh = true, Attachment = true, Beam = true, Trail = true, ParticleEmitter = true,
+	PointLight = true, SpotLight = true, Highlight = true }
+
+local function ghostly(p: BasePart) -- 特效部件不碰撞、不挡射线、不会掉
+	p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.Massless = true, false, false, false, true
+end
+
+local function toolbox(env, L)
+	env.sample, env.texture = sample, env.kit.textures
+	env.eye = function(): Vector3
+		return workspace.CurrentCamera.CFrame.Position
+	end
+	env.vec = function(v): Vector3
+		return vec(v, env.scale)
+	end
+	env.new = function(class: string, props: { [string]: any }?): any
+		assert(SAFE[class], "画笔不能新建 " .. tostring(class))
+		local x: any = Instance.new(class :: any)
+		x.Name = "AnimgenFx_" .. L.kind
+		local parent = env.folder
+		if x:IsA("BasePart") then
+			x.CastShadow, x.Material, x.Color = false, Enum.Material.Neon, env.color(L.color)
+			x.TopSurface, x.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
+		elseif class == "ParticleEmitter" then
+			x.TimeScale, x.LightInfluence = env.timeScale, 0 -- 预览会慢放
+		end
+		for k, v in props or {} do
+			if k == "Parent" then
+				parent = v
+			elseif class == "Trail" and k == "Lifetime" then
+				x.Lifetime = v / env.timeScale
+			else
+				x[k] = v
+			end
+		end
+		if x:IsA("BasePart") then
+			ghostly(x)
+		end
+		assert(parent == env.folder or parent:IsDescendantOf(env.folder), "画笔建的东西只能放在自己的 env.folder 里")
+		x.Parent = parent
+		return x
+	end
+	-- 照着一个部件（特效的或角色的）做一份只有外形的副本：不带关节、贴图、脚本，留在此刻的位置
+	env.copy = function(part: BasePart, props: { [string]: any }?): any
+		local c: any = part:Clone()
+		for _, d in c:GetChildren() do
+			if not d:IsA("DataModelMesh") then -- 关节留着会把真角色拽住
+				d:Destroy()
+			end
+		end
+		if c:IsA("MeshPart") then
+			c.TextureID = "" -- 不去掉的话 Color、Material 盖不住衣服
+		end
+		c.Name, c.CastShadow = "AnimgenFx_" .. L.kind, false
+		for k, v in props or {} do
+			c[k] = v
+		end
+		ghostly(c)
+		c.Parent = env.folder
+		return c
+	end
+	-- 穿过一串世界坐标点、朝着镜头的光带，n 段。默认叠好几层，边缘柔；plain 只画一层，省十倍。返回 fn(点 {Vector3}（n+1 个）, 宽(i), 不透明度(i))
+	env.band = function(n: number, plain: boolean?)
+		local a = anchorPart(env, L)
+		local bands = if plain then { { strip(a, n, env.color(L.color), env.color(L.color2 or L.color), L.glow or 0.4, 1, 0), 1, 1 } } else strips(env, L, a, n)
+		return function(pts: { Vector3 }, width: (number) -> number, alpha: (number) -> number)
+			assert(#pts == n + 1, "env.band 要给 n+1 个点")
+			a.CFrame = CFrame.new(pts[1])
+			for _, band in bands do
+				band[1](facing(a, pts, function(i) return width(i) * band[2] end, function(i) return alpha(i) * band[3] end))
+			end
+		end
+	end
+	return env
+end
+
 function Template.play(ctx, params)
 	local K = ctx.kit
 	local root = ctx.character:FindFirstChild("HumanoidRootPart") :: BasePart
@@ -502,6 +580,9 @@ function Template.play(ctx, params)
 		end
 		local folder = Instance.new("Folder")
 		folder.Name = L.kind
+		if L.n then
+			folder:SetAttribute("layer", L.n) -- 数部件时认得出是哪一层
+		end
 		folder.Parent = store
 		local start = ground()
 		local pinned: { [string]: Vector3 } = {}
@@ -525,7 +606,12 @@ function Template.play(ctx, params)
 				end
 				return base * CFrame.new(vec(sample(pos, t), scale)) * turn(sample(layer.rot, t))
 			end }
-		local ok, draw = pcall(BUILD[L.kind], env, L)
+		local build = BUILD[L.kind]
+		if L.brush then
+			build = ctx.templates and ctx.templates["brush_" .. L.kind]
+			toolbox(env, L)
+		end
+		local ok, draw = pcall(build or function() error("没有这种画笔，游戏里要有 Templates/brush_" .. tostring(L.kind)) end, env, L)
 		if not ok then
 			folder:Destroy()
 			warn("特效层 " .. tostring(L.kind) .. " 出错：" .. tostring(draw))

@@ -277,7 +277,7 @@ local function signal()
 	return s
 end
 
-local Shim = { now = 0, warnings = {}, notDrawn = {}, at = at, signal = signal }
+local Shim: any = { now = 0, warnings = {}, notDrawn = {}, at = at, signal = signal }
 os = { clock = function() return Shim.now end, time = os.time }
 function warn(...)
 	local out = {}
@@ -329,6 +329,17 @@ local DEFAULTS = {
 	Camera = { CFrame = CFrame.identity, FieldOfView = 70, CameraType = Enum.CameraType.Custom },
 	Folder = {}, Model = {}, Workspace = {}, WedgePart = {}, Part = {},
 }
+-- 能写但离线用不上的属性。不在这里和 DEFAULTS 里的名字一写就报错，免得拼错的属性到了 Studio 才出错
+local ALSO = { any = "Name Parent Archivable", BasePart = "Position Orientation Rotation CanQuery CanTouch Massless Locked TopSurface BottomSurface LeftSurface RightSurface FrontSurface BackSurface MaterialVariant",
+	Attachment = "Position Orientation WorldPosition WorldCFrame Visible", Beam = "Attachment0 Attachment1 Texture TextureLength TextureMode TextureSpeed",
+	Trail = "Attachment0 Attachment1 Texture TextureLength TextureMode MaxLength", SpecialMesh = "Offset VertexColor MeshId TextureId",
+	ParticleEmitter = "VelocityInheritance WindAffectsDrag ShapePartial FlipbookLayout FlipbookMode FlipbookFramerate FlipbookStartRandom",
+	Camera = "Focus", Workspace = "CurrentCamera" }
+for k, v in ALSO do
+	local set = {}
+	for n in v:gmatch("%S+") do set[n] = true end
+	ALSO[k] = set
+end
 local NOT_DRAWN = { Highlight = "轮廓光", BloomEffect = "后期", ColorCorrectionEffect = "后期", SunRaysEffect = "后期", DepthOfFieldEffect = "后期", BlurEffect = "后期",
 	AudioPlayer = "声音", AudioEmitter = "声音", Wire = "声音", Sound = "声音" }
 local PARTS = { Part = true, WedgePart = true }
@@ -354,7 +365,7 @@ local function worldOf(self)
 end
 function im.IsA(self, c)
 	local k = raw[self].class
-	return k == c or c == "Instance" or (c == "BasePart" and PARTS[k] == true) or (c == "Light" and k:sub(-5) == "Light")
+	return k == c or c == "Instance" or (c == "BasePart" and PARTS[k] == true) or (c == "Light" and k:sub(-5) == "Light") or (c == "DataModelMesh" and k == "SpecialMesh")
 end
 function im.GetChildren(self) return table.clone(raw[self].children) end
 function im.GetDescendants(self)
@@ -392,6 +403,24 @@ function im.Destroy(self)
 	raw[self].dead = true
 	for _, c in table.clone(raw[self].children) do c:Destroy() end
 end
+function im.IsDescendantOf(self, other)
+	local p = raw[self].props.Parent
+	while p do
+		if p == other then return true end
+		p = raw[p].props.Parent
+	end
+	return false
+end
+function im.Clone(self)
+	local d = raw[self]
+	local c = Instance.new(d.class)
+	for k, v in d.props do
+		if k ~= "Parent" then raw[c].props[k] = v end
+	end
+	raw[c].attrs, raw[c].body = table.clone(d.attrs), d.body
+	for _, x in d.children do x:Clone().Parent = c end
+	return c
+end
 function im.GetAttribute(self, k) return raw[self].attrs[k] end
 function im.SetAttribute(self, k, v) raw[self].attrs[k] = v end
 function im.Emit(self, n) raw[self].pending = (raw[self].pending or 0) + (n or 16) end
@@ -419,6 +448,13 @@ function Inst.__index(self, k)
 end
 function Inst.__newindex(self, k, v)
 	local d = raw[self]
+	if Shim.locked and (d.body and d.props.Parent == Shim.locked or self == Shim.locked or k == "Parent" and v and (v == Shim.locked or v:IsDescendantOf(Shim.locked))) then
+		error("画笔不能改角色，也不能往角色身上挂东西（" .. tostring(k) .. "）", 2)
+	end
+	local base = if PARTS[d.class] then "BasePart" else d.class
+	if not NOT_DRAWN[d.class] and not ALSO.any[k] and DEFAULTS[base][k] == nil and not (ALSO[base] and ALSO[base][k]) then
+		error(`{d.class} 没有属性 {tostring(k)}，或离线预览不认识它`, 2)
+	end
 	if k == "Parent" then
 		assert(not d.dead or v == nil, "已经 Destroy 的实例不能再设 Parent")
 		detach(self)
@@ -431,6 +467,8 @@ function Inst.__newindex(self, k, v)
 		d.props.CFrame = CFrame.fromOrientation(math.rad(v.X), math.rad(v.Y), math.rad(v.Z)) + self.Position
 	elseif k == "WorldPosition" then
 		d.props.CFrame = (d.props.CFrame or CFrame.identity).Rotation + worldOf(d.props.Parent):Inverse() * v
+	elseif k == "WorldCFrame" then
+		d.props.CFrame = worldOf(d.props.Parent):Inverse() * v
 	else
 		d.props[k] = v
 	end
@@ -576,15 +614,58 @@ local function push(out, ...)
 	end
 	return out
 end
+function Shim.markBody(part, name) raw[part].body = name end
+-- 每一层（fx_layers 的一个文件夹）现在有多少部件、光带、粒子
+function Shim.count()
+	local out = {}
+	local store = workspace:FindFirstChild("AnimgenFx_Layers")
+	for _, f in if store then store:GetChildren() else {} do
+		local parts, beams, particles = 0, 0, 0
+		for _, x in f:GetDescendants() do
+			local c = raw[x].class
+			if PARTS[c] then parts += 1
+			elseif c == "Beam" and x.Enabled then beams += 1
+			elseif c == "Trail" and raw[x].path then beams += #raw[x].path
+			elseif c == "ParticleEmitter" and raw[x].live then particles += #raw[x].live end
+		end
+		table.insert(out, { f:GetAttribute("layer") or 0, parts, beams, particles })
+	end
+	return out
+end
+-- 特效放完后还留在场上的东西（角色和镜头除外）
+function Shim.left(character)
+	local out = {}
+	for _, x in workspace:GetDescendants() do
+		if x ~= character and x.Name ~= "AnimgenFx_Layers" and not raw[x].body and raw[x].class ~= "Camera" then table.insert(out, raw[x].class) end
+	end
+	return out
+end
+local MESH = { Sphere = "ball", Cylinder = "cylinder", Brick = "block", Wedge = "wedge" }
+local function shapeOf(x)
+	local m, size = x:FindFirstChildOfClass("SpecialMesh"), x.Size
+	if m then
+		local s = MESH[m.MeshType.Name]
+		if not s then warn("离线预览不会画 SpecialMesh 的 " .. m.MeshType.Name .. "，当成方块画") end
+		return s or "block", size * m.Scale
+	end
+	local s = if raw[x].class == "WedgePart" then "wedge" else x.Shape.Name:lower()
+	if s == "ball" then size = Vector3.one * min(size.X, size.Y, size.Z) -- Roblox 的球不会压扁，要椭球得用 SpecialMesh
+	elseif s == "cylinder" then size = v3(size.X, min(size.Y, size.Z), min(size.Y, size.Z))
+	elseif s ~= "wedge" and s ~= "block" then
+		warn("离线预览不会画 Shape " .. x.Shape.Name .. "，当成方块画")
+		s = "block"
+	end
+	return s, size
+end
+
 function Shim.snapshot(character)
 	local eye = workspace.CurrentCamera.CFrame.Position
 	local s = { parts = {}, beams = {}, strips = {}, lights = {}, particles = {} }
 	for _, x in workspace:GetDescendants() do
 		local c = raw[x].class
 		if PARTS[c] and x.Transparency < 0.995 and x.Parent ~= character then
-			local m = x:FindFirstChildOfClass("SpecialMesh")
-			table.insert(s.parts, { shape = if c == "WedgePart" then "wedge" elseif m and m.MeshType.Name == "Sphere" then "ball" else x.Shape.Name:lower(),
-				cf = table.clone(x.CFrame), size = push({}, x.Size), color = push({}, x.Color), alpha = 1 - x.Transparency, material = x.Material.Name, shadow = x.CastShadow })
+			local shape, size = shapeOf(x)
+			table.insert(s.parts, { shape = shape, body = raw[x].body, cf = table.clone(x.CFrame), size = push({}, size), color = push({}, x.Color), alpha = 1 - x.Transparency, material = x.Material.Name, shadow = x.CastShadow })
 		elseif c == "Beam" and x.Enabled then
 			local a0, a1 = x.Attachment0, x.Attachment1
 			local w0, w1 = a0.WorldCFrame, a1.WorldCFrame
