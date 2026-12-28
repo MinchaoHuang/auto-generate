@@ -863,7 +863,7 @@ def _vfx(cfg: Config, clip: str, elements: list[str] | None = None, bodies: list
     from animgen.tools.motion_ops import clearance, contact_track, planted_spans
     plan["procedural"] = [{"layer": "root_fit", "params": {"fps": cand.fps, "clearance": clearance(cand),
                                                             "air": air_spans(cand)}},
-                          *(x for x in plan.get("procedural", []) if x.get("layer") not in ("root_fit", "contact_fit"))]
+                          *(dict(x) for x in plan.get("procedural", []) if x.get("layer") not in ("root_fit", "contact_fit"))]  # 复制一份：下面会加参数，不能改到作者的 vfx.json
     contact = contact_track(cand)
     if contact:  # 手按胸口、抱臂、跪地、拳头砸地：换体型后按参考体型的接触关系对齐
         plan["procedural"][1:1] = [{"layer": "contact_fit", "params": contact}]
