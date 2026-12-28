@@ -1,6 +1,6 @@
 """两组特效用同一套机位、同一批帧、同一个体型截图。Mac 上开着 Studio 测试 place 时：
   PYTHONPATH=src python3 docs/research/evidence/tool-vs-bare-vfx/capture.py <版本目录> <输出目录> [s1_tool s2_bare …]
-版本目录里每个版本一个子目录 s1_tool/（vfx.json、可选 brushes/）或 s1_bare/（fx.luau），motions/s1.json 是动作。
+版本目录里每个版本一个子目录 s1_tool/（vfx.json、可选 brushes/）或 s1_bare/（fx.luau），动作在 v1/motions/。
 加 --smoke 只用 luau 模拟跑一遍，查裸模型组的代码有没有错，不出图。"""
 import json
 import re
@@ -63,7 +63,7 @@ class Studio(studio.MCPStudio):
 
 def load(src: Path, name: str):
     sid, arm = name.split("_")[:2]
-    cand = Candidate(**json.loads((src / "motions" / f"{sid}.json").read_text(encoding="utf-8")))
+    cand = Candidate(**json.loads((HERE / "v1" / "motions" / f"{sid}.json").read_text(encoding="utf-8")))
     d = src / name
     if arm == "bare":
         plan = bare_plan((d / "fx.luau").read_text(encoding="utf-8").replace("--!strict", ""), cand)
