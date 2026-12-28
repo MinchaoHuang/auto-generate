@@ -81,6 +81,7 @@ class TestLayer(unittest.TestCase):
         self.assertLess(max(math.dist(a, feet[0]) for a in feet), 0.02)
 
     def test_elbow_straight_at_impact(self):
+        """目标够不到时手臂完全打直：上臂和前臂对齐。"""
         fr = mo.fk_frame(self.out, 28)
         self.assertLess(math.degrees(mo.angle_between(fr["RightUpperArm"][0], fr["RightLowerArm"][0])), 5)
 
@@ -94,11 +95,6 @@ class TestLayer(unittest.TestCase):
                                            lambda c: hard_check(c, spec, th, Path("library")), **KEYS)
         self.assertTrue(res.ok, res.issues)
         self.assertLess(used, 8)  # 比原来快，翻转时自动放宽
-
-    def test_elbow_straight_at_impact(self):
-        """目标够不到时手臂完全打直：上臂和前臂对齐。"""
-        p = mo.fk_frame(self.out, 28)
-        self.assertLess(math.degrees(mo.angle_between(p["RightUpperArm"][0], p["RightLowerArm"][0])), 12)
 
     def test_own_feet_replaces_messy_footwork(self):
         """原动作出手时整个人飘起来：开了 own_feet 后前脚仍踩在地上，腿也够得到。"""

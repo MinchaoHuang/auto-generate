@@ -4,7 +4,7 @@
 
 | 目录 | 内容 |
 | --- | --- |
-| `specs/` | motion spec（JSON），动作程序写在 `program.variants` 里 |
+| `specs/` | motion spec（JSON），动作程序写在 `program.variants` 里。`mvp*`、`batch1_*`、`e2e_*`、`ms_*`、`goal_*`、`loop_*`、`rwp_*`、`exam*` 是 Kimodo 时期的旧实验，留作复算 |
 | `programs/` | 单独存放的动作程序，开发和回归用的样例 |
 | `selected/` | 在没有 Studio 的机器上选定、等 Mac 接着做特效的动作（`animgen auto resume`） |
 | `poses/`、`bodies.json` | 姿势库（`idle_default` 是全零占位）、测试体型的尺寸 |

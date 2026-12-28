@@ -47,9 +47,10 @@ ls tests/test_*.py | xargs -n1 basename | PYTHONPATH=src xargs -P4 -I{} python3 
 | `AGENTS.md`、`CLAUDE.md` | 给 agent 的仓库说明（CLAUDE.md 只引用 AGENTS.md） |
 | `.agents/skills/`、`agents/` | skill 和子代理的源文件，只改这里 |
 | `.claude/`、`.codex/agents/`、`.agents/agents/` | `python3 scripts/sync_agents.py` 生成的各家格式，不要手改 |
-| `src/animgen/` | `auto.py`、`rework.py`、`vfx_review.py` 是流程状态机，`steps.py`、`cli.py` 是各步命令 |
+| `src/animgen/` | `auto.py`、`rework.py`、`vfx_review.py` 是流程状态机，`steps.py`、`cli.py` 是各步命令，`revise.py` 是局部改稿，`fx_program.py`、`fx_brush.py` 是特效程序和自造画笔 |
 | `src/animgen/tools/` | 动作程序编译、硬指标、关键姿势保护、Studio 客户端、各种动作来源和修法 |
-| `studio/src/*.luau` | Studio 端和游戏运行时：搭动画、截帧、特效、IK 修饰、播放器 |
-| `library/` | spec、动作程序、rubric、特效模板、考试记录，见 [library/README.md](library/README.md) |
-| `docs/` | [建模和评测工具](docs/game-toolkit.md)、[逐帧复核](docs/dynamic-review.md)、研究附件和证据 |
+| `studio/` | Studio 端和游戏运行时：搭动画、截帧、特效、IK 修饰、播放器；`offline/` 是离线预览用的仿 Roblox API。见 [studio/README.md](studio/README.md) |
+| `scripts/` | Blender 渲染、离线特效画图、Kimodo 工具、环境安装 |
+| `library/` | spec、动作程序、rubric、特效模板和自造画笔、考试记录，见 [library/README.md](library/README.md) |
+| `docs/`、`benchmarks/` | [建模和评测工具](docs/game-toolkit.md)、[逐帧复核](docs/dynamic-review.md)、研究附件和证据 |
 | `config/animgen.toml` | 动作来源、Studio、目录、硬指标阈值（没有模型配置） |

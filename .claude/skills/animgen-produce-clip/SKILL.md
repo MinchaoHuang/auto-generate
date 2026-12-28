@@ -1,9 +1,9 @@
 ---
 name: animgen-produce-clip
-description: 为 Infinity Elements 做一个 R15 人形动作：输入只是一句自然语言（中文或英文），你写 motion spec 和多样性变体，用 animgen 命令出候选、质检、在 Roblox Studio 截帧，看图排序后自动选定。用户说“做一个……的动作”、给一串动作需求或要跑 MVP 流程时使用。
+description: 分步手动做动作，以及换用 Kimodo 或 Mixamo 时怎么写 motion spec：出候选、质检、截帧、排序、局部修复、选定的各步细节。用户点名用 Kimodo、要手动跑某一步，或 animgen-rework-planner 写 spec 时使用。平常“做一个……的动作”用 animgen-auto。
 ---
 
-# 做一个动作（主流程）
+# 分步做动作（手动流程，Kimodo / Mixamo 写法）
 
 > **默认生成方式是动作程序**（`router_hint: "program"`），写法见 `animgen-program` skill。下面第 1 步讲的是 Mixamo 和 Kimodo 的 spec，只在换用它们时看。
 > 全自动（一句话进、成品出，中间不用人跑命令、不用人挑）走 `animgen-auto` skill（`animgen auto start/next/status`）；本文件是各步的细节和手动做法。
@@ -12,9 +12,9 @@ description: 为 Infinity Elements 做一个 R15 人形动作：输入只是一�
 重复、确定的工作交给 `animgen` 命令（在仓库根目录运行；没装成命令时用 `PYTHONPATH=src python3 -m animgen ...`）。
 
 ## 0. 开工前
-- `animgen check`：Blender、Mixamo 库、Studio 连接都要是 ✓。Studio 必须开着一个**未发布的空 place**，
-  命令会拒绝其他 place。不要打开、修改或发布游戏的正式 place。
-- 没有 ✓ 的项先告诉人，不要绕过。
+- `animgen check`：Blender 要是 ✓，再看截帧用的是 Studio 还是离线渲染。用 Mixamo 时动作库也要是 ✓。
+  用 Studio 时必须开着一个**未发布的空 place**，命令会拒绝其他 place。不要打开、修改或发布游戏的正式 place。
+- 要用的项没有 ✓ 时先告诉人，不要绕过。
 
 ## 1. 写 spec（策划）
 1. `animgen context "<需求>"`，看相似 spec、rubric 类别、姿势库和动作库里有什么。
@@ -158,5 +158,5 @@ description: 为 Infinity Elements 做一个 R15 人形动作：输入只是一�
 
 ## 规矩
 - Mixamo 原始文件和 `library/mixamo_raw/` 不进 git，也不放到任何公开的地方。
-- HY-Motion 的产出在许可确认前不能进 `library/`。
+- HY-Motion 的产出不能进 `library/`（许可不允许用在全球上线的游戏里）。
 - 不要动 Studio 里 `workspace.AnimgenStage`、`workspace.AnimgenTestRigs`（只读，测试体型模板）和 `ServerStorage.AnimgenKS` 以外的东西。

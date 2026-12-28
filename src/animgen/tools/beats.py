@@ -173,10 +173,6 @@ def _beat(kind: str, f: int, fps: float, joint: str, strength: float, **extra: A
     return b
 
 
-def _dot(a: list[float], b: list[float]) -> float:
-    return sum(x * y for x, y in zip(a, b))
-
-
 def _rest_hand_y() -> float:
     zero = Candidate("rest", "rest", "R15", 30, 1, {j: [[0, 0, 0]] for j in r15.JOINTS}, [[0, 0, 0]])
     parts = fk_frame(zero, 0)

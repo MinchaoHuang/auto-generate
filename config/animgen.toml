@@ -3,9 +3,9 @@
 # （Claude Code / Codex / Antigravity）按 .agents/skills/ 里的说明完成。
 
 [generators]
-# mixamo：本地 Mixamo 库检索（第 1 步）；kimodo：3090 PC 上生成、存成 library/kimodo_runs/ 的 run（第 4 步）。
-# roblox_generate：Studio 0.751 的 MCP 没有 generate_animation（2026-12-17 实测），暂不可用。
-# HY-Motion 许可未确认，暂不接入。
+# mixamo：本地 Mixamo 库检索（早期跑通流程用）；kimodo：3090 PC 上生成、存成 library/kimodo_runs/ 的 run。
+# roblox_generate：2026-12-17 实测时 Studio MCP 没有 generate_animation；2026-12-21 起工具出现了，但还没接，不能用。
+# HY-Motion 的许可不允许用在全球上线的游戏里，不接入。
 # program：动作程序。运行本仓库的 agent（任何前沿模型）自己写分轨道的节奏和目标，本机编译成 R15 动作，不需要 PC、不调 API。
 enabled = ["program", "mixamo", "kimodo"]
 # spec 没点名时用哪个。想默认用 Kimodo 就改成 "kimodo"；单个动作也可以在 spec 里写 router_hint = "kimodo"。
@@ -20,7 +20,7 @@ dir = "library/mixamo_raw"      # 原始 FBX，不进 git（再分发许可不�
 runs_dir = "library/kimodo_runs"
 # 想在 Mac 上一条命令跑完整条管线（不用人去 PC 上敲命令）：打开下面的 mode = "queue"。
 # run / 修复结果不存在时，通过 git 任务队列（origin 上的孤儿分支 animgen-queue，本地 worktree 在 .animgen-queue/）
-# 交给 PC 上的 `animgen --config config/animgen.pc.toml worker` 生成，结果文件自动拷回本地。见 SETUP.md 3.6。
+# 交给 PC 上的 `animgen --config config/animgen.pc.toml worker` 生成，结果文件自动拷回本地。见 SETUP.md 3.4。
 # mode = "queue"
 # queue_remote = "origin"
 # queue_branch = "animgen-queue"
@@ -28,10 +28,10 @@ runs_dir = "library/kimodo_runs"
 # queue_poll_s = 10
 
 [generators.motionbricks]
-endpoint = "http://<3090-PC>:8002"   # 占位
+endpoint = "http://<3090-PC>:8002"   # 占位，没有接入
 
 [studio]
-client = "auto"          # auto：本机装了 Roblox Studio 就用它（StudioMCP，stdio），没装就离线渲染（写动作和评审够用，特效要 Studio）；也可以写死 mcp、offline、fake
+client = "auto"          # auto：本机装了 Roblox Studio 就用它（StudioMCP，stdio），没装就离线渲染（写动作、评审、特效草稿够用，特效打分和发布要 Studio）；也可以写死 mcp、offline、fake
 test_bodies = ["Masculine", "Feminine"]
 # 只在未发布的空 place（PlaceId 0）上操作；要用存好的测试 place 时把它的 PlaceId 加进来
 allowed_place_ids = [73307446451168]   # "auto test"：Max 个人名下的私有测试 experience（2026-12-21 存到 Roblox，为了开 MCP 的 asset:write）

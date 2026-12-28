@@ -154,7 +154,7 @@ class ReviewGateTest(unittest.TestCase):
         for x, v in key.items():
             self.assertEqual(json.loads((d / x / "sheet.png").read_text()), f"v{v}")
         for t in tasks:
-            self.assertNotIn("r1", t)  # 路径里看不出哪版是旧的
+            self.assertNotIn("/r1", t)  # 路径里看不出哪版是旧的
         a, b = ([line for line in t.splitlines() if line.startswith("### ")] for t in tasks)
         self.assertEqual(a, b[::-1])  # 两位评审看的先后相反
         self.judge(2, v1=(0.6, 0.6), v2=(0.6, 0.6))

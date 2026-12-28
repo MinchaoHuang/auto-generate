@@ -1,5 +1,7 @@
 # Emberfall 长杖建模与验收
 
+> 建模试点，2026-12-23。表里指向 `out/` 的链接要先在本机跑一遍下面的命令才有文件。
+
 两件长杖使用同一份[生成器](../scripts/staff.py)和[试玩配色](../library/props/emberfall_styles.json)。图为 Blender 5.3.1 重新导入导出的 GLB 后，用 Cycles 渲染的特写。点击配方可查看尺寸和预算。
 
 | [Solstice · 日蚀](../library/props/solstice.json) | [Vesper · 月升](../library/props/vesper.json) |

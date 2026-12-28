@@ -27,7 +27,7 @@ from typing import Any
 
 from animgen import dynamic_review, fx_brush, fx_program
 from animgen.config import REPO_ROOT, Config
-from animgen.datatypes import Capture, MotionSpec
+from animgen.datatypes import MotionSpec
 from animgen.tools.timeline import retimed
 from animgen.tools import delivery, evidence, pose_check
 from animgen.tools.generators import default_generator, make_generators, route

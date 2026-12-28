@@ -35,7 +35,6 @@ from . import pose_check as pc
 V3 = list[float]
 SIDES = ("Left", "Right")
 UPPER, LOWER = 0.4714 + 0.4493, 0.4132 + 0.5965  # 髋到膝、膝到踝，见 r15.JOINT_OFFSETS
-MAX_LEG = 0.999 * (UPPER + LOWER)
 ARM_REACH = 1.75
 
 

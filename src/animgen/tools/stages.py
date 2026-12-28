@@ -9,7 +9,6 @@ from __future__ import annotations
 import math
 from typing import Any
 
-from .. import r15
 from ..datatypes import Candidate
 from . import arm_clear, bodies, motion_ops as mo, program, protect, revise
 from . import mixamo as mx

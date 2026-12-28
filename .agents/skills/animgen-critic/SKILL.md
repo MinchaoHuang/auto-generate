@@ -1,6 +1,6 @@
 ---
 name: animgen-critic
-description: 看 Roblox Studio 里截出的动作联系表，按 rubric 给同一个 clip 的几个候选打分排序，写 reviews.json。animgen preview 之后、animgen rank 之前使用；也是 animgen-critic 子代理的工作说明。
+description: 看动作联系表（Studio 截帧或离线渲染），按 rubric 给同一个 clip 的几个候选打分排序，写 reviews.json。手动流程里 animgen preview 之后、animgen rank 之前使用；怎么看图、怎么读力度卡的部分，自动流程的 animgen-rework-judge 也照着做。
 ---
 
 # 评审一个 clip 的候选
