@@ -659,6 +659,9 @@ def check(cfg: Config) -> list[tuple[bool, str]]:
             s = make_studio(cfg.studio)
             s.mcp  # noqa: B018  连接并检查 place 白名单
             res.append((True, f"Studio：已连接 {s.mcp.studio_id}，place 在白名单里"))
+            lost = s.missing_bodies()
+            res.append((not lost, "测试体型：齐全" if not lost else
+                        f"测试体型：这个 place 里没有 {'、'.join(lost)}，截帧会换成方块人。请打开 studio/animgen_test.rbxl 的副本"))
             s.mcp.close()
         except Exception as e:  # noqa: BLE001
             res.append((False, f"Studio：{e}"))
@@ -930,7 +933,7 @@ def _vfx(cfg: Config, clip: str, elements: list[str] | None = None, bodies: list
         say("走跑锁脚检查：", proc)
     elif playtest and plan.get("procedural"):
         fade = cand.meta.get("fade", {})
-        proc = studio.procedural_check(tid, {**plan, "_ks_name": cand.id}, bodies[0], float(fade.get("in", 0.3)),
+        proc = studio.procedural_check(tid, {**plan, "_ks_name": cand.id, "_travel": delivery.travel_path(cand.to_dict()) is not None}, bodies[0], float(fade.get("in", 0.3)),
                                        cand.fps, cand.frames, float(fade.get("out", 0.3)), ground)
         say("程序化修饰检查：", proc)
 

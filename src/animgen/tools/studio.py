@@ -323,6 +323,13 @@ class MCPStudio(StudioClient):
         )
         return self.mcp.luau(code, timeout=180).strip()
 
+    def missing_bodies(self) -> list[str]:
+        """配置要的体型里，测试 place 没有模板的。没有模板时截帧会悄悄换成方块人。"""
+        want = [b for b in self.settings.get("test_bodies", []) if b != "Block"]
+        found = self.mcp.luau("local f = workspace:FindFirstChild('AnimgenTestRigs') local t = {} "
+                              "if f then for _, m in f:GetChildren() do t[#t + 1] = m.Name end end return table.concat(t, ',')")
+        return [b for b in want if b not in found.strip().split(",")]
+
     def _setup_rig(self, temp_id: str, body: str, bi: int, *, preview: bool = False, z: float = 0) -> tuple[float, float, float, float, float]:
         """把第 bi 个体型的 rig 摆到台上并加载动画（_G.AnimgenP / _G.AnimgenPlayState）。返回 长度、HRP 高度、高、宽、x。"""
         bt, prop = self.BODIES.get(body, (0.0, 0.0))
@@ -652,7 +659,7 @@ local function run(withLayers)
 	while os.clock() - t0 < len + 0.1 do -- 动作在 len - fade_out 开始淡出，len 时淡完；之后修饰松开，回到不带修饰的 idle
 		local now = os.clock() - t0
 		if not stopped and now >= len - {fade_out} then clip:Stop({fade_out}) idle:Play(0) stopped = true end
-		local s = {{t = now, ct = clip.TimePosition}}
+		local s = {{t = now, ct = clip.TimePosition, out = stopped or nil}}
 		for _, side in {{'Left', 'Right'}} do
 			local f = rig:FindFirstChild(side .. 'Foot')
 			s[side] = {{f.Position.X, lowest(f) - groundAt(f.Position), f.Position.Z}}
@@ -701,7 +708,7 @@ return HS:JSONEncode(short(res))
 
         return {"layers": [p["layer"] for p in layers], "ground": ground, "body": body,
                 "markers": marker_timing(data["with"], fps, plan.get("markers", [])),
-                **{k: {**_summarize_samples(v["samples"]), "steps": v["steps"],
+                **{k: {**_summarize_samples(v["samples"], travel=bool(plan.get("_travel"))), "steps": v["steps"],
                        "marker_sync": marker_sync(opts["markers"], v["fired"], fps)} for k, v in data.items()}}
 
 
@@ -945,10 +952,13 @@ def marker_timing(run: dict[str, Any], fps: int, markers: list[dict[str, Any]]) 
     return out
 
 
-def _summarize_samples(samples: list[dict[str, Any]], contact_h: float = 0.1, planted_h: float = 0.04) -> dict[str, Any]:
+def _summarize_samples(samples: list[dict[str, Any]], contact_h: float = 0.1, planted_h: float = 0.04,
+                       travel: bool = False) -> dict[str, Any]:
     """脚底离地高度（最低、最高）、接触时脚滑（stud）、头和目标方向的平均点积、手离目标的最近距离。
     contact_slide：脚底离地 < contact_h 时的水平移动（旧口径，补步的起落段也会算进去）；
-    planted_slide：脚底离地不超过这只脚本次最低高度 + planted_h 时的水平移动（真正踩实的脚在滑）。"""
+    planted_slide：脚底离地不超过这只脚本次最低高度 + planted_h 时的水平移动（真正踩实的脚在滑）。
+    travel：会位移的动作。游戏里 AnimgenPlayer 在淡出时把角色的根挪到身体位置，这里的根不动，身体会被拖回起点；
+    那一段（样本带 out）单独记成 fade_out_slide，不算进脚滑。"""
     import math
 
     out: dict[str, Any] = {"n": len(samples)}
@@ -960,15 +970,21 @@ def _summarize_samples(samples: list[dict[str, Any]], contact_h: float = 0.1, pl
         if settled:
             out[f"{side}_min_y_settled"] = round(min(settled), 3)  # 去掉开头 IK 权重渐入的 0.15 秒
         out[f"{side}_max_y"] = round(max(ys), 3)
-        slide = planted = 0.0
+        slide = planted = fading = 0.0
         for a, b in zip(samples, samples[1:]):
             d = math.hypot(b[side][0] - a[side][0], b[side][2] - a[side][2])
+            if travel and b.get("out"):
+                if b[side][1] < contact_h:
+                    fading += d
+                continue
             if a[side][1] < contact_h and b[side][1] < contact_h:
                 slide += d
             if a[side][1] < lo + planted_h and b[side][1] < lo + planted_h:
                 planted += d
         out[f"{side}_contact_slide"] = round(slide, 3)
         out[f"{side}_planted_slide"] = round(planted, 3)
+        if travel:
+            out[f"{side}_fade_out_slide"] = round(fading, 3)
     looks = [s["look"] for s in samples if "look" in s]
     if looks:
         out["look_dot_mean"] = round(sum(looks) / len(looks), 3)

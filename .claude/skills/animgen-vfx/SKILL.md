@@ -155,7 +155,7 @@ description: 给选定的 R15 动作写特效和程序化修饰：按描述写�
   拼成 `out/<clip>/vfx/sheet.png`。特效按 0.2 倍慢放截图，和动画时间对得上（编辑模式下粒子不到 1 秒就不画了）。
 - 记录每个 marker 实际触发的时间，`max_sync_error_frames` 应 ≤ 1。
 - `--playtest` 会启动并停止 playtest（只在测试 place 里），从默认 idle 淡入播放、结尾淡出回 idle，跑两遍
-  （不加 / 用 `ProceduralLayers.bind` 加），比较：`*_planted_slide`（踩实的脚滑了多少，应 ≤ 0.15）、`*_min_y`（穿地，
+  （不加 / 用 `ProceduralLayers.bind` 加），比较：`*_planted_slide`（踩实的脚滑了多少，应 ≤ 0.15）、`*_fade_out_slide`（只有会位移的动作有：检查里角色的根不动，淡出时身体被拖回起点；游戏里由 AnimgenPlayer 挪根，不算脚滑）、`*_min_y`（穿地，
   不应比不加时更低）、`*_max_y`（抬脚高度，应和不加时一样，说明没把踢腿、跳跃锁住）、`look_dot_mean`、
   `hand_min_dist`（手离目标最近距离，应 ≤ 0.05）、`steps`（补了几步）。IKControl 在编辑模式下不生效，所以这一步必须在 playtest 里。
   `--ground step` 在右脚下垫 0.4 stud 台阶，查地面不平时的贴地。
