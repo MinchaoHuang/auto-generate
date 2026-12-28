@@ -23,7 +23,8 @@ function VfxRuntime.bind(track: AnimationTrack, character: Model, plan, aura, te
 	local timeScale = aura and aura.timeScale
 	local state = { cancelled = false } -- 动作中途被打断时，特效程序的层一起收掉
 	local ctxBase = { character = character, palette = palette, element = element, timeScale = timeScale,
-		quality = aura and aura.quality, kit = kit, state = state, stage = aura and aura.stage }
+		quality = aura and aura.quality, kit = kit, state = state, stage = aura and aura.stage,
+		templates = templates } -- fx_layers 从里面找自造画笔 brush_<名字>
 	local quality = kit and kit.quality(ctxBase) or 1
 	local byMarker: { [string]: { any } } = {}
 	for _, e in plan.effects do

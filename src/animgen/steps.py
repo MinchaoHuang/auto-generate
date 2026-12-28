@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import contextlib
 import dataclasses
+import hashlib
 import copy
 import json
 import math
@@ -24,7 +25,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from animgen import dynamic_review, fx_program
+from animgen import dynamic_review, fx_brush, fx_program
 from animgen.config import REPO_ROOT, Config
 from animgen.datatypes import Capture, MotionSpec
 from animgen.tools.timeline import retimed
@@ -32,7 +33,7 @@ from animgen.tools import delivery, evidence, pose_check
 from animgen.tools.generators import default_generator, make_generators, route
 from animgen.tools.hard_check import hard_check
 from animgen.vfx_recipes import expand as expand_recipes
-from animgen.vfx_recipes import list_recipes
+from animgen.vfx_recipes import brushes_of, list_recipes
 from animgen.tools.library import Library
 from animgen.tools.studio import make_studio, studio_lock
 
@@ -72,6 +73,7 @@ def context(cfg: Config, request: str) -> dict[str, Any]:
         "poses": sorted(p.stem for p in (lib.root / "poses").glob("*.json")),
         "vfx_templates": lib.vfx_templates(),
         "vfx_recipes": {k: v.get("beat", "") for k, v in list_recipes(lib.root / "vfx_recipes").items()},
+        "vfx_brushes": {p.stem: fx_brush.parse(p.stem, p.read_text(encoding="utf-8"))[0].about for p in sorted((lib.root / "vfx_brushes").glob("*.luau"))},
         "generators": cfg.generators.get("enabled", []),
         "default_generator": default_generator(cfg.generators),
     }
@@ -822,7 +824,9 @@ def _vfx(cfg: Config, clip: str, elements: list[str] | None = None, bodies: list
         raise SystemExit(f"先写 {plan_path}，格式：\n{VFX_FORMAT}")
     plan = json.loads(plan_path.read_text(encoding="utf-8"))
     raw = plan
-    plan, recipe_errs = expand_recipes(plan, cfg.resolve("library_dir") / "vfx_recipes")
+    libdir = cfg.resolve("library_dir")
+    plan, recipe_errs = expand_recipes(plan, libdir / "vfx_recipes", out / "brushes")
+    recipe_errs += fx_brush.clash(libdir, clip, plan.get("brushes", {}))
     if recipe_errs:
         raise SystemExit("vfx.json 有问题：\n- " + "\n- ".join(recipe_errs))
     cid = _vfx_candidate(out, plan)
@@ -841,6 +845,17 @@ def _vfx(cfg: Config, clip: str, elements: list[str] | None = None, bodies: list
     errs = validate_vfx_plan(plan, cand.frames, templates)
     if errs:
         raise SystemExit("vfx.json 有问题：\n- " + "\n- ".join(errs))
+    cost = fx_program.cost(raw) if raw.get("layers") else None
+    if plan.get("brushes"):  # 自造画笔：先离线跑一遍，出错、随帧率变、没收干净、超上限都在截图前拦下
+        try:
+            measured, errs = fx_brush.check(cand, plan, cfg.studio)
+        except RuntimeError as e:
+            errs = [str(e)]
+        if not errs:
+            cost = fx_program.cost(raw, brushes_of(raw, libdir, out / "brushes")[0], measured)
+            errs = fx_program.over(cost)
+        if errs:
+            raise SystemExit("自造画笔有问题：\n- " + "\n- ".join(errs))
 
     signed = copy.deepcopy(plan)  # 导出收据按展开后的 vfx.json 算，不含下面自动加的层
     # 按体型贴地：每个动作都要，自动加在最前面
@@ -887,7 +902,7 @@ def _vfx(cfg: Config, clip: str, elements: list[str] | None = None, bodies: list
     sheet = _vfx_sheet(res["shots"], vdir / "sheet.png")
     offline = {k: res[k] for k in ("mode", "warnings") if k in res}  # 离线预览才有
     if draft:
-        return {"clip": clip, "draft": True, **({"cost": fx_program.cost(raw)} if raw.get("layers") else {}), "sheet": str(sheet) if sheet else None, "sheet_frames": shot_frames,
+        return {"clip": clip, "draft": True, **({"cost": cost} if cost else {}), "sheet": str(sheet) if sheet else None, "sheet_frames": shot_frames,
                 "sheet_rows": list(res["shots"]), **offline}
 
     # 触发时刻：回调里读到的 TimePosition 和 marker 帧号比
@@ -945,11 +960,15 @@ def _vfx(cfg: Config, clip: str, elements: list[str] | None = None, bodies: list
              "sync_mode": offline.get("mode") or ("fake" if cfg.studio.get("client") == "fake" else "edit"),
              "shot_frames": shot_frames, "plan": raw, "sync": sync, "max_sync_error_frames": worst,
              "sheet": str(sheet) if sheet else None, "shots": res["shots"], "procedural": proc,
-             "export": str(exp), "spec_text": spec.get("text"), "cost": fx_program.cost(raw) if raw.get("layers") else None}
+             "export": str(exp), "spec_text": spec.get("text"), "cost": cost,
+             **({"brushes": {k: hashlib.sha256(v.encode()).hexdigest()[:16] for k, v in plan["brushes"].items()}} if plan.get("brushes") else {})}
     state["marker_check"] = delivery.check_markers(state, plan)
     _dump(out / "vfx_preview.json", state)
     if shared.exists() or raw.get("layers"):  # 定稿的计划进 git
         _dump(shared, raw)
+    if plan.get("brushes"):  # 画笔和计划一起进 git；out/ 里也留一份，评审换回旧版时画笔跟着换
+        for d in (out / "brushes", libdir / "vfx_brushes"):
+            fx_brush.write(d, plan["brushes"])
     return {**{k: state[k] for k in ("clip", "candidate", "marker_check", "max_sync_error_frames", "sheet", "procedural", "cost", "export")}, **offline}
 
 
@@ -996,7 +1015,8 @@ def viewer(cfg: Config, clip: str, verbose: bool = True) -> dict[str, Any]:
         fade = cand.meta.get("fade", fade)
         duration = max(duration, cand.frames / cand.fps)
     config_luau = "return " + _to_luau({"clip": clip, "candidates": cands, "fade": fade, "duration": duration})
-    res = studio.install_viewer(clip, config_luau, plan_luau, [c["id"] for c in cands])
+    brushes = brushes_of(json.loads((out / "vfx.json").read_text(encoding="utf-8")), cfg.resolve("library_dir"), out / "brushes")[0] if plan_luau else {}
+    res = studio.install_viewer(clip, config_luau, plan_luau, [c["id"] for c in cands], {k: b.code for k, b in brushes.items()})
     if verbose:
         print("[animgen] 候选查看器已装好：在 Studio 里按 Play，按数字键 1–%d 切换候选，E 切换特效元素" % len(cands),
               flush=True)

@@ -82,7 +82,7 @@ def inspect_export(out: Path, library: Path, clip: str, cid: str, fallback: bool
         result["files"] = "stale"
         if report.get("candidate") != cid or report.get("clip") != clip:
             return result
-        plan, errors = expand(json.loads((out/"vfx.json").read_text()), library/"vfx_recipes")
+        plan, errors = expand(json.loads((out/"vfx.json").read_text()), library/"vfx_recipes", out/"brushes")
         candidate = json.loads((out/"candidates"/f"{cid}.json").read_text())
         if errors or signature(clip, out, candidate, plan) != report["signature"]:
             return result

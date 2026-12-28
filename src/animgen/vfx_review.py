@@ -17,14 +17,14 @@ import shutil
 from pathlib import Path
 from typing import Any
 
-from animgen import lessons
+from animgen import fx_brush, lessons
 from animgen.config import Config
 from animgen.fx_program import sheet_rows
 
 PASS = 0.7
 MAX_ROUNDS = 3
 JUDGES = ("a", "b")
-KEEP = ("vfx.json", "vfx_preview.json", "export", "vfx")
+KEEP = ("vfx.json", "vfx_preview.json", "export", "vfx", "brushes")
 
 
 def enabled(cfg: Config) -> bool:
@@ -43,6 +43,8 @@ def exported(out: Path, cid: str | None) -> dict[str, Any] | None:
     """当前计划已经导出时返回 vfx_preview.json；计划改过还没重跑、或候选对不上时返回 None。"""
     state, plan = _load(out / "vfx_preview.json"), _load(out / "vfx.json")
     if not state or not plan or state.get("candidate") != cid or state.get("plan") != plan:
+        return None
+    if fx_brush.shas(out / "brushes", state.get("brushes") or {}) != (state.get("brushes") or {}):  # 导出后又改了画笔的代码
         return None
     return state
 
@@ -169,7 +171,9 @@ def best(st: dict[str, Any]) -> int | None:
 
 def seen(out: Path, st: dict[str, Any], plan: dict[str, Any]) -> bool:
     """这份计划是不是已经评过的某一版。"""
-    return any(_load(_dir(out, k) / "vfx.json") == plan for k in range(1, st.get("vfx_round", 0) + 1))
+    now = (_load(out / "vfx_preview.json") or {}).get("brushes") or {}
+    return any(_load(_dir(out, k) / "vfx.json") == plan and ((_load(_dir(out, k) / "vfx_preview.json") or {}).get("brushes") or {}) == now
+               for k in range(1, st.get("vfx_round", 0) + 1))
 
 
 def _notes(rs: list[dict[str, Any]]) -> list[str]:
@@ -265,6 +269,8 @@ def _put_back(cfg: Config, st: dict[str, Any], version: int) -> None:
     shared = cfg.resolve("library_dir") / "vfx_plans" / f"{st['clip']}.json"
     if shared.exists():
         shutil.copy(out / "vfx.json", shared)
+        used = (_load(out / "vfx_preview.json") or {}).get("brushes") or {}
+        fx_brush.write(cfg.resolve("library_dir") / "vfx_brushes", {n: (out / "brushes" / f"{n}.luau").read_text(encoding="utf-8") for n in used})
 
 
 def restore(out: Path, k: int) -> None:

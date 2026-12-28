@@ -17,7 +17,8 @@ import json
 from pathlib import Path
 from typing import Any
 
-from animgen.fx_program import compile_layers
+from animgen import fx_brush
+from animgen.fx_program import KEYED, compile_layers
 
 GROUPS = {"$hands": ["LeftHand", "RightHand"], "$feet": ["LeftFoot", "RightFoot"]}
 
@@ -38,9 +39,20 @@ def _targets(attach: Any) -> list[str | None]:
     return out
 
 
-def expand(plan: dict[str, Any], recipe_dir: Path) -> tuple[dict[str, Any], list[str]]:
-    """返回 (展开后的计划, 错误)。没有 recipe 字段的条目原样保留，特效程序（layers）编译成模板条目。"""
-    plan, layer_errs = compile_layers(plan)
+def brushes_of(plan: dict[str, Any], library: Path, own: Path | None = None) -> tuple[dict[str, fx_brush.Brush], list[str]]:
+    """计划里用到的自造画笔。own 是这个动作自己的画笔文件夹，比库里的优先。"""
+    kinds = {L["kind"] for L in plan.get("layers") or [] if isinstance(L, dict) and isinstance(L.get("kind"), str)}
+    return fx_brush.load(kinds - set(KEYED), library, own)
+
+
+def expand(plan: dict[str, Any], recipe_dir: Path, own_brushes: Path | None = None) -> tuple[dict[str, Any], list[str]]:
+    """返回 (展开后的计划, 错误)。没有 recipe 字段的条目原样保留，特效程序（layers）编译成模板条目。
+    用了自造画笔时多一项 brushes：{名字: 代码}。"""
+    brushes, brush_errs = brushes_of(plan, recipe_dir.parent, own_brushes)
+    plan, layer_errs = compile_layers(plan, brushes)
+    layer_errs = [*brush_errs, *layer_errs]
+    if brushes:
+        plan["brushes"] = {k: b.code for k, b in brushes.items()}
     recipes = list_recipes(recipe_dir)
     errs: list[str] = [*layer_errs]
     effects: list[dict[str, Any]] = []

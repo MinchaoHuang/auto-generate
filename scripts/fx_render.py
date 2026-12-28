@@ -190,6 +190,14 @@ BODY_COLORS = {"Head": (150, 160, 185), "Hand": (150, 160, 190), "LowerLeg": (15
                "LowerTorso": (42, 42, 50), "UpperTorso": (62, 60, 60), "UpperArm": (66, 62, 60), "LowerArm": (66, 62, 60)}
 
 
+def limb(shape):
+    """角色一个部件的外形（部件坐标系，单位 stud）。"""
+    v, a = np.array(shape["verts"], F), shape["around"]
+    rows = [v[i:i + a] for i in range(0, len(v), a)]
+    t = _grid([np.repeat(rows[0].mean(0)[None], a, 0), *rows, np.repeat(rows[-1].mean(0)[None], a, 0)], a)
+    return t[np.linalg.norm(np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]), axis=1) > 1e-7]
+
+
 def body_tris(job, pose):
     """[(三角形, 角上的法线, 颜色)]"""
     out = []
@@ -199,10 +207,7 @@ def body_tris(job, pose):
             continue
         shape = job["body"]["shapes"].get(name)
         if shape:
-            v, a = np.array(shape["verts"], F), shape["around"]
-            rows = [v[i:i + a] for i in range(0, len(v), a)]
-            t = transform(_grid([np.repeat(rows[0].mean(0)[None], a, 0), *rows, np.repeat(rows[-1].mean(0)[None], a, 0)], a), c, [1, 1, 1])
-            t = t[np.linalg.norm(np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]), axis=1) > 1e-7]
+            t = transform(limb(shape), c, [1, 1, 1])
         else:
             t = transform(BOX, c, size)
         if name == "Head" and shape:  # 头顶和后脑勺是头发
@@ -296,9 +301,13 @@ def render(job, s, tex):
     body = body_tris(job, job["poses"][str(s["frame"])])
     parts = []
     for p in s["parts"]:
-        t = transform(SHAPES[p["shape"]], p["cf"], p["size"])
+        own = job["body"]["shapes"].get(p.get("body"))  # 照着角色部件复制出来的
+        if own:
+            t = transform(limb(own), p["cf"], np.array(p["size"], F) / np.array(job["body"]["sizes"][p["body"]], F))
+        else:
+            t = transform(SHAPES[p["shape"]], p["cf"], p["size"])
         n = outward(t, t.reshape(-1, 3).mean(0))
-        parts.append((t, corner_normals(t, n, p["shape"] in SMOOTH), p))
+        parts.append((t, corner_normals(t, n, bool(own) or p["shape"] in SMOOTH), p))
     casters = [t for t, _, _ in body] + [t for t, _, p in parts if p["shadow"] and p["alpha"] > 0.5]
     col, zbuf = background(cam, job["ground"], np.concatenate(casters) if casters else [], s["lights"])
     glow = np.zeros_like(col)
