@@ -737,7 +737,7 @@ local function footPlant(character: Model, humanoid: Humanoid, p: any, made: { a
 		local reach = (inPart[1] - kneeC0.Position).Magnitude + (inPart[2] - ankleC0.Position).Magnitude
 		table.insert(legs, { side = side, foot = foot, chain = chain, hipIn = inPart[1], ankleIn = inPart[3], reach = reach, target = target, ik = ik, pole = pole,
 			mode = "free", lock = Vector3.zero, groundY = 0, w = 0, prev = nil :: Vector3?,
-			from = Vector3.zero, s = 0 })
+			from = Vector3.zero, s = 0, off = Vector3.zero, offW = 0 })
 	end
 	local drop = 0
 	local first = true
@@ -844,6 +844,7 @@ local function footPlant(character: Model, humanoid: Humanoid, p: any, made: { a
 			local tgt = pos
 			if entering or (leg.mode ~= "free" and leg.mode ~= "pivot") then
 				goal, tgt = 1, leg.lock
+				leg.off, leg.offW = Vector3.new(tgt.X - pos.X, 0, tgt.Z - pos.Z), 1
 				-- 脚下的地比角色站的地低（台阶、坡）时下沉骨盆
 				wantDrop = math.max(wantDrop, refY - leg.groundY - 0.02)
 				if held and leg.mode == "locked" then
@@ -856,9 +857,18 @@ local function footPlant(character: Model, humanoid: Humanoid, p: any, made: { a
 						wantDrop = math.max(wantDrop, hipPos.Y - ankle.Y - math.sqrt(r * r - flat * flat))
 					end
 				end
-			elseif hit and h < 0 then
-				-- 没锁也不让动画把脚踩进地里
-				goal, tgt = 1, pos + Vector3.new(0, -h, 0)
+			else
+				if leg.mode == "pivot" then
+					leg.offW = 0 -- 这段差已经交给 contactFit 了
+				end
+				-- 刚松开：脚锁在离动画位置有一段距离的地方，这段差在 blend 秒里收完。
+				-- 目标直接换成动画位置的话，权重渐变不起作用，脚一帧就跳过去（侧翻蹬地时量到约 0.5 stud）
+				leg.offW = approach(leg.offW, 0, dt / blend)
+				tgt = pos + leg.off * leg.offW
+				if hit and h < 0 then
+					-- 没锁也不让动画把脚踩进地里
+					goal, tgt = 1, tgt + Vector3.new(0, -h, 0)
+				end
 			end
 			stats[leg.side] = leg.mode
 			leg.target.WorldCFrame = CFrame.new(tgt) * A.Rotation
