@@ -184,11 +184,11 @@ def _pivot_tracks(cand: Candidate) -> dict[str, Any]:
 
 
 def contact_track(cand: Candidate) -> dict[str, Any] | None:
-    """参考体型上手和膝盖贴着什么：每帧手在胸 / 头坐标系里的位置和权重、手底和膝盖离地高度和权重。
+    """参考体型上手和膝盖贴着什么：每帧手在胸 / 头坐标系里的位置和权重、手底和膝盖离地高度和权重，单膝跪地时另一只脚离地高度和权重。
     换体型时 ProceduralLayers.contactFit 按它把手和膝盖放回同样的接触关系（同样的关节角在肩窄、腿长的体型上会错位）。
     手只在胸前 / 背后、头附近、贴地时有权重；垂在身侧、伸向前方的手不管。没有任何接触就返回 None。"""
     g = ground_y()
-    rows: dict[str, dict[str, list[list[float]]]] = {"hands": {"Left": [], "Right": []}, "knees": {"Left": [], "Right": []}}
+    rows: dict[str, dict[str, list[list[float]]]] = {"hands": {"Left": [], "Right": []}, "knees": {"Left": [], "Right": []}, "feet": {"Left": [], "Right": []}}
     for f in range(cand.frames):
         parts = fk_frame(cand, f)
         for side in ("Left", "Right"):
@@ -217,8 +217,13 @@ def contact_track(cand: Candidate) -> dict[str, Any] | None:
             rad = min(size) / 2
             knee = pos[1] + rot[1][1] * (size[1] / 2 - rad) - rad - g
             rows["knees"][side].append([round(knee, 3), round(_ramp(knee, 0.15, 0.28), 3)])
+        for side, other in (("Left", "Right"), ("Right", "Left")):
+            # 一条腿跪着时，另一只踩地的脚：跪着的腿先碰地会把它带离地面，要单独放回去
+            low = part_lowest_y(*parts[side + "Foot"], r15.PART_SIZES[side + "Foot"]) - g
+            w = _ramp(low, 0.03, 0.15) * rows["knees"][other][-1][1] * (1 - rows["knees"][side][-1][1])
+            rows["feet"][side].append([round(low, 3), round(w, 3)])
     out: dict[str, Any] = {"fps": cand.fps}
-    for kind, idx in (("hands", (3, 7, 9)), ("knees", (1,))):
+    for kind, idx in (("hands", (3, 7, 9)), ("knees", (1,)), ("feet", (1,))):
         for side, rs in rows[kind].items():
             on = [f for f, r in enumerate(rs) if any(r[i] > 0 for i in idx)]
             if on:

@@ -385,6 +385,7 @@ end
 -- 这里按导出时记下的参考位置，用两段骨骼的解析 IK 把手、膝盖放回同样的接触关系。不用 IKControl，编辑模式截图也能看到。
 --   data.hands[side].rows[i] = { 手在胸坐标系 xyz, 权重, 手在头坐标系 xyz, 权重, 手底离地, 权重, 手相对骨盆的 x, z }，帧号从 data.hands[side].start 起
 --   data.knees[side].rows[i] = { 膝盖离地, 权重 }
+--   data.feet[side].rows[i] = { 脚底离地, 权重 }：只在另一条腿跪着时有
 --   data.back.rows[i] = { 躯干离地, 权重, 左脚, 右脚, 左手, 右手离地 }：躺着的帧按躯干贴地，手脚落到同样的离地高度
 --   data.strike = { side, start, rows[i] = { 手在正前方伸到多远（stud）, 权重 } }：够不到时骨盆前送、上身前倾、手臂伸直
 -- 参考体型（Block）上映射是恒等的，不会改动原动作。rootFit、contactFit 有一份 Python 版在 src/animgen/tools/bodies.py，改这里要一起改。
@@ -591,6 +592,17 @@ function ProceduralLayers.contactFit(character: Model, data: any): (number, numb
 				local up = math.max(0, ground - lowestY(now, info[name].size))
 				local goal = feet[side]:Lerp(now.Position + Vector3.new(0, up, 0), kneeW[side])
 				reach({ side .. "UpperLeg", side .. "LowerLeg", name }, goal)
+			end
+		end
+		-- 单膝跪地时另一只踩地的脚：贴地时跪着的腿先碰地，会把它带离地面，这里放回去
+		for _, side in { "Left", "Right" } do
+			local r = data.feet and sample(data.feet[side], t)
+			if r and r[2] > 0 then
+				local name = side .. "Foot"
+				local d = lowestY(cf(name), info[name].size) - ground - r[1]
+				if math.abs(d) > 1e-3 then
+					reach({ side .. "UpperLeg", side .. "LowerLeg", name }, cf(name).Position - Vector3.new(0, d * r[2] * (1 - flat) * w, 0))
+				end
 			end
 		end
 		for _, side in { "Left", "Right" } do

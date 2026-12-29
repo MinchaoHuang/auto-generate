@@ -222,6 +222,12 @@ def _fit_contact(rig: _Rig, data: dict[str, Any], f: float) -> None:
             up = max(0.0, g - _lowest(now, sizes[s + "Foot"]))
             to = _add(now[1], [0, up, 0])
             rig.reach(s, "leg", _add(feet[s], mx.sub(to, feet[s]), knee[s]))
+    for s in SIDES:
+        r, foot = _sample((data.get("feet") or {}).get(s), f), s + "Foot"
+        if r and r[1] > 0:
+            d = _lowest(rig.cf(foot), sizes[foot]) - g - r[0]
+            if abs(d) > 1e-3:
+                rig.reach(s, "leg", _add(rig.cf(foot)[1], [0, -d * r[1] * (1 - flat), 0]))
     for i, s in enumerate(SIDES):
         r, name = _sample((data.get("hands") or {}).get(s), f), s + "Hand"
         if r:

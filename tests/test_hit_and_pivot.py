@@ -39,6 +39,41 @@ def ball_drift(poses, size):
     return max(math.hypot(a[0] - at[0][0], a[2] - at[0][2]) for a in at)
 
 
+def run_contact_fit(rig, data, f, part):
+    """真的 ProceduralLayers.contactFit 在假角色上跑一遍，返回 part 的位置。rig 是 bodies._Rig，用它现在的姿势。"""
+    flat = lambda R, p: [*p, *(x for row in R for x in row)]  # noqa: E731
+    joints = {n: {"parent": mo.r15.PARENT[n], "c0": rig.joints[n][0], "c1": rig.joints[n][1], "size": rig.sizes[n],
+                  "t": flat(rig.rot[n], rig.move[n])} for n in bodies.ORDER}
+    lua = lambda x: "{" + ",".join(f"[{json.dumps(k)}]={lua(v)}" for k, v in x.items()) + "}" if isinstance(x, dict) else (  # noqa: E731
+        "{" + ",".join(map(lua, x)) + "}" if isinstance(x, (list, tuple)) else json.dumps(x))
+    shim = (REPO_ROOT / "studio/offline/RobloxShim.luau").read_text(encoding="utf-8")
+    mod = (REPO_ROOT / "studio/src/ProceduralLayers.luau").read_text(encoding="utf-8")
+    src = f"local Shim = (function()\n{shim}\nend)()\n" + f"""
+local PL = (function() local game = {{ GetService = function() return {{}} end }}
+{mod}
+end)()
+local J, D = {lua(joints)}, {lua(data)}
+local parts, all = {{}}, {{}}
+local function v(a) return Vector3.new(a[1], a[2], a[3]) end
+local function inst(class, props) props.IsA = function(_, c) return c == class end; table.insert(all, props); return props end
+parts.HumanoidRootPart = {{ Name = "HumanoidRootPart", Size = v({{2, 2, 1}}) }}
+for n, j in J do parts[n] = {{ Name = n, Size = v(j.size) }} end
+for n, j in J do parts[n].joint = inst("Motor6D", {{ Part0 = parts[j.parent], Part1 = parts[n], C0 = CFrame.new(v(j.c0)), C1 = CFrame.new(v(j.c1)), Transform = CFrame.new(table.unpack(j.t)) }}) end
+local char = {{ FindFirstChild = function(_, n) return parts[n] end, GetDescendants = function() return all end }}
+PL.contactFit(char, D)({f} / 30, 1)
+local function cf(n) if n == "HumanoidRootPart" then return CFrame.identity end
+	local j = parts[n].joint; return cf(J[n].parent) * j.C0 * j.Transform * j.C1:Inverse() end
+local p = cf("{part}").Position
+print(p.X, p.Y, p.Z)
+"""
+    with tempfile.TemporaryDirectory() as d:
+        p = Path(d) / "t.luau"
+        p.write_text(src, encoding="utf-8")
+        r = subprocess.run([LUAU, str(p)], capture_output=True, text=True, timeout=60)
+    assert r.returncode == 0, r.stdout[-500:] + r.stderr[-1500:]
+    return [float(x) for x in r.stdout.split()]
+
+
 class HitPart(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -195,39 +230,10 @@ class Pivot(unittest.TestCase):
         rig = bodies._Rig(body)
         data = {"fps": 30, "pivots": mo.contact_track(self.pin)["pivots"]}
         rig.pose(self.pin, f)
-        flat = lambda R, p: [*p, *(x for row in R for x in row)]  # noqa: E731
-        joints = {n: {"parent": mo.r15.PARENT[n], "c0": rig.joints[n][0], "c1": rig.joints[n][1], "size": rig.sizes[n],
-                      "t": flat(rig.rot[n], rig.move[n])} for n in bodies.ORDER}
+        got = run_contact_fit(rig, data, f, "LeftFoot")
         bodies._fit_pivots(rig, data, f)
         want = rig.cf("LeftFoot")[1]
-        lua = lambda x: "{" + ",".join(f"[{json.dumps(k)}]={lua(v)}" for k, v in x.items()) + "}" if isinstance(x, dict) else (  # noqa: E731
-            "{" + ",".join(map(lua, x)) + "}" if isinstance(x, (list, tuple)) else json.dumps(x))
-        shim = (REPO_ROOT / "studio/offline/RobloxShim.luau").read_text(encoding="utf-8")
-        mod = (REPO_ROOT / "studio/src/ProceduralLayers.luau").read_text(encoding="utf-8")
-        src = f"local Shim = (function()\n{shim}\nend)()\n" + f"""
-local PL = (function() local game = {{ GetService = function() return {{}} end }}
-{mod}
-end)()
-local J, D = {lua(joints)}, {lua(data)}
-local parts, all = {{}}, {{}}
-local function v(a) return Vector3.new(a[1], a[2], a[3]) end
-local function inst(class, props) props.IsA = function(_, c) return c == class end; table.insert(all, props); return props end
-parts.HumanoidRootPart = {{ Name = "HumanoidRootPart", Size = v({{2, 2, 1}}) }}
-for n, j in J do parts[n] = {{ Name = n, Size = v(j.size) }} end
-for n, j in J do parts[n].joint = inst("Motor6D", {{ Part0 = parts[j.parent], Part1 = parts[n], C0 = CFrame.new(v(j.c0)), C1 = CFrame.new(v(j.c1)), Transform = CFrame.new(table.unpack(j.t)) }}) end
-local char = {{ FindFirstChild = function(_, n) return parts[n] end, GetDescendants = function() return all end }}
-PL.contactFit(char, D)({f} / 30, 1)
-local function cf(n) if n == "HumanoidRootPart" then return CFrame.identity end
-	local j = parts[n].joint; return cf(J[n].parent) * j.C0 * j.Transform * j.C1:Inverse() end
-local p = cf("LeftFoot").Position
-print(p.X, p.Y, p.Z)
-"""
-        with tempfile.TemporaryDirectory() as d:
-            p = Path(d) / "t.luau"
-            p.write_text(src, encoding="utf-8")
-            r = subprocess.run([LUAU, str(p)], capture_output=True, text=True, timeout=60)
-        self.assertEqual(r.returncode, 0, r.stdout[-500:] + r.stderr[-1500:])
-        for a, b in zip(map(float, r.stdout.split()), want):
+        for a, b in zip(got, want):
             self.assertAlmostEqual(a, b, places=3)
 
 
