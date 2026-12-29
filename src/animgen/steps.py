@@ -688,7 +688,7 @@ VFX_FORMAT = """{
 
 PROCEDURAL_LAYERS = {
     "root_fit": {"clearance", "fps", "air"},  # 导出时自动加，不用手写
-    "contact_fit": {"fps", "hands", "knees", "back", "strike"},  # 同上
+    "contact_fit": {"fps", "hands", "knees", "feet", "back", "strike", "pivots"},  # 同上
     # contacts 由导出时自动加（只给加过力度层的动作），不用手写
     "foot_plant": {"contacts", "snap", "release", "step", "step_time", "step_height", "fast", "blend", "hip", "hip_max"},
     "look_at": {"target", "offset", "weight", "smooth", "chain_root", "max_angle", "window"},
