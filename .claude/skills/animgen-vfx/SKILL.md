@@ -141,6 +141,7 @@ description: 给选定的 R15 动作写特效和程序化修饰：按描述写�
   - `look_at`：头和上身转向目标，只在动作有朝向对象时加。目标偏到身后（超过 `max_angle`，默认 110°）自动淡出。
   - `hand_reach`：命中类动作在 `window`（`start` 起拉、`peak` 到位、`release` 开始松、`finish` 松完；marker 名或帧号）里
     把手拉到目标，打中游戏里的敌人。`peak` 放在命中 marker 上。
+    默认的 `smooth` 0.04 会让手晚到约 2–3 帧：要和命中特效同时到位就写 `"smooth": 0`；`release` 放到停顿结束，不要一碰就松。
   - `target` 是游戏运行时传进来的目标名（`enemy`、`focus`……），没传就跳过这一层；`offset` 是以角色根为原点（-Z 前方）
     的点，只给预览和 playtest 检查用。hand_reach 的 offset 要放在动画手的位置附近（差 0.3–0.6 stud），检查时才看得出 IK 在拉。
   - `vfx-auto` 草稿会自动写：都有 foot_plant；出招类加 `look_at enemy` 和出手那只手的 `hand_reach enemy`
