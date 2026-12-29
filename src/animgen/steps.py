@@ -112,6 +112,7 @@ def program_check(cfg: Config, path: Path, only: list[int] | None = None, frames
         spec = MotionSpec.from_dict(raw)
         progs = ProgramGenerator.programs(spec)
     out = cfg.resolve("out_dir") / "program_check" / spec.clip
+    from animgen.tools import leg_clear
     from animgen.tools.motion_ops import conform
 
     poses = load_spec_poses(cfg, spec)
@@ -140,6 +141,7 @@ def program_check(cfg: Config, path: Path, only: list[int] | None = None, frames
             row["strike"] = force_card.line(card)[2:] if card else "命中帧前后没找到出手"
             if not prog.get("hit_part"):
                 row["warnings"].append("写了 hit 没写 hit_part：力度卡和出手逐帧图会按手去找，踢腿、扫腿、肩撞会量错部位")
+        row["warnings"] += leg_clear.report(c)
         if "pivot" in m:
             row["measured"]["拧脚后脚留在离写的位置多远_stud"] = m["pivot"]
         ks = box_sheet.sample_frames(c.frames, cells)

@@ -2,6 +2,8 @@
 
 生成模型的骨架比 R15 方块身体细，照搬过来手臂常常穿进头或胸口（盲评里最常见的扣分点）。每帧单独找最小的转动：
 优先不转、举过肩的手不往下压（蓄力时本来就要举高）、和上一帧接近；全部帧解完再平滑，平滑后又碰到的帧重解。
+腿另外按真人体型量，只挪开一点（leg_clear.py）。
+
 只改上臂一个关节，手肘和手腕的弯法不变。实在躲不开的帧停在压得最浅的位置，留给评审。
 
 作者标了 keep 的帧换一种躲法（hold_arms）：手留在容差里，只绕“肩—手”轴转肘、把手稍微挪一点；还躲不开就保住手的位置，
@@ -12,10 +14,11 @@ from __future__ import annotations
 
 import math
 from functools import lru_cache
-from typing import Any
+from typing import Any, Callable
 
 from .. import r15
 from ..datatypes import Candidate
+from . import leg_clear
 from . import mixamo as mx
 from . import motion_ops as mo
 
@@ -23,6 +26,7 @@ V3 = list[float]
 SIDES = ("Left", "Right")
 ALLOW = {"Head": 0.04, "UpperTorso": 0.08, "ground": 0.03}  # 允许压进去多深（stud）
 MAX_TURN = 60.0
+LEG_TURN = 15.0  # 躲腿时一遍最多转这么多（手约挪 0.45 stud）：抱膝、撑腿的手推远了就不是那个动作，剩下的报给作者
 _AXES = [mx.norm([float(x), float(y), float(z)]) for x in (-1, 0, 1) for y in (-1, 0, 1) for z in (-1, 0, 1)
          if (x or y or z) and abs(x) + abs(y) + abs(z) != 2]  # 6 个面 + 8 个角
 
@@ -211,21 +215,22 @@ def _ramp(x: float) -> float:
     return x * x * (3 - 2 * x)
 
 
-def _solve(parts: dict[str, Any], side: str, near: V3, allow: dict[str, float] = ALLOW) -> V3:
-    """一帧的最小转动。near：上一帧的结果，既是起点也是希望接近的值。"""
+def _solve(parts: dict[str, Any], side: str, near: V3, press: Callable[[V3], float], most: float = MAX_TURN) -> V3:
+    """一帧的最小转动。near：上一帧的结果，既是起点也是希望接近的值。press：手臂转这么多后还压进去多深。"""
     arm = mx.sub(parts[f"{side}Hand"][1], shoulder(parts, side))
     raised = arm[1] > 0.1  # 手举过肩才怕压低；抱臂、抚胸这类往下让反而不挡脸
 
     def cost(r: V3) -> float:
         drop = max(0.0, arm[1] - mx.mv(_turn(r), arm)[1]) if raised else 0.0
-        return 400 * excess(parts, side, r, allow) + math.sqrt(mx.dot(r, r)) + 0.6 * math.dist(r, near) + 15 * drop
+        return 400 * press(r) + math.sqrt(mx.dot(r, r)) + 0.6 * math.dist(r, near) + 15 * drop
 
-    best = min(([0.0, 0.0, 0.0], list(near)), key=cost)
+    far = math.sqrt(mx.dot(near, near))
+    best = min(([0.0, 0.0, 0.0], [x * min(1.0, most / far) for x in near] if far else [0.0, 0.0, 0.0]), key=cost)
     low = cost(best)
     step = 16.0
     while step >= 1.0:
         tries = [[best[i] + step * a[i] for i in range(3)] for a in _AXES]
-        tries = [r for r in tries if mx.dot(r, r) <= MAX_TURN ** 2]
+        tries = [r for r in tries if mx.dot(r, r) <= most ** 2]
         c, r = min(((cost(r), r) for r in tries), key=lambda x: x[0], default=(9e9, best))
         if c < low - 1e-6:
             low, best = c, r
@@ -235,12 +240,32 @@ def _solve(parts: dict[str, Any], side: str, near: V3, allow: dict[str, float] =
 
 
 def clear_arms(cand: Candidate, cyclic: bool = False, ease: int = 5,
-               allow: dict[str, float] = ALLOW, keep: dict[str, dict[int, list[list[float]]]] | None = None) -> dict[str, dict[str, Any]]:
-    """原地修改。keep：{手: {帧: 手能挪的范围}}，这些帧交给 hold_arms，不转上臂。返回 {手: {frames: 压进去的帧数, max_turn: 最多转多少度, left: 还剩多深}}。"""
+               allow: dict[str, float] = ALLOW, keep: dict[str, dict[int, list[list[float]]]] | None = None, legs: bool = False) -> dict[str, dict[str, Any]]:
+    """原地修改。legs：躲完身体再躲真人体型的腿（见 leg_clear.py）。换体型会重新对齐手的接触，转完的落点和预计的有出入，
+    所以按新动作再量，还插着腿就补一点，一共最多三遍。keep：{手: {帧: 手能挪的范围}}，这些帧交给 hold_arms，不转上臂。返回 {手: {frames: 压进去的帧数, max_turn: 最多转多少度, left: 还剩多深}}。"""
     n = cand.frames - 1 if cyclic else cand.frames  # 循环的最后一帧就是第 0 帧
     if keep:
         hold_arms(cand, keep, cyclic, allow)
+    held = {s: set((keep or {}).get(s) or ()) for s in SIDES}
+    out = _clear_pass(cand, n, cyclic, ease, allow, held, SIDES)
+    for most in (LEG_TURN, LEG_TURN / 3, LEG_TURN / 3) if legs else ():
+        limbs = leg_clear.Legs(cand, n)
+        left = [s for s in SIDES if any(limbs.excess(f, s) > 0.04 for f in range(n) if f not in held[s])]
+        if not left:
+            break
+        for s, row in _clear_pass(cand, n, cyclic, ease, allow, held, left, limbs, most).items():
+            was = out.get(s) or {"frames": 0, "max_turn": 0}
+            out[s] = {"frames": max(was["frames"], row["frames"]), "max_turn": was["max_turn"] + row["max_turn"], "left": row["left"]}
+    return out
+
+
+def _clear_pass(cand: Candidate, n: int, cyclic: bool, ease: int, allow: dict[str, float], held_all: dict[str, set[int]],
+                sides: tuple[str, ...] | list[str], limbs: leg_clear.Legs | None = None, most: float = MAX_TURN) -> dict[str, dict[str, Any]]:
     fk = [mo.fk_frame(cand, f) for f in range(n)]
+
+    def over(f: int, s: str, turn: V3 | None) -> float:
+        return excess(fk[f], s, turn, allow) + (limbs.excess(f, s, turn) if limbs else 0.0)
+
     out: dict[str, dict[str, Any]] = {}
     zero = [0.0, 0.0, 0.0]
 
@@ -252,10 +277,10 @@ def clear_arms(cand: Candidate, cyclic: bool = False, ease: int = 5,
             res.append([sum(k * track[i][j] for k, i in zip(ks, idx)) / sum(ks) for j in range(3)])
         return res
 
-    for s in SIDES:
-        held = set((keep or {}).get(s) or ())
+    for s in sides:
+        held = held_all[s]
         free = [f for f in range(n) if f not in held]
-        bad = [f for f in free if excess(fk[f], s, None, allow) > 0]
+        bad = [f for f in free if (limbs.excess(f, s) if limbs else over(f, s, None)) > 0]  # 躲腿那几遍只动插着腿的帧，身体前面已经躲过
         if not bad:
             continue
         turn: list[V3] = [list(zero) for _ in range(n)]
@@ -263,7 +288,7 @@ def clear_arms(cand: Candidate, cyclic: bool = False, ease: int = 5,
             prev = zero
             for f in reversed(bad) if back else bad:
                 near = prev if not back else [(prev[i] + turn[f][i]) / 2 for i in range(3)]
-                turn[f] = prev = _solve(fk[f], s, near, allow)
+                turn[f] = prev = _solve(fk[f], s, near, lambda r, f=f: over(f, s, r), most)
         # 压进去的区间之外 ease 帧内放回 0；区间里的空档用两头插值
         isbad = set(bad)
         for f0, f1 in zip(bad, bad[1:]):
@@ -273,18 +298,21 @@ def clear_arms(cand: Candidate, cyclic: bool = False, ease: int = 5,
                     turn[f] = [turn[f0][i] * (1 - t) + turn[f1][i] * t for i in range(3)]
         for _ in range(3):
             soft = smooth(turn, ease)
-            again = [f for f in free if excess(fk[f], s, soft[f], allow) > 0.02]
+            again = [f for f in free if over(f, s, soft[f]) > 0.02]
             turn = soft
             if not again:
                 break
             for f in again:
-                turn[f] = _solve(fk[f], s, soft[f], allow)
+                turn[f] = _solve(fk[f], s, soft[f], lambda r, f=f: over(f, s, r), most)
         # 逐帧补解会让手一抽一抽的（待机里单帧 5 stud/s）：在不明显压进去的前提下取最宽的平滑
-        worst = max(excess(fk[f], s, turn[f], allow) for f in free)
+        worst = max(over(f, s, turn[f]) for f in free)
         turn = next((t for w in (6, 4, 3, 2) for t in [smooth(turn, w)]
-                     if max(excess(fk[f], s, t[f], allow) for f in free) <= max(0.06, worst + 0.02)), None) or smooth(turn, 1)
+                     if max(over(f, s, t[f]) for f in free) <= max(0.06, worst + 0.02)), None) or smooth(turn, 1)
+        gap = lambda f, g: min(abs(f - g), n - abs(f - g)) if cyclic else abs(f - g)  # noqa: E731
+        if limbs:  # 离插腿的帧 8 帧以外一点不动：平滑拖出来的几度尾巴会让后面抹平跳变时换一种抹法，手突然刹住
+            turn = [[_ramp((8 - min(gap(f, g) for g in bad)) / 4) * x for x in turn[f]] for f in range(n)]
         if held:  # 越靠近保住的帧转得越少，到边上正好是 0
-            turn = [[_ramp(min(min(abs(f - g), n - abs(f - g)) if cyclic else abs(f - g) for g in held) / 5) * x for x in turn[f]] for f in range(n)]
+            turn = [[_ramp(min(gap(f, g) for g in held) / 5) * x for x in turn[f]] for f in range(n)]
         for f in range(n):
             if mx.dot(turn[f], turn[f]) < 0.01:
                 continue
@@ -293,5 +321,5 @@ def clear_arms(cand: Candidate, cyclic: bool = False, ease: int = 5,
         if cyclic:
             cand.rotations[f"{s}UpperArm"][n] = list(cand.rotations[f"{s}UpperArm"][0])
         out[s] = {"frames": len(isbad), "max_turn": round(max(math.sqrt(mx.dot(r, r)) for r in turn)),
-                  "left": round(max(excess(fk[f], s, turn[f], allow) for f in free), 2)}
+                  "left": round(max(over(f, s, turn[f]) for f in free), 2)}
     return out

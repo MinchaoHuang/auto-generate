@@ -972,7 +972,7 @@ def build(prog: dict[str, Any], cid: str, trace: list[tuple[str, Candidate]] | N
     mark("编译")
     allow = arm_allow(prog)
     boxes = _hand_boxes(c)
-    done = arm_clear.clear_arms(c, cyclic=loop, allow=allow, keep=boxes)
+    done = arm_clear.clear_arms(c, cyclic=loop, allow=allow, keep=boxes, legs=True)
     if done:
         c.meta["cleared_arms"] = done
     mark("避穿")
