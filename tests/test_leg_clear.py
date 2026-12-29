@@ -42,3 +42,13 @@ def test_hand_away_from_the_legs_is_left_alone(monkeypatch):
     prog = _prog([-1.6, -0.3, 0.8])
     raw, new = _raw(prog, monkeypatch), program.build(prog, "v0")
     assert _worst(raw) == 0 and raw.rotations == new.rotations
+
+
+def test_only_frames_near_the_contact_change(monkeypatch):
+    away, thigh = [-1.6, -0.3, 0.8], [-1.0, -1.3, 0.1]
+    prog = _prog(thigh)
+    prog["frames"] = 45
+    prog["tracks"]["hand_r"] = [[0, away], [10, away], [16, thigh], [22, away], [44, away]]
+    raw, new = _raw(prog, monkeypatch), program.build(prog, "v0")
+    a, b = raw.rotations["RightUpperArm"], new.rotations["RightUpperArm"]
+    assert a[16] != b[16] and a[:5] == b[:5] and a[30:] == b[30:]

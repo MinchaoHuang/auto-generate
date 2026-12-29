@@ -280,7 +280,7 @@ def _clear_pass(cand: Candidate, n: int, cyclic: bool, ease: int, allow: dict[st
     for s in sides:
         held = held_all[s]
         free = [f for f in range(n) if f not in held]
-        bad = [f for f in free if over(f, s, None) > 0]
+        bad = [f for f in free if (limbs.excess(f, s) if limbs else over(f, s, None)) > 0]  # 躲腿那几遍只动插着腿的帧，身体前面已经躲过
         if not bad:
             continue
         turn: list[V3] = [list(zero) for _ in range(n)]
@@ -308,8 +308,11 @@ def _clear_pass(cand: Candidate, n: int, cyclic: bool, ease: int, allow: dict[st
         worst = max(over(f, s, turn[f]) for f in free)
         turn = next((t for w in (6, 4, 3, 2) for t in [smooth(turn, w)]
                      if max(over(f, s, t[f]) for f in free) <= max(0.06, worst + 0.02)), None) or smooth(turn, 1)
+        gap = lambda f, g: min(abs(f - g), n - abs(f - g)) if cyclic else abs(f - g)  # noqa: E731
+        if limbs:  # 离插腿的帧 8 帧以外一点不动：平滑拖出来的几度尾巴会让后面抹平跳变时换一种抹法，手突然刹住
+            turn = [[_ramp((8 - min(gap(f, g) for g in bad)) / 4) * x for x in turn[f]] for f in range(n)]
         if held:  # 越靠近保住的帧转得越少，到边上正好是 0
-            turn = [[_ramp(min(min(abs(f - g), n - abs(f - g)) if cyclic else abs(f - g) for g in held) / 5) * x for x in turn[f]] for f in range(n)]
+            turn = [[_ramp(min(gap(f, g) for g in held) / 5) * x for x in turn[f]] for f in range(n)]
         for f in range(n):
             if mx.dot(turn[f], turn[f]) < 0.01:
                 continue
